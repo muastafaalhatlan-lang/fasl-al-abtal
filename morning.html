@@ -469,7 +469,7 @@ const DEF={
   names:['أحمد','محمد','عبدالله','فيصل','خالد','سلمان','يوسف','عمر','سعود','ناصر','تركي','حمد'],
   noRepeat:true, used:[], lastPick:'',
   groupMode:'pairs', groups:[],
-  tasks:[], rollGap:2, pickVoice:true, starVoice:true, starMode:'kids', weekStars:{}, weekKey:'', lastWeek:null, featured:null, photos:{},
+  tasks:[], full:{}, rollGap:2, pickVoice:true, starVoice:true, starMode:'kids', weekStars:{}, weekKey:'', lastWeek:null, featured:null, photos:{},
   stars:0, goal:10, starLog:[],
   light:'green', tidyMin:1, att:{}, attDate:'', gender:{}, attOnly:true, attSound:true, attNight:false, micSens:5, strikes:0, strikeMax:3,
   voice:0,
@@ -911,6 +911,35 @@ function attPaint(){
 }
 function attCount(){const p=S.names.filter(n=>S.att[n]).length;const c=document.getElementById('attCnt');if(c)c.textContent=`${p.toLocaleString('ar-SA')} / ${S.names.length.toLocaleString('ar-SA')} حاضر`}
 
+
+/* ---------- الأسماء الثلاثية وأصوات التحضير الخاصة ---------- */
+// كل سطر طالب؛ يظهر الاسم الأول (أو «عبد ...»/«أبو ...») على اللوحة، ويُحفظ الاسم الكامل للتحضير التلقائي
+function parseRoster(text){
+  const out=[],seen=new Set();
+  for(const raw of text.split(/\n|،|,/).map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean)){
+    const w=raw.split(' ');let d=(/^(عبد|أبو|ابو)$/.test(w[0])&&w[1])?w[0]+' '+w[1]:w[0];
+    if(/^(عبد|أبو|ابو)$/.test(w[0])&&w[1]&&!w[2])d=raw;
+    if(seen.has(d))d=w.slice(0,Math.min(w.length,(d.split(' ').length)+1)).join(' '); // اسمان متشابهان: نضيف اسم الأب
+    if(seen.has(d))d=raw;
+    if(seen.has(d))continue;seen.add(d);out.push([d,raw]);
+  }
+  return out;
+}
+// أصوات التحضير بالاسم الثلاثي تُحفظ على هذا الجهاز فقط (IndexedDB) ولا تُرفع إلى الموقع، حفاظاً على خصوصية الطلاب
+const VP={db:null,urls:new Map(),count:0};
+function vpOpen(){return VP.db||(VP.db=new Promise((res,rej)=>{try{const r=indexedDB.open('morning-voices',1);r.onupgradeneeded=()=>r.result.createObjectStore('roll');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}))}
+async function vpAll(){try{const db=await vpOpen();return await new Promise((res,rej)=>{const out=new Map();const tx=db.transaction('roll');const c=tx.objectStore('roll').openCursor();c.onsuccess=()=>{const k=c.result;if(k){out.set(k.key,k.value);k.continue()}else res(out)};c.onerror=()=>rej(c.error)})}catch(e){return new Map()}}
+async function vpLoad(){const m=await vpAll();VP.urls.forEach(u=>URL.revokeObjectURL(u));VP.urls=new Map();m.forEach((b,k)=>{if(k!=='_meta')VP.urls.set(k,URL.createObjectURL(b))});VP.count=VP.urls.size;VP.meta=m.get('_meta')||null;return VP.count}
+async function vpImport(file){
+  const data=JSON.parse(await file.text());if(!data||!data.clips)throw new Error('bad');
+  const db=await vpOpen();await new Promise((res,rej)=>{const tx=db.transaction('roll','readwrite');const st=tx.objectStore('roll');
+    for(const [h,b64] of Object.entries(data.clips)){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);st.put(new Blob([u],{type:'audio/mpeg'}),h)}
+    st.put(new Blob([JSON.stringify({voice:data.voice||'',at:Date.now()})],{type:'application/json'}),'_meta');tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});
+  return vpLoad();
+}
+async function vpClear(){try{const db=await vpOpen();await new Promise(res=>{const tx=db.transaction('roll','readwrite');tx.objectStore('roll').clear();tx.oncomplete=res})}catch(e){}return vpLoad()}
+vpLoad().catch(()=>{});
+
 /* ---------- التحضير التلقائي: قراءة الأسماء واحداً واحداً ---------- */
 // يقرأ اسم كل طالب بصوت Brian ويُبرز بطله؛ إذا ضغط المعلم «غائب» خلال المهلة يُسجَّل غائباً، وإلا يُسجَّل حاضراً تلقائياً
 const RC={on:false,i:0,t:0,paused:false,absent:[],audio:null};
@@ -933,15 +962,18 @@ function rollShow(){
   const n=rollCur();if(n==null)return false;
   document.querySelectorAll('.hb.spot').forEach(b=>b.classList.remove('spot'));
   const btn=document.querySelector(`.hb[data-i="${RC.i}"]`);if(btn){btn.classList.add('spot');btn.scrollIntoView({block:'center',behavior:'smooth'})}
-  document.getElementById('rollName').textContent=n;
+  document.getElementById('rollName').textContent=S.full[n]||n;
   document.getElementById('rollNum').textContent=`${(RC.i+1).toLocaleString('ar-SA')} / ${S.names.length.toLocaleString('ar-SA')}`;
   document.getElementById('rollFill').style.width=(RC.i/S.names.length*100)+'%';return true}
 function rollSay(){
   clearTimeout(RC.t);if(!RC.on)return;if(!rollShow())return rollEnd();const n=rollCur();
   const a=RC.audio,h=nameHash(n),wait=()=>{if(RC.on&&!RC.paused)RC.t=setTimeout(()=>rollMark(true,true),S.rollGap*1000)};
   M.mute=Math.max(M.mute,performance.now()+(S.rollGap+3)*1000);
-  if(NV.list&&NV.list.has(h)){a.onended=wait;a.pause();a.src='voice/names/'+h+'.mp3';a.play().catch(()=>{deviceSay(n);setTimeout(wait,900)})}
-  else{deviceSay(n);setTimeout(wait,1100)}
+  // التحضير بالاسم الثلاثي ودون ترحيب: من أصوات التحضير المحفوظة على الجهاز، ثم الاسم الأول المسجّل، ثم صوت الجهاز
+  const full=S.full[n]||n,pk=VP.urls.get(nameHash(full));
+  if(pk){a.onended=wait;a.pause();a.src=pk;a.play().catch(()=>{deviceSay(full);setTimeout(wait,1400)})}
+  else if(full===n&&NV.list&&NV.list.has(h)){a.onended=wait;a.pause();a.src='voice/names/'+h+'.mp3';a.play().catch(()=>{deviceSay(n);setTimeout(wait,900)})}
+  else{deviceSay(full);setTimeout(wait,full===n?1100:1800)}
 }
 function rollMark(present,auto){
   if(!RC.on)return;clearTimeout(RC.t);const n=rollCur();if(n==null)return;
@@ -1212,9 +1244,13 @@ function openSettings(focus){
     <input class="input" id="sCls" value="${esc(S.className)}" placeholder="الصف">
     <h3>نمط التصميم</h3>
     <div class="seg" id="sStyle">${styles.map(([k,t])=>`<button class="${S.style===k?'on':''}" data-k="${k}">${t}</button>`).join('')}</div>
-    <h3 id="h-names">أسماء الطلاب <span class="note">(اسم في كل سطر — الاسم الأول فقط)</span></h3>
-    <textarea class="input" id="sNames" rows="7">${esc(S.names.join('\n'))}</textarea>
+    <h3 id="h-names">أسماء الطلاب <span class="note">(طالب في كل سطر — يمكن كتابة الاسم الثلاثي، ويظهر الاسم الأول على اللوحة ويُقرأ الثلاثي في التحضير التلقائي)</span></h3>
+    <textarea class="input" id="sNames" rows="7">${esc(S.names.map(n=>S.full[n]||n).join('\n'))}</textarea>
     <div class="row" style="margin-top:6px"><button class="btn ghost sm" onclick="importPlatform()">📥 استيراد أسماء طلاب المنصة</button></div>
+    <h3>🎙️ أصوات التحضير التلقائي (الاسم الثلاثي)</h3>
+    <p class="note" style="margin:0 0 6px">ملف أصوات خاص بأسماء طلابك يُحفظ على هذا الجهاز فقط ولا يُرفع للإنترنت. <b id="vpCount">${VP.count?`محفوظ: ${VP.count.toLocaleString('ar-SA')} اسم`:'لا توجد أصوات محفوظة'}</b></p>
+    <div class="row"><label class="btn ghost sm" style="cursor:pointer">📂 استيراد ملف الأصوات<input type="file" accept=".json,application/json" hidden onchange="vpImport(this.files[0]).then(n=>{toast('🎙️ حُفظت أصوات '+n+' اسم');document.getElementById('vpCount').textContent='محفوظ: '+n.toLocaleString('ar-SA')+' اسم'}).catch(()=>toast('ملف الأصوات غير صالح'))"></label>
+      ${VP.count?`<button class="btn ghost sm" onclick="if(confirm('حذف أصوات التحضير من هذا الجهاز؟'))vpClear().then(()=>{document.getElementById('vpCount').textContent='لا توجد أصوات محفوظة'})">🗑️ حذف الأصوات</button>`:''}</div>
     <h3 id="h-levels">مستويات الصوت</h3>
     <div id="sLv">${S.levels.map((l,i)=>`<div class="lv-edit"><input class="input" value="${esc(l.e)}" data-e="${i}" style="text-align:center;padding:6px"><input class="input" value="${esc(l.t)}" data-t="${i}"><label class="chk"><input type="checkbox" data-o="${i}" ${l.on?'checked':''}> ظاهر</label></div>`).join('')}</div>
     <div class="row" style="margin-top:18px;justify-content:space-between">
@@ -1232,7 +1268,8 @@ function saveSettings(btn){
   S.welcome=box.querySelector('#sWel').value.trim()||DEF.welcome;
   S.sub=box.querySelector('#sSub').value.trim();
   S.className=box.querySelector('#sCls').value.trim()||DEF.className;
-  const names=[...new Set(box.querySelector('#sNames').value.split(/\n|،|,/).map(s=>s.trim()).filter(Boolean))];
+  const parsed=parseRoster(box.querySelector('#sNames').value);const names=parsed.map(p=>p[0]);
+  S.full={};parsed.forEach(([d,f])=>{if(f!==d)S.full[d]=f});
   S.names=names;S.used=S.used.filter(n=>names.includes(n));if(!names.includes(S.lastPick))S.lastPick='';
   S.groups=S.groups.map(g=>g.filter(n=>names.includes(n))).filter(g=>g.length);
   box.querySelectorAll('[data-e]').forEach(i=>S.levels[+i.dataset.e].e=i.value.trim()||'🙂');
