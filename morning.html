@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
 /* اللوحة الصباحية التفاعلية — إعداد وتصميم أ. مصطفى الهتلان */
 :root{
@@ -213,6 +214,8 @@ body:not(.teacher) .teach{display:none!important}
 .att-panel .icon-btn{color:#0F172A;background:#F1F5F9;box-shadow:inset 0 0 0 1.5px #CBD5E1}
 
 /* التحضير التلقائي */
+.cloud-st{font-size:14px;font-weight:800;color:#0F172A;background:rgba(255,255,255,.75);border-radius:999px;padding:6px 12px;text-decoration:none}
+.att-ov.night .cloud-st{background:rgba(0,0,0,.35);color:#fff}
 .roll-imp{cursor:pointer;font-size:16px!important;padding:8px 16px!important;background:#fff!important}
 .roll-btn{border:0;cursor:pointer;font-family:inherit;background:linear-gradient(90deg,#F59E0B,#EF4444)!important;color:#fff!important}
 .hb.spot svg{transform:scale(1.18);filter:drop-shadow(0 0 18px #FDE047) drop-shadow(0 6px 0 rgba(15,23,42,.18))!important;opacity:1!important}
@@ -895,6 +898,7 @@ function attOpen(){
     <div class="att-top"><span class="att-pill"><i></i><span id="attCnt"></span></span><h2>حضور الأبطال</h2>
       <button class="att-pill roll-btn" onclick="rollStart()">📢 تحضير تلقائي</button>
       <label class="att-pill roll-imp" title="ملف الأسماء الثلاثية وأصواتها">📂 ${Object.keys(S.full).length?'تحديث الأسماء الثلاثية':'استيراد الأسماء الثلاثية'}<input type="file" hidden onchange="attImport(this)"></label>
+      <a class="cloud-st" ${cloudLabel()?'':'hidden'} href="index.html" target="_blank" rel="noopener">${cloudLabel()}</a>
       <div class="att-tools">
         <button onclick="S.attNight=!S.attNight;save();document.getElementById('attOv').classList.toggle('night',S.attNight);this.textContent=S.attNight?'🌙':'☀️'" aria-label="نهار أو ليل">${S.attNight?'🌙':'☀️'}</button>
         <button onclick="S.attSound=!S.attSound;save();this.textContent=S.attSound?'🔊':'🔇'" aria-label="الصوت">${S.attSound?'🔊':'🔇'}</button>
@@ -934,20 +938,50 @@ const VP={db:null,urls:new Map(),count:0};
 function vpOpen(){return VP.db||(VP.db=new Promise((res,rej)=>{try{const r=indexedDB.open('morning-voices',1);r.onupgradeneeded=()=>r.result.createObjectStore('roll');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}))}
 async function vpAll(){try{const db=await vpOpen();return await new Promise((res,rej)=>{const out=new Map();const tx=db.transaction('roll');const c=tx.objectStore('roll').openCursor();c.onsuccess=()=>{const k=c.result;if(k){out.set(k.key,k.value);k.continue()}else res(out)};c.onerror=()=>rej(c.error)})}catch(e){return new Map()}}
 async function vpLoad(){const m=await vpAll();VP.urls.forEach(u=>URL.revokeObjectURL(u));VP.urls=new Map();m.forEach((b,k)=>{if(k!=='_meta')VP.urls.set(k,URL.createObjectURL(b))});VP.count=VP.urls.size;VP.meta=m.get('_meta')||null;return VP.count}
-async function vpImport(file){
-  const data=JSON.parse(await file.text());if(!data||!data.clips)throw new Error('bad');
-  const db=await vpOpen();await new Promise((res,rej)=>{const tx=db.transaction('roll','readwrite');const st=tx.objectStore('roll');
+function vpSig(d){let n=0;for(const v of Object.values(d.clips||{}))n+=v.length;return Object.keys(d.clips||{}).length+':'+n+':'+(d.roster||[]).length}
+function applyRoster(list){const parsed=parseRoster(list.join('\n'));S.names=parsed.map(x=>x[0]);S.full={};parsed.forEach(([d,f])=>{if(f!==d)S.full[d]=f});save()}
+// file: ملف يختاره المعلم، أو حزمة جاهزة من حساب المنصة (opts.cloud)
+async function vpImport(file,opts={}){
+  const text=opts.cloud?null:await file.text();const data=opts.cloud?file:JSON.parse(text);if(!data||!data.clips)throw new Error('bad');
+  const db=await vpOpen();await new Promise((res,rej)=>{const tx=db.transaction('roll','readwrite');const st=tx.objectStore('roll');st.clear();
     for(const [h,b64] of Object.entries(data.clips)){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);st.put(new Blob([u],{type:'audio/mpeg'}),h)}
-    st.put(new Blob([JSON.stringify({voice:data.voice||'',at:Date.now()})],{type:'application/json'}),'_meta');tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});
-  // الملف يحمل قائمة الفصل أيضاً: نعبّئ أسماء الطلاب بها مباشرة
-  if(Array.isArray(data.roster)&&data.roster.length&&confirm(`يحتوي الملف على ${data.roster.length} اسماً ثلاثياً. هل تريد وضعها قائمةً للطلاب؟`)){
-    const ta=document.getElementById('sNames');const txt=data.roster.join('\n');
-    if(ta)ta.value=txt;else{const parsed=parseRoster(txt);S.names=parsed.map(x=>x[0]);S.full={};parsed.forEach(([d,f])=>{if(f!==d)S.full[d]=f});save();render()}
-    VP.rosterSet=!!ta}
+    st.put(new Blob([JSON.stringify({voice:data.voice||'',at:Date.now(),sig:vpSig(data)})],{type:'application/json'}),'_meta');tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});
+  // الملف يحمل قائمة الفصل أيضاً
+  const hasRoster=Array.isArray(data.roster)&&data.roster.length;
+  if(hasRoster&&(opts.cloud?opts.roster:confirm(`يحتوي الملف على ${data.roster.length} اسماً ثلاثياً. هل تريد وضعها قائمةً للطلاب؟`))){
+    const ta=document.getElementById('sNames');if(ta&&!opts.cloud)ta.value=data.roster.join('\n');else{applyRoster(data.roster);render()}
+    VP.rosterSet=!!ta&&!opts.cloud}
+  // حفظ نسخة في حساب المعلم على المنصة حتى تعمل على أي جهاز يسجّل فيه دخوله
+  if(!opts.cloud)cloudPut(text||JSON.stringify(data)).catch(()=>{});
   return vpLoad();
 }
 async function vpClear(){try{const db=await vpOpen();await new Promise(res=>{const tx=db.transaction('roll','readwrite');tx.objectStore('roll').clear();tx.oncomplete=res})}catch(e){}return vpLoad()}
 vpLoad().catch(()=>{});
+
+/* ---------- حساب المعلم في المنصة (Supabase): مزامنة أصوات التحضير بين الأجهزة ---------- */
+// نفس قاعدة بيانات المنصة ونفس جلسة الدخول (fasl-auth) لأن اللوحة على نفس الموقع. الملف في مخزن «audio» الخاص بالمعلم فقط.
+const CLOUD={sb:null,ok:false,state:'off',path:'morning/roll-voices.json'};
+try{if(window.supabase&&window.supabase.createClient)CLOUD.sb=window.supabase.createClient('https://ivqxjswamlqwmrkirmqo.supabase.co','sb_publishable_94PDmT9UTFbuUNigLrnV2A_0ztOFaVj',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'fasl-auth'}})}catch(e){}
+async function cloudInit(){
+  if(!CLOUD.sb){CLOUD.state='off';return}
+  try{const {data:{session}}=await CLOUD.sb.auth.getSession();
+    if(!session||session.user.is_anonymous){CLOUD.state='login';cloudPaint();return}
+    const {data:t}=await CLOUD.sb.rpc('is_teacher');if(!t){CLOUD.state='login';cloudPaint();return}
+    CLOUD.ok=true;CLOUD.state='ready';
+    const {data:blob,error}=await CLOUD.sb.storage.from('audio').download(CLOUD.path);
+    if(!error&&blob){const pack=JSON.parse(await blob.text());
+      if(!VP.meta||VP.meta.sig!==vpSig(pack)){await vpImport(pack,{cloud:true,roster:true});CLOUD.state='synced';attToastSafe(`☁️ جُلبت الأسماء الثلاثية وأصواتها من حسابك (${VP.count.toLocaleString('ar-SA')} اسماً)`)}
+      else CLOUD.state='synced'}
+  }catch(e){CLOUD.state='error'}
+  cloudPaint();
+}
+async function cloudPut(text){if(!CLOUD.ok)return false;
+  const {error}=await CLOUD.sb.storage.from('audio').upload(CLOUD.path,new Blob([text],{type:'application/json'}),{contentType:'application/json',upsert:true});
+  if(error)throw error;CLOUD.state='synced';cloudPaint();attToastSafe('☁️ حُفظت الأسماء والأصوات في حسابك على المنصة — ستعمل على أي جهاز تسجّل فيه دخولك');return true}
+function cloudLabel(){return {synced:'☁️ محفوظة في حسابك',ready:'☁️ متصل بحسابك',login:'🔑 سجّل دخولك كمعلم في المنصة لتعمل الأصوات على كل أجهزتك',error:'⚠️ تعذر الاتصال بحسابك',off:''}[CLOUD.state]||''}
+function cloudPaint(){document.querySelectorAll('.cloud-st').forEach(e=>{e.textContent=cloudLabel();e.hidden=!cloudLabel()})}
+function attToastSafe(m){try{if(document.getElementById('attOv'))attToast(m);else toast(m)}catch(e){}}
+vpLoad().then(()=>cloudInit()).catch(()=>cloudInit());
 
 /* ---------- التحضير التلقائي: قراءة الأسماء واحداً واحداً ---------- */
 // يقرأ اسم كل طالب بصوت Brian ويُبرز بطله؛ إذا ضغط المعلم «غائب» خلال المهلة يُسجَّل غائباً، وإلا يُسجَّل حاضراً تلقائياً
@@ -1258,7 +1292,7 @@ function openSettings(focus){
     <textarea class="input" id="sNames" rows="7">${esc(S.names.map(n=>S.full[n]||n).join('\n'))}</textarea>
     <div class="row" style="margin-top:6px"><button class="btn ghost sm" onclick="importPlatform()">📥 استيراد أسماء طلاب المنصة</button></div>
     <h3>🎙️ أصوات التحضير التلقائي (الاسم الثلاثي)</h3>
-    <p class="note" style="margin:0 0 6px">ملف أصوات خاص بأسماء طلابك يُحفظ على هذا الجهاز فقط ولا يُرفع للإنترنت. <b id="vpCount">${VP.count?`محفوظ: ${VP.count.toLocaleString('ar-SA')} اسم`:'لا توجد أصوات محفوظة'}</b></p>
+    <p class="note" style="margin:0 0 6px">ملف أصوات خاص بأسماء طلابك. يُحفظ على هذا الجهاز، وفي حسابك على المنصة إن كنت مسجّلاً دخولك كمعلم (لا يراه غيرك). <span class="cloud-st">${cloudLabel()}</span> <b id="vpCount">${VP.count?`محفوظ: ${VP.count.toLocaleString('ar-SA')} اسم`:'لا توجد أصوات محفوظة'}</b></p>
     <div class="row"><label class="btn ghost sm" style="cursor:pointer">📂 استيراد ملف الأصوات<input type="file" hidden onchange="vpImport(this.files[0]).then(n=>{toast(VP.rosterSet?'🎙️ حُفظت الأصوات ووُضعت الأسماء — اضغط «حفظ»':'🎙️ حُفظت أصوات '+n+' اسم');document.getElementById('vpCount').textContent='محفوظ: '+n.toLocaleString('ar-SA')+' اسم'}).catch(()=>toast('ملف الأصوات غير صالح'))"></label>
       ${VP.count?`<button class="btn ghost sm" onclick="if(confirm('حذف أصوات التحضير من هذا الجهاز؟'))vpClear().then(()=>{document.getElementById('vpCount').textContent='لا توجد أصوات محفوظة'})">🗑️ حذف الأصوات</button>`:''}</div>
     <h3 id="h-levels">مستويات الصوت</h3>
