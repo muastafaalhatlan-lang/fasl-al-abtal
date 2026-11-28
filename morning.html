@@ -211,6 +211,22 @@ body:not(.teacher) .teach{display:none!important}
 .champ-mini{width:44px;height:44px;border-radius:50%;background:#FEF3C7;display:grid;place-items:center;overflow:hidden;flex:none}
 .champ-mini img{width:100%;height:100%;object-fit:cover}.champ-mini svg{width:90%;margin-top:10%}
 .att-panel .icon-btn{color:#0F172A;background:#F1F5F9;box-shadow:inset 0 0 0 1.5px #CBD5E1}
+
+/* التحضير التلقائي */
+.roll-btn{border:0;cursor:pointer;font-family:inherit;background:linear-gradient(90deg,#F59E0B,#EF4444)!important;color:#fff!important}
+.hb.spot svg{transform:scale(1.18);filter:drop-shadow(0 0 18px #FDE047) drop-shadow(0 6px 0 rgba(15,23,42,.18))!important;opacity:1!important}
+.hb.spot .tag{background:#FDE047;color:#0F172A}
+.hb .ab-x{position:absolute;top:34%;left:50%;transform:translateX(-50%) rotate(-10deg);background:#EF4444;color:#fff;font-weight:800;border-radius:10px;padding:2px 12px;box-shadow:0 3px 0 #0F172A}
+.roll-bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:57;width:min(760px,calc(100% - 24px));background:#111733;color:#fff;border-radius:24px;padding:12px 14px;box-shadow:0 8px 0 rgba(0,0,0,.35),0 0 0 3px #FDE047;display:grid;gap:10px}
+.roll-prog{height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}.roll-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22C55E,#FDE047);transition:width .4s}
+.roll-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.roll-who{flex:1;min-width:140px;display:grid}.roll-who small{color:#A5B4FC;font-weight:700}.roll-who b{font-family:var(--f-display);font-size:clamp(28px,5vw,44px);line-height:1.1;color:#FDE047}
+.roll-acts{display:flex;gap:8px;flex-wrap:wrap}
+.roll-acts button{border:0;border-radius:16px;font-weight:800;color:#fff;font-family:inherit;cursor:pointer;min-height:56px}
+.roll-ab{background:#EF4444;font-size:22px;padding:0 22px;box-shadow:0 4px 0 #991B1B}.roll-pr{background:#22C55E;font-size:22px;padding:0 22px;box-shadow:0 4px 0 #166534}
+.roll-sm{background:rgba(255,255,255,.12);font-size:26px;width:56px;line-height:1}
+.roll-acts button:active{transform:translateY(3px);box-shadow:none}
+.roll-gap{display:flex;align-items:center;gap:8px;font-size:14px;color:#CBD5E1;font-weight:700}.roll-gap input{flex:1;accent-color:#FDE047}
 /* حضور الأبطال */
 .hero-card{flex-direction:row!important;flex-wrap:wrap;align-items:center}
 .hero-card .hc-side{flex:1 1 260px;display:grid;gap:12px}
@@ -232,7 +248,7 @@ body:not(.teacher) .teach{display:none!important}
 .cloud::before,.cloud::after{content:"";position:absolute;background:inherit;border-radius:50%}
 .cloud::before{width:55%;height:160%;top:-70%;left:15%}.cloud::after{width:40%;height:120%;top:-45%;right:12%}
 .att-ov.night .cloud{display:none}
-.att-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:18px 10px;padding:10px 16px 120px;max-width:1500px;margin:0 auto}
+.att-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:18px 10px;padding:10px 16px 230px;max-width:1500px;margin:0 auto}
 .hb{border:0;background:none;padding:0;display:grid;justify-items:center;gap:4px;color:inherit;position:relative;-webkit-tap-highlight-color:transparent}
 .hb svg{width:100%;max-width:130px;height:auto;transition:filter .3s,opacity .3s,transform .3s;filter:drop-shadow(0 6px 0 rgba(15,23,42,.18))}
 .hb.ab svg{filter:grayscale(.75) brightness(1.08);opacity:.7}
@@ -453,7 +469,7 @@ const DEF={
   names:['أحمد','محمد','عبدالله','فيصل','خالد','سلمان','يوسف','عمر','سعود','ناصر','تركي','حمد'],
   noRepeat:true, used:[], lastPick:'',
   groupMode:'pairs', groups:[],
-  tasks:[], pickVoice:true, starVoice:true, starMode:'kids', weekStars:{}, weekKey:'', lastWeek:null, featured:null, photos:{},
+  tasks:[], rollGap:2, pickVoice:true, starVoice:true, starMode:'kids', weekStars:{}, weekKey:'', lastWeek:null, featured:null, photos:{},
   stars:0, goal:10, starLog:[],
   light:'green', tidyMin:1, att:{}, attDate:'', gender:{}, attOnly:true, attSound:true, attNight:false, micSens:5, strikes:0, strikeMax:3,
   voice:0,
@@ -875,6 +891,7 @@ function attOpen(){
   const ov=document.createElement('div');ov.className='att-ov'+(S.attNight?' night':'');ov.id='attOv';
   ov.innerHTML=`<div class="cloud" style="width:150px;height:46px;top:150px;left:8%"></div><div class="cloud" style="width:200px;height:60px;top:380px;right:6%"></div><div class="cloud" style="width:130px;height:40px;top:640px;left:40%"></div>
     <div class="att-top"><span class="att-pill"><i></i><span id="attCnt"></span></span><h2>حضور الأبطال</h2>
+      <button class="att-pill roll-btn" onclick="rollStart()">📢 تحضير تلقائي</button>
       <div class="att-tools">
         <button onclick="S.attNight=!S.attNight;save();document.getElementById('attOv').classList.toggle('night',S.attNight);this.textContent=S.attNight?'🌙':'☀️'" aria-label="نهار أو ليل">${S.attNight?'🌙':'☀️'}</button>
         <button onclick="S.attSound=!S.attSound;save();this.textContent=S.attSound?'🔊':'🔇'" aria-label="الصوت">${S.attSound?'🔊':'🔇'}</button>
@@ -885,7 +902,7 @@ function attOpen(){
     <div class="att-grid" id="attGrid"></div>`;
   document.body.appendChild(ov);attPaint();
 }
-function attClose(){document.getElementById('attOv')?.remove();document.querySelector('.att-toast')?.remove();render()}
+function attClose(){rollStop(true);document.getElementById('attOv')?.remove();document.querySelector('.att-toast')?.remove();render()}
 function attPaint(){
   const g=document.getElementById('attGrid');if(!g)return;
   g.innerHTML=S.names.length?S.names.map((n,i)=>`<button class="hb ${S.att[n]?'pr':'ab'}" data-i="${i}" onclick="attTap(${i},this)" aria-pressed="${!!S.att[n]}">${heroSVG(n)}<span class="tag">${esc(n)}</span></button>`).join('')
@@ -893,6 +910,61 @@ function attPaint(){
   attCount();
 }
 function attCount(){const p=S.names.filter(n=>S.att[n]).length;const c=document.getElementById('attCnt');if(c)c.textContent=`${p.toLocaleString('ar-SA')} / ${S.names.length.toLocaleString('ar-SA')} حاضر`}
+
+/* ---------- التحضير التلقائي: قراءة الأسماء واحداً واحداً ---------- */
+// يقرأ اسم كل طالب بصوت Brian ويُبرز بطله؛ إذا ضغط المعلم «غائب» خلال المهلة يُسجَّل غائباً، وإلا يُسجَّل حاضراً تلقائياً
+const RC={on:false,i:0,t:0,paused:false,absent:[],audio:null};
+function rollStart(){
+  if(!S.names.length)return;rollStop(true);
+  RC.on=true;RC.i=0;RC.paused=false;RC.absent=[];
+  if(!RC.audio)RC.audio=NV.audio||new Audio();NV.audio=RC.audio; // نفس عنصر الصوت المفتوح بهذه الضغطة (للجوال)
+  const bar=document.createElement('div');bar.className='roll-bar';bar.id='rollBar';
+  bar.innerHTML=`<div class="roll-prog"><i id="rollFill"></i></div>
+    <div class="roll-row"><div class="roll-who"><small id="rollNum"></small><b id="rollName"></b></div>
+      <div class="roll-acts"><button class="roll-ab" onclick="rollMark(false)">✗ غائب</button><button class="roll-pr" onclick="rollMark(true)">✓ حاضر</button>
+      <button class="roll-sm" id="rollPause" onclick="rollPause()" aria-label="إيقاف مؤقت">⏸️</button><button class="roll-sm" onclick="rollStop()" aria-label="إنهاء">⏹️</button></div></div>
+    <label class="roll-gap">المهلة لكل اسم <input type="range" min="1" max="5" step=".5" value="${S.rollGap}" oninput="S.rollGap=+this.value;save();this.nextElementSibling.textContent=(+this.value).toLocaleString('ar-SA')+' ث'"><span>${S.rollGap.toLocaleString('ar-SA')} ث</span></label>`;
+  document.getElementById('attOv').appendChild(bar);
+  // أول اسم يُشغَّل داخل الضغطة نفسها حتى يسمح الجوال بالصوت
+  rollSay();
+}
+function rollCur(){return S.names[RC.i]}
+function rollShow(){
+  const n=rollCur();if(n==null)return false;
+  document.querySelectorAll('.hb.spot').forEach(b=>b.classList.remove('spot'));
+  const btn=document.querySelector(`.hb[data-i="${RC.i}"]`);if(btn){btn.classList.add('spot');btn.scrollIntoView({block:'center',behavior:'smooth'})}
+  document.getElementById('rollName').textContent=n;
+  document.getElementById('rollNum').textContent=`${(RC.i+1).toLocaleString('ar-SA')} / ${S.names.length.toLocaleString('ar-SA')}`;
+  document.getElementById('rollFill').style.width=(RC.i/S.names.length*100)+'%';return true}
+function rollSay(){
+  clearTimeout(RC.t);if(!RC.on)return;if(!rollShow())return rollEnd();const n=rollCur();
+  const a=RC.audio,h=nameHash(n),wait=()=>{if(RC.on&&!RC.paused)RC.t=setTimeout(()=>rollMark(true,true),S.rollGap*1000)};
+  M.mute=Math.max(M.mute,performance.now()+(S.rollGap+3)*1000);
+  if(NV.list&&NV.list.has(h)){a.onended=wait;a.pause();a.src='voice/names/'+h+'.mp3';a.play().catch(()=>{deviceSay(n);setTimeout(wait,900)})}
+  else{deviceSay(n);setTimeout(wait,1100)}
+}
+function rollMark(present,auto){
+  if(!RC.on)return;clearTimeout(RC.t);const n=rollCur();if(n==null)return;
+  const btn=document.querySelector(`.hb[data-i="${RC.i}"]`);
+  if(present){S.att[n]=S.att[n]||Date.now();if(btn){btn.className='hb pr zap spot';btn.innerHTML=heroSVG(n)+`<span class="tag">${esc(n)}</span>`;setTimeout(()=>btn.classList.remove('zap'),900)}whoosh()}
+  else{delete S.att[n];RC.absent.push(n);if(btn){btn.className='hb ab spot';btn.innerHTML=heroSVG(n)+`<span class="tag">${esc(n)}</span><span class="ab-x">غائب</span>`}}
+  S.attDate=todayKey();save();attCount();
+  // الشاشة تنتقل فوراً للطالب التالي حتى لا يُطبَّق زر «غائب» على اسم غير الظاهر
+  RC.i++;if(!rollShow())return rollEnd();if(RC.paused)return;
+  RC.t=setTimeout(rollSay,present&&!auto?250:450);
+}
+function rollPause(){if(!RC.on)return;RC.paused=!RC.paused;document.getElementById('rollPause').textContent=RC.paused?'▶️':'⏸️';
+  if(RC.paused){clearTimeout(RC.t);RC.audio&&RC.audio.pause()}else rollSay()}
+function rollEnd(){
+  const abs=RC.absent.slice();rollStop(true);attPaint();
+  const pres=S.names.filter(n=>S.att[n]).length;
+  attToast(abs.length?`انتهى التحضير: ${pres.toLocaleString('ar-SA')} حاضر، والغائبون: ${abs.join('، ')}`:`انتهى التحضير: الجميع حاضر 🎉`);
+  if(!abs.length&&S.names.length){celebrate('🦸');if(S.attSound){try{const a=RC.audio;a.onended=null;a.src='voice/mb-hero-all.mp3';a.play().catch(()=>{})}catch(e){}}}
+}
+function rollStop(silent){clearTimeout(RC.t);const was=RC.on;RC.on=false;try{if(RC.audio){RC.audio.onended=null;RC.audio.pause()}}catch(e){}
+  document.getElementById('rollBar')?.remove();document.querySelectorAll('.hb.spot').forEach(b=>b.classList.remove('spot'));
+  if(was&&!silent)attPaint()}
+
 let attAudio=null;
 // «أهلاً يا» + اسم الطالب بنفس صوت «اختيار طالب»، ثم (عند اكتمال الحضور) «اكتمل فريق الأبطال»
 function attGreet(n,all){if(!S.attSound)return;try{if(!attAudio)attAudio=new Audio();const a=attAudio,h=nameHash(n),has=NV.list&&NV.list.has(h);
