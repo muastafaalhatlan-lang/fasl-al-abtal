@@ -915,14 +915,13 @@ function attCount(){const p=S.names.filter(n=>S.att[n]).length;const c=document.
 /* ---------- الأسماء الثلاثية وأصوات التحضير الخاصة ---------- */
 // كل سطر طالب؛ يظهر الاسم الأول (أو «عبد ...»/«أبو ...») على اللوحة، ويُحفظ الاسم الكامل للتحضير التلقائي
 function parseRoster(text){
+  // الاسم الأول قد يكون مركّباً: «عبد الله»، «أبو بكر»، «نجم الدين»، «عماد الدين»
+  const unit=w=>{const u=[];for(let i=0;i<w.length;i++){if(/^(عبد|أبو|ابو)$/.test(w[i])&&w[i+1]){u.push(w[i]+' '+w[i+1]);i++}else if(w[i+1]==='الدين'){u.push(w[i]+' الدين');i++}else u.push(w[i])}return u};
+  const rows=[...new Set(text.split(/\n|،|,/).map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean))].map(raw=>({raw,u:unit(raw.split(' '))}));
+  const count={};rows.forEach(r=>count[r.u[0]]=(count[r.u[0]]||0)+1);
   const out=[],seen=new Set();
-  for(const raw of text.split(/\n|،|,/).map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean)){
-    const w=raw.split(' ');let d=(/^(عبد|أبو|ابو)$/.test(w[0])&&w[1])?w[0]+' '+w[1]:w[0];
-    if(/^(عبد|أبو|ابو)$/.test(w[0])&&w[1]&&!w[2])d=raw;
-    if(seen.has(d))d=w.slice(0,Math.min(w.length,(d.split(' ').length)+1)).join(' '); // اسمان متشابهان: نضيف اسم الأب
-    if(seen.has(d))d=raw;
-    if(seen.has(d))continue;seen.add(d);out.push([d,raw]);
-  }
+  for(const r of rows){let k=count[r.u[0]]>1?2:1,d=r.u.slice(0,k).join(' ');   // اسم أول مكرر: نضيف اسم الأب
+    while(seen.has(d)&&k<r.u.length)d=r.u.slice(0,++k).join(' ');if(seen.has(d))continue;seen.add(d);out.push([d,r.raw])}
   return out;
 }
 // أصوات التحضير بالاسم الثلاثي تُحفظ على هذا الجهاز فقط (IndexedDB) ولا تُرفع إلى الموقع، حفاظاً على خصوصية الطلاب
@@ -935,6 +934,11 @@ async function vpImport(file){
   const db=await vpOpen();await new Promise((res,rej)=>{const tx=db.transaction('roll','readwrite');const st=tx.objectStore('roll');
     for(const [h,b64] of Object.entries(data.clips)){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);st.put(new Blob([u],{type:'audio/mpeg'}),h)}
     st.put(new Blob([JSON.stringify({voice:data.voice||'',at:Date.now()})],{type:'application/json'}),'_meta');tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});
+  // الملف يحمل قائمة الفصل أيضاً: نعبّئ أسماء الطلاب بها مباشرة
+  if(Array.isArray(data.roster)&&data.roster.length&&confirm(`يحتوي الملف على ${data.roster.length} اسماً ثلاثياً. هل تريد وضعها قائمةً للطلاب؟`)){
+    const ta=document.getElementById('sNames');const txt=data.roster.join('\n');
+    if(ta)ta.value=txt;else{const parsed=parseRoster(txt);S.names=parsed.map(x=>x[0]);S.full={};parsed.forEach(([d,f])=>{if(f!==d)S.full[d]=f});save();render()}
+    VP.rosterSet=!!ta}
   return vpLoad();
 }
 async function vpClear(){try{const db=await vpOpen();await new Promise(res=>{const tx=db.transaction('roll','readwrite');tx.objectStore('roll').clear();tx.oncomplete=res})}catch(e){}return vpLoad()}
@@ -1249,7 +1253,7 @@ function openSettings(focus){
     <div class="row" style="margin-top:6px"><button class="btn ghost sm" onclick="importPlatform()">📥 استيراد أسماء طلاب المنصة</button></div>
     <h3>🎙️ أصوات التحضير التلقائي (الاسم الثلاثي)</h3>
     <p class="note" style="margin:0 0 6px">ملف أصوات خاص بأسماء طلابك يُحفظ على هذا الجهاز فقط ولا يُرفع للإنترنت. <b id="vpCount">${VP.count?`محفوظ: ${VP.count.toLocaleString('ar-SA')} اسم`:'لا توجد أصوات محفوظة'}</b></p>
-    <div class="row"><label class="btn ghost sm" style="cursor:pointer">📂 استيراد ملف الأصوات<input type="file" accept=".json,application/json" hidden onchange="vpImport(this.files[0]).then(n=>{toast('🎙️ حُفظت أصوات '+n+' اسم');document.getElementById('vpCount').textContent='محفوظ: '+n.toLocaleString('ar-SA')+' اسم'}).catch(()=>toast('ملف الأصوات غير صالح'))"></label>
+    <div class="row"><label class="btn ghost sm" style="cursor:pointer">📂 استيراد ملف الأصوات<input type="file" accept=".json,application/json" hidden onchange="vpImport(this.files[0]).then(n=>{toast(VP.rosterSet?'🎙️ حُفظت الأصوات ووُضعت الأسماء — اضغط «حفظ»':'🎙️ حُفظت أصوات '+n+' اسم');document.getElementById('vpCount').textContent='محفوظ: '+n.toLocaleString('ar-SA')+' اسم'}).catch(()=>toast('ملف الأصوات غير صالح'))"></label>
       ${VP.count?`<button class="btn ghost sm" onclick="if(confirm('حذف أصوات التحضير من هذا الجهاز؟'))vpClear().then(()=>{document.getElementById('vpCount').textContent='لا توجد أصوات محفوظة'})">🗑️ حذف الأصوات</button>`:''}</div>
     <h3 id="h-levels">مستويات الصوت</h3>
     <div id="sLv">${S.levels.map((l,i)=>`<div class="lv-edit"><input class="input" value="${esc(l.e)}" data-e="${i}" style="text-align:center;padding:6px"><input class="input" value="${esc(l.t)}" data-t="${i}"><label class="chk"><input type="checkbox" data-o="${i}" ${l.on?'checked':''}> ظاهر</label></div>`).join('')}</div>

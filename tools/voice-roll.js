@@ -19,7 +19,7 @@ const hash=n=>{let h=0x811c9dc5;const k=key(n);for(let i=0;i<k.length;i++){h^=k.
 const norm=t=>String(t).replace(/[ً-ٰٟـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[^ء-ي]/g,'');
 const sleep=s=>execFileSync('sleep',[String(s)]);
 function tts(text,out,attempt){
-  const body={text,model_id:arg('model','eleven_turbo_v2_5'),language_code:'ar'};if(attempt)body.seed=500+attempt*17;
+  const model=arg('model','eleven_turbo_v2_5'),body={text,model_id:model};if(/v2_5|v3/.test(model))body.language_code='ar';if(attempt)body.seed=500+attempt*17;
   fs.writeFileSync(path.join(TMP,'req.json'),JSON.stringify(body));
   for(let a=0;a<5;a++){const code=execFileSync('curl',['-sS','--max-time','60','-X','POST','-H','xi-api-key: '+KEY,'-H','Content-Type: application/json','--data-binary','@'+path.join(TMP,'req.json'),'-o',out,'-w','%{http_code}',
     `https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=mp3_44100_128`]).toString();
@@ -29,6 +29,8 @@ function tts(text,out,attempt){
 function stt(file){for(let a=0;a<6;a++){try{const r=JSON.parse(execFileSync('curl',['-sS','--max-time','60','-X','POST','-H','xi-api-key: '+KEY,'-F','model_id=scribe_v1','-F','language_code=ara','-F','file=@'+file,'https://api.elevenlabs.io/v1/speech-to-text']).toString());if(typeof r.text==='string')return r.text}catch(e){}sleep(3*(a+1))}return null}
 const lines=fs.readFileSync(namesFile,'utf8').split('\n').map(l=>l.replace(/\s+/g,' ').trim()).filter(l=>l&&!l.startsWith('#'));
 let pack={voice,clips:{}};try{const old=JSON.parse(fs.readFileSync(outFile,'utf8'));if(old.voice===voice)pack=old}catch(e){}
+// the class list travels inside the pack, so importing it also fills the roster on the board
+pack.roster=lines.map(l=>l.split('|')[0].trim());
 const bad=[];
 for(const l of lines){
   const [full,say]=l.split('|').map(x=>x.trim());const h=hash(full);if(pack.clips[h])continue;
