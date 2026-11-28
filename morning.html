@@ -213,6 +213,7 @@ body:not(.teacher) .teach{display:none!important}
 .att-panel .icon-btn{color:#0F172A;background:#F1F5F9;box-shadow:inset 0 0 0 1.5px #CBD5E1}
 
 /* التحضير التلقائي */
+.roll-imp{cursor:pointer;font-size:16px!important;padding:8px 16px!important;background:#fff!important}
 .roll-btn{border:0;cursor:pointer;font-family:inherit;background:linear-gradient(90deg,#F59E0B,#EF4444)!important;color:#fff!important}
 .hb.spot svg{transform:scale(1.18);filter:drop-shadow(0 0 18px #FDE047) drop-shadow(0 6px 0 rgba(15,23,42,.18))!important;opacity:1!important}
 .hb.spot .tag{background:#FDE047;color:#0F172A}
@@ -260,7 +261,8 @@ body:not(.teacher) .teach{display:none!important}
 .hb.pr .tag{background:#22C55E;color:#fff}
 .burst{position:absolute;top:30%;left:50%;transform:translateX(-50%) rotate(-8deg);font-family:"Lalezar",var(--f-display);font-size:34px;color:#FFD34D;-webkit-text-stroke:2px #0F172A;paint-order:stroke;background:#fff;border-radius:14px;padding:0 12px;box-shadow:0 5px 0 #0F172A,inset 0 0 0 3px #0F172A;animation:burst 1.2s ease-out forwards;pointer-events:none;white-space:nowrap;z-index:2}
 @keyframes burst{0%{transform:translateX(-50%) scale(.2) rotate(-20deg);opacity:0}20%{transform:translateX(-50%) scale(1.15) rotate(-8deg);opacity:1}75%{opacity:1}100%{transform:translateX(-50%) translateY(-50px) scale(1) rotate(-8deg);opacity:0}}
-.att-toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:58;display:flex;align-items:center;gap:14px;background:#111733;color:#fff;border-radius:999px;padding:10px 12px 10px 22px;font-weight:800;font-size:19px;box-shadow:0 6px 0 rgba(0,0,0,.4)}
+.att-toast.top{bottom:auto;top:16px}
+.att-toast{max-width:calc(100% - 24px);position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:58;display:flex;align-items:center;gap:14px;background:#111733;color:#fff;border-radius:999px;padding:10px 12px 10px 22px;font-weight:800;font-size:19px;box-shadow:0 6px 0 rgba(0,0,0,.4)}
 .att-toast button{border:0;border-radius:999px;background:#F43F5E;color:#fff;font-weight:800;padding:8px 16px}
 .att-panel{position:fixed;inset:0;z-index:59;background:rgba(10,15,30,.55);display:grid;place-items:center;padding:16px}
 .att-panel .box{color-scheme:light;background:#fff;color:#0F172A;border-radius:28px;max-width:640px;width:100%;max-height:90vh;overflow:auto;padding:20px;box-shadow:0 0 0 4px #0F172A,0 10px 0 4px #0F172A}
@@ -859,7 +861,7 @@ const HP={cape:['#EF4444','#8B5CF6','#F59E0B','#10B981','#3B82F6','#EC4899','#14
   skin:['#FFD8B5','#F2C29B','#D9A066','#B97A4C','#FFE3C8'],hair:['#1F1A33','#5A2E1A','#3B2416','#8B4513','#111']};
 function heroSVG(name,forceUp){
   const h=hsh(name),g=S.gender[name]==='g',up=forceUp||!!S.att[name];
-  const cape=HP.cape[h%8],suit=HP.suit[(h>>3)%8],skin=HP.skin[(h>>6)%5],hair=HP.hair[(h>>9)%5],em=(h>>12)%5;
+  const cape=HP.cape[h%8],suit=HP.suit[(h>>>3)%8],skin=HP.skin[(h>>>6)%5],hair=HP.hair[(h>>>9)%5],em=(h>>>12)%5; // >>> لأن البصمة قد تتجاوز 2^31
   const emb=[`<path d="M60 92 l3.5 7 l7.5 1 l-5.5 5 l1.5 7.5 l-7 -3.7 l-7 3.7 l1.5 -7.5 l-5.5 -5 l7.5 -1z" fill="#FDE047"/>`,
     `<path d="M64 90 a9 9 0 1 0 0 16 a7 7 0 1 1 0 -16z" fill="#FDE047"/>`,
     `<path d="M62 88 l-8 12 h6 l-3 10 l10 -14 h-6 l4 -8z" fill="#FDE047"/>`,
@@ -892,6 +894,7 @@ function attOpen(){
   ov.innerHTML=`<div class="cloud" style="width:150px;height:46px;top:150px;left:8%"></div><div class="cloud" style="width:200px;height:60px;top:380px;right:6%"></div><div class="cloud" style="width:130px;height:40px;top:640px;left:40%"></div>
     <div class="att-top"><span class="att-pill"><i></i><span id="attCnt"></span></span><h2>حضور الأبطال</h2>
       <button class="att-pill roll-btn" onclick="rollStart()">📢 تحضير تلقائي</button>
+      <label class="att-pill roll-imp" title="ملف الأسماء الثلاثية وأصواتها">📂 ${Object.keys(S.full).length?'تحديث الأسماء الثلاثية':'استيراد الأسماء الثلاثية'}<input type="file" hidden onchange="attImport(this)"></label>
       <div class="att-tools">
         <button onclick="S.attNight=!S.attNight;save();document.getElementById('attOv').classList.toggle('night',S.attNight);this.textContent=S.attNight?'🌙':'☀️'" aria-label="نهار أو ليل">${S.attNight?'🌙':'☀️'}</button>
         <button onclick="S.attSound=!S.attSound;save();this.textContent=S.attSound?'🔊':'🔇'" aria-label="الصوت">${S.attSound?'🔊':'🔇'}</button>
@@ -902,6 +905,8 @@ function attOpen(){
     <div class="att-grid" id="attGrid"></div>`;
   document.body.appendChild(ov);attPaint();
 }
+function attImport(inp){const f=inp.files&&inp.files[0];if(!f)return;
+  vpImport(f).then(n=>{attPaint();attOpen();attToast(`🎙️ جاهز: ${S.names.length.toLocaleString('ar-SA')} طالب، و${n.toLocaleString('ar-SA')} اسماً ثلاثياً بالصوت. اضغط «📢 تحضير تلقائي»`)}).catch(()=>attToast('هذا ليس ملف أصوات التحضير — اختر ملف «اصوات-التحضير.json»'))}
 function attClose(){rollStop(true);document.getElementById('attOv')?.remove();document.querySelector('.att-toast')?.remove();render()}
 function attPaint(){
   const g=document.getElementById('attGrid');if(!g)return;
@@ -948,7 +953,8 @@ vpLoad().catch(()=>{});
 // يقرأ اسم كل طالب بصوت Brian ويُبرز بطله؛ إذا ضغط المعلم «غائب» خلال المهلة يُسجَّل غائباً، وإلا يُسجَّل حاضراً تلقائياً
 const RC={on:false,i:0,t:0,paused:false,absent:[],audio:null};
 function rollStart(){
-  if(!S.names.length)return;rollStop(true);
+  if(!S.names.length)return;document.querySelector('.att-toast')?.remove();
+  if(!Object.keys(S.full).length)attToast('سيُقرأ الاسم الأول — لقراءة الاسم الثلاثي اضغط «📂 استيراد الأسماء الثلاثية»');rollStop(true);
   RC.on=true;RC.i=0;RC.paused=false;RC.absent=[];
   if(!RC.audio)RC.audio=NV.audio||new Audio();NV.audio=RC.audio; // نفس عنصر الصوت المفتوح بهذه الضغطة (للجوال)
   const bar=document.createElement('div');bar.className='roll-bar';bar.id='rollBar';
@@ -1027,7 +1033,7 @@ function attTap(i,btn){
 let attT=0;
 function attToast(msg,i,undo){
   document.querySelector('.att-toast')?.remove();clearTimeout(attT);
-  const t=document.createElement('div');t.className='att-toast';t.innerHTML=`<span>${esc(msg)}</span>${undo?`<button onclick="attUndo(${i})">تراجع ↶</button>`:''}`;
+  const t=document.createElement('div');t.className='att-toast'+(RC.on?' top':'');t.innerHTML=`<span>${esc(msg)}</span>${undo?`<button onclick="attUndo(${i})">تراجع ↶</button>`:''}`;
   document.body.appendChild(t);attT=setTimeout(()=>t.remove(),3500);
 }
 function attUndo(i){const n=S.names[i];delete S.att[n];save();document.querySelector('.att-toast')?.remove();attPaint()}
@@ -1253,7 +1259,7 @@ function openSettings(focus){
     <div class="row" style="margin-top:6px"><button class="btn ghost sm" onclick="importPlatform()">📥 استيراد أسماء طلاب المنصة</button></div>
     <h3>🎙️ أصوات التحضير التلقائي (الاسم الثلاثي)</h3>
     <p class="note" style="margin:0 0 6px">ملف أصوات خاص بأسماء طلابك يُحفظ على هذا الجهاز فقط ولا يُرفع للإنترنت. <b id="vpCount">${VP.count?`محفوظ: ${VP.count.toLocaleString('ar-SA')} اسم`:'لا توجد أصوات محفوظة'}</b></p>
-    <div class="row"><label class="btn ghost sm" style="cursor:pointer">📂 استيراد ملف الأصوات<input type="file" accept=".json,application/json" hidden onchange="vpImport(this.files[0]).then(n=>{toast(VP.rosterSet?'🎙️ حُفظت الأصوات ووُضعت الأسماء — اضغط «حفظ»':'🎙️ حُفظت أصوات '+n+' اسم');document.getElementById('vpCount').textContent='محفوظ: '+n.toLocaleString('ar-SA')+' اسم'}).catch(()=>toast('ملف الأصوات غير صالح'))"></label>
+    <div class="row"><label class="btn ghost sm" style="cursor:pointer">📂 استيراد ملف الأصوات<input type="file" hidden onchange="vpImport(this.files[0]).then(n=>{toast(VP.rosterSet?'🎙️ حُفظت الأصوات ووُضعت الأسماء — اضغط «حفظ»':'🎙️ حُفظت أصوات '+n+' اسم');document.getElementById('vpCount').textContent='محفوظ: '+n.toLocaleString('ar-SA')+' اسم'}).catch(()=>toast('ملف الأصوات غير صالح'))"></label>
       ${VP.count?`<button class="btn ghost sm" onclick="if(confirm('حذف أصوات التحضير من هذا الجهاز؟'))vpClear().then(()=>{document.getElementById('vpCount').textContent='لا توجد أصوات محفوظة'})">🗑️ حذف الأصوات</button>`:''}</div>
     <h3 id="h-levels">مستويات الصوت</h3>
     <div id="sLv">${S.levels.map((l,i)=>`<div class="lv-edit"><input class="input" value="${esc(l.e)}" data-e="${i}" style="text-align:center;padding:6px"><input class="input" value="${esc(l.t)}" data-t="${i}"><label class="chk"><input type="checkbox" data-o="${i}" ${l.on?'checked':''}> ظاهر</label></div>`).join('')}</div>
