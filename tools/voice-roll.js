@@ -16,7 +16,8 @@ const KEY=process.env.ELEVEN_API_KEY||'proxy-injected',TMP=fs.mkdtempSync(path.j
 // must match nameHash() in morning.html
 const key=n=>n.replace(/[ً-ٰٟـ]/g,'').replace(/[أإآ]/g,'ا').replace(/\s+/g,'');
 const hash=n=>{let h=0x811c9dc5;const k=key(n);for(let i=0;i<k.length;i++){h^=k.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')};
-const norm=t=>String(t).replace(/[ً-ٰٟـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[^ء-ي]/g,'');
+// speech-to-text spelling variants that are not pronunciation errors: ؤ/ئ, and «تيم» written as the English word "team"
+const norm=t=>String(t).replace(/\bteam\b/gi,'تيم').replace(/[ً-ٰٟـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[^ء-ي]/g,'');
 const sleep=s=>execFileSync('sleep',[String(s)]);
 function tts(text,out,attempt){
   const model=arg('model','eleven_turbo_v2_5'),body={text,model_id:model};if(/v2_5|v3/.test(model))body.language_code='ar';if(attempt)body.seed=500+attempt*17;
