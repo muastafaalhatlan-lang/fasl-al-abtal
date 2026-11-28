@@ -816,7 +816,7 @@ const HP={cape:['#EF4444','#8B5CF6','#F59E0B','#10B981','#3B82F6','#EC4899','#14
   skin:['#FFD8B5','#F2C29B','#D9A066','#B97A4C','#FFE3C8'],hair:['#1F1A33','#5A2E1A','#3B2416','#8B4513','#111']};
 function heroSVG(name,forceUp){
   const h=hsh(name),g=S.gender[name]==='g',up=forceUp||!!S.att[name];
-  const cape=HP.cape[h%8],suit=HP.suit[(h>>3)%8],skin=HP.skin[(h>>6)%5],hair=HP.hair[(h>>9)%5],em=(h>>12)%5;
+  const cape=HP.cape[h%8],suit=HP.suit[(h>>>3)%8],skin=HP.skin[(h>>>6)%5],hair=HP.hair[(h>>>9)%5],em=(h>>>12)%5;
   const emb=[`<path d="M60 92 l3.5 7 l7.5 1 l-5.5 5 l1.5 7.5 l-7 -3.7 l-7 3.7 l1.5 -7.5 l-5.5 -5 l7.5 -1z" fill="#FDE047"/>`,
     `<path d="M64 90 a9 9 0 1 0 0 16 a7 7 0 1 1 0 -16z" fill="#FDE047"/>`,
     `<path d="M62 88 l-8 12 h6 l-3 10 l10 -14 h-6 l4 -8z" fill="#FDE047"/>`,
