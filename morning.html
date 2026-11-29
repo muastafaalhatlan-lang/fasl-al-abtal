@@ -404,6 +404,14 @@ body:not(.teacher) .teach{display:none!important}
 :root[data-style="neon"] .sheet .box{background:#12143A;box-shadow:0 0 0 2px rgba(166,107,255,.5),0 0 50px rgba(166,107,255,.35)}
 :root[data-style="neon"] .toast{background:linear-gradient(90deg,var(--grape),var(--pink));color:#fff}
 :root[data-style="neon"] .foot b{color:var(--sun)}
+.icon-btn.back-btn,:root[data-style] .icon-btn.back-btn{text-decoration:none;font-weight:800;font-size:16px;padding:0 14px;background:linear-gradient(135deg,#FFD84D,#FFB347)!important;color:#3B2A00!important;box-shadow:0 3px 0 #C77C12!important;border-radius:12px!important}
+.rw{display:grid;gap:8px;justify-items:center;margin-top:4px}
+.rw-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.rw-btns .btn{font-size:20px;padding:12px 18px}
+.rw-done{font-weight:800;font-size:20px;color:var(--grass);animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.pick-log{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.pick-log span{background:var(--surface-2);border-radius:999px;padding:3px 10px;font-weight:700;font-size:14px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.sync-dot{font-size:12px;opacity:.75}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -413,6 +421,7 @@ body:not(.teacher) .teach{display:none!important}
     <div class="brand"><div class="logo" aria-hidden="true">م</div><div><b>اللوحة الصباحية</b><small>أ. مصطفى الهتلان · فصل الأبطال</small></div></div>
     <div class="clock" aria-live="off"><div class="t" id="clockT">--:--</div><div class="d" id="clockD"></div></div>
     <div class="tools">
+      <a class="icon-btn back-btn" href="index.html" title="العودة إلى المنصة" aria-label="العودة إلى المنصة">↩️ المنصة</a>
       <div class="mode" role="group" aria-label="الوضع">
         <button id="mStudent" class="on" onclick="setTeacher(false)">👀 عرض</button>
         <button id="mTeacher" onclick="setTeacher(true)">✏️ المعلم</button>
@@ -439,9 +448,10 @@ body:not(.teacher) .teach{display:none!important}
   <nav class="tabs" id="tabs" role="tablist"></nav>
   <main id="board" class="grid"></main>
 
-  <p class="foot">اللوحة الصباحية التفاعلية · إعداد وتصميم <b>أ. مصطفى الهتلان</b> · البيانات محفوظة على هذا الجهاز فقط</p>
+  <p class="foot">اللوحة الصباحية التفاعلية · إعداد وتصميم <b>أ. مصطفى الهتلان</b> · <span id="syncDot" class="sync-dot">💾 محفوظة على هذا الجهاز (ادخل المنصة بحساب المعلم لتُحفظ في حسابك)</span></p>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 /* اللوحة الصباحية التفاعلية — إعداد وتصميم أ. مصطفى الهتلان */
 const KEY='morning_board_v1';
@@ -451,7 +461,7 @@ const DEF={
   sub:'يوم جديد، فرصة جديدة لنتعلم ونتميز 🌟',
   style:'neon', theme:'',
   names:['أحمد','محمد','عبدالله','فيصل','خالد','سلمان','يوسف','عمر','سعود','ناصر','تركي','حمد'],
-  noRepeat:true, used:[], lastPick:'',
+  noRepeat:true, used:[], lastPick:'', lastPickAt:0, lastReward:null, pickLog:[], _t:0,
   groupMode:'pairs', groups:[],
   tasks:[], starMode:'kids', weekStars:{}, weekKey:'', lastWeek:null, featured:null, photos:{},
   stars:0, goal:10, starLog:[],
@@ -470,7 +480,7 @@ function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v){
   if(Array.isArray(v.tasks)&&v.tasks.map(t=>t.t).join('|')==='تحية الصباح والدعاء|مراجعة حرف اليوم|قراءة قصة قصيرة|تمرين رياضيات')v.tasks=[];
   return Object.assign(structuredClone(DEF),v)}}catch(e){}return structuredClone(DEF)}
 const UI={taskEdit:false};
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){S._t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cloudSave()}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
@@ -515,7 +525,10 @@ pick(){
   const pool=avail();const n=roster().length;
   return card('pick','🎲','اختيار طالب','var(--coral)',`
     <div class="pick-show"><div class="pick-name" id="pickName">${S.lastPick?esc(S.lastPick):'<span class="muted" style="font-size:24px">من سيكون البطل؟</span>'}</div></div>
+    ${S.lastPick&&!picking?(S.lastReward&&S.lastReward.n===S.lastPick&&S.lastReward.at===S.lastPickAt?`<div class="rw"><div class="rw-done">${'⭐'.repeat(S.lastReward.k)} حصل ${esc(S.lastPick)} على ${S.lastReward.k===2?'نجمتين':'نجمة'}!</div></div>`
+      :`<div class="rw"><small class="muted">كافئ ${esc(S.lastPick)}:</small><div class="rw-btns"><button class="btn sun" onclick="rewardPick(1)">⭐ نجمة</button><button class="btn coral" onclick="rewardPick(2)">⭐⭐ نجمتان</button></div></div>`):''}
     <div class="row"><button class="btn coral big" style="flex:1" onclick="pickStudent()" ${n?'':'disabled'}>🎲 اختر طالباً</button></div>
+    ${(S.pickLog||[]).length?`<div class="pick-log">${S.pickLog.slice(-12).reverse().map(x=>`<span>${esc(x.n)}${x.k?' '+'⭐'.repeat(x.k):''}</span>`).join('')}</div>`:''}
     <div class="row" style="justify-content:space-between">
       <label class="chk"><input type="checkbox" ${S.noRepeat?'checked':''} onchange="S.noRepeat=this.checked;save();render()"> لا تكرر الاسم حتى اختيار الجميع</label>
       ${S.noRepeat?`<span class="note">باقٍ ${pool.length.toLocaleString('ar-SA')} من ${n.toLocaleString('ar-SA')} <button class="btn ghost sm" onclick="S.used=[];S.lastPick='';save();render()">↺ جولة جديدة</button></span>`:''}
@@ -686,7 +699,7 @@ function pickStudent(forQ){
   save();
   if(forQ){Q.who=pick;render();return}
   picking=true;let n=0;const el=()=>$('#pickName');
-  const iv=setInterval(()=>{const e=el();if(e){e.className='pick-name spin';const r=roster();e.textContent=r[Math.floor(Math.random()*r.length)]}if(++n>14){clearInterval(iv);picking=false;S.lastPick=pick;save();render();const e2=el();if(e2)e2.classList.add('pop')}},70);
+  const iv=setInterval(()=>{const e=el();if(e){e.className='pick-name spin';const r=roster();e.textContent=r[Math.floor(Math.random()*r.length)]}if(++n>14){clearInterval(iv);picking=false;S.lastPick=pick;S.lastPickAt=Date.now();S.pickLog=(S.pickLog||[]).concat({n:pick,t:S.lastPickAt,k:0}).slice(-60);save();render();const e2=el();if(e2)e2.classList.add('pop')}},70);
 }
 function makeGroups(){
   const names=shuffle(roster());const n=names.length;if(n<2){save();render();return}
@@ -1143,8 +1156,32 @@ function wipe(){if(!confirm('سيتم مسح الأسماء والمهام وا�
 
 addEventListener('keydown',e=>{if(e.key==='Escape'){const x=document.querySelector('.att-panel')||document.querySelector('.sheet');if(x)x.remove();else if(document.getElementById('attOv'))attClose()}});
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',applyLook);
+/* ---------- مكافأة الطالب المختار ---------- */
+let rwAudio=null;
+function rewardPick(k){const n=S.lastPick;if(!n||!S.names.includes(n))return;weekCheck();S.weekStars[n]=(S.weekStars[n]||0)+k;S.lastReward={n,k,at:S.lastPickAt};
+  const last=(S.pickLog||[]).slice().reverse().find(x=>x.n===n&&x.t===S.lastPickAt);if(last)last.k=k;save();render();
+  ding(880);if(k===2)setTimeout(()=>ding(1175),160);celebrate('⭐');
+  try{if(!rwAudio)rwAudio=new Audio();rwAudio.pause();rwAudio.src='voice/mb-s'+k+'-'+(1+Math.floor(Math.random()*3))+'.mp3';const pr=rwAudio.play();if(pr)pr.catch(()=>{})}catch(e){}
+  platformStar(n,k)}
+/* ---------- الحفظ السحابي (حساب المعلم في المنصة) ---------- */
+const SB_URL='https://ivqxjswamlqwmrkirmqo.supabase.co',SB_KEY='sb_publishable_94PDmT9UTFbuUNigLrnV2A_0ztOFaVj';
+const CL={sb:null,ok:false,timer:null,students:null};
+function cloudData(){const o=JSON.parse(JSON.stringify(S));delete o.photos;return o}
+function cloudSave(){if(!CL.ok)return;clearTimeout(CL.timer);CL.timer=setTimeout(async()=>{try{const {error}=await CL.sb.from('docs').upsert({col:'mboard',id:'state',data:cloudData()},{onConflict:'col,id'});if(error)throw error}catch(e){console.warn('mboard save',e)}},600)}
+async function cloudInit(){try{if(!window.supabase||!window.supabase.createClient)return;CL.sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'fasl-auth'}});
+  const {data:{session}}=await CL.sb.auth.getSession();if(!session)return;
+  const {data:isT}=await CL.sb.rpc('is_teacher');if(isT===false)return;
+  const {data,error}=await CL.sb.from('docs').select('data').eq('col','mboard').eq('id','state').maybeSingle();if(error)throw error;CL.ok=true;
+  if(data&&data.data&&(data.data._t||0)>(S._t||0)){const photos=S.photos;S=Object.assign(structuredClone(DEF),data.data,{photos:photos||{}});try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}attDaily();weekCheck();applyLook();render()}
+  else cloudSave();
+  const sd=document.getElementById('syncDot');if(sd)sd.textContent='☁️ محفوظة في حسابك'}catch(e){console.warn('mboard cloud',e)}}
+async function platformStar(name,k){if(!CL.ok)return;try{
+  if(!CL.students){const {data,error}=await CL.sb.from('students').select('id,name');if(error)throw error;CL.students=data||[]}
+  const first=x=>String(x||'').trim().split(/\s+/)[0];const m=CL.students.filter(s=>String(s.name).trim()===name);const hit=m.length===1?m:CL.students.filter(s=>first(s.name)===first(name));
+  if(hit.length!==1)return;const id='mb'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  await CL.sb.from('docs').insert({col:'scores',id,data:{id,sid:hit[0].id,gid:'mb_star',score:k,max:2,kind:'mb',t:Date.now()}})}catch(e){console.warn('platform star',e)}}
 attDaily();weekCheck();
-render();
+render();cloudInit();
 </script>
 </body>
 </html>

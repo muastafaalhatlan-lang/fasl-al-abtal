@@ -669,7 +669,7 @@ function shell(){
   <aside class="side ${S.ui.side?'open':''}">
     <div class="side-brand"><span class="logo">🦸</span><div><b>فصل الأبطال</b><small>مدرسة طارق بن زياد بالدمام</small></div></div>
     <div class="side-user">${who}</div>
-    <nav class="side-nav" data-dsg="menus">${isAdmin()?`<a class="nav-link nav-morning" style="--c:var(--sun);text-decoration:none;color:inherit" href="morning.html" target="_blank" rel="noopener"><span class="nav-ic">☀️</span><span>اللوحة الصباحية</span></a>`:''}<div class="nav-cat">القائمة الرئيسية</div>${visibleMenus().map(link).join('')}
+    <nav class="side-nav" data-dsg="menus">${isAdmin()?`<a class="nav-link nav-morning" style="--c:var(--sun);text-decoration:none;color:inherit" href="morning.html"><span class="nav-ic">☀️</span><span>اللوحة الصباحية</span></a>`:''}<div class="nav-cat">القائمة الرئيسية</div>${visibleMenus().map(link).join('')}
     ${isAdmin()?`<div class="nav-cat">إدارة المعلم</div>${adminLinks.map(link).join('')}`:`<div class="nav-cat">لولي الأمر</div>${link(REP)}`}</nav>
     <div class="side-foot"><button class="btn ghost" style="width:100%" onclick="logout()">🚪 تسجيل الخروج</button><p class="credit" style="margin-top:10px">© إعداد <b>أ. مصطفى الهتلان</b></p></div>
   </aside>
@@ -1267,7 +1267,7 @@ document.addEventListener('click',e=>{if(Date.now()-DSBLOCK<350){e.preventDefaul
 document.addEventListener('contextmenu',e=>{if(DSON||(isAdmin()&&e.target.closest&&e.target.closest('[data-ds]')&&e.pointerType!=='mouse'))e.preventDefault()});
 const dsHint=t=>isAdmin()?`<small class="ds-hint">✋ ${t||'اسحب الأيقونة وأفلتها في المكان الذي تريده لترتيبها'}</small>`:'';
 function catStep(id,d){const a=gcats().slice(),i=a.findIndex(c=>c.id===id),j=i+d;if(i<0||j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];setGcats(a);sfx('tap');render()}
-function morningCard(){return isAdmin()?`<a class="mb-card pop" href="morning.html" target="_blank" rel="noopener"><span class="mb-sun">☀️</span><div><b>اللوحة الصباحية</b><small>ابدأ يومك مع الأبطال: الحضور، التاريخ، والأنشطة الصباحية</small></div><span class="btn sun">افتح اللوحة ←</span></a>`:''}
+function morningCard(){return isAdmin()?`<a class="mb-card pop" href="morning.html"><span class="mb-sun">☀️</span><div><b>اللوحة الصباحية</b><small>ابدأ يومك مع الأبطال: الحضور، التاريخ، والأنشطة الصباحية</small></div><span class="btn sun">افتح اللوحة ←</span></a>`:''}
 
 function unitCover(name){const key='_ucover_'+name,cv=D.custom&&D.custom[key];
   window._genUnit=name;form('🖼️ غلاف وحدة '+name,[genBox('unit'),{k:'img',label:'📁 ارفع صورة الغلاف',type:'file',accept:'image/*',paste:true},...(cv?[{k:'rm',label:'الغلاف الحالي',type:'select',options:[['','إبقاء الغلاف'],['1','حذف الغلاف']]}]:[])],async v=>{
@@ -1441,7 +1441,7 @@ function vResults(){
   const sc=[...D.scores].sort((a,b)=>b.t-a.t);
   return `<div class="card"><h3>📊 نتائج الألعاب</h3><p class="muted" style="margin:4px 0 0">كل محاولة لعب يقوم بها الطالب تظهر هنا مباشرة.</p></div>
   <div class="card tbl-wrap"><table><thead><tr><th>الطالب</th><th>اللعبة</th><th class="c">النتيجة</th><th>الوقت</th></tr></thead><tbody>
-  ${sc.map(x=>{const g=D.games.find(g=>g.id===x.gid)||D.sheets.find(g=>g.id===x.gid)||(D.stories||[]).find(g=>g.id===x.gid)||(String(x.gid).startsWith('dl_')?{title:'🔤 تحدي حرف '+String(x.gid).slice(3)}:String(x.gid).startsWith('tr_')?{title:'✍️ تتبّع حرف '+String(x.gid).slice(3)}:String(x.gid).startsWith('qd_')?{title:'❓ سؤال اليوم'}:{title:'—'});const p=x.score/x.max;return `<tr><td>${esc(stu(x.sid).name)}</td><td>${esc(g.title)}${x.detail?`<br><small class="muted">${esc(x.detail)}</small>`:''}</td><td class="c"><span class="pill ${p>=.8?'ok':p>=.5?'warn':'bad'}">${x.score}/${x.max}</span></td><td>${fmt(x.t)}</td></tr>`}).join('')}</tbody></table></div>
+  ${sc.map(x=>{const g=D.games.find(g=>g.id===x.gid)||D.sheets.find(g=>g.id===x.gid)||(D.stories||[]).find(g=>g.id===x.gid)||(String(x.gid).startsWith('dl_')?{title:'🔤 تحدي حرف '+String(x.gid).slice(3)}:String(x.gid).startsWith('tr_')?{title:'✍️ تتبّع حرف '+String(x.gid).slice(3)}:String(x.gid).startsWith('qd_')?{title:'❓ سؤال اليوم'}:String(x.gid).startsWith('mb_')?{title:'☀️ نجوم اللوحة الصباحية'}:{title:'—'});const p=x.score/x.max;return `<tr><td>${esc(stu(x.sid).name)}</td><td>${esc(g.title)}${x.detail?`<br><small class="muted">${esc(x.detail)}</small>`:''}</td><td class="c"><span class="pill ${p>=.8?'ok':p>=.5?'warn':'bad'}">${x.score}/${x.max}</span></td><td>${fmt(x.t)}</td></tr>`}).join('')}</tbody></table></div>
   <div class="card"><h3>🏆 المتصدرون</h3></div>${leaderboard()}`;
 }
 
