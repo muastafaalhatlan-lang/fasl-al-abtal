@@ -1,7 +1,7 @@
 // Records the daily morning adhkar for the morning board (voice/adhkar/a<N>.mp3) with the platform's ElevenLabs voice.
 //   node tools/voice-adhkar.js   (key injected by the session proxy, or ELEVEN_API_KEY=...)
 const fs=require('fs'),path=require('path'),os=require('os'),{execFileSync}=require('child_process');
-const ROOT=path.join(__dirname,'..'),OUT=path.join(ROOT,'voice','adhkar'),KEY=process.env.ELEVEN_API_KEY||'proxy-injected',VOICE=JSON.parse(fs.readFileSync(path.join(ROOT,'voice','voice.json'),'utf8')).voice;
+const ROOT=path.join(__dirname,'..'),OUT=path.join(ROOT,'voice','adhkar'),KEY=process.env.ELEVEN_API_KEY||'proxy-injected',VOICE='JBFqnCBsd6RMkjVDRZzb'; // George — chosen by the teacher for the adhkar
 const TMP=fs.mkdtempSync(path.join(os.tmpdir(),'eleven-'));fs.mkdirSync(OUT,{recursive:true});
 const LIST=require('./adhkar.json');
 let n=0;LIST.forEach((d,i)=>{const f=path.join(OUT,'a'+(i+1)+'.mp3');if(fs.existsSync(f))return;const raw=path.join(TMP,'raw.mp3');

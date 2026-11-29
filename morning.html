@@ -1403,7 +1403,7 @@ function dhikrPaint(){const el=document.getElementById('dhikr');if(!el)return;co
   <div class="dk-ops"><button class="dk-nav" onclick="dhikrShift(-1)" title="الذكر السابق" aria-label="الذكر السابق">▶</button><button class="play" onclick="dhikrPlay()" title="استمع للذكر" aria-label="استمع للذكر">🔊</button><button class="dk-nav" onclick="dhikrShift(1)" title="الذكر التالي" aria-label="الذكر التالي">◀</button></div>`}
 function dhikrShift(d){S.dhikrOff=(S.dhikrOff||0)+d;save();dhikrPaint();dhikrPlay()}
 function dhikrPlay(){const i=dhikrIdx(),el=document.getElementById('dhikr');
-  try{if(!DK.audio)DK.audio=new Audio();const a=DK.audio;a.pause();a.src='voice/adhkar/a'+(i+1)+'.mp3';a.onplay=()=>el&&el.classList.add('talk');a.onended=a.onpause=()=>el&&el.classList.remove('talk');
+  try{if(!DK.audio)DK.audio=new Audio();const a=DK.audio;a.pause();a.src='voice/adhkar/a'+(i+1)+'.mp3?v=george';a.onplay=()=>el&&el.classList.add('talk');a.onended=a.onpause=()=>el&&el.classList.remove('talk');
     const pr=a.play();S.dhikrDay=todayKey();save();return pr&&pr.catch?pr:Promise.resolve()}catch(e){return Promise.reject(e)}}
 function dhikrAuto(){dhikrPaint();if(S.dhikrDay===todayKey())return;
   const later=()=>{if(DK.wait)return;DK.wait=true;const go=()=>{removeEventListener('pointerdown',go,true);removeEventListener('keydown',go,true);if(S.dhikrDay!==todayKey())dhikrPlay().catch(()=>{})};addEventListener('pointerdown',go,true);addEventListener('keydown',go,true)};
