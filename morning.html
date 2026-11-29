@@ -115,6 +115,17 @@ body:not(.teacher) .teach{display:none!important}
 .pick-name{font-family:var(--f-display);font-size:clamp(36px,5vw,58px);font-weight:800;line-height:1.2;word-break:break-word}
 .pick-name.spin{color:var(--muted)}
 .pick-name.pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.pick-show{position:relative;overflow:visible;transition:box-shadow .2s}
+.pick-show.rolling{animation:rollGlow .35s ease-in-out infinite alternate}
+@keyframes rollGlow{from{box-shadow:inset 0 0 0 3px var(--coral),0 0 0 0 rgba(255,107,94,.0)}to{box-shadow:inset 0 0 0 3px var(--sun),0 0 26px 4px rgba(255,200,60,.55)}}
+.pick-show.hit{animation:hitFlash .7s ease-out}
+@keyframes hitFlash{0%{box-shadow:0 0 0 0 rgba(255,215,64,.9),inset 0 0 0 4px #FFD740}100%{box-shadow:0 0 0 38px rgba(255,215,64,0),inset 0 0 0 0 #FFD740}}
+.pick-name.spin{animation:spinTick .14s ease-in-out infinite alternate}
+@keyframes spinTick{from{transform:translateY(-4px) scale(.96)}to{transform:translateY(4px) scale(1.02)}}
+.burst-star{position:absolute;left:50%;top:50%;font-size:26px;pointer-events:none;z-index:3}
+@keyframes burst{0%{transform:translate(-50%,-50%) scale(.2) rotate(0);opacity:1}70%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.15) rotate(var(--rot));opacity:0}}
+.btn.press{animation:pressPop .35s ease-out}
+@keyframes pressPop{0%{transform:scale(1)}35%{transform:scale(.9)}70%{transform:scale(1.06)}100%{transform:scale(1)}}
 @keyframes pop{0%{transform:scale(.5);opacity:.2}100%{transform:scale(1);opacity:1}}
 .names-list{display:flex;flex-wrap:wrap;gap:6px}
 .nchip{border-radius:999px;padding:3px 12px;font-weight:700;background:var(--surface-2);box-shadow:inset 0 0 0 2px var(--line);font-size:15px}
@@ -562,7 +573,7 @@ pick(){
     <div class="pick-show"><div class="pick-name" id="pickName">${S.lastPick?esc(S.lastPick):'<span class="muted" style="font-size:24px">من سيكون البطل؟</span>'}</div></div>
     ${S.lastPick&&!picking?(S.lastReward&&S.lastReward.n===S.lastPick&&S.lastReward.at===S.lastPickAt?`<div class="rw"><div class="rw-done">${'⭐'.repeat(S.lastReward.k)} حصل ${esc(S.lastPick)} على ${S.lastReward.k===2?'نجمتين':'نجمة'}!</div></div>`
       :`<div class="rw"><small class="muted">كافئ ${esc(S.lastPick)}:</small><div class="rw-btns"><button class="btn sun" onclick="rewardPick(1)">⭐ نجمة</button><button class="btn coral" onclick="rewardPick(2)">⭐⭐ نجمتان</button></div></div>`):''}
-    <div class="row"><button class="btn coral big" style="flex:1" onclick="pickStudent()" ${n?'':'disabled'}>🎲 اختر طالباً</button></div>
+    <div class="row"><button class="btn coral big" style="flex:1" onclick="this.classList.remove('press');void this.offsetWidth;this.classList.add('press');pickStudent()" ${n?'':'disabled'}>🎲 اختر طالباً</button></div>
     ${(S.pickLog||[]).length?`<div class="pick-log">${S.pickLog.slice(-12).reverse().map(x=>`<span>${esc(x.n)}${x.k?' '+'⭐'.repeat(x.k):''}</span>`).join('')}</div>`:''}
     <div class="row" style="justify-content:space-between">
       <label class="chk"><input type="checkbox" ${S.noRepeat?'checked':''} onchange="S.noRepeat=this.checked;save();render()"> لا تكرر الاسم حتى اختيار الجميع</label>
@@ -732,9 +743,9 @@ function nameKey(n){return String(n).replace(/[\u064B-\u065F\u0670\u0640]/g,'').
 function nameHash(n){let h=0x811c9dc5;const k=nameKey(n);for(let i=0;i<k.length;i++){h^=k.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')}
 const NV={list:null,audio:null,introAt:0};
 fetch('voice/names/list.json').then(r=>r.ok?r.json():[]).then(a=>{NV.list=new Set(a)}).catch(()=>{NV.list=new Set()});
-function nameIntro(){ // داخل ضغطة المستخدم: يفتح الصوت على الجوال ويقول «البطل المختار هو…»
+function nameIntro(prime){ // داخل ضغطة المستخدم يُفتح الصوت صامتاً (prime) على الجوال، وبعد ظهور الاسم يقول «البطل المختار هو…»
   if(!S.pickVoice)return;
-  try{if(!NV.audio)NV.audio=new Audio();const a=NV.audio;a.onended=null;a.pause();a.src='voice/names/_intro.mp3';NV.introAt=performance.now();a.play().catch(()=>{})}catch(e){}
+  try{if(!NV.audio)NV.audio=new Audio();const a=NV.audio;a.onended=null;a.pause();a.src='voice/names/_intro.mp3';a.muted=!!prime;NV.introAt=performance.now();const pr=a.play();if(prime&&pr)pr.then(()=>{if(a.muted){a.pause();a.muted=false}}).catch(()=>{a.muted=false});else if(pr)pr.catch(()=>{})}catch(e){}
   try{if(window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}
 }
 function announceName(n){
@@ -754,11 +765,34 @@ function pickStudent(forQ){
   const pick=pool[Math.floor(Math.random()*pool.length)];
   if(S.noRepeat)S.used.push(pick);
   save();
-  nameIntro();
-  if(forQ){Q.who=pick;render();announceName(pick);return}
-  picking=true;let n=0;const el=()=>$('#pickName');
-  const iv=setInterval(()=>{const e=el();if(e){e.className='pick-name spin';const r=roster();e.textContent=r[Math.floor(Math.random()*r.length)]}if(++n>14){clearInterval(iv);picking=false;S.lastPick=pick;S.lastPickAt=Date.now();S.pickLog=(S.pickLog||[]).concat({n:pick,t:S.lastPickAt,k:0}).slice(-60);save();render();const e2=el();if(e2)e2.classList.add('pop');announceName(pick)}},70);
+  pkAudioUnlock();nameIntro(true);
+  if(forQ){Q.who=pick;render();starBurstSound();setTimeout(()=>{nameIntro();announceName(pick)},700);return}
+  picking=true;let n=0;const el=()=>$('#pickName'),box=()=>$('.pick-show');const total=22;
+  const b0=box();if(b0)b0.classList.add('rolling');
+  const step=()=>{const e=el();if(e){e.className='pick-name spin';const r=roster();e.textContent=r[Math.floor(Math.random()*r.length)]}rollTick(n,total);
+    if(++n>total){picking=false;S.lastPick=pick;S.lastPickAt=Date.now();S.pickLog=(S.pickLog||[]).concat({n:pick,t:S.lastPickAt,k:0}).slice(-60);save();render();
+      const e2=el(),b=box();if(e2)e2.classList.add('pop');if(b){b.classList.remove('rolling');b.classList.add('hit');starBurst(b)}starBurstSound();
+      setTimeout(()=>{nameIntro();announceName(pick)},750);return}
+    setTimeout(step,55+Math.pow(n/total,2.2)*210)};
+  step();
 }
+/* ---------- تفاعل الاختيار: دقات أثناء الدوران، وانبثاق نجوم عند ظهور الاسم ---------- */
+function pkAC(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
+function pkAudioUnlock(){const ac=pkAC();if(!ac)return;try{const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0)}catch(e){}}
+function rollTick(i,total){const ac=pkAC();if(!ac)return;try{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(420+i/total*520,t);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+.06);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.07)}catch(e){}}
+function starBurstSound(){const ac=pkAC();if(!ac)return;try{const t0=ac.currentTime;
+  // صفير صاعد سريع ثم رنين نجوم متلألئ
+  const sw=ac.createOscillator(),sg=ac.createGain();sw.type='sine';sw.frequency.setValueAtTime(500,t0);sw.frequency.exponentialRampToValueAtTime(1800,t0+.18);sg.gain.setValueAtTime(.0001,t0);sg.gain.exponentialRampToValueAtTime(.18,t0+.03);sg.gain.exponentialRampToValueAtTime(.0001,t0+.22);sw.connect(sg).connect(ac.destination);sw.start(t0);sw.stop(t0+.24);
+  const notes=[1568,2093,2637,3136,2349,2794,3520,4186,3136,3951];
+  notes.forEach((f,i)=>{const t=t0+.16+i*.045+Math.random()*.015,o=ac.createOscillator(),g=ac.createGain();o.type=i%2?'triangle':'sine';o.frequency.setValueAtTime(f,t);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.45);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.5)});
+  const len=Math.floor(ac.sampleRate*.5),buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
+  const ns=ac.createBufferSource(),hp=ac.createBiquadFilter(),ng=ac.createGain();ns.buffer=buf;hp.type='highpass';hp.frequency.value=5000;ng.gain.value=.12;ns.connect(hp).connect(ng).connect(ac.destination);ns.start(t0+.15)}catch(e){}}
+function starBurst(box){const set=['⭐','🌟','✨','💫','⭐','🌟'];const N=18;for(let i=0;i<N;i++){const s=document.createElement('span');s.className='burst-star';s.textContent=set[i%set.length];
+  const a=i/N*Math.PI*2+Math.random()*.3,r=110+Math.random()*90,dx=Math.cos(a)*r,dy=Math.sin(a)*r*.75,rot=Math.random()*360-180;s.style.fontSize=(18+Math.random()*16)+'px';box.appendChild(s);
+  try{s.animate([{transform:'translate(-50%,-50%) scale(.2) rotate(0deg)',opacity:1},{opacity:1,offset:.7},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(1.15) rotate(${rot}deg)`,opacity:0}],{duration:950,delay:Math.random()*80,easing:'cubic-bezier(.15,.8,.3,1)',fill:'both'})}catch(e){}
+  setTimeout(()=>s.remove(),1200)}}
 function makeGroups(){
   const names=shuffle(roster());const n=names.length;if(n<2){save();render();return}
   let g;
