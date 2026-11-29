@@ -187,7 +187,10 @@ body:not(.teacher) .teach{display:none!important}
 .meter .th{position:absolute;top:-2px;bottom:-2px;width:4px;background:var(--ink);border-radius:2px}
 .strikes{display:flex;align-items:center;gap:8px;font-weight:800;flex-wrap:wrap}
 .strike{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:var(--surface);box-shadow:inset 0 0 0 2px var(--line)}
-.strike.on{background:var(--red);box-shadow:none;animation:pop .4s}
+.strike.on{background:var(--red);box-shadow:none;animation:pop .4s;border:0;color:#fff;cursor:pointer;position:relative;font:inherit;font-size:22px}
+.strike.on .del{position:absolute;top:-8px;left:-8px;font-style:normal;font-size:13px;background:#fff;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.strike.on:active{transform:scale(.9)}
+.del-strike{margin-inline-start:auto}
 .banned{border-radius:14px;padding:10px 12px;text-align:center;font-weight:800;font-size:19px;background:color-mix(in srgb,var(--red) 18%,var(--surface));color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}
 .shout{animation:shake .5s}
 @keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
@@ -652,7 +655,7 @@ traffic(){
         <button class="btn ${M.on?'ghost':'coral'} sm" onclick="M.on?micStop():micStart()">${M.on?'⏹ إيقاف الاستماع':'🎤 شغّل استشعار الصوت'}</button>
       </div>
       ${M.on?`<div class="meter" aria-label="مستوى الضجيج"><div class="cover" id="micCover" style="width:100%"></div><div class="th" style="inset-inline-start:${micTh()}%"></div></div>`:`<p class="note" style="margin:0">تتحول الإشارة تلقائياً إلى الأحمر عند ارتفاع الصوت، وتنطق: «اخفضوا أصواتكم يا أبطال».</p>`}
-      <div class="strikes">المخالفات: ${Array.from({length:S.strikeMax},(_,i)=>`<span class="strike ${i<S.strikes?'on':''}">${i<S.strikes?'✖':''}</span>`).join('')} <span>${S.strikes.toLocaleString('ar-SA')} / ${S.strikeMax.toLocaleString('ar-SA')}</span></div>
+      <div class="strikes">المخالفات: ${Array.from({length:S.strikeMax},(_,i)=>i<S.strikes?`<button class="strike on" onclick="delStrike()" title="حذف مخالفة" aria-label="حذف مخالفة">✖<i class="del">🗑️</i></button>`:`<span class="strike"></span>`).join('')} <span>${S.strikes.toLocaleString('ar-SA')} / ${S.strikeMax.toLocaleString('ar-SA')}</span>${S.strikes?`<button class="btn ghost sm del-strike" onclick="delStrike()">🗑️ حذف مخالفة</button>`:''}</div>
       ${S.strikes>=S.strikeMax?`<div class="banned">🚫 ثلاث مخالفات: حرمان من حصة الرياضة</div>`:''}
       <div class="teach">
         <label class="chk" style="width:100%">الحساسية <input type="range" min="1" max="10" value="${S.micSens}" style="flex:1" oninput="S.micSens=+this.value;save();const t=document.querySelector('.meter .th');if(t)t.style.insetInlineStart=micTh()+'%'"> <span class="note">أعلى = يلتقط الأصوات الأخف</span></label>
@@ -857,6 +860,7 @@ function micLoop(){
   }
   M.raf=requestAnimationFrame(micLoop);
 }
+function delStrike(){if(!S.strikes)return;S.strikes--;save();render();ding(520);toast(S.strikes?`🗑️ حُذفت مخالفة — باقٍ ${S.strikes.toLocaleString('ar-SA')}`:'🗑️ حُذفت المخالفة — لا توجد مخالفات 🎉')}
 function violation(){
   if(S.strikes<S.strikeMax)S.strikes++;
   S.light='red';save();render();
