@@ -432,6 +432,19 @@ body:not(.teacher) .teach{display:none!important}
 .pick-log{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .pick-log span{background:var(--surface-2);border-radius:999px;padding:3px 10px;font-weight:700;font-size:14px;box-shadow:inset 0 0 0 1.5px var(--line)}
 .sync-dot{font-size:12px;opacity:.75}
+.dhikr{display:flex;align-items:center;gap:14px;margin:0 0 14px;padding:14px 18px;border-radius:22px;background:linear-gradient(135deg,#0F766E,#14B8A6);color:#fff;box-shadow:0 8px 24px rgba(20,184,166,.25);position:relative;overflow:hidden}
+.dhikr::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 10% 20%,rgba(255,255,255,.18),transparent 40%);pointer-events:none}
+.dhikr .dk-ic{font-size:40px;flex-shrink:0}
+.dhikr .dk-b{flex:1;min-width:0;display:grid;gap:4px}
+.dhikr small{opacity:.9;font-weight:700}
+.dhikr .dk-t{font-family:var(--f-display,inherit);font-size:clamp(19px,2.4vw,28px);font-weight:800;line-height:1.7}
+.dhikr .dk-r{display:inline-block;background:rgba(255,255,255,.22);border-radius:999px;padding:1px 10px;font-size:13px;margin-inline-start:6px}
+.dhikr .dk-ops{display:flex;gap:6px;flex-shrink:0;position:relative;z-index:1}
+.dhikr button{border:0;border-radius:14px;background:rgba(255,255,255,.22);color:#fff;font-size:20px;min-width:46px;height:46px;cursor:pointer}
+.dhikr button.play{background:#FDE047;color:#134E4A;font-size:22px}
+.dhikr.talk .dk-ic{animation:pop .6s ease-in-out infinite alternate}
+.dhikr .dk-nav{display:none}body.teacher .dhikr .dk-nav{display:inline-block}
+@media (max-width:640px){.dhikr{flex-wrap:wrap}.dhikr .dk-ic{font-size:30px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -451,6 +464,8 @@ body:not(.teacher) .teach{display:none!important}
       <button class="icon-btn" id="themeBtn" title="الوضع الليلي" aria-label="الوضع الليلي" onclick="toggleTheme()">🌙</button>
     </div>
   </header>
+
+  <section class="dhikr" id="dhikr" aria-live="polite"></section>
 
   <section class="hero">
     <div class="sunny" aria-hidden="true">☀️</div>
@@ -724,11 +739,13 @@ function nameIntro(){ // داخل ضغطة المستخدم: يفتح الصوت
 }
 function announceName(n){
   if(!S.pickVoice)return;const a=NV.audio,h=nameHash(n);
-  const go=()=>{if(NV.list&&NV.list.has(h)){try{a.onended=null;a.src='voice/names/'+h+'.mp3';a.play().catch(()=>deviceSay(n))}catch(e){deviceSay(n)}}else deviceSay(n)};
+  const first=String(n).trim().split(/\s+/)[0],hf=nameHash(first),pk=(typeof VP!=='undefined'&&VP.urls)?(VP.urls.get(nameHash((S.full&&S.full[n])||n))||VP.urls.get(h)):null;
+  const src=pk||(NV.list&&NV.list.has(h)?'voice/names/'+h+'.mp3':NV.list&&NV.list.has(hf)?'voice/names/'+hf+'.mp3':'');
+  const go=()=>{if(!src)return deviceSay(n,true);try{const b=a||(NV.audio=new Audio());b.onended=null;b.src=src;b.play().catch(()=>deviceSay(n,true))}catch(e){deviceSay(n,true)}};
   if(a&&!a.paused&&!a.ended&&a.src.includes('_intro')){a.onended=go}else go();
 }
 // صوت الجهاز احتياطي فقط، وبشرط وجود صوت عربي فيه؛ بدونه تقرأ بعض الأجهزة العربية بلكنة إنجليزية فلا نستخدمه
-function deviceSay(n){try{const ss=window.speechSynthesis;if(!ss)return;const vs=ss.getVoices(),v=vs.find(v=>/^ar/i.test(v.lang));if(vs.length&&!v)return;
+function deviceSay(n,force){try{const ss=window.speechSynthesis;if(!ss)return;const vs=ss.getVoices(),v=vs.find(v=>/^ar/i.test(v.lang));if(vs.length&&!v&&!force)return;
   ss.cancel();const u=new SpeechSynthesisUtterance(n);u.lang='ar-SA';u.rate=.85;if(v)u.voice=v;ss.speak(u)}catch(e){}}
 function pickStudent(forQ){
   if(picking||!S.names.length)return;
@@ -1375,8 +1392,24 @@ async function platformStar(name,k){if(!CL.ok)return;try{
   const first=x=>String(x||'').trim().split(/\s+/)[0];const m=CL.students.filter(s=>String(s.name).trim()===name);const hit=m.length===1?m:CL.students.filter(s=>first(s.name)===first(name));
   if(hit.length!==1)return;const id='mb'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   await CL.sb.from('docs').insert({col:'scores',id,data:{id,sid:hit[0].id,gid:'mb_star',score:k,max:2,kind:'mb',t:Date.now()}})}catch(e){console.warn('platform star',e)}}
+/* ---------- ذكر اليوم من أذكار الصباح ---------- */
+const ADHKAR=[{"t": "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ.", "r": 1}, {"t": "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ.", "r": 1}, {"t": "رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ نَبِيًّا.", "r": 3}, {"t": "بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ، وَهُوَ السَّمِيعُ الْعَلِيمُ.", "r": 3}, {"t": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ.", "r": 100}, {"t": "حَسْبِيَ اللَّهُ، لَا إِلَهَ إِلَّا هُوَ، عَلَيْهِ تَوَكَّلْتُ، وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ.", "r": 7}, {"t": "أَصْبَحْنَا عَلَى فِطْرَةِ الْإِسْلَامِ، وَعَلَى كَلِمَةِ الْإِخْلَاصِ، وَعَلَى دِينِ نَبِيِّنَا مُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ.", "r": 1}, {"t": "اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي.", "r": 3}, {"t": "يَا حَيُّ يَا قَيُّومُ، بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِي كُلَّهُ، وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ.", "r": 1}, {"t": "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.", "r": 10}, {"t": "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا.", "r": 1}, {"t": "أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ.", "r": 100}, {"t": "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ.", "r": 10}, {"t": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ.", "r": 3}, {"t": "اللَّهُمَّ مَا أَصْبَحَ بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ، فَمِنْكَ وَحْدَكَ لَا شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ.", "r": 1}, {"t": "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ.", "r": 1}];
+const DK={audio:null,wait:false};
+function dayNum(){const d=new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/864e5)}
+function dhikrIdx(){const n=ADHKAR.length;return (((dayNum()+(S.dhikrOff||0))%n)+n)%n}
+function rTxt(r){return r===1?'':r===3?'ثلاث مرات':r===7?'سبع مرات':r===10?'عشر مرات':r===100?'مئة مرة':r+' مرات'}
+function dhikrPaint(){const el=document.getElementById('dhikr');if(!el)return;const i=dhikrIdx(),d=ADHKAR[i];
+  el.innerHTML=`<span class="dk-ic">🤲</span><div class="dk-b"><small>ذكر اليوم من أذكار الصباح ${rTxt(d.r)?`<span class="dk-r">🔁 ${rTxt(d.r)}</span>`:''}</small><div class="dk-t">${esc(d.t)}</div></div>
+  <div class="dk-ops"><button class="dk-nav" onclick="dhikrShift(-1)" title="الذكر السابق" aria-label="الذكر السابق">▶</button><button class="play" onclick="dhikrPlay()" title="استمع للذكر" aria-label="استمع للذكر">🔊</button><button class="dk-nav" onclick="dhikrShift(1)" title="الذكر التالي" aria-label="الذكر التالي">◀</button></div>`}
+function dhikrShift(d){S.dhikrOff=(S.dhikrOff||0)+d;save();dhikrPaint();dhikrPlay()}
+function dhikrPlay(){const i=dhikrIdx(),el=document.getElementById('dhikr');
+  try{if(!DK.audio)DK.audio=new Audio();const a=DK.audio;a.pause();a.src='voice/adhkar/a'+(i+1)+'.mp3';a.onplay=()=>el&&el.classList.add('talk');a.onended=a.onpause=()=>el&&el.classList.remove('talk');
+    const pr=a.play();S.dhikrDay=todayKey();save();return pr&&pr.catch?pr:Promise.resolve()}catch(e){return Promise.reject(e)}}
+function dhikrAuto(){dhikrPaint();if(S.dhikrDay===todayKey())return;
+  const later=()=>{if(DK.wait)return;DK.wait=true;const go=()=>{removeEventListener('pointerdown',go,true);removeEventListener('keydown',go,true);if(S.dhikrDay!==todayKey())dhikrPlay().catch(()=>{})};addEventListener('pointerdown',go,true);addEventListener('keydown',go,true)};
+  dhikrPlay().catch(()=>{S.dhikrDay='';save();later()})}
 attDaily();weekCheck();
-render();cloudInit();
+render();cloudInit();dhikrAuto();
 </script>
 </body>
 </html>
