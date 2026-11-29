@@ -328,7 +328,14 @@ td.c,th.c{text-align:center}
 .hero .big.hero-ava svg{width:78px;height:98px;display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,.2))}
 .ava.ava-h svg{width:100%;height:100%}
 .hcard .ph svg{width:70%;height:90%}
-.act-row{cursor:pointer}.act-row .nm{flex:1}
+.act-row{cursor:pointer}
+[data-ds]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.ds-grp [data-ds]{transition:transform .15s}.ds-drag{opacity:.75;transform:scale(1.06) rotate(-2deg);box-shadow:0 12px 28px rgba(0,0,0,.25)!important;z-index:5;position:relative;outline:3px dashed var(--sky);outline-offset:2px}
+.ds-h{cursor:grab;font-size:20px;color:var(--muted);padding:0 4px}.ds-hint{display:block;color:var(--muted);margin:2px 4px}
+.gsec-tools{display:flex;gap:4px;flex-wrap:wrap;margin-inline-start:auto}
+.mb-card{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 18px;border-radius:24px;text-decoration:none;color:#3B2A00;background:linear-gradient(135deg,#FFE57A,#FFB347);box-shadow:var(--shadow)}
+.mb-card div{flex:1;min-width:180px;display:grid}.mb-card b{font-family:var(--f-display);font-size:24px}.mb-sun{font-size:52px;animation:spin 18s linear infinite}
+.nav-morning{background:color-mix(in srgb,var(--sun) 25%,transparent);margin-bottom:6px}.act-row .nm{flex:1}
 .sw{appearance:none;width:46px;height:26px;border-radius:99px;background:#CBD5E1;position:relative;cursor:pointer;transition:.2s;flex-shrink:0}
 .sw::after{content:'';position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .sw:checked{background:var(--grass)}.sw:checked::after{right:23px}
@@ -653,7 +660,7 @@ function logout(){S.session=null;saveSess();S.ui={};render()}
 function visibleMenus(){return D.menus.filter(m=>m.on||isAdmin())}
 function shell(){
   const s=me();const unread=D.notifs.filter(n=>!n.read).length;const pend=D.recs.filter(r=>r.status==='new').length;
-  const link=m=>`<button class="nav-link ${S.view===m.id?'on':''}" style="--c:${m.color}" onclick="go('${m.id}')"><span class="nav-ic">${esc(m.icon)}</span><span>${esc(m.title)}${m.on===false?' <small class="muted">(مخفية)</small>':''}</span>${(b=>b?`<span class="badge">${b}</span>`:'')(badgeFor(m))}</button>`;
+  const link=m=>`<button class="nav-link ${S.view===m.id?'on':''}" ${isAdmin()&&D.menus.includes(m)&&m.type!=='home'?`data-ds="${m.id}"`:''} style="--c:${m.color}" onclick="go('${m.id}')"><span class="nav-ic">${esc(m.icon)}</span><span>${esc(m.title)}${m.on===false?' <small class="muted">(مخفية)</small>':''}</span>${(b=>b?`<span class="badge">${b}</span>`:'')(badgeFor(m))}</button>`;
   const adminLinks=[{id:'students',title:'الطلاب والبطاقات',icon:'👥',color:'var(--sky)'},{id:'results',title:'النتائج والكشوف',icon:'📊',color:'var(--grass)'},{id:'menus',title:'تخصيص القوائم',icon:'🎨',color:'var(--pink)'},{id:'security',title:'الأمان والخصوصية',icon:'🛡️',color:'var(--grape)'}];
   const REP={id:'report',title:'تقرير ولي الأمر',icon:'👨‍👩‍👦',color:'var(--orange)'};
   const cur=[...D.menus,...adminLinks,REP].find(m=>m.id===S.view)||D.menus[0];
@@ -662,8 +669,8 @@ function shell(){
   <aside class="side ${S.ui.side?'open':''}">
     <div class="side-brand"><span class="logo">🦸</span><div><b>فصل الأبطال</b><small>مدرسة طارق بن زياد بالدمام</small></div></div>
     <div class="side-user">${who}</div>
-    <nav class="side-nav"><div class="nav-cat">القائمة الرئيسية</div>${visibleMenus().map(link).join('')}
-    ${isAdmin()?`<div class="nav-cat">إدارة المعلم</div>${adminLinks.map(link).join('')}<a class="nav-link" style="--c:var(--sun);text-decoration:none;color:inherit" href="morning.html" target="_blank" rel="noopener"><span class="nav-ic">☀️</span><span>اللوحة الصباحية</span></a>`:`<div class="nav-cat">لولي الأمر</div>${link(REP)}`}</nav>
+    <nav class="side-nav" data-dsg="menus">${isAdmin()?`<a class="nav-link nav-morning" style="--c:var(--sun);text-decoration:none;color:inherit" href="morning.html" target="_blank" rel="noopener"><span class="nav-ic">☀️</span><span>اللوحة الصباحية</span></a>`:''}<div class="nav-cat">القائمة الرئيسية</div>${visibleMenus().map(link).join('')}
+    ${isAdmin()?`<div class="nav-cat">إدارة المعلم</div>${adminLinks.map(link).join('')}`:`<div class="nav-cat">لولي الأمر</div>${link(REP)}`}</nav>
     <div class="side-foot"><button class="btn ghost" style="width:100%" onclick="logout()">🚪 تسجيل الخروج</button><p class="credit" style="margin-top:10px">© إعداد <b>أ. مصطفى الهتلان</b></p></div>
   </aside>
   <div class="main"><div class="demo-band" style="border-radius:0 0 14px 14px">${bandText()}</div>
@@ -692,7 +699,7 @@ function vHome(){
   if(isAdmin()){
     const pend=D.subs.filter(x=>!x.rating&&realAsg(x.aid)).length;
     const today=D.scores.filter(x=>Date.now()-x.t<864e5).length;
-    return `<div class="hero"><span class="big">🧑‍🏫</span><div><h1>صباح الخير أستاذي</h1><p style="margin:4px 0 0;opacity:.92">لديك ${pend} تسجيل قرآن بانتظار الاستماع</p></div></div>
+    return morningCard()+`<div class="hero"><span class="big">🧑‍🏫</span><div><h1>صباح الخير أستاذي</h1><p style="margin:4px 0 0;opacity:.92">لديك ${pend} تسجيل قرآن بانتظار الاستماع</p></div></div>
     <div class="stats">
       ${[['👥',D.students.length,'طالب في الفصل','var(--sky)'],['🎙️',pend,'تسجيل جديد','var(--grass)'],['🎮',today,'محاولة لعب اليوم','var(--grape)'],['🌟',D.heroes.length,'بطل في اللوحة','var(--sun)']].map(x=>`<div class="card stat"><span class="nav-ic" style="background:${x[3]}">${x[0]}</span><div><div class="n">${x[1]}</div><small class="muted">${x[2]}</small></div></div>`).join('')}
     </div>
@@ -700,7 +707,7 @@ function vHome(){
     ${OFF('dayletter')?'':dayLetterCard()}
     ${OFF('qday')?'':qdayCard()}
     ${OFF('feel')?'':feelAdmin()}
-    <div class="grid tiles">${tiles()}</div>
+    ${dsHint()}<div class="grid tiles" data-dsg="menus">${tiles()}</div>
     <div class="card"><div class="sec-head"><h3>آخر الإشعارات</h3><button class="btn sm ghost" onclick="toggleNotif()">عرض الكل</button></div>
     <div class="sec-list" style="margin-top:10px">${D.notifs.slice(0,4).map(n=>`<div class="sec-li"><span class="k">🔔</span><div>${esc(n.text)}<br><small class="muted">${fmt(n.t)}</small></div></div>`).join('')||'<p class="muted">لا شيء جديد</p>'}</div></div>`;
   }
@@ -713,7 +720,7 @@ function vHome(){
   ${OFF('feel')?'':feelCard()}
   <div class="grid tiles">${tiles()}<button class="tile" onclick="go('report')"><span class="nav-ic" style="background:var(--orange)">👨‍👩‍👦</span>تقرير ولي الأمر</button></div>`;
 }
-function tiles(){return visibleMenus().filter(m=>m.type!=='home').map(m=>`<button class="tile" onclick="go('${m.id}')"><span class="nav-ic" style="background:${m.color}">${esc(m.icon)}</span>${esc(m.title)}</button>`).join('')}
+function tiles(){return visibleMenus().filter(m=>m.type!=='home').map(m=>`<button class="tile" ${isAdmin()?`data-ds="${m.id}"`:''} onclick="go('${m.id}')"><span class="nav-ic" style="background:${m.color}">${esc(m.icon)}</span>${esc(m.title)}</button>`).join('')}
 const adminBar=(label,fn)=>isAdmin()?`<button class="btn green sm" onclick="${fn}">＋ ${label}</button>`:'';
 const delBtn=(fn)=>isAdmin()?`<button class="btn sm ghost" onclick="${fn}" aria-label="حذف">🗑️</button>`:'';
 
@@ -746,7 +753,7 @@ function playG(id){const g=D.games.find(x=>x.id===id);if(!g)return;sfx('open');
   if(g.kind==='link'){const a=document.createElement('a');a.href=safeUrl(g.url);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();return}
   if(g.kind==='listen')return listenGame(id);if(g.kind==='build')return buildGame(id);if(g.kind==='embed')return openEmbed(g);if(g.kind==='file')return openFileGame(id);if(g.kind==='page')return openPageGame(g);playGame(id)}
 function gameCard(g,c){const col=g.color||(c&&c.color)||'var(--sky)',b=bestOf(g);
-  return `<div class="gcard" style="--gc:${col}">
+  return `<div class="gcard" ${isAdmin()?`data-ds="${g.id}"`:''} style="--gc:${col}">
     <button class="gc-cover ${g.cover?'has-img':''}" onclick="playG('${g.id}')" aria-label="العب ${esc(g.title)}">${g.cover?`<img src="${g.cover}" alt="">`:`<span class="gc-rays"></span><span class="gc-spark s1">✨</span><span class="gc-spark s2">⭐</span><span class="gc-spark s3">✨</span><span class="gc-scene"><span class="gc-floor"></span><span class="gc-emoji">${esc(g.icon||'🎮')}</span><span class="gc-title">${esc(g.title)}</span></span>`}<span class="gc-play">▶</span></button>
     <div class="gc-body">${g.cover?`<h4>${esc(g.title)}</h4>`:''}${g.desc?`<p>${esc(g.desc)}</p>`:''}
     ${b?`<span class="pill ok">⭐ أفضل نتيجة لي: ${b}</span>`:''}
@@ -761,9 +768,9 @@ function vGames(){
     .filter(x=>(!f||x.c.id===f)&&(x.games.length||isAdmin()));
   return head+`<div class="gm-hero pop"><span class="gm-joy">🎮</span><div><h1>هيا نلعب ونتعلم!</h1><p>كل إجابة صحيحة تعطيك نجمة ⭐</p></div></div>
   ${isAdmin()?`<div class="row"><button class="btn green" data-sfx onclick="sfx('open');addGame()">＋ إضافة لعبة</button><button class="btn ghost" onclick="manageCats()">🗂️ ترتيب الأقسام</button></div>`:''}
-  <div class="chips gc-nav"><button class="chip ${!f?'on':''}" onclick="S.ui.gc='';render()">الكل</button>${cats.filter(c=>isAdmin()||D.games.some(g=>gcatOf(g)===c.id)).map(c=>`<button class="chip ${f===c.id?'on':''}" style="--cc:${c.color}" onclick="S.ui.gc='${c.id}';render()">${esc(c.icon)} ${esc(c.name)}</button>`).join('')}</div>
-  ${secs.map(({c,games})=>`<section class="gsec" style="--gc:${c.color}"><div class="gsec-h"><span class="gsec-i">${esc(c.icon)}</span><h3>${esc(c.name)}</h3><span class="lt-cnt">${games.length} ألعاب</span>${isAdmin()&&games.length?`<button class="btn sm ghost" onclick="sortGames('${c.id}')">↕️ ترتيب ونقل</button>`:''}</div>
-    ${games.length?`<div class="ggrid">${games.map(g=>gameCard(g,c)).join('')}</div>`:`<p class="muted" style="margin:0">لا توجد ألعاب في هذا القسم بعد. أضف لعبة واختر هذا القسم.</p>`}</section>`).join('')||'<div class="card lock"><div class="emoji">🎮</div><p class="muted">لا توجد ألعاب بعد</p></div>'}`;
+  ${dsHint('اسحب أسماء الأقسام لترتيبها، واسحب بطاقات الألعاب لترتيبها داخل القسم')}<div class="chips gc-nav" data-dsg="cats"><button class="chip ${!f?'on':''}" onclick="S.ui.gc='';render()">الكل</button>${cats.filter(c=>isAdmin()||D.games.some(g=>gcatOf(g)===c.id)).map(c=>`<button class="chip ${f===c.id?'on':''}" ${isAdmin()?`data-ds="${c.id}"`:''} style="--cc:${c.color}" onclick="S.ui.gc='${c.id}';render()">${esc(c.icon)} ${esc(c.name)}</button>`).join('')}</div>
+  ${secs.map(({c,games})=>`<section class="gsec" style="--gc:${c.color}"><div class="gsec-h"><span class="gsec-i">${esc(c.icon)}</span><h3>${esc(c.name)}</h3><span class="lt-cnt">${games.length} ألعاب</span>${isAdmin()?`<span class="gsec-tools"><button class="btn sm ghost" onclick="editCat('${c.id}',1)">✏️ الاسم</button><button class="btn sm ghost" onclick="catStep('${c.id}',-1)" aria-label="القسم لأعلى">⬆️</button><button class="btn sm ghost" onclick="catStep('${c.id}',1)" aria-label="القسم لأسفل">⬇️</button>${games.length?`<button class="btn sm ghost" onclick="sortGames('${c.id}')">↕️ ترتيب ونقل</button>`:''}</span>`:''}</div>
+    ${games.length?`<div class="ggrid" data-dsg="g:${c.id}">${games.map(g=>gameCard(g,c)).join('')}</div>`:`<p class="muted" style="margin:0">لا توجد ألعاب في هذا القسم بعد. أضف لعبة واختر هذا القسم.</p>`}</section>`).join('')||'<div class="card lock"><div class="emoji">🎮</div><p class="muted">لا توجد ألعاب بعد</p></div>'}`;
 }
 function catGames(cat){return D.games.filter(g=>gcatOf(g)===cat)}
 function moveGameTo(id,to){const g=D.games.find(x=>x.id===id);if(!g)return;const cat=gcatOf(g);
@@ -797,18 +804,18 @@ function editGame(id){const g=D.games.find(x=>x.id===id);if(!g)return;
     Object.assign(g,{title:v.title,cat:v.cat,icon:v.icon||'🎮',desc:v.desc,cover,color:v.color||g.color});save();toast('تم حفظ اللعبة ✅')})}
 function manageCats(){const cats=gcats();
   modal(`<div class="modal-h"><h3>🗂️ أقسام الألعاب</h3><button class="icon-btn" onclick="closeLayer()" aria-label="إغلاق">✖️</button></div>
-  <p class="muted" style="margin:0">رتّب الأقسام كما تحب، وغيّر أسماءها وألوانها.</p>
-  <div class="sec-list">${cats.map((c,i)=>`<div class="menu-row"><span class="nav-ic" style="background:${c.color}">${esc(c.icon)}</span><span class="nm">${esc(c.name)} <small class="muted">(${D.games.filter(g=>gcatOf(g)===c.id).length})</small></span>
+  <p class="muted" style="margin:0">اسحب القسم من ⠿ لترتيبه، أو استخدم الأسهم، وغيّر الاسم من ✏️.</p>
+  <div class="sec-list" data-dsg="cats">${cats.map((c,i)=>`<div class="menu-row" data-ds="${c.id}"><span class="ds-h">⠿</span><span class="nav-ic" style="background:${c.color}">${esc(c.icon)}</span><span class="nm">${esc(c.name)} <small class="muted">(${D.games.filter(g=>gcatOf(g)===c.id).length})</small></span>
     <button class="btn sm ghost" onclick="moveCat(${i},-1)" ${i?'':'disabled'} aria-label="أعلى">⬆️</button><button class="btn sm ghost" onclick="moveCat(${i},1)" ${i<cats.length-1?'':'disabled'} aria-label="أسفل">⬇️</button>
     <button class="btn sm" onclick="editCat('${c.id}')">✏️</button><button class="btn sm ghost" onclick="delCat('${c.id}')" aria-label="حذف">🗑️</button></div>`).join('')}</div>
   <button class="btn green" onclick="editCat()">＋ قسم جديد</button>`)}
 function moveCat(i,d){const a=gcats().slice(),j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];setGcats(a);render();manageCats()}
 function delCat(id){const all=gcats();if(all.length<2)return toast('لا بد من قسم واحد على الأقل');const a=all.filter(c=>c.id!==id);const to=a.some(c=>c.id==='other')?'other':a[0].id;const toC=a.find(c=>c.id===to);D.games.forEach(g=>{if(gcatOf(g)===id)g.cat=to});setGcats(a);render();manageCats();toast('حُذف القسم، وانتقلت ألعابه إلى '+toC.name);}
-function editCat(id){const c=id?gcatById(id):{name:'',icon:'🎯',color:'var(--pink)'};
+function editCat(id,solo){const c=id?gcatById(id):{name:'',icon:'🎯',color:'var(--pink)'};
   form(id?'✏️ تعديل القسم':'＋ قسم جديد',[{k:'name',label:'اسم القسم',value:c.name,ph:'مثال: ألعاب الذاكرة'},{k:'icon',label:'أيقونة القسم',value:c.icon},{k:'color',label:'اللون',type:'select',options:CNAMES,value:c.color}],v=>{
     if(!v.name)return 'اكتب اسم القسم';const a=gcats().map(x=>({...x}));
     if(id){const x=a.find(x=>x.id===id);Object.assign(x,{name:v.name,icon:v.icon||'🎯',color:v.color})}else a.push({id:'c'+uid(),name:v.name,icon:v.icon||'🎯',color:v.color});
-    setGcats(a);setTimeout(manageCats,30)})}
+    setGcats(a);if(!solo)setTimeout(manageCats,30);else{render();toast('✅ تم حفظ القسم')}})}
 
 async function delGame(id){await STORE.del('game_'+id);D.games=D.games.filter(x=>x.id!==id);save();sfx('del');render()}
 let GF={frame:null,gid:null,last:0};
@@ -1236,6 +1243,32 @@ async function cardsPrint(ids){const list=(ids||D.students.map(s=>s.id)).map(stu
   await Promise.all([...ps.querySelectorAll('img')].map(im=>im.decode().catch(()=>{})));setTimeout(()=>{window.print()},150)}
 window.addEventListener('afterprint',()=>{const ps=document.getElementById('printSheet');if(ps)ps.remove()});
 
+/* ---------- السحب والإفلات لترتيب الأيقونات والأقسام ---------- */
+let DSON=false,DSBLOCK=0;
+function reslot(arr,ids,k){const map={},slots=[];arr.forEach((x,i)=>{map[k(x)]=x});ids=ids.filter(id=>map[id]);const set=new Set(ids);arr.forEach((x,i)=>{if(set.has(k(x)))slots.push(i)});const out=arr.slice();ids.forEach((id,j)=>{out[slots[j]]=map[id]});return out}
+function dsDrop(g,ids){
+  if(g==='menus'){D.menus=reslot(D.menus,ids,m=>m.id);save()}
+  else if(g==='cats'){setGcats(reslot(gcats().map(c=>({...c})),ids,c=>c.id))}
+  else if(g.startsWith('g:')){D.games=reslot(D.games,ids,x=>x.id);SYNC.dirtyRender=true;save()}
+  sfx('tap');render();if(document.querySelector('#layer [data-dsg="cats"]'))manageCats();toast('✅ تم حفظ الترتيب')}
+document.addEventListener('pointerdown',e=>{if(!isAdmin()||e.button>0)return;const el=e.target.closest('[data-ds]');if(!el)return;const grp=el.parentElement;if(!grp||!grp.dataset.dsg)return;
+  const st={x:e.clientX,y:e.clientY,on:false,touch:e.pointerType!=='mouse',start:null};let timer=null;
+  st.start=()=>{st.on=true;DSON=true;el.classList.add('ds-drag');grp.classList.add('ds-grp');try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}};
+  if(st.touch)timer=setTimeout(st.start,380);
+  const mv=ev=>{const dx=ev.clientX-st.x,dy=ev.clientY-st.y;
+    if(!st.on){if(st.touch){if(Math.hypot(dx,dy)>10)end()}else if(Math.hypot(dx,dy)>8)st.start();if(!st.on)return}
+    ev.preventDefault();const t=document.elementFromPoint(ev.clientX,ev.clientY),o=t&&t.closest('[data-ds]');
+    if(o&&o!==el&&o.parentElement===grp){const k=[...grp.children];grp.insertBefore(el,k.indexOf(o)>k.indexOf(el)?o.nextSibling:o)}};
+  const end=()=>{clearTimeout(timer);removeEventListener('pointermove',mv);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);
+    if(st.on){st.on=false;DSON=false;DSBLOCK=Date.now();el.classList.remove('ds-drag');grp.classList.remove('ds-grp');dsDrop(grp.dataset.dsg,[...grp.children].filter(x=>x.dataset&&x.dataset.ds).map(x=>x.dataset.ds))}};
+  addEventListener('pointermove',mv,{passive:false});addEventListener('pointerup',end);addEventListener('pointercancel',end)});
+document.addEventListener('touchmove',e=>{if(DSON)e.preventDefault()},{passive:false});
+document.addEventListener('click',e=>{if(Date.now()-DSBLOCK<350){e.preventDefault();e.stopPropagation()}},true);
+document.addEventListener('contextmenu',e=>{if(DSON||(isAdmin()&&e.target.closest&&e.target.closest('[data-ds]')&&e.pointerType!=='mouse'))e.preventDefault()});
+const dsHint=t=>isAdmin()?`<small class="ds-hint">✋ ${t||'اسحب الأيقونة وأفلتها في المكان الذي تريده لترتيبها'}</small>`:'';
+function catStep(id,d){const a=gcats().slice(),i=a.findIndex(c=>c.id===id),j=i+d;if(i<0||j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];setGcats(a);sfx('tap');render()}
+function morningCard(){return isAdmin()?`<a class="mb-card pop" href="morning.html" target="_blank" rel="noopener"><span class="mb-sun">☀️</span><div><b>اللوحة الصباحية</b><small>ابدأ يومك مع الأبطال: الحضور، التاريخ، والأنشطة الصباحية</small></div><span class="btn sun">افتح اللوحة ←</span></a>`:''}
+
 function unitCover(name){const key='_ucover_'+name,cv=D.custom&&D.custom[key];
   window._genUnit=name;form('🖼️ غلاف وحدة '+name,[genBox('unit'),{k:'img',label:'📁 ارفع صورة الغلاف',type:'file',accept:'image/*',paste:true},...(cv?[{k:'rm',label:'الغلاف الحالي',type:'select',options:[['','إبقاء الغلاف'],['1','حذف الغلاف']]}]:[])],async v=>{
     if(v.rm==='1'){const c=Object.assign({},D.custom);delete c[key];D.custom=c;save();toast('حُذف الغلاف');return}
@@ -1415,7 +1448,7 @@ function vResults(){
 /* Menus manager */
 function vMenus(){
   return `<div class="card"><h3>🎨 تخصيص القوائم</h3><p class="muted" style="margin:4px 0 0">غيّر الاسم والأيقونة واللون، أخفِ أي قائمة، رتّبها، أو أضف قائمة جديدة.</p></div>
-  <div class="sec-list">${D.menus.map((m,i)=>`<div class="menu-row"><span class="nav-ic" style="background:${m.color}">${esc(m.icon)}</span><span class="nm">${esc(m.title)} ${m.on?'':'<span class="pill bad">مخفية</span>'}</span>
+  ${dsHint('اسحب أي قائمة من ⠿ وأفلتها في مكانها الجديد، أو استخدم الأسهم')}<div class="sec-list" data-dsg="menus">${D.menus.map((m,i)=>`<div class="menu-row" ${m.type==='home'?'':`data-ds="${m.id}"`}>${m.type==='home'?'':'<span class="ds-h">⠿</span>'}<span class="nav-ic" style="background:${m.color}">${esc(m.icon)}</span><span class="nm">${esc(m.title)} ${m.on?'':'<span class="pill bad">مخفية</span>'}</span>
     <button class="btn sm ghost" onclick="moveMenu(${i},-1)" ${i<2?'disabled':''} aria-label="أعلى">⬆️</button><button class="btn sm ghost" onclick="moveMenu(${i},1)" ${i===0||i===D.menus.length-1?'disabled':''} aria-label="أسفل">⬇️</button>
     <button class="btn sm" onclick="editMenu('${m.id}')">✏️ تعديل</button>${m.fixed?'':`<button class="btn sm ghost" onclick="D.menus[${i}].on=!D.menus[${i}].on;save();render()">${m.on?'🙈 إخفاء':'👁️ إظهار'}</button>`}
     ${m.type==='custom'?`<button class="btn sm ghost" onclick="confirmBox('حذف القائمة ومحتواها؟',()=>{D.menus.splice(${i},1);save();render()})">🗑️</button>`:''}</div>`).join('')}</div>
