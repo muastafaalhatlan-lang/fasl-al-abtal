@@ -822,9 +822,17 @@ let starUndo=null;
 // صوت النجوم (ماتيلدا): «أحسنت يا» + اسم الطالب — التسجيلات في voice/names-m
 const SV={list:null,audio:null};
 fetch('voice/names-m/list.json').then(r=>r.ok?r.json():[]).then(a=>{SV.list=new Set(a)}).catch(()=>{SV.list=new Set()});
-function starSay(n){if(!S.starVoice)return;try{if(!SV.audio)SV.audio=new Audio();const a=SV.audio,h=nameHash(n);a.onended=null;a.pause();
-  if(SV.list&&SV.list.has(h)){a.src='voice/names-m/_bravo.mp3';a.onended=()=>{a.onended=null;a.src='voice/names-m/'+h+'.mp3';a.play().catch(()=>{})};a.play().catch(()=>deviceSay('أحسنت يا '+n))}
-  else deviceSay('أحسنت يا '+n)}catch(e){}}
+// تشجيع منوّع: ٣٠ عبارة للنجمة و١٢ للنجمتين، تُختار عشوائياً دون تكرار قريب (voice/cheer)
+const CH={list:null,recent:[]};
+fetch('voice/cheer/list.json').then(r=>r.ok?r.json():null).then(j=>{CH.list=j}).catch(()=>{});
+function cheerSrc(k){if(!CH.list)return null;const pool=(k>=2?CH.list.d:CH.list.c)||[];if(!pool.length)return null;
+  const fresh=pool.filter(x=>!CH.recent.includes(x));const pick=(fresh.length?fresh:pool)[Math.floor(Math.random()*(fresh.length||pool.length))];
+  CH.recent.push(pick);CH.recent=CH.recent.slice(-Math.min(12,pool.length-1));return 'voice/cheer/'+pick+'.mp3'}
+function starSay(n,k=1){if(!S.starVoice)return;try{if(!SV.audio)SV.audio=new Audio();const a=SV.audio,h=nameHash(n);a.onended=null;a.pause();
+  const cheer=()=>{const c=cheerSrc(k);a.onended=null;if(c){a.src=c;a.play().catch(()=>{})}};
+  // «أحسنت يا» + الاسم، ثم عبارة تشجيع عشوائية
+  if(SV.list&&SV.list.has(h)){a.src='voice/names-m/_bravo.mp3';a.onended=()=>{a.onended=cheer;a.src='voice/names-m/'+h+'.mp3';a.play().catch(cheer)};a.play().catch(()=>{deviceSay('أحسنت يا '+n);setTimeout(cheer,1300)})}
+  else{const c=cheerSrc(k);if(c){a.src=c;a.play().catch(()=>deviceSay('أحسنت يا '+n))}else deviceSay('أحسنت يا '+n)}}catch(e){}}
 function giveStar(i,btn){const n=S.names[i];if(!n)return;weekCheck();S.weekStars[n]=(S.weekStars[n]||0)+1;save();ding(880);starSay(n);
   if(btn){const b=document.createElement('span');b.className='star-pop';b.textContent='⭐';btn.appendChild(b)}
   setTimeout(render,350);
@@ -1348,7 +1356,7 @@ let rwAudio=null;
 function rewardPick(k){const n=S.lastPick;if(!n||!S.names.includes(n))return;weekCheck();S.weekStars[n]=(S.weekStars[n]||0)+k;S.lastReward={n,k,at:S.lastPickAt};
   const last=(S.pickLog||[]).slice().reverse().find(x=>x.n===n&&x.t===S.lastPickAt);if(last)last.k=k;save();render();
   ding(880);if(k===2)setTimeout(()=>ding(1175),160);celebrate('⭐');
-  try{if(!rwAudio)rwAudio=new Audio();rwAudio.pause();rwAudio.src='voice/mb-s'+k+'-'+(1+Math.floor(Math.random()*3))+'.mp3';const pr=rwAudio.play();if(pr)pr.catch(()=>{})}catch(e){}
+  starSay(n,k); // اسم الطالب ثم تشجيع منوّع (نجمة أو نجمتان)
   platformStar(n,k)}
 /* ---------- الحفظ السحابي (حساب المعلم في المنصة) ---------- */
 const SB_URL='https://ivqxjswamlqwmrkirmqo.supabase.co',SB_KEY='sb_publishable_94PDmT9UTFbuUNigLrnV2A_0ztOFaVj';
