@@ -211,6 +211,25 @@ body:not(.teacher) .teach{display:none!important}
 .champ-mini{width:44px;height:44px;border-radius:50%;background:#FEF3C7;display:grid;place-items:center;overflow:hidden;flex:none}
 .champ-mini img{width:100%;height:100%;object-fit:cover}.champ-mini svg{width:90%;margin-top:10%}
 .att-panel .icon-btn{color:#0F172A;background:#F1F5F9;box-shadow:inset 0 0 0 1.5px #CBD5E1}
+
+/* التحضير التلقائي */
+.cloud-st{font-size:14px;font-weight:800;color:#0F172A;background:rgba(255,255,255,.75);border-radius:999px;padding:6px 12px;text-decoration:none}
+.att-ov.night .cloud-st{background:rgba(0,0,0,.35);color:#fff}
+.roll-imp{cursor:pointer;font-size:16px!important;padding:8px 16px!important;background:#fff!important}
+.roll-btn{border:0;cursor:pointer;font-family:inherit;background:linear-gradient(90deg,#F59E0B,#EF4444)!important;color:#fff!important}
+.hb.spot svg{transform:scale(1.18);filter:drop-shadow(0 0 18px #FDE047) drop-shadow(0 6px 0 rgba(15,23,42,.18))!important;opacity:1!important}
+.hb.spot .tag{background:#FDE047;color:#0F172A}
+.hb .ab-x{position:absolute;top:34%;left:50%;transform:translateX(-50%) rotate(-10deg);background:#EF4444;color:#fff;font-weight:800;border-radius:10px;padding:2px 12px;box-shadow:0 3px 0 #0F172A}
+.roll-bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:57;width:min(760px,calc(100% - 24px));background:#111733;color:#fff;border-radius:24px;padding:12px 14px;box-shadow:0 8px 0 rgba(0,0,0,.35),0 0 0 3px #FDE047;display:grid;gap:10px}
+.roll-prog{height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}.roll-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22C55E,#FDE047);transition:width .4s}
+.roll-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.roll-who{flex:1;min-width:140px;display:grid}.roll-who small{color:#A5B4FC;font-weight:700}.roll-who b{font-family:var(--f-display);font-size:clamp(28px,5vw,44px);line-height:1.1;color:#FDE047}
+.roll-acts{display:flex;gap:8px;flex-wrap:wrap}
+.roll-acts button{border:0;border-radius:16px;font-weight:800;color:#fff;font-family:inherit;cursor:pointer;min-height:56px}
+.roll-ab{background:#EF4444;font-size:22px;padding:0 22px;box-shadow:0 4px 0 #991B1B}.roll-pr{background:#22C55E;font-size:22px;padding:0 22px;box-shadow:0 4px 0 #166534}
+.roll-sm{background:rgba(255,255,255,.12);font-size:26px;width:56px;line-height:1}
+.roll-acts button:active{transform:translateY(3px);box-shadow:none}
+.roll-gap{display:flex;align-items:center;gap:8px;font-size:14px;color:#CBD5E1;font-weight:700}.roll-gap input{flex:1;accent-color:#FDE047}
 /* حضور الأبطال */
 .hero-card{flex-direction:row!important;flex-wrap:wrap;align-items:center}
 .hero-card .hc-side{flex:1 1 260px;display:grid;gap:12px}
@@ -232,7 +251,7 @@ body:not(.teacher) .teach{display:none!important}
 .cloud::before,.cloud::after{content:"";position:absolute;background:inherit;border-radius:50%}
 .cloud::before{width:55%;height:160%;top:-70%;left:15%}.cloud::after{width:40%;height:120%;top:-45%;right:12%}
 .att-ov.night .cloud{display:none}
-.att-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:18px 10px;padding:10px 16px 120px;max-width:1500px;margin:0 auto}
+.att-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:18px 10px;padding:10px 16px 230px;max-width:1500px;margin:0 auto}
 .hb{border:0;background:none;padding:0;display:grid;justify-items:center;gap:4px;color:inherit;position:relative;-webkit-tap-highlight-color:transparent}
 .hb svg{width:100%;max-width:130px;height:auto;transition:filter .3s,opacity .3s,transform .3s;filter:drop-shadow(0 6px 0 rgba(15,23,42,.18))}
 .hb.ab svg{filter:grayscale(.75) brightness(1.08);opacity:.7}
@@ -244,7 +263,8 @@ body:not(.teacher) .teach{display:none!important}
 .hb.pr .tag{background:#22C55E;color:#fff}
 .burst{position:absolute;top:30%;left:50%;transform:translateX(-50%) rotate(-8deg);font-family:"Lalezar",var(--f-display);font-size:34px;color:#FFD34D;-webkit-text-stroke:2px #0F172A;paint-order:stroke;background:#fff;border-radius:14px;padding:0 12px;box-shadow:0 5px 0 #0F172A,inset 0 0 0 3px #0F172A;animation:burst 1.2s ease-out forwards;pointer-events:none;white-space:nowrap;z-index:2}
 @keyframes burst{0%{transform:translateX(-50%) scale(.2) rotate(-20deg);opacity:0}20%{transform:translateX(-50%) scale(1.15) rotate(-8deg);opacity:1}75%{opacity:1}100%{transform:translateX(-50%) translateY(-50px) scale(1) rotate(-8deg);opacity:0}}
-.att-toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:58;display:flex;align-items:center;gap:14px;background:#111733;color:#fff;border-radius:999px;padding:10px 12px 10px 22px;font-weight:800;font-size:19px;box-shadow:0 6px 0 rgba(0,0,0,.4)}
+.att-toast.top{bottom:auto;top:16px}
+.att-toast{max-width:calc(100% - 24px);position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:58;display:flex;align-items:center;gap:14px;background:#111733;color:#fff;border-radius:999px;padding:10px 12px 10px 22px;font-weight:800;font-size:19px;box-shadow:0 6px 0 rgba(0,0,0,.4)}
 .att-toast button{border:0;border-radius:999px;background:#F43F5E;color:#fff;font-weight:800;padding:8px 16px}
 .att-panel{position:fixed;inset:0;z-index:59;background:rgba(10,15,30,.55);display:grid;place-items:center;padding:16px}
 .att-panel .box{color-scheme:light;background:#fff;color:#0F172A;border-radius:28px;max-width:640px;width:100%;max-height:90vh;overflow:auto;padding:20px;box-shadow:0 0 0 4px #0F172A,0 10px 0 4px #0F172A}
@@ -463,7 +483,7 @@ const DEF={
   names:['أحمد','محمد','عبدالله','فيصل','خالد','سلمان','يوسف','عمر','سعود','ناصر','تركي','حمد'],
   noRepeat:true, used:[], lastPick:'', lastPickAt:0, lastReward:null, pickLog:[], _t:0,
   groupMode:'pairs', groups:[],
-  tasks:[], starMode:'kids', weekStars:{}, weekKey:'', lastWeek:null, featured:null, photos:{},
+  tasks:[], full:{}, rollGap:2, pickVoice:true, starVoice:true, starMode:'kids', weekStars:{}, weekKey:'', lastWeek:null, featured:null, photos:{},
   stars:0, goal:10, starLog:[],
   light:'green', tidyMin:1, att:{}, attDate:'', gender:{}, attOnly:true, attSound:true, attNight:false, micSens:5, strikes:0, strikeMax:3,
   voice:0,
@@ -531,6 +551,7 @@ pick(){
     ${(S.pickLog||[]).length?`<div class="pick-log">${S.pickLog.slice(-12).reverse().map(x=>`<span>${esc(x.n)}${x.k?' '+'⭐'.repeat(x.k):''}</span>`).join('')}</div>`:''}
     <div class="row" style="justify-content:space-between">
       <label class="chk"><input type="checkbox" ${S.noRepeat?'checked':''} onchange="S.noRepeat=this.checked;save();render()"> لا تكرر الاسم حتى اختيار الجميع</label>
+      <label class="chk"><input type="checkbox" ${S.pickVoice?'checked':''} onchange="S.pickVoice=this.checked;save()"> 🔊 قراءة الاسم</label>
       ${S.noRepeat?`<span class="note">باقٍ ${pool.length.toLocaleString('ar-SA')} من ${n.toLocaleString('ar-SA')} <button class="btn ghost sm" onclick="S.used=[];S.lastPick='';save();render()">↺ جولة جديدة</button></span>`:''}
     </div>
     <div class="teach"><div class="names-list">${S.names.map(x=>`<span class="nchip ${S.noRepeat&&S.used.includes(x)?'used':''}">${esc(x)}</span>`).join('')||'<span class="empty" style="width:100%">أضف أسماء الطلاب من ⚙️ الإعدادات</span>'}</div></div>`,
@@ -565,7 +586,7 @@ stars(){
     const rank=S.names.map(n=>[n,S.weekStars[n]||0]).sort((a,b)=>b[1]-a[1]);
     const top=rank[0]&&rank[0][1]?rank[0][1]:0;
     return card('stars','⭐','نجوم الأبطال','var(--sun)',`${seg}
-      <p class="note" style="margin:0">اضغط على اسم الطالب ليأخذ نجمة ⭐ — نجوم الأسبوع تُجمع حتى نهاية الأسبوع.</p>
+      <div class="row" style="justify-content:space-between"><p class="note" style="margin:0">اضغط على اسم الطالب ليأخذ نجمة ⭐ — تُجمع حتى نهاية الأسبوع.</p><label class="chk" style="font-size:14px"><input type="checkbox" ${S.starVoice?'checked':''} onchange="S.starVoice=this.checked;save()"> 🔊 قراءة الاسم</label></div>
       <div class="kstars">${S.names.map((n,i)=>{const c=S.weekStars[n]||0;return `<button class="kstar ${c&&c===top?'lead':''}" onclick="giveStar(${i},this)"><span class="kn">${esc(n)}</span><b>${c?'⭐ '+c.toLocaleString('ar-SA'):'☆'}</b>${c&&c===top?'<i>👑</i>':''}</button>`}).join('')||'<span class="empty">أضف أسماء الطلاب من ⚙️ الإعدادات</span>'}</div>
       <div class="row" style="justify-content:space-between"><span class="note">الأسبوع: ${weekLabel(S.weekKey)}</span>
         <span class="row" style="gap:6px"><button class="btn sun sm" onclick="openChamps()">🏆 اختر أبطال الأسبوع</button>${teacher?`<button class="btn ghost sm" onclick="if(confirm('تصفير نجوم الطلاب لهذا الأسبوع؟')){S.weekStars={};save();render()}">↺ تصفير</button>`:''}</span></div>`)
@@ -690,6 +711,25 @@ function render(){
 function roster(){const pres=S.names.filter(n=>S.att[n]);return (S.attOnly&&pres.length)?pres:S.names.slice()}
 function avail(){const r=roster();return S.noRepeat?r.filter(n=>!S.used.includes(n)):r}
 let picking=false;
+/* ---------- قراءة اسم الطالب المختار ---------- */
+// الأسماء الشائعة مسجّلة مسبقاً في voice/names/ (اسم الملف = بصمة الاسم بعد توحيد كتابته)، وغيرها يُقرأ بصوت الجهاز
+function nameKey(n){return String(n).replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/\s+/g,'')}
+function nameHash(n){let h=0x811c9dc5;const k=nameKey(n);for(let i=0;i<k.length;i++){h^=k.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')}
+const NV={list:null,audio:null,introAt:0};
+fetch('voice/names/list.json').then(r=>r.ok?r.json():[]).then(a=>{NV.list=new Set(a)}).catch(()=>{NV.list=new Set()});
+function nameIntro(){ // داخل ضغطة المستخدم: يفتح الصوت على الجوال ويقول «البطل المختار هو…»
+  if(!S.pickVoice)return;
+  try{if(!NV.audio)NV.audio=new Audio();const a=NV.audio;a.onended=null;a.pause();a.src='voice/names/_intro.mp3';NV.introAt=performance.now();a.play().catch(()=>{})}catch(e){}
+  try{if(window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}
+}
+function announceName(n){
+  if(!S.pickVoice)return;const a=NV.audio,h=nameHash(n);
+  const go=()=>{if(NV.list&&NV.list.has(h)){try{a.onended=null;a.src='voice/names/'+h+'.mp3';a.play().catch(()=>deviceSay(n))}catch(e){deviceSay(n)}}else deviceSay(n)};
+  if(a&&!a.paused&&!a.ended&&a.src.includes('_intro')){a.onended=go}else go();
+}
+// صوت الجهاز احتياطي فقط، وبشرط وجود صوت عربي فيه؛ بدونه تقرأ بعض الأجهزة العربية بلكنة إنجليزية فلا نستخدمه
+function deviceSay(n){try{const ss=window.speechSynthesis;if(!ss)return;const vs=ss.getVoices(),v=vs.find(v=>/^ar/i.test(v.lang));if(vs.length&&!v)return;
+  ss.cancel();const u=new SpeechSynthesisUtterance(n);u.lang='ar-SA';u.rate=.85;if(v)u.voice=v;ss.speak(u)}catch(e){}}
 function pickStudent(forQ){
   if(picking||!S.names.length)return;
   let pool=avail();
@@ -697,9 +737,10 @@ function pickStudent(forQ){
   const pick=pool[Math.floor(Math.random()*pool.length)];
   if(S.noRepeat)S.used.push(pick);
   save();
-  if(forQ){Q.who=pick;render();return}
+  nameIntro();
+  if(forQ){Q.who=pick;render();announceName(pick);return}
   picking=true;let n=0;const el=()=>$('#pickName');
-  const iv=setInterval(()=>{const e=el();if(e){e.className='pick-name spin';const r=roster();e.textContent=r[Math.floor(Math.random()*r.length)]}if(++n>14){clearInterval(iv);picking=false;S.lastPick=pick;S.lastPickAt=Date.now();S.pickLog=(S.pickLog||[]).concat({n:pick,t:S.lastPickAt,k:0}).slice(-60);save();render();const e2=el();if(e2)e2.classList.add('pop')}},70);
+  const iv=setInterval(()=>{const e=el();if(e){e.className='pick-name spin';const r=roster();e.textContent=r[Math.floor(Math.random()*r.length)]}if(++n>14){clearInterval(iv);picking=false;S.lastPick=pick;S.lastPickAt=Date.now();S.pickLog=(S.pickLog||[]).concat({n:pick,t:S.lastPickAt,k:0}).slice(-60);save();render();const e2=el();if(e2)e2.classList.add('pop');announceName(pick)}},70);
 }
 function makeGroups(){
   const names=shuffle(roster());const n=names.length;if(n<2){save();render();return}
@@ -778,7 +819,21 @@ function weekCheck(){const k=weekKeyOf();if(S.weekKey===k)return;
     if(!S.featured||S.featured.key!==S.weekKey){const top=Object.entries(S.weekStars).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3);S.featured={key:S.weekKey,label:weekLabel(S.weekKey),names:top.map(e=>e[0]),stars:Object.fromEntries(top)}}}
   S.weekKey=k;S.weekStars={};save()}
 let starUndo=null;
-function giveStar(i,btn){const n=S.names[i];if(!n)return;weekCheck();S.weekStars[n]=(S.weekStars[n]||0)+1;save();ding(880);
+// صوت النجوم (ماتيلدا): «أحسنت يا» + اسم الطالب — التسجيلات في voice/names-m
+const SV={list:null,audio:null};
+fetch('voice/names-m/list.json').then(r=>r.ok?r.json():[]).then(a=>{SV.list=new Set(a)}).catch(()=>{SV.list=new Set()});
+// تشجيع منوّع: ٣٠ عبارة للنجمة و١٢ للنجمتين، تُختار عشوائياً دون تكرار قريب (voice/cheer)
+const CH={list:null,recent:[]};
+fetch('voice/cheer/list.json').then(r=>r.ok?r.json():null).then(j=>{CH.list=j}).catch(()=>{});
+function cheerSrc(k){if(!CH.list)return null;const pool=(k>=2?CH.list.d:CH.list.c)||[];if(!pool.length)return null;
+  const fresh=pool.filter(x=>!CH.recent.includes(x));const pick=(fresh.length?fresh:pool)[Math.floor(Math.random()*(fresh.length||pool.length))];
+  CH.recent.push(pick);CH.recent=CH.recent.slice(-Math.min(12,pool.length-1));return 'voice/cheer/'+pick+'.mp3'}
+function starSay(n,k=1){if(!S.starVoice)return;try{if(!SV.audio)SV.audio=new Audio();const a=SV.audio,h=nameHash(n);a.onended=null;a.pause();
+  const cheer=()=>{const c=cheerSrc(k);a.onended=null;if(c){a.src=c;a.play().catch(()=>{})}};
+  // «أحسنت يا» + الاسم، ثم عبارة تشجيع عشوائية
+  if(SV.list&&SV.list.has(h)){a.src='voice/names-m/_bravo.mp3';a.onended=()=>{a.onended=cheer;a.src='voice/names-m/'+h+'.mp3';a.play().catch(cheer)};a.play().catch(()=>{deviceSay('أحسنت يا '+n);setTimeout(cheer,1300)})}
+  else{const c=cheerSrc(k);if(c){a.src=c;a.play().catch(()=>deviceSay('أحسنت يا '+n))}else deviceSay('أحسنت يا '+n)}}catch(e){}}
+function giveStar(i,btn){const n=S.names[i];if(!n)return;weekCheck();S.weekStars[n]=(S.weekStars[n]||0)+1;save();ding(880);starSay(n);
   if(btn){const b=document.createElement('span');b.className='star-pop';b.textContent='⭐';btn.appendChild(b)}
   setTimeout(render,350);
   document.querySelector('.att-toast')?.remove();const t=document.createElement('div');t.className='att-toast';t.innerHTML=`<span>⭐ نجمة لـ ${esc(n)}!</span><button>تراجع ↶</button>`;
@@ -829,7 +884,7 @@ const HP={cape:['#EF4444','#8B5CF6','#F59E0B','#10B981','#3B82F6','#EC4899','#14
   skin:['#FFD8B5','#F2C29B','#D9A066','#B97A4C','#FFE3C8'],hair:['#1F1A33','#5A2E1A','#3B2416','#8B4513','#111']};
 function heroSVG(name,forceUp){
   const h=hsh(name),g=S.gender[name]==='g',up=forceUp||!!S.att[name];
-  const cape=HP.cape[h%8],suit=HP.suit[(h>>>3)%8],skin=HP.skin[(h>>>6)%5],hair=HP.hair[(h>>>9)%5],em=(h>>>12)%5;
+  const cape=HP.cape[h%8],suit=HP.suit[(h>>>3)%8],skin=HP.skin[(h>>>6)%5],hair=HP.hair[(h>>>9)%5],em=(h>>>12)%5; // >>> لأن البصمة قد تتجاوز 2^31
   const emb=[`<path d="M60 92 l3.5 7 l7.5 1 l-5.5 5 l1.5 7.5 l-7 -3.7 l-7 3.7 l1.5 -7.5 l-5.5 -5 l7.5 -1z" fill="#FDE047"/>`,
     `<path d="M64 90 a9 9 0 1 0 0 16 a7 7 0 1 1 0 -16z" fill="#FDE047"/>`,
     `<path d="M62 88 l-8 12 h6 l-3 10 l10 -14 h-6 l4 -8z" fill="#FDE047"/>`,
@@ -861,6 +916,9 @@ function attOpen(){
   const ov=document.createElement('div');ov.className='att-ov'+(S.attNight?' night':'');ov.id='attOv';
   ov.innerHTML=`<div class="cloud" style="width:150px;height:46px;top:150px;left:8%"></div><div class="cloud" style="width:200px;height:60px;top:380px;right:6%"></div><div class="cloud" style="width:130px;height:40px;top:640px;left:40%"></div>
     <div class="att-top"><span class="att-pill"><i></i><span id="attCnt"></span></span><h2>حضور الأبطال</h2>
+      <button class="att-pill roll-btn" onclick="rollStart()">📢 تحضير تلقائي</button>
+      <label class="att-pill roll-imp" title="ملف الأسماء الثلاثية وأصواتها">📂 ${Object.keys(S.full).length?'تحديث الأسماء الثلاثية':'استيراد الأسماء الثلاثية'}<input type="file" hidden onchange="attImport(this)"></label>
+      <a class="cloud-st" ${cloudLabel()?'':'hidden'} href="index.html" target="_blank" rel="noopener">${cloudLabel()}</a>
       <div class="att-tools">
         <button onclick="S.attNight=!S.attNight;save();document.getElementById('attOv').classList.toggle('night',S.attNight);this.textContent=S.attNight?'🌙':'☀️'" aria-label="نهار أو ليل">${S.attNight?'🌙':'☀️'}</button>
         <button onclick="S.attSound=!S.attSound;save();this.textContent=S.attSound?'🔊':'🔇'" aria-label="الصوت">${S.attSound?'🔊':'🔇'}</button>
@@ -871,7 +929,9 @@ function attOpen(){
     <div class="att-grid" id="attGrid"></div>`;
   document.body.appendChild(ov);attPaint();
 }
-function attClose(){document.getElementById('attOv')?.remove();document.querySelector('.att-toast')?.remove();render()}
+function attImport(inp){const f=inp.files&&inp.files[0];if(!f)return;
+  vpImport(f).then(n=>{attPaint();attOpen();attToast(`🎙️ جاهز: ${S.names.length.toLocaleString('ar-SA')} طالب، و${n.toLocaleString('ar-SA')} اسماً ثلاثياً بالصوت. اضغط «📢 تحضير تلقائي»`)}).catch(()=>attToast('هذا ليس ملف أصوات التحضير — اختر ملف «اصوات-التحضير.json»'))}
+function attClose(){rollStop(true);document.getElementById('attOv')?.remove();document.querySelector('.att-toast')?.remove();render()}
 function attPaint(){
   const g=document.getElementById('attGrid');if(!g)return;
   g.innerHTML=S.names.length?S.names.map((n,i)=>`<button class="hb ${S.att[n]?'pr':'ab'}" data-i="${i}" onclick="attTap(${i},this)" aria-pressed="${!!S.att[n]}">${heroSVG(n)}<span class="tag">${esc(n)}</span></button>`).join('')
@@ -879,7 +939,137 @@ function attPaint(){
   attCount();
 }
 function attCount(){const p=S.names.filter(n=>S.att[n]).length;const c=document.getElementById('attCnt');if(c)c.textContent=`${p.toLocaleString('ar-SA')} / ${S.names.length.toLocaleString('ar-SA')} حاضر`}
+
+
+/* ---------- الأسماء الثلاثية وأصوات التحضير الخاصة ---------- */
+// كل سطر طالب؛ يظهر الاسم الأول (أو «عبد ...»/«أبو ...») على اللوحة، ويُحفظ الاسم الكامل للتحضير التلقائي
+function parseRoster(text){
+  // الاسم الأول قد يكون مركّباً: «عبد الله»، «أبو بكر»، «نجم الدين»، «عماد الدين»
+  const unit=w=>{const u=[];for(let i=0;i<w.length;i++){if(/^(عبد|أبو|ابو)$/.test(w[i])&&w[i+1]){u.push(w[i]+' '+w[i+1]);i++}else if(w[i+1]==='الدين'){u.push(w[i]+' الدين');i++}else u.push(w[i])}return u};
+  const rows=[...new Set(text.split(/\n|،|,/).map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean))].map(raw=>({raw,u:unit(raw.split(' '))}));
+  const count={};rows.forEach(r=>count[r.u[0]]=(count[r.u[0]]||0)+1);
+  const out=[],seen=new Set();
+  for(const r of rows){let k=count[r.u[0]]>1?2:1,d=r.u.slice(0,k).join(' ');   // اسم أول مكرر: نضيف اسم الأب
+    while(seen.has(d)&&k<r.u.length)d=r.u.slice(0,++k).join(' ');if(seen.has(d))continue;seen.add(d);out.push([d,r.raw])}
+  return out;
+}
+// أصوات التحضير بالاسم الثلاثي تُحفظ على هذا الجهاز فقط (IndexedDB) ولا تُرفع إلى الموقع، حفاظاً على خصوصية الطلاب
+const VP={db:null,urls:new Map(),count:0};
+function vpOpen(){return VP.db||(VP.db=new Promise((res,rej)=>{try{const r=indexedDB.open('morning-voices',1);r.onupgradeneeded=()=>r.result.createObjectStore('roll');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}))}
+async function vpAll(){try{const db=await vpOpen();return await new Promise((res,rej)=>{const out=new Map();const tx=db.transaction('roll');const c=tx.objectStore('roll').openCursor();c.onsuccess=()=>{const k=c.result;if(k){out.set(k.key,k.value);k.continue()}else res(out)};c.onerror=()=>rej(c.error)})}catch(e){return new Map()}}
+async function vpLoad(){const m=await vpAll();VP.urls.forEach(u=>URL.revokeObjectURL(u));VP.urls=new Map();m.forEach((b,k)=>{if(k!=='_meta')VP.urls.set(k,URL.createObjectURL(b))});VP.count=VP.urls.size;VP.meta=m.get('_meta')||null;return VP.count}
+function vpSig(d){let n=0;for(const v of Object.values(d.clips||{}))n+=v.length;return Object.keys(d.clips||{}).length+':'+n+':'+(d.roster||[]).length}
+function applyRoster(list){const parsed=parseRoster(list.join('\n'));S.names=parsed.map(x=>x[0]);S.full={};parsed.forEach(([d,f])=>{if(f!==d)S.full[d]=f});save()}
+// file: ملف يختاره المعلم، أو حزمة جاهزة من حساب المنصة (opts.cloud)
+async function vpImport(file,opts={}){
+  const text=opts.cloud?null:await file.text();const data=opts.cloud?file:JSON.parse(text);if(!data||!data.clips)throw new Error('bad');
+  const db=await vpOpen();await new Promise((res,rej)=>{const tx=db.transaction('roll','readwrite');const st=tx.objectStore('roll');st.clear();
+    for(const [h,b64] of Object.entries(data.clips)){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);st.put(new Blob([u],{type:'audio/mpeg'}),h)}
+    st.put(new Blob([JSON.stringify({voice:data.voice||'',at:Date.now(),sig:vpSig(data)})],{type:'application/json'}),'_meta');tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});
+  // الملف يحمل قائمة الفصل أيضاً
+  const hasRoster=Array.isArray(data.roster)&&data.roster.length;
+  if(hasRoster&&(opts.cloud?opts.roster:confirm(`يحتوي الملف على ${data.roster.length} اسماً ثلاثياً. هل تريد وضعها قائمةً للطلاب؟`))){
+    const ta=document.getElementById('sNames');if(ta&&!opts.cloud)ta.value=data.roster.join('\n');else{applyRoster(data.roster);render()}
+    VP.rosterSet=!!ta&&!opts.cloud}
+  // حفظ نسخة في حساب المعلم على المنصة حتى تعمل على أي جهاز يسجّل فيه دخوله
+  if(!opts.cloud)voiceCloudPut(text||JSON.stringify(data)).catch(()=>{});
+  return vpLoad();
+}
+async function vpClear(){try{const db=await vpOpen();await new Promise(res=>{const tx=db.transaction('roll','readwrite');tx.objectStore('roll').clear();tx.oncomplete=res})}catch(e){}return vpLoad()}
+vpLoad().catch(()=>{});
+
+/* ---------- حساب المعلم في المنصة (Supabase): مزامنة أصوات التحضير بين الأجهزة ---------- */
+// نفس قاعدة بيانات المنصة ونفس جلسة الدخول (fasl-auth) لأن اللوحة على نفس الموقع. الملف في مخزن «audio» الخاص بالمعلم فقط.
+const CLOUD={sb:null,ok:false,state:'off',path:'morning/roll-voices.json'};
+// اتصال واحد بالمنصة تتشاركه مزامنة اللوحة (CL) ومزامنة الأصوات
+function sbClient(){try{if(!CL.sb&&window.supabase&&window.supabase.createClient)CL.sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'fasl-auth'}})}catch(e){}return CL.sb}
+async function voiceCloudInit(){
+  CLOUD.sb=sbClient();if(!CLOUD.sb){CLOUD.state='off';return}
+  try{const {data:{session}}=await CLOUD.sb.auth.getSession();
+    if(!session||session.user.is_anonymous){CLOUD.state='login';cloudPaint();return}
+    const {data:t}=await CLOUD.sb.rpc('is_teacher');if(!t){CLOUD.state='login';cloudPaint();return}
+    CLOUD.ok=true;CLOUD.state='ready';
+    const {data:blob,error}=await CLOUD.sb.storage.from('audio').download(CLOUD.path);
+    if(!error&&blob){const pack=JSON.parse(await blob.text());
+      if(!VP.meta||VP.meta.sig!==vpSig(pack)){await vpImport(pack,{cloud:true,roster:true});CLOUD.state='synced';attToastSafe(`☁️ جُلبت الأسماء الثلاثية وأصواتها من حسابك (${VP.count.toLocaleString('ar-SA')} اسماً)`)}
+      else CLOUD.state='synced'}
+  }catch(e){CLOUD.state='error'}
+  cloudPaint();
+}
+async function voiceCloudPut(text){if(!CLOUD.ok)return false;
+  const {error}=await CLOUD.sb.storage.from('audio').upload(CLOUD.path,new Blob([text],{type:'application/json'}),{contentType:'application/json',upsert:true});
+  if(error)throw error;CLOUD.state='synced';cloudPaint();attToastSafe('☁️ حُفظت الأسماء والأصوات في حسابك على المنصة — ستعمل على أي جهاز تسجّل فيه دخولك');return true}
+function cloudLabel(){return {synced:'☁️ محفوظة في حسابك',ready:'☁️ متصل بحسابك',login:'🔑 سجّل دخولك كمعلم في المنصة لتعمل الأصوات على كل أجهزتك',error:'⚠️ تعذر الاتصال بحسابك',off:''}[CLOUD.state]||''}
+function cloudPaint(){document.querySelectorAll('.cloud-st').forEach(e=>{e.textContent=cloudLabel();e.hidden=!cloudLabel()})}
+function attToastSafe(m){try{if(document.getElementById('attOv'))attToast(m);else toast(m)}catch(e){}}
+vpLoad().then(()=>voiceCloudInit()).catch(()=>voiceCloudInit());
+
+/* ---------- التحضير التلقائي: قراءة الأسماء واحداً واحداً ---------- */
+// يقرأ اسم كل طالب بصوت Brian ويُبرز بطله؛ إذا ضغط المعلم «غائب» خلال المهلة يُسجَّل غائباً، وإلا يُسجَّل حاضراً تلقائياً
+const RC={on:false,i:0,t:0,paused:false,absent:[],audio:null};
+function rollStart(){
+  if(!S.names.length)return;document.querySelector('.att-toast')?.remove();
+  if(!Object.keys(S.full).length)attToast('سيُقرأ الاسم الأول — لقراءة الاسم الثلاثي اضغط «📂 استيراد الأسماء الثلاثية»');rollStop(true);
+  RC.on=true;RC.i=0;RC.paused=false;RC.absent=[];
+  if(!RC.audio)RC.audio=NV.audio||new Audio();NV.audio=RC.audio; // نفس عنصر الصوت المفتوح بهذه الضغطة (للجوال)
+  const bar=document.createElement('div');bar.className='roll-bar';bar.id='rollBar';
+  bar.innerHTML=`<div class="roll-prog"><i id="rollFill"></i></div>
+    <div class="roll-row"><div class="roll-who"><small id="rollNum"></small><b id="rollName"></b></div>
+      <div class="roll-acts"><button class="roll-ab" onclick="rollMark(false)">✗ غائب</button><button class="roll-pr" onclick="rollMark(true)">✓ حاضر</button>
+      <button class="roll-sm" id="rollPause" onclick="rollPause()" aria-label="إيقاف مؤقت">⏸️</button><button class="roll-sm" onclick="rollStop()" aria-label="إنهاء">⏹️</button></div></div>
+    <label class="roll-gap">المهلة لكل اسم <input type="range" min="1" max="5" step=".5" value="${S.rollGap}" oninput="S.rollGap=+this.value;save();this.nextElementSibling.textContent=(+this.value).toLocaleString('ar-SA')+' ث'"><span>${S.rollGap.toLocaleString('ar-SA')} ث</span></label>`;
+  document.getElementById('attOv').appendChild(bar);
+  // أول اسم يُشغَّل داخل الضغطة نفسها حتى يسمح الجوال بالصوت
+  rollSay();
+}
+function rollCur(){return S.names[RC.i]}
+function rollShow(){
+  const n=rollCur();if(n==null)return false;
+  document.querySelectorAll('.hb.spot').forEach(b=>b.classList.remove('spot'));
+  const btn=document.querySelector(`.hb[data-i="${RC.i}"]`);if(btn){btn.classList.add('spot');btn.scrollIntoView({block:'center',behavior:'smooth'})}
+  document.getElementById('rollName').textContent=S.full[n]||n;
+  document.getElementById('rollNum').textContent=`${(RC.i+1).toLocaleString('ar-SA')} / ${S.names.length.toLocaleString('ar-SA')}`;
+  document.getElementById('rollFill').style.width=(RC.i/S.names.length*100)+'%';return true}
+function rollSay(){
+  clearTimeout(RC.t);if(!RC.on)return;if(!rollShow())return rollEnd();const n=rollCur();
+  const a=RC.audio,h=nameHash(n),wait=()=>{if(RC.on&&!RC.paused)RC.t=setTimeout(()=>rollMark(true,true),S.rollGap*1000)};
+  M.mute=Math.max(M.mute,performance.now()+(S.rollGap+3)*1000);
+  // التحضير بالاسم الثلاثي ودون ترحيب: من أصوات التحضير المحفوظة على الجهاز، ثم الاسم الأول المسجّل، ثم صوت الجهاز
+  const full=S.full[n]||n,pk=VP.urls.get(nameHash(full));
+  if(pk){a.onended=wait;a.pause();a.src=pk;a.play().catch(()=>{deviceSay(full);setTimeout(wait,1400)})}
+  else if(full===n&&NV.list&&NV.list.has(h)){a.onended=wait;a.pause();a.src='voice/names/'+h+'.mp3';a.play().catch(()=>{deviceSay(n);setTimeout(wait,900)})}
+  else{deviceSay(full);setTimeout(wait,full===n?1100:1800)}
+}
+function rollMark(present,auto){
+  if(!RC.on)return;clearTimeout(RC.t);const n=rollCur();if(n==null)return;
+  const btn=document.querySelector(`.hb[data-i="${RC.i}"]`);
+  if(present){S.att[n]=S.att[n]||Date.now();if(btn){btn.className='hb pr zap spot';btn.innerHTML=heroSVG(n)+`<span class="tag">${esc(n)}</span>`;setTimeout(()=>btn.classList.remove('zap'),900)}whoosh()}
+  else{delete S.att[n];RC.absent.push(n);if(btn){btn.className='hb ab spot';btn.innerHTML=heroSVG(n)+`<span class="tag">${esc(n)}</span><span class="ab-x">غائب</span>`}}
+  S.attDate=todayKey();save();attCount();
+  // الشاشة تنتقل فوراً للطالب التالي حتى لا يُطبَّق زر «غائب» على اسم غير الظاهر
+  RC.i++;if(!rollShow())return rollEnd();if(RC.paused)return;
+  RC.t=setTimeout(rollSay,present&&!auto?250:450);
+}
+function rollPause(){if(!RC.on)return;RC.paused=!RC.paused;document.getElementById('rollPause').textContent=RC.paused?'▶️':'⏸️';
+  if(RC.paused){clearTimeout(RC.t);RC.audio&&RC.audio.pause()}else rollSay()}
+function rollEnd(){
+  const abs=RC.absent.slice();rollStop(true);attPaint();
+  const pres=S.names.filter(n=>S.att[n]).length;
+  attToast(abs.length?`انتهى التحضير: ${pres.toLocaleString('ar-SA')} حاضر، والغائبون: ${abs.join('، ')}`:`انتهى التحضير: الجميع حاضر 🎉`);
+  if(!abs.length&&S.names.length){celebrate('🦸');if(S.attSound){try{const a=RC.audio;a.onended=null;a.src='voice/mb-hero-all.mp3';a.play().catch(()=>{})}catch(e){}}}
+}
+function rollStop(silent){clearTimeout(RC.t);const was=RC.on;RC.on=false;try{if(RC.audio){RC.audio.onended=null;RC.audio.pause()}}catch(e){}
+  document.getElementById('rollBar')?.remove();document.querySelectorAll('.hb.spot').forEach(b=>b.classList.remove('spot'));
+  if(was&&!silent)attPaint()}
+
 let attAudio=null;
+// «أهلاً يا» + اسم الطالب بنفس صوت «اختيار طالب»، ثم (عند اكتمال الحضور) «اكتمل فريق الأبطال»
+function attGreet(n,all){if(!S.attSound)return;try{if(!attAudio)attAudio=new Audio();const a=attAudio,h=nameHash(n),has=NV.list&&NV.list.has(h);
+  const end=()=>{a.onended=null;if(all){a.src='voice/mb-hero-all.mp3';a.play().catch(()=>{})}};
+  a.onended=null;a.pause();
+  if(has){a.src='voice/names/_hello.mp3';a.onended=()=>{a.onended=end;a.src='voice/names/'+h+'.mp3';a.play().catch(end)};a.play().catch(()=>{deviceSay('أهلاً يا '+n);end()})}
+  else{deviceSay('أهلاً يا '+n);if(all){a.src='voice/mb-hero-all.mp3';setTimeout(()=>a.play().catch(()=>{}),1600)}else{a.src='voice/names/_hello.mp3';a.muted=true;a.play().then(()=>{a.pause();a.muted=false}).catch(()=>{a.muted=false})}}
+}catch(e){}}
 function attVoice(f){if(!S.attSound)return;try{if(!attAudio)attAudio=new Audio();attAudio.pause();attAudio.src='voice/'+f+'.mp3';const pr=attAudio.play();if(pr)pr.catch(()=>{})}catch(e){}}
 function whoosh(){if(!S.attSound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.setValueAtTime(300,AC.currentTime);o.frequency.exponentialRampToValueAtTime(1400,AC.currentTime+.35);g.gain.setValueAtTime(.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.4);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.42)}catch(e){}}
 function attTap(i,btn){
@@ -892,13 +1082,13 @@ function attTap(i,btn){
   whoosh();attCount();
   M.mute=Math.max(M.mute,performance.now()+2500);
   const all=S.names.every(x=>S.att[x]);
-  if(all){attVoice('mb-hero-all');celebrate('🦸')}else attVoice(['mb-hero1','mb-hero2','mb-hero3'][hsh(n)%3]);
+  attGreet(n,all);if(all)celebrate('🦸');
   attToast(`${n} حاضر! 🦸`,i,true);
 }
 let attT=0;
 function attToast(msg,i,undo){
   document.querySelector('.att-toast')?.remove();clearTimeout(attT);
-  const t=document.createElement('div');t.className='att-toast';t.innerHTML=`<span>${esc(msg)}</span>${undo?`<button onclick="attUndo(${i})">تراجع ↶</button>`:''}`;
+  const t=document.createElement('div');t.className='att-toast'+(RC.on?' top':'');t.innerHTML=`<span>${esc(msg)}</span>${undo?`<button onclick="attUndo(${i})">تراجع ↶</button>`:''}`;
   document.body.appendChild(t);attT=setTimeout(()=>t.remove(),3500);
 }
 function attUndo(i){const n=S.names[i];delete S.att[n];save();document.querySelector('.att-toast')?.remove();attPaint()}
@@ -1119,9 +1309,13 @@ function openSettings(focus){
     <input class="input" id="sCls" value="${esc(S.className)}" placeholder="الصف">
     <h3>نمط التصميم</h3>
     <div class="seg" id="sStyle">${styles.map(([k,t])=>`<button class="${S.style===k?'on':''}" data-k="${k}">${t}</button>`).join('')}</div>
-    <h3 id="h-names">أسماء الطلاب <span class="note">(اسم في كل سطر — الاسم الأول فقط)</span></h3>
-    <textarea class="input" id="sNames" rows="7">${esc(S.names.join('\n'))}</textarea>
+    <h3 id="h-names">أسماء الطلاب <span class="note">(طالب في كل سطر — يمكن كتابة الاسم الثلاثي، ويظهر الاسم الأول على اللوحة ويُقرأ الثلاثي في التحضير التلقائي)</span></h3>
+    <textarea class="input" id="sNames" rows="7">${esc(S.names.map(n=>S.full[n]||n).join('\n'))}</textarea>
     <div class="row" style="margin-top:6px"><button class="btn ghost sm" onclick="importPlatform()">📥 استيراد أسماء طلاب المنصة</button></div>
+    <h3>🎙️ أصوات التحضير التلقائي (الاسم الثلاثي)</h3>
+    <p class="note" style="margin:0 0 6px">ملف أصوات خاص بأسماء طلابك. يُحفظ على هذا الجهاز، وفي حسابك على المنصة إن كنت مسجّلاً دخولك كمعلم (لا يراه غيرك). <span class="cloud-st">${cloudLabel()}</span> <b id="vpCount">${VP.count?`محفوظ: ${VP.count.toLocaleString('ar-SA')} اسم`:'لا توجد أصوات محفوظة'}</b></p>
+    <div class="row"><label class="btn ghost sm" style="cursor:pointer">📂 استيراد ملف الأصوات<input type="file" hidden onchange="vpImport(this.files[0]).then(n=>{toast(VP.rosterSet?'🎙️ حُفظت الأصوات ووُضعت الأسماء — اضغط «حفظ»':'🎙️ حُفظت أصوات '+n+' اسم');document.getElementById('vpCount').textContent='محفوظ: '+n.toLocaleString('ar-SA')+' اسم'}).catch(()=>toast('ملف الأصوات غير صالح'))"></label>
+      ${VP.count?`<button class="btn ghost sm" onclick="if(confirm('حذف أصوات التحضير من هذا الجهاز؟'))vpClear().then(()=>{document.getElementById('vpCount').textContent='لا توجد أصوات محفوظة'})">🗑️ حذف الأصوات</button>`:''}</div>
     <h3 id="h-levels">مستويات الصوت</h3>
     <div id="sLv">${S.levels.map((l,i)=>`<div class="lv-edit"><input class="input" value="${esc(l.e)}" data-e="${i}" style="text-align:center;padding:6px"><input class="input" value="${esc(l.t)}" data-t="${i}"><label class="chk"><input type="checkbox" data-o="${i}" ${l.on?'checked':''}> ظاهر</label></div>`).join('')}</div>
     <div class="row" style="margin-top:18px;justify-content:space-between">
@@ -1139,7 +1333,8 @@ function saveSettings(btn){
   S.welcome=box.querySelector('#sWel').value.trim()||DEF.welcome;
   S.sub=box.querySelector('#sSub').value.trim();
   S.className=box.querySelector('#sCls').value.trim()||DEF.className;
-  const names=[...new Set(box.querySelector('#sNames').value.split(/\n|،|,/).map(s=>s.trim()).filter(Boolean))];
+  const parsed=parseRoster(box.querySelector('#sNames').value);const names=parsed.map(p=>p[0]);
+  S.full={};parsed.forEach(([d,f])=>{if(f!==d)S.full[d]=f});
   S.names=names;S.used=S.used.filter(n=>names.includes(n));if(!names.includes(S.lastPick))S.lastPick='';
   S.groups=S.groups.map(g=>g.filter(n=>names.includes(n))).filter(g=>g.length);
   box.querySelectorAll('[data-e]').forEach(i=>S.levels[+i.dataset.e].e=i.value.trim()||'🙂');
@@ -1161,14 +1356,14 @@ let rwAudio=null;
 function rewardPick(k){const n=S.lastPick;if(!n||!S.names.includes(n))return;weekCheck();S.weekStars[n]=(S.weekStars[n]||0)+k;S.lastReward={n,k,at:S.lastPickAt};
   const last=(S.pickLog||[]).slice().reverse().find(x=>x.n===n&&x.t===S.lastPickAt);if(last)last.k=k;save();render();
   ding(880);if(k===2)setTimeout(()=>ding(1175),160);celebrate('⭐');
-  try{if(!rwAudio)rwAudio=new Audio();rwAudio.pause();rwAudio.src='voice/mb-s'+k+'-'+(1+Math.floor(Math.random()*3))+'.mp3';const pr=rwAudio.play();if(pr)pr.catch(()=>{})}catch(e){}
+  starSay(n,k); // اسم الطالب ثم تشجيع منوّع (نجمة أو نجمتان)
   platformStar(n,k)}
 /* ---------- الحفظ السحابي (حساب المعلم في المنصة) ---------- */
 const SB_URL='https://ivqxjswamlqwmrkirmqo.supabase.co',SB_KEY='sb_publishable_94PDmT9UTFbuUNigLrnV2A_0ztOFaVj';
 const CL={sb:null,ok:false,timer:null,students:null};
 function cloudData(){const o=JSON.parse(JSON.stringify(S));delete o.photos;return o}
 function cloudSave(){if(!CL.ok)return;clearTimeout(CL.timer);CL.timer=setTimeout(async()=>{try{const {error}=await CL.sb.from('docs').upsert({col:'mboard',id:'state',data:cloudData()},{onConflict:'col,id'});if(error)throw error}catch(e){console.warn('mboard save',e)}},600)}
-async function cloudInit(){try{if(!window.supabase||!window.supabase.createClient)return;CL.sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'fasl-auth'}});
+async function cloudInit(){try{if(!window.supabase||!window.supabase.createClient)return;CL.sb=sbClient();if(!CL.sb)return;
   const {data:{session}}=await CL.sb.auth.getSession();if(!session)return;
   const {data:isT}=await CL.sb.rpc('is_teacher');if(isT===false)return;
   const {data,error}=await CL.sb.from('docs').select('data').eq('col','mboard').eq('id','state').maybeSingle();if(error)throw error;CL.ok=true;
