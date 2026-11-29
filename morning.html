@@ -456,6 +456,7 @@ body:not(.teacher) .teach{display:none!important}
 .dhikr.talk .dk-ic{animation:pop .6s ease-in-out infinite alternate}
 .dhikr .dk-nav{display:none}body.teacher .dhikr .dk-nav{display:inline-block}
 @media (max-width:640px){.dhikr{flex-wrap:wrap}.dhikr .dk-ic{font-size:30px}}
+.abs-txt{white-space:pre-wrap;font-family:inherit;font-size:18px;line-height:1.9;background:#F1F5F9;color:#0F172A;border-radius:14px;padding:14px;margin:12px 0;max-height:50vh;overflow:auto}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -696,6 +697,7 @@ heroes(){
       <div class="att-count">${pres.toLocaleString('ar-SA')} <small>/ ${tot.toLocaleString('ar-SA')} حاضر</small></div>
       <p class="note" style="margin:0;font-size:16px">كل طالب يضغط على بطله ليسجّل حضوره، فيطير البطل ويُرحَّب به.</p>
       <button class="btn big" onclick="attOpen()">🦸 افتح شاشة الحضور</button>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn ghost sm" onclick="attRedo()">🔄 إعادة التحضير</button><button class="btn ghost sm" onclick="absSheet()">📋 الغائبون (${(tot-pres).toLocaleString('ar-SA')})</button></div>
     </div>
     <button class="hc-row tidy-btn" onclick="attOpen()" aria-label="افتح شاشة الحضور">${S.names.slice(0,12).map(n=>`<span class="${S.att[n]?'':'ab'}">${heroSVG(n)}</span>`).join('')}</button>
   </section>`
@@ -756,6 +758,21 @@ function announceName(n){
   const go=()=>{if(!src)return deviceSay(n,true);try{const b=a||(NV.audio=new Audio());b.onended=null;b.src=src;b.play().catch(()=>deviceSay(n,true))}catch(e){deviceSay(n,true)}};
   if(a&&!a.paused&&!a.ended&&a.src.includes('_intro')){a.onended=go}else go();
 }
+/* نطق الاسم عبر Web Audio: نفس محرك صوت النجوم، يُفتح بالضغطة فيعمل على آيفون/آيباد بعد ثوانٍ من الضغط */
+const ABUF=new Map();
+function nameSrc(n){const h=nameHash(n),first=String(n).trim().split(/\s+/)[0],hf=nameHash(first);
+  const pk=(typeof VP!=='undefined'&&VP.urls)?(VP.urls.get(nameHash((S.full&&S.full[n])||n))||VP.urls.get(h)):null;
+  return pk||(NV.list&&NV.list.has(h)?'voice/names/'+h+'.mp3':NV.list&&NV.list.has(hf)?'voice/names/'+hf+'.mp3':'')}
+function abuf(url){if(ABUF.has(url))return ABUF.get(url);const ac=pkAC();if(!ac)return Promise.reject();
+  const p=fetch(url).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(b=>new Promise((res,rej)=>{try{const q=ac.decodeAudioData(b,res,rej);if(q&&q.then)q.then(res,rej)}catch(e){rej(e)}}));
+  ABUF.set(url,p);p.catch(()=>ABUF.delete(url));return p}
+function playBuf(buf){return new Promise(res=>{const ac=pkAC();const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=1.4;s.buffer=buf;s.connect(g).connect(ac.destination);s.onended=res;s.start();setTimeout(res,(buf.duration+.4)*1000)})}
+function sayPrefetch(n){if(!S.pickVoice)return;abuf('voice/names/_intro.mp3').catch(()=>{});const src=nameSrc(n);if(src)abuf(src).catch(()=>{})}
+async function sayPick(n){if(!S.pickVoice)return;const ac=pkAC(),src=nameSrc(n);
+  if(!ac||ac.state!=='running'){nameIntro();announceName(n);return}
+  try{const ib=await abuf('voice/names/_intro.mp3').catch(()=>null);if(ib)await playBuf(ib);
+    if(src){const nb=await abuf(src);await playBuf(nb)}else deviceSay(n,true)}
+  catch(e){deviceSay(n,true)}}
 // صوت الجهاز احتياطي فقط، وبشرط وجود صوت عربي فيه؛ بدونه تقرأ بعض الأجهزة العربية بلكنة إنجليزية فلا نستخدمه
 function deviceSay(n,force){try{const ss=window.speechSynthesis;if(!ss)return;const vs=ss.getVoices(),v=vs.find(v=>/^ar/i.test(v.lang));if(vs.length&&!v&&!force)return;
   ss.cancel();const u=new SpeechSynthesisUtterance(n);u.lang='ar-SA';u.rate=.85;if(v)u.voice=v;ss.speak(u)}catch(e){}}
@@ -766,19 +783,19 @@ function pickStudent(forQ){
   const pick=pool[Math.floor(Math.random()*pool.length)];
   if(S.noRepeat)S.used.push(pick);
   save();
-  pkAudioUnlock();nameIntro(true);
-  if(forQ){Q.who=pick;render();starBurstSound();setTimeout(()=>{nameIntro();announceName(pick)},700);return}
+  pkAudioUnlock();nameIntro(true);sayPrefetch(pick);
+  if(forQ){Q.who=pick;render();starBurstSound();setTimeout(()=>sayPick(pick),700);return}
   picking=true;let n=0;const el=()=>$('#pickName'),box=()=>$('.pick-show');const total=22;
   const b0=box();if(b0)b0.classList.add('rolling');
   const step=()=>{const e=el();if(e){e.className='pick-name spin';const r=roster();e.textContent=r[Math.floor(Math.random()*r.length)]}rollTick(n,total);
     if(++n>total){picking=false;S.lastPick=pick;S.lastPickAt=Date.now();S.pickLog=(S.pickLog||[]).concat({n:pick,t:S.lastPickAt,k:0}).slice(-60);save();render();
       const e2=el(),b=box();if(e2)e2.classList.add('pop');if(b){b.classList.remove('rolling');b.classList.add('hit');starBurst(b)}starBurstSound();
-      setTimeout(()=>{nameIntro();announceName(pick)},750);return}
+      setTimeout(()=>sayPick(pick),750);return}
     setTimeout(step,55+Math.pow(n/total,2.2)*210)};
   step();
 }
 /* ---------- تفاعل الاختيار: دقات أثناء الدوران، وانبثاق نجوم عند ظهور الاسم ---------- */
-function pkAC(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
+function pkAC(){try{try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(_){}AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended'||AC.state==='interrupted')AC.resume();return AC}catch(e){return null}}
 function pkAudioUnlock(){const ac=pkAC();if(!ac)return;try{const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0)}catch(e){}}
 function rollTick(i,total){const ac=pkAC();if(!ac)return;try{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(420+i/total*520,t);
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+.06);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.07)}catch(e){}}
@@ -971,6 +988,8 @@ function attOpen(){
       <button class="att-pill roll-btn" onclick="rollStart()">📢 تحضير تلقائي</button>
       <label class="att-pill roll-imp" title="ملف الأسماء الثلاثية وأصواتها">📂 ${Object.keys(S.full).length?'تحديث الأسماء الثلاثية':'استيراد الأسماء الثلاثية'}<input type="file" hidden onchange="attImport(this)"></label>
       <a class="cloud-st" ${cloudLabel()?'':'hidden'} href="index.html" target="_blank" rel="noopener">${cloudLabel()}</a>
+      <button class="att-pill" onclick="attRedo()">🔄 إعادة التحضير</button>
+      <button class="att-pill" onclick="absSheet()">📋 الغائبون</button>
       <div class="att-tools">
         <button onclick="S.attNight=!S.attNight;save();document.getElementById('attOv').classList.toggle('night',S.attNight);this.textContent=S.attNight?'🌙':'☀️'" aria-label="نهار أو ليل">${S.attNight?'🌙':'☀️'}</button>
         <button onclick="S.attSound=!S.attSound;save();this.textContent=S.attSound?'🔊':'🔇'" aria-label="الصوت">${S.attSound?'🔊':'🔇'}</button>
@@ -1163,6 +1182,18 @@ function attPanel(){
   </div>`;
   document.body.appendChild(el);
 }
+function attRedo(){if(!confirm('إعادة التحضير؟ سيُمسح حضور اليوم ليبدأ التحضير من جديد.'))return;rollStop&&rollStop(true);S.att={};S.attDate=todayKey();save();attPaint();render();toast('🔄 بدأ التحضير من جديد')}
+function absText(){const abs=S.names.filter(n=>!S.att[n]),d=new Date();
+  const day=d.toLocaleDateString('ar-SA-u-ca-gregory',{weekday:'long'}),date=d.toLocaleDateString('ar-SA-u-ca-gregory',{day:'numeric',month:'numeric',year:'numeric'}),hij=d.toLocaleDateString('ar-SA-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'});
+  return `كشف الغياب — ${S.className}\nمدرسة طارق بن زياد بالدمام\nاليوم: ${day} ${date}م الموافق ${hij}\nعدد الطلاب: ${S.names.length} · الحاضرون: ${S.names.length-abs.length} · الغائبون: ${abs.length}\n`+(abs.length?abs.map((n,i)=>`${i+1}. ${(S.full&&S.full[n])||n}`).join('\n'):'لا يوجد غياب اليوم 🎉')+`\n\nالمعلم: أ. مصطفى الهتلان`}
+function absSheet(){document.querySelector('.abs-sheet')?.remove();const abs=S.names.filter(n=>!S.att[n]);const el=document.createElement('div');el.className='att-panel abs-sheet';el.style.zIndex=80;el.onclick=e=>{if(e.target===el)el.remove()};
+  el.innerHTML=`<div class="box" role="dialog" aria-label="قائمة الغائبين"><div class="row" style="justify-content:space-between"><h2 style="font-size:26px">📋 الغائبون اليوم (${abs.length.toLocaleString('ar-SA')})</h2><button class="icon-btn" onclick="this.closest('.att-panel').remove()" aria-label="إغلاق">✕</button></div>
+    <pre class="abs-txt" id="absTxt">${esc(absText())}</pre>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn green" onclick="absShare()">📤 مشاركة</button><a class="btn" style="background:#25D366;color:#fff;text-decoration:none" href="https://wa.me/?text=${encodeURIComponent(absText())}" target="_blank" rel="noopener">واتساب</a><button class="btn ghost" style="color:#0F172A" onclick="absCopy()">📋 نسخ</button><button class="btn ghost" style="color:#0F172A" onclick="absPrint()">🖨️ طباعة</button></div></div>`;
+  document.body.appendChild(el)}
+function absCopy(){const t=absText();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('📋 نُسخت قائمة الغياب')).catch(()=>prompt('انسخ القائمة:',t))}
+function absShare(){const t=absText();if(navigator.share)navigator.share({title:'كشف الغياب',text:t}).catch(()=>{});else absCopy()}
+function absPrint(){const w=window.open('','_blank');if(!w)return absCopy();w.document.write(`<html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>كشف الغياب</title><style>body{font-family:Tajawal,Arial,sans-serif;padding:30px;font-size:20px;line-height:2}pre{font-family:inherit;white-space:pre-wrap}</style></head><body><pre>${esc(absText())}</pre></body></html>`);w.document.close();w.focus();setTimeout(()=>w.print(),300)}
 function attGender(i){const n=S.names[i];S.gender[n]=S.gender[n]==='g'?'b':'g';save();attPaint();attPanel()}
 function attCopy(){const abs=S.names.filter(n=>!S.att[n]);const txt=`الغائبون (${new Date().toLocaleDateString('ar-SA-u-ca-gregory')}): `+(abs.join('، ')||'لا أحد');
   (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('📋 نُسخت قائمة الغياب')).catch(()=>prompt('انسخ القائمة:',txt))}
