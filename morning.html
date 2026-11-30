@@ -464,7 +464,7 @@ body:not(.teacher) .teach{display:none!important}
 .myv-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:14px;background:var(--surface-2);box-shadow:inset 0 0 0 1.5px var(--line)}
 .myv-row b{font-size:20px;flex:1;min-width:110px}.myv-row.rec{box-shadow:inset 0 0 0 3px var(--red);animation:rollGlow .5s infinite alternate}
 .myv-st{font-size:13px;font-weight:800;border-radius:999px;padding:2px 10px}.myv-st.me{background:#DCFCE7;color:#166534}.myv-st.j{background:#DBEAFE;color:#1E3A8A}.myv-st.no{background:#F1F5F9;color:#475569}
-.myv-ops{display:flex;gap:6px}.myv-ops .icon-btn[disabled]{opacity:.35}
+.myv-ops{display:flex;gap:6px}.myv-say{flex:1 1 180px;min-width:150px;font-size:17px;padding:6px 10px}.myv-ops .icon-btn[disabled]{opacity:.35}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -756,13 +756,13 @@ fetch('voice/names/list.json?v=josh').then(r=>r.ok?r.json():[]).then(a=>{NV.list
 function nameIntro(prime){ // داخل ضغطة المستخدم يُفتح الصوت صامتاً (prime) على الجوال، وبعد ظهور الاسم يقول «البطل المختار هو…»
   if(!S.pickVoice)return;
   // الجوال (خاصة آيباد/آيفون) لا يسمح بتشغيل الصوت لاحقاً إلا إذا شُغّل نفس العنصر بصوت مسموع داخل الضغطة، لذا نشغّل مقطع صمت قصير غير مكتوم
-  try{if(!NV.audio)NV.audio=new Audio();const a=NV.audio;a.onended=null;a.pause();a.muted=false;a.src=prime?'voice/silence.mp3':'voice/names/_intro.mp3';NV.introAt=performance.now();const pr=a.play();if(pr)pr.catch(()=>{})}catch(e){}
+  try{if(!NV.audio)NV.audio=new Audio();const a=NV.audio;a.onended=null;a.pause();a.muted=false;a.src=prime?'voice/silence.mp3':'voice/names/_intro.mp3?v=j';NV.introAt=performance.now();const pr=a.play();if(pr)pr.catch(()=>{})}catch(e){}
   try{if(window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}
 }
 function announceName(n){
   if(!S.pickVoice)return;const a=NV.audio,h=nameHash(n);
   const first=String(n).trim().split(/\s+/)[0],hf=nameHash(first),pk=(typeof VP!=='undefined'&&VP.urls)?(VP.urls.get(nameHash((S.full&&S.full[n])||n))||VP.urls.get(h)):null;
-  const src=myvSrc(n)||pk||(NV.list&&NV.list.has(h)?'voice/names/'+h+'.mp3':NV.list&&NV.list.has(hf)?'voice/names/'+hf+'.mp3':'');
+  const src=myvSrc(n)||(NV.list&&NV.list.has(h)?'voice/names/'+h+'.mp3?v=j':NV.list&&NV.list.has(hf)?'voice/names/'+hf+'.mp3?v=j':pk||'');
   const go=()=>{if(!src)return deviceSay(n,true);try{const b=a||(NV.audio=new Audio());b.onended=null;b.src=src;b.play().catch(()=>deviceSay(n,true))}catch(e){deviceSay(n,true)}};
   if(a&&!a.paused&&!a.ended&&a.src.includes('_intro')){a.onended=go}else go();
 }
@@ -770,16 +770,16 @@ function announceName(n){
 const ABUF=new Map();
 function nameSrc(n){const h=nameHash(n),first=String(n).trim().split(/\s+/)[0],hf=nameHash(first);
   const pk=(typeof VP!=='undefined'&&VP.urls)?(VP.urls.get(nameHash((S.full&&S.full[n])||n))||VP.urls.get(h)):null;
-  return myvSrc(n)||pk||(NV.list&&NV.list.has(h)?'voice/names/'+h+'.mp3':NV.list&&NV.list.has(hf)?'voice/names/'+hf+'.mp3':'')}
+  return myvSrc(n)||(NV.list&&NV.list.has(h)?'voice/names/'+h+'.mp3?v=j':NV.list&&NV.list.has(hf)?'voice/names/'+hf+'.mp3?v=j':pk||'')}
 function abuf(url){if(ABUF.has(url))return ABUF.get(url);const ac=pkAC();if(!ac)return Promise.reject();
   const p=fetch(url).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(b=>new Promise((res,rej)=>{try{const q=ac.decodeAudioData(b,res,rej);if(q&&q.then)q.then(res,rej)}catch(e){rej(e)}}));
   ABUF.set(url,p);p.catch(()=>ABUF.delete(url));return p}
 function playBuf(buf){return new Promise(res=>{const ac=pkAC();const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=1.4;s.buffer=buf;s.connect(g).connect(ac.destination);s.onended=res;s.start();setTimeout(res,(buf.duration+.4)*1000)})}
-function sayPrefetch(n){if(!S.pickVoice)return;abuf('voice/names/_intro.mp3').catch(()=>{});const src=nameSrc(n);if(src)abuf(src).catch(()=>{})}
+function sayPrefetch(n){if(!S.pickVoice)return;abuf('voice/names/_intro.mp3?v=j').catch(()=>{});const src=nameSrc(n);if(src)abuf(src).catch(()=>{})}
 async function sayPick(n){if(!S.pickVoice)return;const ac=pkAC(),src=nameSrc(n);
   if(!ac||ac.state!=='running'){nameIntro();announceName(n);return}
   if(!src&&!S.deviceVoice)return;
-  try{const ib=await abuf('voice/names/_intro.mp3').catch(()=>null);if(ib)await playBuf(ib);
+  try{const ib=await abuf('voice/names/_intro.mp3?v=j').catch(()=>null);if(ib)await playBuf(ib);
     if(src){const nb=await abuf(src);await playBuf(nb)}else deviceSay(n,true)}
   catch(e){deviceSay(n,true)}}
 /* ---------- أسماء بصوت المعلم: يسجّل المعلم اسم كل طالب بصوته، ويُقدَّم على كل الأصوات الأخرى ---------- */
@@ -798,17 +798,23 @@ async function myvCloudPut(k,blob){if(!MYV.cloud)return;try{const sb=sbClient();
   if(blob){const {error}=await sb.storage.from('audio').upload(path,blob,{contentType:blob.type||'audio/webm',upsert:true});if(error)throw error;idx[k]=path}else{if(idx[k])await sb.storage.from('audio').remove([idx[k]]);delete idx[k]}
   await sb.storage.from('audio').upload('morning/myvoice/index.json',new Blob([JSON.stringify(idx)],{type:'application/json'}),{contentType:'application/json',upsert:true})}catch(e){console.warn('myvoice cloud',e)}}
 async function myvDelCloud(k){if(!MYV.cloud)return;try{const sb=sbClient();const idx=await myvCloudIndex(sb);if(idx[k])await sb.storage.from('audio').remove([idx[k]]);delete idx[k];await sb.storage.from('audio').upload('morning/myvoice/index.json',new Blob([JSON.stringify(idx)],{type:'application/json'}),{contentType:'application/json',upsert:true})}catch(e){}}
-function joshSrc(n){const h=nameHash(n),hf=nameHash(String(n).trim().split(/\s+/)[0]);return NV.list&&NV.list.has(h)?'voice/names/'+h+'.mp3':NV.list&&NV.list.has(hf)?'voice/names/'+hf+'.mp3':null}
+function sayText(n){const s=S.say||{};const full=(S.full&&S.full[n])||n;return s[n]||s[full]||n}
+function joshSrc(n){const h=nameHash(n),hf=nameHash(String(n).trim().split(/\s+/)[0]);return NV.list&&NV.list.has(h)?'voice/names/'+h+'.mp3?v=j':NV.list&&NV.list.has(hf)?'voice/names/'+hf+'.mp3?v=j':null}
 let MYA=null;function myvPlayUrl(u){try{if(!MYA)MYA=new Audio();MYA.pause();MYA.src=u;MYA.play().catch(()=>{})}catch(e){}}
 function myvOpen(){document.querySelector('.myv-sheet')?.remove();const el=document.createElement('div');el.className='sheet myv-sheet';el.onclick=e=>{if(e.target===el)myvClose()};
   el.innerHTML=`<div class="box"><div class="row" style="justify-content:space-between"><h2 style="margin:0">🎙️ أسماء الطلاب بصوتك</h2><button class="icon-btn" onclick="myvClose()" aria-label="إغلاق">✕</button></div>
   <p class="note">اضغط ▶ لتسمع كيف يُنطق الاسم الآن. إذا كان النطق خطأ اضغط 🎙️ وقل الاسم بوضوح (يتوقف التسجيل تلقائياً بعد 3 ثوانٍ). صوتك يُستخدم أولاً في كل مكان: اختيار طالب، والترحيب بالحضور، والتحضير، والتشجيع.</p>
   <label class="chk"><input type="checkbox" ${S.deviceVoice?'checked':''} onchange="S.deviceVoice=this.checked;save()"> اقرأ الأسماء غير المسجّلة بصوت الجهاز (قد يكون النطق غير دقيق)</label>
+  <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn ghost sm" onclick="myvClose();openSettings('names')">✏️ تعديل كتابة الأسماء</button><button class="btn ghost sm" onclick="myvExport()">📤 نسخ الأسماء مع التشكيل</button><label class="chk"><input type="checkbox" ${S.rollFirst?'checked':''} onchange="S.rollFirst=this.checked;save()"> التحضير التلقائي بالاسم الأول بصوت المنصة إذا لم يوجد صوت للاسم الثلاثي</label></div>
   <div id="myvList" class="myv-list"></div></div>`;document.body.appendChild(el);myvPaint()}
 function myvClose(){myvStop(true);document.querySelector('.myv-sheet')?.remove()}
 function myvPaint(){const L=document.getElementById('myvList');if(!L)return;
   L.innerHTML=S.names.map((n,i)=>{const mine=myvSrc(n),j=joshSrc(n),st=mine?'<span class="myv-st me">🟢 صوتك</span>':j?'<span class="myv-st j">🔵 صوت المنصة</span>':'<span class="myv-st no">⚪ غير مسجّل</span>';const recNow=MYV.rec&&MYV.recIdx===i;
-    return `<div class="myv-row ${recNow?'rec':''}"><b>${esc(n)}</b>${st}<span class="myv-ops"><button class="icon-btn" ${mine||j?'':'disabled'} onclick="myvTest(${i})" aria-label="استمع">▶</button><button class="icon-btn myv-rec" onclick="${recNow?'myvStop()':`myvRec(${i})`}" aria-label="سجّل">${recNow?'⏹':'🎙️'}</button>${mine?`<button class="icon-btn" onclick="myvDel(${i})" aria-label="حذف تسجيلي">🗑️</button>`:''}</span></div>`}).join('')||'<p class="note">أضف أسماء الطلاب من ⚙️ الإعدادات أولاً.</p>'}
+    const full=(S.full&&S.full[n])||n;
+    return `<div class="myv-row ${recNow?'rec':''}"><b>${esc(n)}${full!==n?`<small class="note" style="display:block;font-size:13px">${esc(full)}</small>`:''}</b>${st}<input class="input myv-say" dir="rtl" placeholder="التشكيل، مثال: ${esc(full)}" value="${esc((S.say||{})[full]||'')}" onchange="myvSay(${i},this.value)"><span class="myv-ops"><button class="icon-btn" ${mine||j?'':'disabled'} onclick="myvTest(${i})" aria-label="استمع">▶</button><button class="icon-btn myv-rec" onclick="${recNow?'myvStop()':`myvRec(${i})`}" aria-label="سجّل">${recNow?'⏹':'🎙️'}</button>${mine?`<button class="icon-btn" onclick="myvDel(${i})" aria-label="حذف تسجيلي">🗑️</button>`:''}</span></div>`}).join('')||'<p class="note">أضف أسماء الطلاب من ⚙️ الإعدادات أولاً.</p>'}
+function myvSay(i,v){const n=S.names[i],full=(S.full&&S.full[n])||n;S.say=Object.assign({},S.say||{});v=String(v||'').trim();if(v)S.say[full]=v;else delete S.say[full];save();toast('✅ حُفظ التشكيل')}
+function myvExport(){const t=S.names.map(n=>{const full=(S.full&&S.full[n])||n;return full+'|'+(((S.say||{})[full])||full)}).join('\n');
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('📋 نُسخت الأسماء مع التشكيل')).catch(()=>prompt('انسخ القائمة:',t))}
 function myvTest(i){const n=S.names[i];const u=myvSrc(n)||joshSrc(n);if(u)myvPlayUrl(u)}
 async function myvRec(i){myvStop(true);if(!navigator.mediaDevices||!window.MediaRecorder)return toast('التسجيل غير مدعوم في هذا المتصفح');
   let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){return toast('اسمح باستخدام الميكروفون لتسجيل الاسم')}
@@ -823,7 +829,7 @@ async function myvDel(i){const n=S.names[i],k=myvKey(n);if(!confirm('حذف تس
 myvLoadLocal().then(()=>setTimeout(myvCloudSync,1500));
 // صوت الجهاز احتياطي فقط، وبشرط وجود صوت عربي فيه؛ بدونه تقرأ بعض الأجهزة العربية بلكنة إنجليزية فلا نستخدمه
 function deviceSay(n,force){try{if(!S.deviceVoice)return;const ss=window.speechSynthesis;if(!ss)return;const vs=ss.getVoices(),v=vs.find(v=>/^ar/i.test(v.lang));if(vs.length&&!v&&!force)return;
-  ss.cancel();const u=new SpeechSynthesisUtterance(n);u.lang='ar-SA';u.rate=.85;if(v)u.voice=v;ss.speak(u)}catch(e){}}
+  ss.cancel();const u=new SpeechSynthesisUtterance(sayText(n));u.lang='ar-SA';u.rate=.85;if(v)u.voice=v;ss.speak(u)}catch(e){}}
 function pickStudent(forQ){
   if(picking||!S.names.length)return;
   let pool=avail();
@@ -1157,9 +1163,9 @@ function rollSay(){
   const a=RC.audio,h=nameHash(n),wait=()=>{if(RC.on&&!RC.paused)RC.t=setTimeout(()=>rollMark(true,true),S.rollGap*1000)};
   M.mute=Math.max(M.mute,performance.now()+(S.rollGap+3)*1000);
   // التحضير بالاسم الثلاثي ودون ترحيب: من أصوات التحضير المحفوظة على الجهاز، ثم الاسم الأول المسجّل، ثم صوت الجهاز
-  const full=S.full[n]||n,pk=myvSrc(n)||VP.urls.get(nameHash(full));
+  const full=S.full[n]||n,pk=myvSrc(n)||VP.urls.get(nameHash(full))||(S.rollFirst?joshSrc(n):null);
   if(pk){a.onended=wait;a.pause();a.src=pk;a.play().catch(()=>{deviceSay(full);setTimeout(wait,1400)})}
-  else if(full===n&&NV.list&&NV.list.has(h)){a.onended=wait;a.pause();a.src='voice/names/'+h+'.mp3';a.play().catch(()=>{deviceSay(n);setTimeout(wait,900)})}
+  else if(full===n&&NV.list&&NV.list.has(h)){a.onended=wait;a.pause();a.src='voice/names/'+h+'.mp3?v=j';a.play().catch(()=>{deviceSay(n);setTimeout(wait,900)})}
   else{deviceSay(full);setTimeout(wait,full===n?1100:1800)}
 }
 function rollMark(present,auto){
@@ -1186,11 +1192,11 @@ function rollStop(silent){clearTimeout(RC.t);const was=RC.on;RC.on=false;try{if(
 
 let attAudio=null;
 // «أهلاً يا» + اسم الطالب بنفس صوت «اختيار طالب»، ثم (عند اكتمال الحضور) «اكتمل فريق الأبطال»
-function attGreet(n,all){if(!S.attSound)return;try{if(!attAudio)attAudio=new Audio();const a=attAudio,h=nameHash(n),my=myvSrc(n),has=my||(NV.list&&NV.list.has(h));
+function attGreet(n,all){if(!S.attSound)return;try{if(!attAudio)attAudio=new Audio();const a=attAudio,h=nameHash(n),my=myvSrc(n)||joshSrc(n),has=!!my;
   const end=()=>{a.onended=null;if(all){a.src='voice/mb-hero-all.mp3';a.play().catch(()=>{})}};
   a.onended=null;a.pause();
-  if(has){a.src='voice/names/_hello.mp3';a.onended=()=>{a.onended=end;a.src=my||'voice/names/'+h+'.mp3';a.play().catch(end)};a.play().catch(()=>{deviceSay('أهلاً يا '+n);end()})}
-  else{deviceSay('أهلاً يا '+n);if(all){a.src='voice/mb-hero-all.mp3';setTimeout(()=>a.play().catch(()=>{}),1600)}else{a.src='voice/names/_hello.mp3';a.muted=true;a.play().then(()=>{a.pause();a.muted=false}).catch(()=>{a.muted=false})}}
+  if(has){a.src='voice/names/_hello.mp3?v=j';a.onended=()=>{a.onended=end;a.src=my||'voice/names/'+h+'.mp3?v=j';a.play().catch(end)};a.play().catch(()=>{deviceSay('أهلاً يا '+n);end()})}
+  else{deviceSay('أهلاً يا '+n);if(all){a.src='voice/mb-hero-all.mp3';setTimeout(()=>a.play().catch(()=>{}),1600)}else{a.src='voice/names/_hello.mp3?v=j';a.muted=true;a.play().then(()=>{a.pause();a.muted=false}).catch(()=>{a.muted=false})}}
 }catch(e){}}
 function attVoice(f){if(!S.attSound)return;try{if(!attAudio)attAudio=new Audio();attAudio.pause();attAudio.src='voice/'+f+'.mp3';const pr=attAudio.play();if(pr)pr.catch(()=>{})}catch(e){}}
 function whoosh(){if(!S.attSound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.setValueAtTime(300,AC.currentTime);o.frequency.exponentialRampToValueAtTime(1400,AC.currentTime+.35);g.gain.setValueAtTime(.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.4);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.42)}catch(e){}}
