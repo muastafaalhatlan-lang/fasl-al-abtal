@@ -329,6 +329,11 @@ td.c,th.c{text-align:center}
 .ava.ava-h svg{width:100%;height:100%}
 .hcard .ph svg{width:70%;height:90%}
 .act-row{cursor:pointer}
+.ms-bar{position:sticky;top:8px;z-index:6;display:grid;gap:10px;padding:14px;border-radius:20px;background:var(--surface);box-shadow:0 10px 30px rgba(0,0,0,.15);border:3px solid var(--sun)}
+.ms-bar .rate-btn[disabled]{opacity:.45}
+.kr.ms-on,.kt tr.ms-on td{background:color-mix(in srgb,var(--sun) 28%,var(--surface))!important}
+.kr.ms-on{outline:3px solid var(--sun)}
+.ms-ck{font-size:20px}
 [data-ds]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .ds-grp [data-ds]{transition:transform .15s}.ds-drag{opacity:.75;transform:scale(1.06) rotate(-2deg);box-shadow:0 12px 28px rgba(0,0,0,.25)!important;z-index:5;position:relative;outline:3px dashed var(--sky);outline-offset:2px}
 .ds-h{cursor:grab;font-size:20px;color:var(--muted);padding:0 4px}.ds-hint{display:block;color:var(--muted);margin:2px 4px}
@@ -870,12 +875,18 @@ function vQuran(){
     const tab=S.ui.qt||'asg';
     const tabs=`<div class="tabs" style="max-width:560px">${[['asg','🚪 الواجبات والتسجيلات'],['sheet','📋 كشف المتابعة'],['who','🔎 من سمّع ومن لم يسمّع']].map(t=>`<button class="${tab===t[0]?'on':''}" onclick="S.ui.qt='${t[0]}';S.ui.pa=null;render()">${t[1]}</button>`).join('')}</div>`;
     if(tab==='asg')return tabs+portalAdmin();
-    if(tab==='sheet'){const sl=SL(),ic=(sid,x)=>{const r=surahSub(sid,x);return !r?'⬜':!r.rating?'⏳':RATING[r.rating].e},cb=(sid,x)=>`onclick="classRate('${sid}',surahAsg(${esc(JSON.stringify(x)).replace(/"/g,'&quot;')}).id)"`;
+    if(tab==='sheet'){const sl=SL(),ic=(sid,x)=>{const r=surahSub(sid,x);return !r?'⬜':!r.rating?'⏳':RATING[r.rating].e},MS=!!S.ui.multi,sel=S.ui.sel||(S.ui.sel=[]),cb=(sid,x)=>MS?`onclick="event.stopPropagation();msToggle('${sid}')"`:`onclick="classRate('${sid}',surahAsg(${esc(JSON.stringify(x)).replace(/"/g,'&quot;')}).id)"`;
       if(!sl.length)return tabs+'<div class="card lock"><div class="emoji">📋</div><p class="muted">لا توجد سور بعد. أضف أول واجب تسميع.</p></div>';
-      return tabs+`<p class="muted" style="margin:0">🏆 ممتاز · 👍 جيد · 💪 غير متقن · ⏳ بانتظار استماعك · ⬜ لم يسمّع<br><b>اضغط على أي سورة لتقييم الطالب (ولو سمّع عندك في الصف)</b></p>
+      const msu=S.ui.msu&&sl.includes(S.ui.msu)?S.ui.msu:sl[sl.length-1];
+      const bar=MS?`<div class="ms-bar"><div class="row" style="justify-content:space-between;gap:8px"><b>☑️ تم تحديد ${sel.length} ${sel.length===1?'طالب':'طلاب'}</b><div class="row" style="gap:6px"><button class="btn sm ghost" onclick="S.ui.sel=D.students.map(s=>s.id);render()">تحديد الكل</button><button class="btn sm ghost" onclick="S.ui.sel=[];render()">إلغاء التحديد</button></div></div>
+        <label class="f" style="margin:0">السورة<select class="input" onchange="S.ui.msu=this.value;render()">${sl.map(x=>`<option ${x===msu?'selected':''}>${esc(x)}</option>`).join('')}</select></label>
+        <div class="rate-btns">${Object.entries(RATING).map(([k,r])=>`<button class="rate-btn ${k}" ${sel.length?'':'disabled'} data-sfx onclick="classRateMany('${k}')"><span>${r.e}</span>${r.t}</button>`).join('')}</div>
+        <button class="btn sm ghost" ${sel.length?'':'disabled'} onclick="classRateMany('')">🗑️ مسح تقييم الصف للمحدّدين</button></div>`:'';
+      return tabs+`<div class="row" style="justify-content:space-between;gap:8px"><p class="muted" style="margin:0;flex:1;min-width:220px">🏆 ممتاز · 👍 جيد · 💪 غير متقن · ⏳ بانتظار استماعك · ⬜ لم يسمّع<br><b>${MS?'اضغط على الطلاب لتحديدهم، ثم اختر السورة والتقييم':'اضغط على أي سورة لتقييم الطالب (ولو سمّع عندك في الصف)'}</b></p>
+      <button class="btn ${MS?'coral':'sun'}" data-sfx onclick="S.ui.multi=!S.ui.multi;S.ui.sel=[];render()">${MS?'✖ إنهاء التحديد':'☑️ تحديد أكثر من طالب'}</button></div>${bar}
       <div class="card kashf"><table class="kt"><thead><tr><th>الطالب</th>${sl.map(x=>`<th class="c">${esc(x)}</th>`).join('')}<th class="c">✅</th></tr></thead><tbody>
-      ${D.students.map(s=>`<tr><td class="kn">${esc(s.name)}</td>${sl.map(x=>`<td class="c ck"><button class="kcell" ${cb(s.id,x)} aria-label="${esc(x)}">${ic(s.id,x)}</button></td>`).join('')}<td class="c"><b>${sl.filter(x=>status(s.id,x)==='ok').length}/${sl.length}</b></td></tr>`).join('')}</tbody></table>
-      <div class="kl">${D.students.map(s=>`<div class="kr"><div class="kh"><b>${esc(s.name)}</b><span class="pill ok">${sl.filter(x=>status(s.id,x)==='ok').length}/${sl.length}</span></div><div class="kc">${sl.map(x=>`<button class="kchip" ${cb(s.id,x)}>${ic(s.id,x)} ${esc(x)}</button>`).join('')}</div></div>`).join('')}</div></div>`}
+      ${D.students.map(s=>`<tr class="${MS&&sel.includes(s.id)?'ms-on':''}" ${MS?`onclick="msToggle('${s.id}')" style="cursor:pointer"`:''}><td class="kn">${MS?`<span class="ms-ck">${sel.includes(s.id)?'☑️':'⬜'}</span> `:''}${esc(s.name)}</td>${sl.map(x=>`<td class="c ck"><button class="kcell" ${cb(s.id,x)} aria-label="${esc(x)}">${ic(s.id,x)}</button></td>`).join('')}<td class="c"><b>${sl.filter(x=>status(s.id,x)==='ok').length}/${sl.length}</b></td></tr>`).join('')}</tbody></table>
+      <div class="kl">${D.students.map(s=>`<div class="kr ${MS&&sel.includes(s.id)?'ms-on':''}" ${MS?`onclick="msToggle('${s.id}')" style="cursor:pointer"`:''}><div class="kh"><b>${MS?`<span class="ms-ck">${sel.includes(s.id)?'☑️':'⬜'}</span> `:''}${esc(s.name)}</b><span class="pill ok">${sl.filter(x=>status(s.id,x)==='ok').length}/${sl.length}</span></div><div class="kc">${sl.map(x=>`<button class="kchip" ${cb(s.id,x)}>${ic(s.id,x)} ${esc(x)}</button>`).join('')}</div></div>`).join('')}</div></div>`}
     if(!SL().length)return tabs+'<div class="card lock"><div class="emoji">📖</div><p class="muted">لا توجد سور بعد. أضف أول واجب تسميع وستظهر سورته هنا.</p></div>';const su=S.ui.su&&SL().includes(S.ui.su)?S.ui.su:SL()[SL().length-1];const did=D.students.filter(s=>status(s.id,su)==='ok'),not=D.students.filter(s=>status(s.id,su)!=='ok');
     return tabs+`<label class="f" style="max-width:300px">اختر السورة<select class="input" onchange="S.ui.su=this.value;render()">${SL().map(x=>`<option ${x===su?'selected':''}>${x}</option>`).join('')}</select></label>
       <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))"><div class="card"><h3 style="color:var(--ok)">سمّعوا (${did.length})</h3><div class="sec-list" style="margin-top:10px">${did.map(s=>`<div class="row">${ava(s)}${esc(s.name)}</div>`).join('')||'<p class="muted">لا أحد بعد</p>'}</div></div>
@@ -1686,6 +1697,14 @@ function classRate(sid,aid){const a=asg(aid),st=stu(sid);if(!a)return;const x=su
   ${x&&!x.inclass?`<button class="btn green" data-sfx onclick="openReview('${x.id}')">🎧 استمع لتسجيله</button>`:''}
   <b>تقييمك:</b><div class="rate-btns" id="rateBtns">${Object.entries(RATING).map(([k,r])=>`<button class="rate-btn ${k} ${x&&x.rating===k?'on':''}" data-sfx onclick="classRateSet('${sid}','${aid}','${k}')"><span>${r.e}</span>${r.t}</button>`).join('')}</div>
   ${x&&x.inclass?`<button class="btn ghost" onclick="classRateSet('${sid}','${aid}','')">🗑️ مسح التقييم</button>`:''}`)}
+function msToggle(sid){const a=S.ui.sel||(S.ui.sel=[]);const i=a.indexOf(sid);if(i>=0)a.splice(i,1);else a.push(sid);sfx('tap');render()}
+function classRateMany(k){const sl=SL(),su=S.ui.msu&&sl.includes(S.ui.msu)?S.ui.msu:sl[sl.length-1],a=su&&surahAsg(su),ids=(S.ui.sel||[]).filter(id=>stu(id));if(!a||!ids.length)return;
+  const go=()=>{let n=0;ids.forEach(sid=>{let x=subOf(a.id,sid);
+      if(!k){if(x&&x.inclass){D.subs=D.subs.filter(s=>s!==x);n++}return}
+      if(!x){x={id:uid(),aid:a.id,sid,t:Date.now(),dur:0,mime:'',size:0,inclass:true,rating:null,seen:true};D.subs.push(x)}
+      x.rating=k;x.ratedAt=Date.now();x.seen=false;n++});
+    save();S.ui.sel=[];if(k){sfx(RATING[k].s);if(k==='ex')confetti(70);toast(`${RATING[k].e} ${RATING[k].t} لـ ${n} ${n===1?'طالب':'طلاب'} — سورة ${su}`)}else{sfx('del');toast(`مُسح تقييم ${n} ${n===1?'طالب':'طلاب'}`)}render()};
+  if(!k)return confirmBox(`مسح تقييم الصف لـ ${ids.length} في سورة ${su}؟`,go);go()}
 function classRateSet(sid,aid,k){let x=subOf(aid,sid);
   if(!k){if(x&&x.inclass){D.subs=D.subs.filter(s=>s!==x);save();sfx('del');closeLayer();render();toast('مُسح التقييم')}return}
   if(!x){x={id:uid(),aid,sid,t:Date.now(),dur:0,mime:'',size:0,inclass:true,rating:null,seen:true};D.subs.push(x)}
