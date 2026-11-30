@@ -460,6 +460,11 @@ body:not(.teacher) .teach{display:none!important}
 .dhikr .dk-nav{display:none}body.teacher .dhikr .dk-nav{display:inline-block}
 @media (max-width:640px){.dhikr{flex-wrap:wrap}.dhikr .dk-ic{font-size:30px}}
 .abs-txt{white-space:pre-wrap;font-family:inherit;font-size:18px;line-height:1.9;background:#F1F5F9;color:#0F172A;border-radius:14px;padding:14px;margin:12px 0;max-height:50vh;overflow:auto}
+.myv-sheet{z-index:90}.myv-list{display:grid;gap:8px;margin-top:10px;max-height:58vh;overflow:auto}
+.myv-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:14px;background:var(--surface-2);box-shadow:inset 0 0 0 1.5px var(--line)}
+.myv-row b{font-size:20px;flex:1;min-width:110px}.myv-row.rec{box-shadow:inset 0 0 0 3px var(--red);animation:rollGlow .5s infinite alternate}
+.myv-st{font-size:13px;font-weight:800;border-radius:999px;padding:2px 10px}.myv-st.me{background:#DCFCE7;color:#166534}.myv-st.j{background:#DBEAFE;color:#1E3A8A}.myv-st.no{background:#F1F5F9;color:#475569}
+.myv-ops{display:flex;gap:6px}.myv-ops .icon-btn[disabled]{opacity:.35}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -581,7 +586,7 @@ pick(){
     ${(S.pickLog||[]).length?`<div class="pick-log">${S.pickLog.slice(-12).reverse().map(x=>`<span>${esc(x.n)}${x.k?' '+'⭐'.repeat(x.k):''}</span>`).join('')}</div>`:''}
     <div class="row" style="justify-content:space-between">
       <label class="chk"><input type="checkbox" ${S.noRepeat?'checked':''} onchange="S.noRepeat=this.checked;save();render()"> لا تكرر الاسم حتى اختيار الجميع</label>
-      <label class="chk"><input type="checkbox" ${S.pickVoice?'checked':''} onchange="S.pickVoice=this.checked;save()"> 🔊 قراءة الاسم</label>
+      <label class="chk"><input type="checkbox" ${S.pickVoice?'checked':''} onchange="S.pickVoice=this.checked;save()"> 🔊 قراءة الاسم</label><button class="btn ghost sm" onclick="myvOpen()">🎙️ أسماء بصوتي</button>
       ${S.noRepeat?`<span class="note">باقٍ ${pool.length.toLocaleString('ar-SA')} من ${n.toLocaleString('ar-SA')} <button class="btn ghost sm" onclick="S.used=[];S.lastPick='';save();render()">↺ جولة جديدة</button></span>`:''}
     </div>
     <div class="teach"><div class="names-list">${S.names.map(x=>`<span class="nchip ${S.noRepeat&&S.used.includes(x)?'used':''}">${esc(x)}</span>`).join('')||'<span class="empty" style="width:100%">أضف أسماء الطلاب من ⚙️ الإعدادات</span>'}</div></div>`,
@@ -757,7 +762,7 @@ function nameIntro(prime){ // داخل ضغطة المستخدم يُفتح ال
 function announceName(n){
   if(!S.pickVoice)return;const a=NV.audio,h=nameHash(n);
   const first=String(n).trim().split(/\s+/)[0],hf=nameHash(first),pk=(typeof VP!=='undefined'&&VP.urls)?(VP.urls.get(nameHash((S.full&&S.full[n])||n))||VP.urls.get(h)):null;
-  const src=pk||(NV.list&&NV.list.has(h)?'voice/names/'+h+'.mp3':NV.list&&NV.list.has(hf)?'voice/names/'+hf+'.mp3':'');
+  const src=myvSrc(n)||pk||(NV.list&&NV.list.has(h)?'voice/names/'+h+'.mp3':NV.list&&NV.list.has(hf)?'voice/names/'+hf+'.mp3':'');
   const go=()=>{if(!src)return deviceSay(n,true);try{const b=a||(NV.audio=new Audio());b.onended=null;b.src=src;b.play().catch(()=>deviceSay(n,true))}catch(e){deviceSay(n,true)}};
   if(a&&!a.paused&&!a.ended&&a.src.includes('_intro')){a.onended=go}else go();
 }
@@ -765,7 +770,7 @@ function announceName(n){
 const ABUF=new Map();
 function nameSrc(n){const h=nameHash(n),first=String(n).trim().split(/\s+/)[0],hf=nameHash(first);
   const pk=(typeof VP!=='undefined'&&VP.urls)?(VP.urls.get(nameHash((S.full&&S.full[n])||n))||VP.urls.get(h)):null;
-  return pk||(NV.list&&NV.list.has(h)?'voice/names/'+h+'.mp3':NV.list&&NV.list.has(hf)?'voice/names/'+hf+'.mp3':'')}
+  return myvSrc(n)||pk||(NV.list&&NV.list.has(h)?'voice/names/'+h+'.mp3':NV.list&&NV.list.has(hf)?'voice/names/'+hf+'.mp3':'')}
 function abuf(url){if(ABUF.has(url))return ABUF.get(url);const ac=pkAC();if(!ac)return Promise.reject();
   const p=fetch(url).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(b=>new Promise((res,rej)=>{try{const q=ac.decodeAudioData(b,res,rej);if(q&&q.then)q.then(res,rej)}catch(e){rej(e)}}));
   ABUF.set(url,p);p.catch(()=>ABUF.delete(url));return p}
@@ -773,11 +778,51 @@ function playBuf(buf){return new Promise(res=>{const ac=pkAC();const s=ac.create
 function sayPrefetch(n){if(!S.pickVoice)return;abuf('voice/names/_intro.mp3').catch(()=>{});const src=nameSrc(n);if(src)abuf(src).catch(()=>{})}
 async function sayPick(n){if(!S.pickVoice)return;const ac=pkAC(),src=nameSrc(n);
   if(!ac||ac.state!=='running'){nameIntro();announceName(n);return}
+  if(!src&&!S.deviceVoice)return;
   try{const ib=await abuf('voice/names/_intro.mp3').catch(()=>null);if(ib)await playBuf(ib);
     if(src){const nb=await abuf(src);await playBuf(nb)}else deviceSay(n,true)}
   catch(e){deviceSay(n,true)}}
+/* ---------- أسماء بصوت المعلم: يسجّل المعلم اسم كل طالب بصوته، ويُقدَّم على كل الأصوات الأخرى ---------- */
+// يُحفظ على الجهاز (IndexedDB) وفي حساب المعلم (Supabase: audio/morning/myvoice/)، ويُستخدم في الاختيار والحضور والتحضير والتشجيع
+const MYV={urls:new Map(),db:null,rec:null,chunks:[],timer:null,cloud:false};
+function myvKey(n){return nameHash(n)}
+function myvDB(){return MYV.db||(MYV.db=new Promise((res,rej)=>{try{const r=indexedDB.open('morning-myvoice',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}))}
+async function myvPutLocal(k,blob){try{const db=await myvDB();await new Promise(r=>{const tx=db.transaction('v','readwrite');blob?tx.objectStore('v').put(blob,k):tx.objectStore('v').delete(k);tx.oncomplete=r;tx.onerror=r})}catch(e){}}
+async function myvLoadLocal(){try{const db=await myvDB();await new Promise(res=>{const tx=db.transaction('v');const c=tx.objectStore('v').openCursor();c.onsuccess=()=>{const x=c.result;if(x){if(!MYV.urls.has(x.key))MYV.urls.set(x.key,URL.createObjectURL(x.value));x.continue()}else res()};c.onerror=res})}catch(e){}}
+function myvSrc(n){if(!n)return null;const full=(S.full&&S.full[n])||n,first=String(n).trim().split(/\s+/)[0];return MYV.urls.get(myvKey(n))||MYV.urls.get(myvKey(full))||null}
+async function myvCloudIndex(sb){const {data,error}=await sb.storage.from('audio').download('morning/myvoice/index.json');if(error||!data)return {};try{return JSON.parse(await data.text())}catch(e){return {}}}
+async function myvCloudSync(){try{const sb=sbClient();if(!sb)return;const {data:{session}}=await sb.auth.getSession();if(!session||session.user.is_anonymous)return;const {data:t}=await sb.rpc('is_teacher');if(!t)return;MYV.cloud=true;
+  const idx=await myvCloudIndex(sb);for(const [k,path] of Object.entries(idx)){if(MYV.urls.has(k))continue;const {data}=await sb.storage.from('audio').download(path);if(data){await myvPutLocal(k,data);MYV.urls.set(k,URL.createObjectURL(data))}}
+  myvPaint()}catch(e){}}
+async function myvCloudPut(k,blob){if(!MYV.cloud)return;try{const sb=sbClient();const ext=/mp4|aac|m4a/.test(blob.type)?'m4a':/ogg/.test(blob.type)?'ogg':'webm',path='morning/myvoice/'+k+'.'+ext;const idx=await myvCloudIndex(sb);
+  if(blob){const {error}=await sb.storage.from('audio').upload(path,blob,{contentType:blob.type||'audio/webm',upsert:true});if(error)throw error;idx[k]=path}else{if(idx[k])await sb.storage.from('audio').remove([idx[k]]);delete idx[k]}
+  await sb.storage.from('audio').upload('morning/myvoice/index.json',new Blob([JSON.stringify(idx)],{type:'application/json'}),{contentType:'application/json',upsert:true})}catch(e){console.warn('myvoice cloud',e)}}
+async function myvDelCloud(k){if(!MYV.cloud)return;try{const sb=sbClient();const idx=await myvCloudIndex(sb);if(idx[k])await sb.storage.from('audio').remove([idx[k]]);delete idx[k];await sb.storage.from('audio').upload('morning/myvoice/index.json',new Blob([JSON.stringify(idx)],{type:'application/json'}),{contentType:'application/json',upsert:true})}catch(e){}}
+function joshSrc(n){const h=nameHash(n),hf=nameHash(String(n).trim().split(/\s+/)[0]);return NV.list&&NV.list.has(h)?'voice/names/'+h+'.mp3':NV.list&&NV.list.has(hf)?'voice/names/'+hf+'.mp3':null}
+let MYA=null;function myvPlayUrl(u){try{if(!MYA)MYA=new Audio();MYA.pause();MYA.src=u;MYA.play().catch(()=>{})}catch(e){}}
+function myvOpen(){document.querySelector('.myv-sheet')?.remove();const el=document.createElement('div');el.className='sheet myv-sheet';el.onclick=e=>{if(e.target===el)myvClose()};
+  el.innerHTML=`<div class="box"><div class="row" style="justify-content:space-between"><h2 style="margin:0">🎙️ أسماء الطلاب بصوتك</h2><button class="icon-btn" onclick="myvClose()" aria-label="إغلاق">✕</button></div>
+  <p class="note">اضغط ▶ لتسمع كيف يُنطق الاسم الآن. إذا كان النطق خطأ اضغط 🎙️ وقل الاسم بوضوح (يتوقف التسجيل تلقائياً بعد 3 ثوانٍ). صوتك يُستخدم أولاً في كل مكان: اختيار طالب، والترحيب بالحضور، والتحضير، والتشجيع.</p>
+  <label class="chk"><input type="checkbox" ${S.deviceVoice?'checked':''} onchange="S.deviceVoice=this.checked;save()"> اقرأ الأسماء غير المسجّلة بصوت الجهاز (قد يكون النطق غير دقيق)</label>
+  <div id="myvList" class="myv-list"></div></div>`;document.body.appendChild(el);myvPaint()}
+function myvClose(){myvStop(true);document.querySelector('.myv-sheet')?.remove()}
+function myvPaint(){const L=document.getElementById('myvList');if(!L)return;
+  L.innerHTML=S.names.map((n,i)=>{const mine=myvSrc(n),j=joshSrc(n),st=mine?'<span class="myv-st me">🟢 صوتك</span>':j?'<span class="myv-st j">🔵 صوت المنصة</span>':'<span class="myv-st no">⚪ غير مسجّل</span>';const recNow=MYV.rec&&MYV.recIdx===i;
+    return `<div class="myv-row ${recNow?'rec':''}"><b>${esc(n)}</b>${st}<span class="myv-ops"><button class="icon-btn" ${mine||j?'':'disabled'} onclick="myvTest(${i})" aria-label="استمع">▶</button><button class="icon-btn myv-rec" onclick="${recNow?'myvStop()':`myvRec(${i})`}" aria-label="سجّل">${recNow?'⏹':'🎙️'}</button>${mine?`<button class="icon-btn" onclick="myvDel(${i})" aria-label="حذف تسجيلي">🗑️</button>`:''}</span></div>`}).join('')||'<p class="note">أضف أسماء الطلاب من ⚙️ الإعدادات أولاً.</p>'}
+function myvTest(i){const n=S.names[i];const u=myvSrc(n)||joshSrc(n);if(u)myvPlayUrl(u)}
+async function myvRec(i){myvStop(true);if(!navigator.mediaDevices||!window.MediaRecorder)return toast('التسجيل غير مدعوم في هذا المتصفح');
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){return toast('اسمح باستخدام الميكروفون لتسجيل الاسم')}
+  if(M.on)micStop();const mt=['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+  const r=new MediaRecorder(stream,mt?{mimeType:mt}:undefined);MYV.rec=r;MYV.recIdx=i;MYV.chunks=[];MYV.stream=stream;
+  r.ondataavailable=e=>{if(e.data&&e.data.size)MYV.chunks.push(e.data)};
+  r.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());const keep=!MYV.cancel;MYV.cancel=false;const blob=new Blob(MYV.chunks,{type:r.mimeType||mt||'audio/webm'});MYV.rec=null;
+    if(keep&&blob.size>1500){const n=S.names[i],k=myvKey(n),old=MYV.urls.get(k);if(old)URL.revokeObjectURL(old);MYV.urls.set(k,URL.createObjectURL(blob));await myvPutLocal(k,blob);myvPaint();myvPlayUrl(MYV.urls.get(k));toast('✅ حُفظ اسم '+n+' بصوتك');myvCloudPut(k,blob)}else myvPaint()};
+  r.start();myvPaint();clearTimeout(MYV.timer);MYV.timer=setTimeout(()=>myvStop(),3000)}
+function myvStop(cancel){clearTimeout(MYV.timer);if(MYV.rec&&MYV.rec.state!=='inactive'){MYV.cancel=!!cancel;MYV.rec.stop()}}
+async function myvDel(i){const n=S.names[i],k=myvKey(n);if(!confirm('حذف تسجيلك لاسم '+n+'؟'))return;const u=MYV.urls.get(k);if(u)URL.revokeObjectURL(u);MYV.urls.delete(k);await myvPutLocal(k,null);myvPaint();myvDelCloud(k)}
+myvLoadLocal().then(()=>setTimeout(myvCloudSync,1500));
 // صوت الجهاز احتياطي فقط، وبشرط وجود صوت عربي فيه؛ بدونه تقرأ بعض الأجهزة العربية بلكنة إنجليزية فلا نستخدمه
-function deviceSay(n,force){try{const ss=window.speechSynthesis;if(!ss)return;const vs=ss.getVoices(),v=vs.find(v=>/^ar/i.test(v.lang));if(vs.length&&!v&&!force)return;
+function deviceSay(n,force){try{if(!S.deviceVoice)return;const ss=window.speechSynthesis;if(!ss)return;const vs=ss.getVoices(),v=vs.find(v=>/^ar/i.test(v.lang));if(vs.length&&!v&&!force)return;
   ss.cancel();const u=new SpeechSynthesisUtterance(n);u.lang='ar-SA';u.rate=.85;if(v)u.voice=v;ss.speak(u)}catch(e){}}
 function pickStudent(forQ){
   if(picking||!S.names.length)return;
@@ -904,7 +949,8 @@ function cheerSrc(k){if(!CH.list)return null;const pool=(k>=2?CH.list.d:CH.list.
 function starSay(n,k=1){if(!S.starVoice)return;try{if(!SV.audio)SV.audio=new Audio();const a=SV.audio,h=nameHash(n);a.onended=null;a.pause();
   const cheer=()=>{const c=cheerSrc(k);a.onended=null;if(c){a.src=c;a.play().catch(()=>{})}};
   // «أحسنت يا» + الاسم، ثم عبارة تشجيع عشوائية
-  if(SV.list&&SV.list.has(h)){a.src='voice/names-m/_bravo.mp3';a.onended=()=>{a.onended=cheer;a.src='voice/names-m/'+h+'.mp3';a.play().catch(cheer)};a.play().catch(()=>{deviceSay('أحسنت يا '+n);setTimeout(cheer,1300)})}
+  const my=myvSrc(n);if(my){a.src='voice/names-m/_bravo.mp3';a.onended=()=>{a.onended=cheer;a.src=my;a.play().catch(cheer)};a.play().catch(cheer)}
+  else if(SV.list&&SV.list.has(h)){a.src='voice/names-m/_bravo.mp3';a.onended=()=>{a.onended=cheer;a.src='voice/names-m/'+h+'.mp3';a.play().catch(cheer)};a.play().catch(()=>{deviceSay('أحسنت يا '+n);setTimeout(cheer,1300)})}
   else{const c=cheerSrc(k);if(c){a.src=c;a.play().catch(()=>deviceSay('أحسنت يا '+n))}else deviceSay('أحسنت يا '+n)}}catch(e){}}
 function giveStar(i,btn){const n=S.names[i];if(!n)return;weekCheck();S.weekStars[n]=(S.weekStars[n]||0)+1;save();ding(880);starSay(n);
   if(btn){const b=document.createElement('span');b.className='star-pop';b.textContent='⭐';btn.appendChild(b)}
@@ -994,6 +1040,7 @@ function attOpen(){
       <a class="cloud-st" ${cloudLabel()?'':'hidden'} href="index.html" target="_blank" rel="noopener">${cloudLabel()}</a>
       <button class="att-pill" onclick="attRedo()">🔄 إعادة التحضير</button>
       <button class="att-pill" onclick="absSheet()">📋 الغائبون</button>
+      <button class="att-pill" onclick="myvOpen()">🎙️ أسماء بصوتي</button>
       <div class="att-tools">
         <button onclick="S.attNight=!S.attNight;save();document.getElementById('attOv').classList.toggle('night',S.attNight);this.textContent=S.attNight?'🌙':'☀️'" aria-label="نهار أو ليل">${S.attNight?'🌙':'☀️'}</button>
         <button onclick="S.attSound=!S.attSound;save();this.textContent=S.attSound?'🔊':'🔇'" aria-label="الصوت">${S.attSound?'🔊':'🔇'}</button>
@@ -1110,7 +1157,7 @@ function rollSay(){
   const a=RC.audio,h=nameHash(n),wait=()=>{if(RC.on&&!RC.paused)RC.t=setTimeout(()=>rollMark(true,true),S.rollGap*1000)};
   M.mute=Math.max(M.mute,performance.now()+(S.rollGap+3)*1000);
   // التحضير بالاسم الثلاثي ودون ترحيب: من أصوات التحضير المحفوظة على الجهاز، ثم الاسم الأول المسجّل، ثم صوت الجهاز
-  const full=S.full[n]||n,pk=VP.urls.get(nameHash(full));
+  const full=S.full[n]||n,pk=myvSrc(n)||VP.urls.get(nameHash(full));
   if(pk){a.onended=wait;a.pause();a.src=pk;a.play().catch(()=>{deviceSay(full);setTimeout(wait,1400)})}
   else if(full===n&&NV.list&&NV.list.has(h)){a.onended=wait;a.pause();a.src='voice/names/'+h+'.mp3';a.play().catch(()=>{deviceSay(n);setTimeout(wait,900)})}
   else{deviceSay(full);setTimeout(wait,full===n?1100:1800)}
@@ -1139,10 +1186,10 @@ function rollStop(silent){clearTimeout(RC.t);const was=RC.on;RC.on=false;try{if(
 
 let attAudio=null;
 // «أهلاً يا» + اسم الطالب بنفس صوت «اختيار طالب»، ثم (عند اكتمال الحضور) «اكتمل فريق الأبطال»
-function attGreet(n,all){if(!S.attSound)return;try{if(!attAudio)attAudio=new Audio();const a=attAudio,h=nameHash(n),has=NV.list&&NV.list.has(h);
+function attGreet(n,all){if(!S.attSound)return;try{if(!attAudio)attAudio=new Audio();const a=attAudio,h=nameHash(n),my=myvSrc(n),has=my||(NV.list&&NV.list.has(h));
   const end=()=>{a.onended=null;if(all){a.src='voice/mb-hero-all.mp3';a.play().catch(()=>{})}};
   a.onended=null;a.pause();
-  if(has){a.src='voice/names/_hello.mp3';a.onended=()=>{a.onended=end;a.src='voice/names/'+h+'.mp3';a.play().catch(end)};a.play().catch(()=>{deviceSay('أهلاً يا '+n);end()})}
+  if(has){a.src='voice/names/_hello.mp3';a.onended=()=>{a.onended=end;a.src=my||'voice/names/'+h+'.mp3';a.play().catch(end)};a.play().catch(()=>{deviceSay('أهلاً يا '+n);end()})}
   else{deviceSay('أهلاً يا '+n);if(all){a.src='voice/mb-hero-all.mp3';setTimeout(()=>a.play().catch(()=>{}),1600)}else{a.src='voice/names/_hello.mp3';a.muted=true;a.play().then(()=>{a.pause();a.muted=false}).catch(()=>{a.muted=false})}}
 }catch(e){}}
 function attVoice(f){if(!S.attSound)return;try{if(!attAudio)attAudio=new Audio();attAudio.pause();attAudio.src='voice/'+f+'.mp3';const pr=attAudio.play();if(pr)pr.catch(()=>{})}catch(e){}}
