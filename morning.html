@@ -529,13 +529,15 @@ const DEF={
   tab:'home'
 };
 let S=load();
+// أثناء التحميل لا نعتبر الحفظ التلقائي (ذكر اليوم، بداية يوم جديد…) تعديلاً جديداً، حتى لا تغطي نسخة قديمة على هذا الجهاز ما حُفظ في الحساب من جهاز آخر
+let BOOTING=true;setTimeout(()=>{BOOTING=false},10000);addEventListener('pointerdown',()=>{BOOTING=false},{capture:true,once:true});
 let teacher=false;
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v){
   // المهام صارت حرّة: أزل المهام النموذجية القديمة إن لم تُعدَّل
   if(Array.isArray(v.tasks)&&v.tasks.map(t=>t.t).join('|')==='تحية الصباح والدعاء|مراجعة حرف اليوم|قراءة قصة قصيرة|تمرين رياضيات')v.tasks=[];
   return Object.assign(structuredClone(DEF),v)}}catch(e){}return structuredClone(DEF)}
 const UI={taskEdit:false};
-function save(){S._t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cloudSave()}
+function save(){if(!BOOTING)S._t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cloudSave()}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
@@ -762,7 +764,7 @@ function nameIntro(prime){ // داخل ضغطة المستخدم يُفتح ال
 function announceName(n){
   if(!S.pickVoice)return;const a=NV.audio,h=nameHash(n);
   const first=String(n).trim().split(/\s+/)[0],hf=nameHash(first),pk=(typeof VP!=='undefined'&&VP.urls)?(VP.urls.get(nameHash((S.full&&S.full[n])||n))||VP.urls.get(h)):null;
-  const src=myvSrc(n)||(NV.list&&NV.list.has(h)?'voice/names/'+h+'.mp3?v=j':NV.list&&NV.list.has(hf)?'voice/names/'+hf+'.mp3?v=j':pk||'');
+  const src=myvSrc(n)||pk||(NV.list&&NV.list.has(h)?'voice/names/'+h+'.mp3?v=j':NV.list&&NV.list.has(hf)?'voice/names/'+hf+'.mp3?v=j':'');
   const go=()=>{if(!src)return deviceSay(n,true);try{const b=a||(NV.audio=new Audio());b.onended=null;b.src=src;b.play().catch(()=>deviceSay(n,true))}catch(e){deviceSay(n,true)}};
   if(a&&!a.paused&&!a.ended&&a.src.includes('_intro')){a.onended=go}else go();
 }
@@ -770,7 +772,7 @@ function announceName(n){
 const ABUF=new Map();
 function nameSrc(n){const h=nameHash(n),first=String(n).trim().split(/\s+/)[0],hf=nameHash(first);
   const pk=(typeof VP!=='undefined'&&VP.urls)?(VP.urls.get(nameHash((S.full&&S.full[n])||n))||VP.urls.get(h)):null;
-  return myvSrc(n)||(NV.list&&NV.list.has(h)?'voice/names/'+h+'.mp3?v=j':NV.list&&NV.list.has(hf)?'voice/names/'+hf+'.mp3?v=j':pk||'')}
+  return myvSrc(n)||pk||(NV.list&&NV.list.has(h)?'voice/names/'+h+'.mp3?v=j':NV.list&&NV.list.has(hf)?'voice/names/'+hf+'.mp3?v=j':'')}
 function abuf(url){if(ABUF.has(url))return ABUF.get(url);const ac=pkAC();if(!ac)return Promise.reject();
   const p=fetch(url).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(b=>new Promise((res,rej)=>{try{const q=ac.decodeAudioData(b,res,rej);if(q&&q.then)q.then(res,rej)}catch(e){rej(e)}}));
   ABUF.set(url,p);p.catch(()=>ABUF.delete(url));return p}
@@ -1192,7 +1194,7 @@ function rollStop(silent){clearTimeout(RC.t);const was=RC.on;RC.on=false;try{if(
 
 let attAudio=null;
 // «أهلاً يا» + اسم الطالب بنفس صوت «اختيار طالب»، ثم (عند اكتمال الحضور) «اكتمل فريق الأبطال»
-function attGreet(n,all){if(!S.attSound)return;try{if(!attAudio)attAudio=new Audio();const a=attAudio,h=nameHash(n),my=myvSrc(n)||joshSrc(n),has=!!my;
+function attGreet(n,all){if(!S.attSound)return;try{if(!attAudio)attAudio=new Audio();const a=attAudio,h=nameHash(n),my=myvSrc(n)||(typeof VP!=='undefined'&&VP.urls&&VP.urls.get(nameHash((S.full&&S.full[n])||n)))||joshSrc(n),has=!!my;
   const end=()=>{a.onended=null;if(all){a.src='voice/mb-hero-all.mp3';a.play().catch(()=>{})}};
   a.onended=null;a.pause();
   if(has){a.src='voice/names/_hello.mp3?v=j';a.onended=()=>{a.onended=end;a.src=my||'voice/names/'+h+'.mp3?v=j';a.play().catch(end)};a.play().catch(()=>{deviceSay('أهلاً يا '+n);end()})}
@@ -1508,8 +1510,12 @@ async function cloudInit(){try{if(!window.supabase||!window.supabase.createClien
   const {data:isT}=await CL.sb.rpc('is_teacher');if(isT===false)return;
   const {data,error}=await CL.sb.from('docs').select('data').eq('col','mboard').eq('id','state').maybeSingle();if(error)throw error;CL.ok=true;
   if(data&&data.data&&(data.data._t||0)>(S._t||0)){const photos=S.photos;S=Object.assign(structuredClone(DEF),data.data,{photos:photos||{}});try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}attDaily();weekCheck();applyLook();render()}
-  else cloudSave();
-  const sd=document.getElementById('syncDot');if(sd)sd.textContent='☁️ محفوظة في حسابك'}catch(e){console.warn('mboard cloud',e)}}
+  else if(!data||!data.data||(data.data._t||0)<(S._t||0))cloudSave();
+  const sd=document.getElementById('syncDot');if(sd)sd.textContent='☁️ محفوظة في حسابك'}catch(e){console.warn('mboard cloud',e)}finally{BOOTING=false}}
+// جهازان مفتوحان (الجوال وشاشة الفصل): نجلب آخر نسخة من الحساب عند العودة للصفحة وكل دقيقة
+async function cloudPull(){if(!CL.ok||picking||document.querySelector('.sheet,.att-panel,#attOv,#tidyOv'))return;try{const {data}=await CL.sb.from('docs').select('data').eq('col','mboard').eq('id','state').maybeSingle();
+  if(data&&data.data&&(data.data._t||0)>(S._t||0)){const photos=S.photos;S=Object.assign(structuredClone(DEF),data.data,{photos:photos||{}});try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}attDaily();weekCheck();applyLook();render()}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)cloudPull()});setInterval(cloudPull,60000);
 async function platformStar(name,k){if(!CL.ok)return;try{
   if(!CL.students){const {data,error}=await CL.sb.from('students').select('id,name');if(error)throw error;CL.students=data||[]}
   const first=x=>String(x||'').trim().split(/\s+/)[0];const m=CL.students.filter(s=>String(s.name).trim()===name);const hit=m.length===1?m:CL.students.filter(s=>first(s.name)===first(name));
