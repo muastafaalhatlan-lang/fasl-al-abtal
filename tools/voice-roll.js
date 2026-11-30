@@ -20,7 +20,7 @@ const hash=n=>{let h=0x811c9dc5;const k=key(n);for(let i=0;i<k.length;i++){h^=k.
 const norm=t=>String(t).replace(/\bteam\b/gi,'تيم').replace(/[ً-ٰٟـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[^ء-ي]/g,'');
 const sleep=s=>execFileSync('sleep',[String(s)]);
 function tts(text,out,attempt){
-  const model=arg('model','eleven_turbo_v2_5'),body={text,model_id:model};if(/v2_5|v3/.test(model))body.language_code='ar';if(attempt)body.seed=500+attempt*17;
+  const model=arg('model','eleven_turbo_v2_5'),body={text,model_id:model};if(/v2_5|v3/.test(model))body.language_code='ar';if(process.argv.includes('--excited'))body.voice_settings={stability:0.3,similarity_boost:0.8,style:0.7,use_speaker_boost:true};if(attempt)body.seed=500+attempt*17;
   fs.writeFileSync(path.join(TMP,'req.json'),JSON.stringify(body));
   for(let a=0;a<5;a++){const code=execFileSync('curl',['-sS','--max-time','60','-X','POST','-H','xi-api-key: '+KEY,'-H','Content-Type: application/json','--data-binary','@'+path.join(TMP,'req.json'),'-o',out,'-w','%{http_code}',
     `https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=mp3_44100_128`]).toString();
@@ -36,7 +36,7 @@ const bad=[];
 for(const l of lines){
   const [full,say]=l.split('|').map(x=>x.trim());const h=hash(full);if(pack.clips[h])continue;
   let ok=false;
-  for(let a=0;a<6&&!ok;a++){const raw=path.join(TMP,'raw.mp3'),fin=path.join(TMP,'fin.mp3');tts((say||full)+'.',raw,a);const t=stt(raw);
+  for(let a=0;a<6&&!ok;a++){const raw=path.join(TMP,'raw.mp3'),fin=path.join(TMP,'fin.mp3');tts((say||full)+(process.argv.includes('--excited')?'!':'.'),raw,a);const t=stt(raw);
     if(t!==null&&norm(t)===norm(full)){execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-y','-i',raw,'-af','silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,loudnorm=I=-14:TP=-1.0','-ac','1','-ar','24000','-b:a','48k',fin]);
       pack.clips[h]=fs.readFileSync(fin).toString('base64');ok=true}
     else console.log('  retry',full,'heard:',t)}
