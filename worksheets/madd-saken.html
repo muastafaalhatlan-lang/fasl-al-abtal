@@ -95,6 +95,9 @@ table.t4{border-collapse:collapse;width:100%;table-layout:fixed}
 .card{font:inherit;font-size:32px;font-weight:700;min-width:74px;height:56px;border:2px solid #b45309;background:#fff7ed;border-radius:12px;box-shadow:0 3px 0 #b45309;cursor:pointer;line-height:1.2;padding:0 8px}
 .card:active{transform:translateY(2px);box-shadow:0 1px 0 #b45309}
 .card.used{visibility:hidden}
+.card.dep{background:#fce7f3;border-color:#be185d;box-shadow:0 3px 0 #be185d}
+.card.sel{outline:4px solid var(--blue);outline-offset:2px}
+.t4 td.cell.part{background:#fef9c3}
 .made{font-size:30px;font-weight:700;color:var(--green);margin-inline-start:auto}
 /* end */
 .endp{align-items:center;justify-content:center;text-align:center}
@@ -156,7 +159,7 @@ table.t4{border-collapse:collapse;width:100%;table-layout:fixed}
   <section class="page" id="p4">
     <div class="qh">٤_ أُحَلِّلُ الْكَلِمَةَ إِلَى مَقَاطِعَ وَأَصْوَاتٍ، ثُمَّ أَكْتُبُهَا: <button class="btn sm say" onclick="play('i4')">🔊</button></div>
     <div class="rule r4"><div class="ch">💪 الحرف المتحرك في مربع وحده <b>بَ</b></div><div class="ch">🙈 الساكن مع المتحرك قبله <b>بَحْ</b></div><div class="ch">🥺 حرف المد مع الممدود قبله <b>بَا</b></div></div>
-    <p class="tip">اسحب كل مقطع بإصبعك إلى مربعه بالترتيب (من اليمين) — واضغط المربع لتعيد البطاقة</p>
+    <p class="tip">🐥 اسحب كل حرف إلى مربعه: الضعيف (حرف المد) والخجول (الساكن) يجلسان مع المتحرك قبلهما</p>
     <table class="t4" id="t4"></table>
     <div id="pools"></div>
   </section>
@@ -302,8 +305,9 @@ const Q3=[{sy:['صَقْـ','ـرُ'],ans:0,word:'صَقْرُ',a:'k1',t:'صقـ
           {sy:['يَحْـ','ـرُ','سُ'],ans:0,word:'يَحْرُسُ',a:'k2',t:'يحـ',o:['رس','يحرس'],w:'يَحْـ'},
           {sy:['تَرْ','مِي'],ans:0,word:'تَرْمِي',a:'k3',t:'تر',o:['مي','ترمي'],w:'تَرْ'}];
 // قانون التحليل (كما في لعبة تحليل الكلمات): المتحرك في مربع وحده، والساكن مع المتحرك قبله، وحرف المد مع الحرف الممدود قبله
-const Q4=[{w:'حَامِدٌ',cells:['حَا','مِـ','ـدٌ'],extra:['حَـ','ـامِـ'],a:'c1',a2:'a1'},
-          {w:'مَقْصِفٌ',cells:['مَقْـ','ـصِـ','ـفٌ'],extra:['مَـ','ـقْصِـ'],a:'c2',a2:'a2'}];
+// كل حرف بطاقة: t شكله، h رقم مربعه، d = حرف مد أو ساكن (يجلس مع المتحرك قبله)
+const Q4=[{w:'حَامِدٌ',ans:'حَا | مِـ | ـدٌ',L:[{t:'حَـ',h:0},{t:'ـا',h:0,d:1},{t:'مِـ',h:1},{t:'ـدٌ',h:2}],a:'c1',a2:'a1'},
+          {w:'مَقْصِفٌ',ans:'مَقْـ | ـصِـ | ـفٌ',L:[{t:'مَـ',h:0},{t:'ـقْـ',h:0,d:1},{t:'ـصِـ',h:1},{t:'ـفٌ',h:2}],a:'c2',a2:'a2'}];
 
 /* ---------- التنقّل ---------- */
 let cur=0;const DONE=[true,false,false,false,false,true,true];
@@ -398,15 +402,22 @@ function q3write(i){const S=Q3S[i],x=Q3[i];if(!S.circ){msg('ارسم الدائ�
   if(S.wtries>=2){S.trace=true;$(`#q3b_${i} .ghost`).textContent=x.w;$(`#q3l_${i}`).textContent='اكتب فوق المقطع الباهت ✏️';msg('اكتب فوق المقطع الباهت','nay')}
   else msg('حاول مرة أخرى، اكتب المقطع الذي أحطته بالدائرة','nay')}
 
-/* ---------- السؤال الرابع: التحليل بالبطاقات ---------- */
+/* ---------- السؤال الرابع: التحليل بالبطاقات (مثل لعبة تحليل الكلمات) ----------
+   الكلمة مقطّعة حرفاً حرفاً، والطفل يسحب كل حرف إلى مربعه:
+   المتحرك في مربع وحده، والساكن وحرف المد يجلسان مع المتحرك قبلهما */
 const Q4S={};
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+const NBOX=x=>x.L.reduce((m,l)=>Math.max(m,l.h),0)+1;
 function buildQ4(){
-  $('#t4').innerHTML=Q4.map((x,i)=>`<tr><td class="wcell">${x.w} <button class="btn sm" onclick="play('${x.a2}')">🔊</button></td>${x.cells.map((c,j)=>`<td class="cell" id="q4c_${i}_${j}" data-i="${i}" data-j="${j}" onclick="q4back(${i},${j})"></td>`).join('')}</tr>`).join('');
-  $('#pools').innerHTML=Q4.map((x,i)=>{let deck=shuffle(x.cells);while(x.cells.length>1&&deck.every((c,j)=>c===x.cells[j]))deck=shuffle(x.cells);Q4S[i]={fill:x.cells.map(()=>null),deck,done:false};
-    return `<div class="pool" id="q4p_${i}"><span class="lb">${x.w}:</span>${deck.map((c,k)=>`<button class="card" id="q4k_${i}_${k}" data-i="${i}" data-k="${k}">${c}</button>`).join('')}<button class="btn sm" onclick="play('${x.a}')">🐢 بالمقاطع</button><span class="made" id="q4m_${i}"></span></div>`}).join('');
-  document.querySelectorAll('#pools .card').forEach(dragCard);hiNext()}
-// سحب البطاقة بالإصبع إلى المربع (والضغط عليها يضعها في المربع التالي)
+  $('#t4').innerHTML=Q4.map((x,i)=>`<tr><td class="wcell">${x.w} <button class="btn sm" onclick="play('${x.a2}')">🔊</button></td>${Array.from({length:NBOX(x)},(_,j)=>`<td class="cell" id="q4c_${i}_${j}" data-i="${i}" data-j="${j}" onclick="q4tapBox(${i},${j})"></td>`).join('')}</tr>`).join('');
+  $('#pools').innerHTML=Q4.map((x,i)=>{let ord=shuffle(x.L.map((_,k)=>k));while(ord.length>1&&ord.every((k,j)=>k===j))ord=shuffle(ord);
+    Q4S[i]={fl:x.L.map(()=>0),bad:[],done:false};
+    return `<div class="pool" id="q4p_${i}"><span class="lb">${x.w}:</span>${ord.map(k=>`<button class="card ${x.L[k].d?'dep':''}" id="q4k_${i}_${k}" data-i="${i}" data-k="${k}">${x.L[k].t}</button>`).join('')}<button class="btn sm" onclick="play('${x.a}')">🐢 بالمقاطع</button><span class="made" id="q4m_${i}"></span></div>`}).join('');
+  document.querySelectorAll('#pools .card').forEach(dragCard);q4draw()}
+function q4draw(){Q4.forEach((x,i)=>{const S=Q4S[i];for(let j=0;j<NBOX(x);j++){const ks=x.L.map((l,k)=>k).filter(k=>x.L[k].h===j),got=ks.filter(k=>S.fl[k]);
+  const c=$(`#q4c_${i}_${j}`);c.textContent=got.map(k=>x.L[k].t).join('');c.classList.toggle('yay',got.length===ks.length);c.classList.toggle('part',got.length>0&&got.length<ks.length)}})}
+// سحب الحرف بالإصبع إلى المربع (أو: اضغط الحرف ثم اضغط المربع)
+let SEL=null;
 function dragCard(el){let d=null;
   el.addEventListener('pointerdown',e=>{const i=+el.dataset.i,k=+el.dataset.k;if(Q4S[i].done||el.classList.contains('used'))return;e.preventDefault();el.setPointerCapture&&el.setPointerCapture(e.pointerId);
     const st=$('#stage'),o=offIn(el,st),p=toStage(e.clientX,e.clientY),g=el.cloneNode(true);g.removeAttribute('id');
@@ -415,21 +426,21 @@ function dragCard(el){let d=null;
   el.addEventListener('pointermove',e=>{if(!d)return;const p=toStage(e.clientX,e.clientY),dx=p[0]-d.p[0],dy=p[1]-d.p[1];if(Math.hypot(dx,dy)>6)d.moved=true;
     d.g.style.left=d.o[0]+dx+'px';d.g.style.top=d.o[1]+dy+'px';const c=cellAt(p,d.i);document.querySelectorAll('.t4 td.cell').forEach(t=>t.classList.toggle('over',t===c))});
   const end=e=>{if(!d)return;const D=d;d=null;D.g.remove();el.style.opacity='';document.querySelectorAll('.t4 td.over').forEach(t=>t.classList.remove('over'));
-    if(!D.moved){q4pick(D.i,D.k);return}const c=cellAt(toStage(e.clientX,e.clientY),D.i);if(c)q4put(D.i,D.k,+c.dataset.j);else msg('اسحب البطاقة إلى مربع في صف الكلمة نفسها','nay')};
-  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',e=>{if(!d)return;d.g.remove();el.style.opacity='';d=null})}
+    if(!D.moved){document.querySelectorAll('#pools .card.sel').forEach(c=>c.classList.remove('sel'));SEL={i:D.i,k:D.k};el.classList.add('sel');msg('الآن اضغط المربع المناسب 👆','');return}
+    const c=cellAt(toStage(e.clientX,e.clientY),D.i);if(c)q4drop(D.i,D.k,+c.dataset.j);else msg('اسحب الحرف إلى مربع في صف الكلمة نفسها','nay')};
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',()=>{if(!d)return;d.g.remove();el.style.opacity='';d=null})}
+function q4tapBox(i,j){if(!SEL||SEL.i!==i)return;const k=SEL.k;SEL=null;document.querySelectorAll('#pools .card.sel').forEach(c=>c.classList.remove('sel'));q4drop(i,k,j)}
 function cellAt(p,i){const st=$('#stage');let hit=null;document.querySelectorAll(`.t4 td.cell[data-i="${i}"]`).forEach(c=>{const o=offIn(c,st);if(p[0]>=o[0]-6&&p[0]<=o[0]+c.offsetWidth+6&&p[1]>=o[1]-10&&p[1]<=o[1]+c.offsetHeight+10)hit=c});return hit}
-function q4put(i,k,j){const S=Q4S[i];if(S.done)return;if(S.fill[j]!=null)q4back(i,j);S.fill[j]=k;$(`#q4k_${i}_${k}`).classList.add('used');
-  const c=$(`#q4c_${i}_${j}`);c.textContent=S.deck[k];c.className='cell pop';hiNext();if(S.fill.indexOf(null)<0)setTimeout(()=>q4check(i),250)}
-function hiNext(){Q4.forEach((x,i)=>{const S=Q4S[i],n=S.fill.indexOf(null);x.cells.forEach((_,j)=>$(`#q4c_${i}_${j}`).classList.toggle('next',!S.done&&j===n))})}
-function q4pick(i,k){const j=Q4S[i].fill.indexOf(null);if(j>=0)q4put(i,k,j)}
-function q4back(i,j){const S=Q4S[i];if(S.done||S.fill[j]==null)return;$(`#q4k_${i}_${S.fill[j]}`).classList.remove('used');S.fill[j]=null;const c=$(`#q4c_${i}_${j}`);c.textContent='';c.className='cell';hiNext()}
-function q4check(i){const S=Q4S[i],x=Q4[i];const got=S.fill.map(k=>S.deck[k]);const ok=got.every((g,j)=>g===x.cells[j]);
-  send('q4_'+i,'س٤ تحليل الكلمة: '+x.w,got.join(' | '),ok,x.cells.join(' | '));
-  if(ok){S.done=true;x.cells.forEach((_,j)=>{$(`#q4c_${i}_${j}`).className='cell yay'});$(`#q4m_${i}`).textContent='✔ '+x.w;
-    document.querySelectorAll(`#q4p_${i} .card`).forEach(b=>b.classList.add('used'));msg('أحسنت! 🌟','yay');play('ok').then(()=>play(x.a));hiNext();
-    if(Object.values(Q4S).every(s=>s.done))setTimeout(()=>mark(4),900);return}
-  play('no');msg('بعض البطاقات في غير مكانها، حاول مرة أخرى','nay');
-  got.forEach((g,j)=>{if(g!==x.cells[j]){const c=$(`#q4c_${i}_${j}`);c.className='cell nay';setTimeout(()=>q4back(i,j),600)}else $(`#q4c_${i}_${j}`).className='cell yay'})}
+function q4drop(i,k,j){const S=Q4S[i],x=Q4[i],l=x.L[k];if(S.done||S.fl[k])return;
+  if(l.h===j){S.fl[k]=1;$(`#q4k_${i}_${k}`).classList.add('used');q4draw();msg('👏 صح!','yay');
+    if(S.fl.every(Boolean)){S.done=true;const ok=!S.bad.length;
+      send('q4_'+i,'س٤ تحليل الكلمة: '+x.w,ok?'ركّبها صحيحة: '+x.ans:'أخطأ في: '+S.bad.join('، '),ok,x.ans);
+      $(`#q4m_${i}`).textContent='✔ '+x.w;msg('أحسنت! 🌟','yay');play('ok').then(()=>play(x.a));
+      if(Object.values(Q4S).every(s=>s.done))setTimeout(()=>mark(4),900)}
+    return}
+  const t=l.t.replace(/ـ/g,'');if(S.bad.indexOf(t)<0)S.bad.push(t);
+  const c=$(`#q4c_${i}_${j}`);c.classList.remove('nay');void c.offsetWidth;c.classList.add('nay');setTimeout(()=>c.classList.remove('nay'),600);play('no');
+  msg(l.d?(/ْ/.test(l.t)?'🙈 الساكن خجول: يجلس مع المتحرك قبله':'🥺 حرف المد ضعيف: يجلس مع المتحرك قبله'):'💪 الحرف المتحرك قوي: يقف في مربع وحده','nay')}
 
 /* ---------- النهاية ---------- */
 let sent=false;
