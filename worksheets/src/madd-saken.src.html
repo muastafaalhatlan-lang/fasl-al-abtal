@@ -50,6 +50,7 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;font-family:
 .rule{display:flex;gap:10px;align-items:center;margin-bottom:8px}
 .rule .ch{flex:1;border:2px solid #86efac;background:#f0fdf4;border-radius:10px;padding:2px 8px;font-size:19px;font-weight:700;display:flex;align-items:center;gap:8px;justify-content:center}
 .rule .ch b{font-size:30px;color:var(--green);line-height:1.3}
+.r4{margin-bottom:4px}.r4 .ch{font-size:16px}.r4 .ch b{font-size:24px}
 .rule .ch.flash{animation:fl .5s 4}
 @keyframes fl{50%{background:#fde68a;border-color:var(--sun)}}
 .ref{border:2px solid #86efac;border-radius:8px;text-align:center;font-size:24px;font-weight:700;padding:0 40px;margin:0 auto 10px;width:max-content;letter-spacing:6px}
@@ -151,6 +152,7 @@ table.t4{border-collapse:collapse;width:100%;table-layout:fixed}
   <!-- السؤال الرابع -->
   <section class="page" id="p4">
     <div class="qh">٤_ أُحَلِّلُ الْكَلِمَةَ إِلَى مَقَاطِعَ وَأَصْوَاتٍ، ثُمَّ أَكْتُبُهَا: <button class="btn sm say" onclick="play('i4')">🔊</button></div>
+    <div class="rule r4"><div class="ch">💪 الحرف المتحرك في مربع وحده <b>بَ</b></div><div class="ch">🙈 الساكن مع المتحرك قبله <b>بَحْ</b></div><div class="ch">🥺 حرف المد مع الممدود قبله <b>بَا</b></div></div>
     <p class="tip">اضغط البطاقة الصحيحة فتنتقل إلى المربع التالي (من اليمين) — واضغط المربع لتعيد البطاقة</p>
     <table class="t4" id="t4"></table>
     <div id="pools"></div>
@@ -176,7 +178,7 @@ const $=s=>document.querySelector(s);
 /* ثلاث طرق للصوت حتى يعمل على كل الأجهزة (آيفون وأندرويد وداخل إطار المنصة):
    ١) Web Audio: يُفك الصوت من داخل الملف مباشرة (الأقوى داخل الإطار المعزول)  ٢) عنصر Audio  ٣) قارئ الجهاز للكلمات */
 const TXT={w1:'صَادَ',w2:'فَرِحَ',w3:'سَبَحَ',w4:'قَمَرُ',w5:'تَمْرٌ',w6:'حَبْلٌ',s1:'صا، دَ، صادَ',s2:'فَ، رِ، حَ، فَرِحَ',s3:'سَ، بَ، حَ، سَبَحَ',s4:'قَ، مَ، رُ، قَمَرُ',s5:'تَمْ، رٌ، تَمْرٌ',s6:'حَبْ، لٌ، حَبْلٌ',
-  m1:'تِين',m2:'قَال',m3:'فُصُول',k1:'صَقْرُ',k2:'يَحْرُسُ',k3:'تَرْمِي',a1:'حَامِدٌ',a2:'مَقْصِف',c1:'حا، مِ، دٌ، حَامِدٌ',c2:'مَقْ، صِفْ، مَقْصِف',ok:'أحسنت',no:'حاول مرة أخرى'};
+  m1:'تِين',m2:'قَال',m3:'فُصُول',k1:'صَقْرُ',k2:'يَحْرُسُ',k3:'تَرْمِي',a1:'حَامِدٌ',a2:'مَقْصِفٌ',c1:'حا، مِ، دٌ، حَامِدٌ',c2:'مَقْ، صِ، فٌ، مَقْصِفٌ',ok:'أحسنت',no:'حاول مرة أخرى'};
 let AC=null,BUF={},curS=null,curA=null,curEnd=null,SEQ=0;
 function unlock(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
   try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}
@@ -285,11 +287,12 @@ const Q1=[{w:'صَادَ',a:'w1',s:'s1'},{w:'فَرِحَ',a:'w2',s:'s2'},{w:'س
 const Q2=[{pre:'تِـ',post:'ـنْ',ans:'ي',g:'ـيـ',full:'تِ<span class="g">ي</span>نْ',a:'m1',rule:'rY',show:'تِـ..ـنْ'},
           {pre:'قَـ',post:'لَ',ans:'ا',g:'ـا',full:'قَ<span class="g">ا</span>لَ',a:'m2',rule:'rA',show:'قَـ..لَ'},
           {pre:'فُصُـ',post:'ل',ans:'و',g:'ـو',full:'فُصُ<span class="g">و</span>ل',a:'m3',rule:'rW',show:'فُصُـ..ل'}];
-const Q3=[{sy:['صَقْـ','ـرُ'],ans:0,word:'صَقْرُ',a:'k1',t:'صق',o:['ر','صقر'],w:'صَقْ'},
-          {sy:['يَحْـ','ـرُ','سُ'],ans:0,word:'يَحْرُسُ',a:'k2',t:'يح',o:['رس','يحرس'],w:'يَحْ'},
+const Q3=[{sy:['صَقْـ','ـرُ'],ans:0,word:'صَقْرُ',a:'k1',t:'صقـ',o:['ر','صقر'],w:'صَقْـ'},
+          {sy:['يَحْـ','ـرُ','سُ'],ans:0,word:'يَحْرُسُ',a:'k2',t:'يحـ',o:['رس','يحرس'],w:'يَحْـ'},
           {sy:['تَرْ','مِي'],ans:0,word:'تَرْمِي',a:'k3',t:'تر',o:['مي','ترمي'],w:'تَرْ'}];
-const Q4=[{w:'حَامِدٌ',cells:['حَـ','ـا','مِـ','ـدٌ'],extra:['حُـ','ـو'],a:'c1',a2:'a1'},
-          {w:'مَقْصِف',cells:['مَـ','ـقْـ','ـصِـ','ـفْ'],extra:['ـسْـ','ـفُ'],a:'c2',a2:'a2'}];
+// قانون التحليل (كما في لعبة تحليل الكلمات): المتحرك في مربع وحده، والساكن مع المتحرك قبله، وحرف المد مع الحرف الممدود قبله
+const Q4=[{w:'حَامِدٌ',cells:['حَا','مِـ','ـدٌ'],extra:['حَـ','ـامِـ'],a:'c1',a2:'a1'},
+          {w:'مَقْصِفٌ',cells:['مَقْـ','ـصِـ','ـفٌ'],extra:['مَـ','ـقْصِـ'],a:'c2',a2:'a2'}];
 
 /* ---------- التنقّل ---------- */
 let cur=0;const DONE=[true,false,false,false,false,true];
@@ -389,7 +392,7 @@ const Q4S={};
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function buildQ4(){
   $('#t4').innerHTML=Q4.map((x,i)=>`<tr><td class="wcell">${x.w} <button class="btn sm" onclick="play('${x.a2}')">🔊</button></td>${x.cells.map((c,j)=>`<td class="cell" id="q4c_${i}_${j}" onclick="q4back(${i},${j})"></td>`).join('')}</tr>`).join('');
-  $('#pools').innerHTML=Q4.map((x,i)=>{const deck=shuffle([...x.cells,...x.extra]);Q4S[i]={fill:[null,null,null,null],deck,done:false};
+  $('#pools').innerHTML=Q4.map((x,i)=>{const deck=shuffle([...x.cells,...x.extra]);Q4S[i]={fill:x.cells.map(()=>null),deck,done:false};
     return `<div class="pool" id="q4p_${i}"><span class="lb">${x.w}:</span>${deck.map((c,k)=>`<button class="card" id="q4k_${i}_${k}" onclick="q4pick(${i},${k})">${c}</button>`).join('')}<button class="btn sm" onclick="play('${x.a}')">🐢 بالمقاطع</button><span class="made" id="q4m_${i}"></span></div>`}).join('');
   hiNext()}
 function hiNext(){Q4.forEach((x,i)=>{const S=Q4S[i],n=S.fill.indexOf(null);x.cells.forEach((_,j)=>$(`#q4c_${i}_${j}`).classList.toggle('next',!S.done&&j===n))})}
