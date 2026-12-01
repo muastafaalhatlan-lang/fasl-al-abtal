@@ -16,6 +16,8 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;font-family:
 .top h1{font-size:19px;margin:0;font-weight:700;white-space:nowrap}
 .dots{display:flex;gap:6px;margin-inline-start:auto}
 .dots i{width:13px;height:13px;border-radius:50%;background:#cbd5e1;display:block}
+.qd{font:inherit;font-weight:700;font-size:15px;width:30px;height:30px;border-radius:50%;border:2px solid #94a3b8;background:#fff;padding:0;line-height:1;cursor:pointer;color:var(--ink)}
+.qd.fin{background:var(--green-l);border-color:var(--green)}.qd.on{background:var(--sun);border-color:#b45309}
 .dots i.on{background:var(--sun)}.dots i.fin{background:var(--green)}
 .btn{font:inherit;font-weight:700;border:2px solid var(--line);background:#fff;border-radius:10px;padding:2px 12px;font-size:17px;cursor:pointer;color:var(--ink);line-height:1.6}
 .btn:active{transform:scale(.95)}
@@ -166,9 +168,9 @@ table.t4{border-collapse:collapse;width:100%;table-layout:fixed}
 
   <!-- النهاية -->
   <section class="page endp" id="p5">
-    <div class="big">🤔</div>
+    <div class="big" style="font-size:50px">🤔</div>
     <h2>هل أنت متأكد من إجاباتك؟</h2>
-    <p id="leftTxt" style="color:var(--red)"></p>
+    <div id="leftTxt" style="font-size:20px;margin:4px 0 8px"></div>
     <div class="row" style="gap:16px;margin-top:10px"><button class="btn gr" style="font-size:28px;padding:4px 40px" onclick="submitAll()">✔ تقييم</button><button class="btn" style="font-size:22px" onclick="go(4)">➡ أراجع إجاباتي</button></div>
   </section>
   <section class="page endp" id="p6">
@@ -311,15 +313,14 @@ const Q4=[{w:'حَامِدٌ',ans:'حَا | مِـ | ـدٌ',L:[{t:'حَـ',h:0}
 
 /* ---------- التنقّل ---------- */
 let cur=0;const DONE=[true,false,false,false,false,true,true];
-function dotsDraw(){$('#dots').innerHTML=[1,2,3,4].map(i=>`<i class="${DONE[i]?'fin':i===cur?'on':''}"></i>`).join('')}
+function dotsDraw(){$('#dots').innerHTML=cur<1||cur>5?'':[1,2,3,4].map(i=>`<button class="qd ${DONE[i]?'fin':''} ${i===cur?'on':''}" onclick="go(${i})">${'١٢٣٤'[i-1]}</button>`).join('')}
 function go(n){if(n<0||n>6||(n===6&&!sent))return;stopAll();cur=n;document.querySelectorAll('.page').forEach((p,i)=>p.classList.toggle('show',i===n));
-  $('#bPrev').style.visibility=n>1&&n<5?'visible':'hidden';$('#bNext').style.visibility=n>=1&&n<5?'visible':'hidden';msg('');dotsDraw();upNext();
+  $('#bPrev').style.visibility=n>1&&n<6?'visible':'hidden';$('#bNext').style.visibility=n>=1&&n<5?'visible':'hidden';msg('');dotsDraw();upNext();
   requestAnimationFrame(()=>PADS.forEach(p=>p.resize()));
   if(n>=1&&n<=4)play('i'+n);if(n===5)confirmPage()}
 function upNext(){$('#bNext').classList.toggle('wait',!DONE[cur]);$('#bNext').textContent=cur===4?'إنهاء ✔':'التالي ⬅'}
 function mark(n){if(DONE[n])return;DONE[n]=true;upNext();dotsDraw();msg('ممتاز! اضغط «'+(n===4?'إنهاء':'التالي')+'» 👈','yay');$('#bNext').classList.add('pop')}
-let warned=-1;
-function next(){if(!DONE[cur]&&warned!==cur){warned=cur;msg('لم تُكمل كل أجزاء السؤال — اضغط «التالي» مرة أخرى للمتابعة','nay');return}go(cur+1)}
+function next(){go(cur+1)}   // الانتقال حرّ، والتذكير بما لم يُحل يكون قبل التأكيد
 
 /* ---------- السؤال الأول: القراءة والتقييم الذاتي ---------- */
 function buildQ1(){$('#g1').innerHTML=Q1.map((x,i)=>`<div class="box w1" id="q1_${i}">
@@ -444,7 +445,14 @@ function q4drop(i,k,j){const S=Q4S[i],x=Q4[i],l=x.L[k];if(S.done||S.fl[k])return
 
 /* ---------- النهاية ---------- */
 let sent=false;
-function confirmPage(){const n=TOTAL-Object.keys(REC).length;$('#leftTxt').textContent=n>0?`بقي ${n} من الأسئلة لم تُجب عنها`:'';$('#bNext').style.visibility='hidden'}
+// ما لم يُحل في كل سؤال، مع زر للرجوع إليه
+function leftOver(){const c=w=>w.replace(/ـ/g,'');return [
+  [1,Q1.filter((x,i)=>Q1S[i]==null).map(x=>c(x.w))],
+  [2,Q2.filter((x,i)=>!Q2S[i].done).map(x=>x.show)],
+  [3,Q3.filter((x,i)=>!Q3S[i].wdone).map(x=>x.word)],
+  [4,Q4.filter((x,i)=>!Q4S[i].done).map(x=>x.w)]].filter(r=>r[1].length)}
+function confirmPage(){const L=leftOver();$('#bNext').style.visibility='hidden';
+  $('#leftTxt').innerHTML=L.length?`<div style="color:var(--red);font-weight:700;margin-bottom:6px">⚠️ لم تُكمل هذه الأسئلة:</div>`+L.map(([q,ws])=>`<div style="margin:4px 0"><button class="btn sm" style="font-size:18px" onclick="go(${q})">⬅ السؤال ${'١٢٣٤'[q-1]}</button> <span>${ws.join('، ')}</span></div>`).join(''):'<div style="color:var(--green);font-weight:700">✔ أجبت عن كل الأسئلة</div>'}
 function submitAll(){if(sent)return go(6);sent=true;const ok=Object.values(REC).filter(r=>r.ok).length;
   try{OUT.forEach(m=>parent.postMessage(m,'*'));parent.postMessage({type:'fasl-score',score:ok,max:TOTAL,detail:(NAME?'الاسم: '+NAME+' — ':'')+'تقييم الفترة الثانية'},'*')}catch(e){}
   const p=ok/TOTAL,st=p>=.9?3:p>=.6?2:1;$('#stars').textContent='⭐'.repeat(st)+'☆'.repeat(3-st);$('#endName').textContent='أحسنت يا '+(NAME||'بطل')+'!';
