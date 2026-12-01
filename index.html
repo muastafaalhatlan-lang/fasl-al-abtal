@@ -329,6 +329,17 @@ td.c,th.c{text-align:center}
 .ava.ava-h svg{width:100%;height:100%}
 .hcard .ph svg{width:70%;height:90%}
 .act-row{cursor:pointer}
+.rp-bar{gap:8px;flex-wrap:wrap;align-items:end}.rp-mode{margin:0;min-width:200px}
+.rp-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}.rp-stat{background:var(--surface-2);border-radius:14px;padding:10px;display:grid;justify-items:center;gap:2px}.rp-stat span{font-size:22px}.rp-stat b{font-size:22px;font-family:var(--f-display)}
+.rp-qs{display:grid;gap:6px}.rp-q{background:var(--surface-2);border-radius:14px;padding:8px 12px}.rp-q summary{cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.rp-n{background:var(--sky);color:#fff;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-weight:800;font-size:13px}.rp-qt{flex:1;min-width:160px;font-weight:700}
+.rp-p{font-weight:800;border-radius:999px;padding:2px 10px}.rp-p.ok{background:#DCFCE7;color:#166534}.rp-p.warn{background:#FEF3C7;color:#92400E}.rp-p.bad{background:#FEE2E2;color:#991B1B}
+.rp-bar2{flex-basis:100%;height:6px;background:rgba(0,0,0,.08);border-radius:9px;overflow:hidden}.rp-bar2 i{display:block;height:100%;background:var(--grass)}
+.rp-qd{display:grid;gap:6px;padding:8px 0 2px}.rp-rank{display:flex;flex-wrap:wrap;gap:6px}.rp-chip{border:0;border-radius:999px;padding:5px 12px;font-weight:700;cursor:pointer}.rp-chip.ok{background:#DCFCE7}.rp-chip.warn{background:#FEF3C7}.rp-chip.bad{background:#FEE2E2}
+.rp-att{background:var(--surface-2);border-radius:14px;padding:10px;margin-top:8px}.rp-t{width:100%;border-collapse:collapse;margin-top:6px}.rp-t td,.rp-t th{padding:6px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}.rp-t .c{text-align:center}.rp-wrong{background:color-mix(in srgb,var(--coral) 12%,transparent)}
+.rp-mx-wrap{overflow:auto;max-height:60vh}.rp-mx{border-collapse:collapse;font-size:14px}.rp-mx td,.rp-mx th{border:1px solid var(--line);padding:4px 7px;text-align:center;white-space:nowrap}.rp-mx td:first-child,.rp-mx th:first-child{position:sticky;right:0;background:var(--surface);text-align:start}
+.rp-mx td.y{background:#DCFCE7;color:#166534;font-weight:800}.rp-mx td.n{background:#FEE2E2;color:#991B1B;font-weight:800}.rp-mx .rp-none td{color:var(--muted)}.rp-foot td{font-weight:800;background:var(--surface-2)}
+.rp-legend{display:grid;gap:2px;margin-top:8px;font-size:14px}
 .fl-arch{display:grid;gap:6px;margin-top:8px}.fl-day{background:rgba(255,255,255,.55);border-radius:12px;padding:8px 10px}.fl-day summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .fl-mini{background:rgba(0,0,0,.06);border-radius:999px;padding:0 8px;font-weight:800;font-size:14px}
 .ms-bar{position:sticky;top:8px;z-index:6;display:grid;gap:10px;padding:14px;border-radius:20px;background:var(--surface);box-shadow:0 10px 30px rgba(0,0,0,.15);border:3px solid var(--sun)}
@@ -598,7 +609,7 @@ const stu=id=>D.students.find(s=>s.id===id)||{name:'—',ava:'🙂'};
 const ava=s=>s.photo?`<span class="ava"><img src="${s.photo}" alt=""></span>`:`<span class="ava ava-h">${heroSVG(s.name).replace('viewBox="0 0 120 150"','viewBox="22 12 76 76"')}</span>`;
 function status(sid,surah){const L=D.recs.filter(r=>r.sid===sid&&r.surah===surah).map(r=>({t:r.t,st:r.status}));(D.subs||[]).forEach(x=>{const a=(D.assign||[]).find(a=>a.id===x.aid);if(a&&a.surah===surah&&x.sid===sid)L.push({t:x.ratedAt||x.t,st:!x.rating?'new':x.rating==='weak'?'rep':'ok'})});const r=L.sort((a,b)=>b.t-a.t)[0];return r?r.st:null}
 function totalScore(sid){return D.scores.filter(x=>x.sid===sid).reduce((a,b)=>a+b.score,0)}
-function closeLayer(){if(typeof cleanupRec==='function')cleanupRec();$('#layer').innerHTML='';if(typeof SYNC!=='undefined'&&SYNC.dirtyRender&&S.session){SYNC.dirtyRender=false;render()}}
+function closeLayer(){if(typeof cleanupRec==='function')cleanupRec();try{if(typeof gfFlush==='function')gfFlush()}catch(e){}$('#layer').innerHTML='';if(typeof SYNC!=='undefined'&&SYNC.dirtyRender&&S.session){SYNC.dirtyRender=false;render()}}
 function modal(html,wide){$('#layer').innerHTML=`<div class="modal-bg" onclick="if(event.target===this)closeLayer()"><div class="modal ${wide?'wide':''}" role="dialog">${html}</div></div>`}
 function confirmBox(msg,fn){window._cf=fn;modal(`<h3>${esc(msg)}</h3><div class="row"><button class="btn coral" onclick="closeLayer();_cf()">نعم، احذف</button><button class="btn ghost" onclick="closeLayer()">إلغاء</button></div>`)}
 /* نموذج عام: fields=[{k,label,type,options,value,ph}] */
@@ -826,6 +837,39 @@ function editCat(id,solo){const c=id?gcatById(id):{name:'',icon:'🎯',color:'va
 
 async function delGame(id){await STORE.del('game_'+id);D.games=D.games.filter(x=>x.id!==id);save();sfx('del');render()}
 let GF={frame:null,gid:null,last:0};
+// متتبّع إجابات أوراق العمل: يُحقن في الورقة التفاعلية ويرسل كل إجابة (السؤال، إجابة الطالب، صح/خطأ) — والورقة يمكنها أن ترسل ذلك بنفسها: parent.postMessage({type:'fasl-answer',q,a,ok,right},'*')
+const SHEET_TRACK=`(function(){if(window.__faslTrack)return;window.__faslTrack=1;
+var OK=/(^|[\\s_-])(correct|right|true|success|ok|good|win|yes|is-correct|sah|صح|صحيح)([\\s_-]|$)/i,BAD=/(^|[\\s_-])(wrong|incorrect|false|error|bad|fail|no|is-wrong|khata|خطأ|خطا)([\\s_-]|$)/i;
+var OKT=/(✅|✔|صحيح|أحسنت|احسنت|ممتاز|رائع|برافو|إجابة صحيحة)/,BADT=/(❌|✖|✗|خطأ|خطا|حاول مرة|غير صحيح|إجابة خاطئة)/;
+var CHECK=/^(تحقق|تأكد|تحقّق|صحح|صحّح|تصحيح|إرسال|ارسال|أرسل|التالي|check|submit|ok|next|done|انتهيت)/i;
+var last=null,seen={};
+function txt(el){return el?String(el.innerText||el.textContent||el.value||el.alt||el.getAttribute&&el.getAttribute('aria-label')||'').replace(/\\s+/g,' ').trim():''}
+function qOf(el){var n=el,i=0;while(n&&n!==document.body&&i<8){if(n.matches&&n.matches('[data-q],[data-question],.question,.q,.quiz-q,.question-box,.qbox,.card,.item,.exercise,.task,fieldset,li,section,article')){
+  var h=n.getAttribute&&(n.getAttribute('data-q')||n.getAttribute('data-question'));if(h)return h.slice(0,140);
+  var hd=n.querySelector&&n.querySelector('h1,h2,h3,h4,h5,legend,.q-text,.question-text,.prompt,.title,p,label');var t=txt(hd||n);if(t&&t.length>1)return t.slice(0,140)}n=n.parentElement;i++}
+  var hs=document.querySelectorAll('h1,h2,h3,.question,.prompt');for(var k=hs.length-1;k>=0;k--){var r=hs[k].getBoundingClientRect();if(r.height&&r.top<innerHeight)return txt(hs[k]).slice(0,140)}return 'سؤال'}
+function inputsNear(el){var n=el,i=0;while(n&&n!==document.body&&i<6){var ins=n.querySelectorAll&&n.querySelectorAll('input:not([type=button]):not([type=submit]):not([type=hidden]),select,textarea');if(ins&&ins.length){var v=[];ins.forEach(function(x){if(x.type==='radio'||x.type==='checkbox'){if(x.checked)v.push(txt(x.closest('label'))||x.value)}else if(x.value)v.push(x.value)});if(v.length)return v.join('، ')}n=n.parentElement;i++}return ''}
+function remember(el){var t=txt(el);if(CHECK.test(t)){var v=inputsNear(el);if(v)t=v}last={el:el,a:t.slice(0,100),q:qOf(el),t:Date.now(),done:false}}
+function verdict(ok,src){if(!last||last.done||Date.now()-last.t>2500)return;last.done=true;var k=last.q;seen[k]=(seen[k]||0)+1;
+  try{parent.postMessage({type:'fasl-answer',q:last.q,a:last.a,ok:!!ok,auto:1,n:seen[k]},'*')}catch(e){}}
+document.addEventListener('click',function(e){var el=e.target.closest&&e.target.closest('button,[role=button],.option,.opt,.choice,.answer,.ans,li,label,td,[onclick],img,span,div');if(el&&el!==document.body)remember(el)},true);
+document.addEventListener('change',function(e){var el=e.target;if(el&&/SELECT|INPUT/.test(el.tagName)&&el.type!=='text')remember(el)},true);
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)){last={el:e.target,a:String(e.target.value||'').slice(0,100),q:qOf(e.target),t:Date.now(),done:false}}},true);
+new MutationObserver(function(ms){if(!last||last.done||Date.now()-last.t>2500)return;var own=null,anyOk=false,anyBad=false;
+  for(var i=0;i<ms.length;i++){var m=ms[i];
+  if(m.type==='attributes'&&m.target.className&&typeof m.target.className==='string'){var c=m.target.className,o=OK.test(c)&&!BAD.test(c),b=BAD.test(c);if(!o&&!b)continue;
+    if(last.el&&(m.target===last.el||last.el.contains(m.target)||m.target.contains(last.el)))own=o?true:false;if(o)anyOk=true;if(b)anyBad=true}
+  if(m.type==='childList'||m.type==='characterData'){var nodes=m.type==='characterData'?[m.target.parentElement]:m.addedNodes;for(var j=0;j<nodes.length;j++){var n=nodes[j];var tx=n&&(n.nodeType===3?n.textContent:txt(n));if(!tx||tx.length>80)continue;if(BADT.test(tx))anyBad=true;else if(OKT.test(tx))anyOk=true}}}
+  if(own!==null)return verdict(own);if(anyBad)return verdict(false);if(anyOk)return verdict(true)})
+ .observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class']});
+})();
+`;
+function gfAnsClean(x){const c=v=>String(v==null?'':v).replace(/[<>]/g,'').replace(/\s+/g,' ').trim().slice(0,140);return {q:c(x.q)||'سؤال',a:c(x.a),ok:!!x.ok,...(x.right!=null&&x.right!==''?{r:c(x.right)}:{}),t:Date.now()}}
+function gfSummary(ans){const first=new Map();ans.forEach(x=>{if(!first.has(x.q))first.set(x.q,x)});const qs=[...first.values()];return {score:qs.filter(x=>x.ok).length,max:qs.length}}
+function gfFlush(){if(!GF||!GF.sheet||!GF.ans||!GF.ans.length)return;const s=me();if(!s){GF.ans=[];return}
+  const sm=gfSummary(GF.ans);const g=D.sheets.find(x=>x.id===GF.gid);
+  D.scores.push({id:uid(),sid:s.id,gid:GF.gid,score:sm.score,max:Math.max(1,sm.max),kind:'sheet',ans:GF.ans.slice(0,150),dur:Math.round((Date.now()-(GF.start||Date.now()))/1000),t:Date.now()});
+  notify(`📝 ${s.name} حلّ «${g?g.title:'ورقة عمل'}»: ${sm.score} من ${sm.max} إجابة صحيحة`,'results');GF.ans=[];save()}
 async function openFileGame(id,alt){const g=alt||D.games.find(x=>x.id===id);if(!g)return;let html='';try{const b=await STORE.get(alt?alt.key:'game_'+id);html=b?await b.text():''}catch(e){}
   if(!html){toast('تعذّر فتح الملف، تحقق من الإنترنت');return}
   modal('');const bg=$('#layer .modal-bg');bg.className='game-full';bg.onclick=null;
@@ -835,8 +879,9 @@ async function openFileGame(id,alt){const g=alt||D.games.find(x=>x.id===id);if(!
   const shim=`<script>(function(){var d=${init},t=0;function sync(){clearTimeout(t);t=setTimeout(function(){try{parent.postMessage({type:'fasl-storage',data:d},'*')}catch(e){}},300)}
 var st={getItem:function(k){k=String(k);return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null},setItem:function(k,v){d[String(k)]=String(v);sync()},removeItem:function(k){delete d[String(k)];sync()},clear:function(){d={};sync()},key:function(i){return Object.keys(d)[i]||null}};
 Object.defineProperty(st,'length',{get:function(){return Object.keys(d).length}});try{Object.defineProperty(window,'localStorage',{value:st,configurable:true})}catch(e){}})();<\/script>`;
-  html=/<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,m=>m+shim):shim+html;
-  GF.sk=sk;f.srcdoc=html;setTimeout(()=>{try{f.focus()}catch(e){}},300)}
+  const trk=alt&&/^sheet_/.test(alt.key||'')?'<script>'+SHEET_TRACK+'<\/script>':'';
+  html=/<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,m=>m+shim+trk):shim+trk+html;
+  GF.sk=sk;GF.sheet=!!trk;GF.ans=[];GF.explicit=false;GF.start=Date.now();f.srcdoc=html;setTimeout(()=>{try{f.focus()}catch(e){}},300)}
 // built-in game pages from this site (e.g. bike.html): open inside the platform so results are saved
 function openPageGame(g){if(!/^[a-z0-9_-]+\.html$/i.test(g.url||''))return;
   modal('');const bg=$('#layer .modal-bg');bg.className='game-full';bg.onclick=null;
@@ -844,13 +889,17 @@ function openPageGame(g){if(!/^[a-z0-9_-]+\.html$/i.test(g.url||''))return;
   const f=$('#gfFrame');GF={frame:f,gid:g.id,last:0,sk:null};setTimeout(()=>{try{f.focus()}catch(e){}},400)}
 window.addEventListener('message',e=>{
   const d=e.data;if(d&&d.type==='fasl-storage'&&GF.frame&&GF.frame.isConnected&&e.source===GF.frame.contentWindow&&GF.sk){try{const j=JSON.stringify(d.data||{});if(j.length<300000&&typeof d.data==='object'){D.gstore=D.gstore||{};D.gstore[GF.sk]=JSON.parse(j);save()}}catch(_){}return}
+  if(d&&d.type==='fasl-answer'&&GF.frame&&GF.frame.isConnected&&e.source===GF.frame.contentWindow&&GF.sheet){
+    if(!d.auto)GF.explicit=true;else if(GF.explicit)return;if(GF.ans.length>=150)return;GF.ans.push(gfAnsClean(d));
+    const m=$('#gfMsg');if(m&&!me())m.textContent=`وضع المعلم: ${d.ok?'✅':'❌'} «${String(d.a||'').slice(0,30)}» (لا تُحفظ)`;return}
   if(!d||d.type!=='fasl-score'||!GF.frame||!GF.frame.isConnected||e.source!==GF.frame.contentWindow)return;
   const sc=Math.round(+d.score),mx=Math.round(+d.max);if(!isFinite(sc)||!isFinite(mx)||mx<1||mx>1000||sc<0||sc>mx)return;
   if(Date.now()-GF.last<1500)return;GF.last=Date.now();
   const g=D.games.find(x=>x.id===GF.gid)||D.sheets.find(x=>x.id===GF.gid);const s=me();const m=$('#gfMsg');
   if(!s){if(m)m.textContent=`وضع المعلم: النتيجة ${sc}/${mx} (لا تُحفظ)`;return}
   const det=typeof d.detail==='string'?d.detail.replace(/[<>]/g,'').slice(0,80):'';
-  D.scores.push(Object.assign({id:uid(),sid:s.id,gid:GF.gid,score:sc,max:mx,t:Date.now()},det?{detail:det}:{}));notify(`🎮 ${s.name} أنهى «${g?g.title:'لعبة'}»${det?' ('+det+')':''} بنتيجة ${sc}/${mx}`,'results');save();
+  const ansX=GF.sheet&&GF.ans&&GF.ans.length?{ans:GF.ans.slice(0,150),kind:'sheet',dur:Math.round((Date.now()-(GF.start||Date.now()))/1000)}:{};if(GF.sheet)GF.ans=[];
+  D.scores.push(Object.assign({id:uid(),sid:s.id,gid:GF.gid,score:sc,max:mx,t:Date.now()},det?{detail:det}:{},ansX));notify(`🎮 ${s.name} أنهى «${g?g.title:'لعبة'}»${det?' ('+det+')':''} بنتيجة ${sc}/${mx}`,'results');save();
   if(m){m.textContent=`🌟 سُجّلت نتيجتك: ${sc} من ${mx}`;m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop')}sfx('good')});
 /* mini games */
 const WORDS=[['ب','بطة','🦆'],['ت','تفاحة','🍎'],['س','سمكة','🐟'],['ق','قطة','🐱'],['ش','شمس','☀️'],['ف','فيل','🐘'],['ج','جمل','🐫'],['م','موز','🍌'],['ن','نحلة','🐝'],['ك','كرة','⚽'],['ز','زرافة','🦒'],['ح','حصان','🐴']];
@@ -902,12 +951,12 @@ const FTYPE=t=>/html?$|text\/html/i.test(t)?['🧩','ورقة تفاعلية']:/
 function vSheets(){
   const f=S.ui.sf||'all';const list=D.sheets.filter(x=>f==='all'||x.kind===f);
   return `<div class="sh-hero pop"><span class="sh-i">📝</span><div><h1>أوراق العمل</h1><p>اطبعها وحلّها، أو حلّها على الجهاز</p></div></div>
-  <div class="sec-head"><div class="tabs">${[['all','الكل'],['paper','🖨️ ورقية'],['online','💻 إلكترونية']].map(t=>`<button class="${f===t[0]?'on':''}" onclick="S.ui.sf='${t[0]}';render()">${t[1]}</button>`).join('')}</div>${adminBar('إضافة ورقة عمل','addSheet()')}</div>
+  <div class="sec-head"><div class="tabs">${[['all','الكل'],['paper','🖨️ ورقية'],['online','💻 إلكترونية']].map(t=>`<button class="${f===t[0]?'on':''}" onclick="S.ui.sf='${t[0]}';render()">${t[1]}</button>`).join('')}</div><div class="row" style="gap:6px">${isAdmin()?`<button class="btn ghost sm" onclick="sheetPrompt()">🎯 تعليمات الورقة الدقيقة</button>`:''}${adminBar('إضافة ورقة عمل','addSheet()')}</div></div>
   <div class="grid">${list.map(x=>{const ft=x.file?FTYPE(x.ftype||x.fname||''):null;const paper=x.kind==='paper';return `<div class="card item sh-card" style="--sc:${paper?'var(--orange)':'var(--sky)'}">
     <div class="row" style="justify-content:space-between"><span class="emoji">${ft?ft[0]:paper?'🖨️':'💻'}</span><span class="pill ${paper?'warn':'info'}">${paper?'ورقية للطباعة':'إلكترونية تفاعلية'}</span></div>
     <h4>${esc(x.title)}</h4>${x.note?`<p class="muted" style="margin:0">${esc(x.note)}</p>`:''}${ft?`<small class="muted">${ft[1]}${x.size?' · '+kb(x.size):''}${x.html&&isAdmin()?(x.scores?' · ✓ تُسجَّل الدرجات':' · لا ترسل الدرجات'):''}</small>`:''}
     <div class="row">${x.file?(x.html?`<button class="btn" data-sfx onclick="sfx('open');openSheet('${x.id}')">✏️ افتح وحلّ</button>`:`<button class="btn ${paper?'sun':''}" data-sfx onclick="sfx('open');openSheet('${x.id}')">${paper?'🖨️ افتح واطبع':'✏️ افتح وحلّ'}</button><button class="btn ghost sm" onclick="openSheet('${x.id}',1)">⬇️ تحميل</button>`)
-      :`<a class="btn ${paper?'sun':''}" href="${safeUrl(x.url)}" target="_blank" rel="noopener">${paper?'تحميل وطباعة':'ابدأ الحل'}</a>`}${delBtn(`confirmBox('حذف الورقة؟',()=>delSheet('${x.id}'))`)}</div></div>`}).join('')||'<div class="card lock"><div class="emoji">📝</div><p class="muted">لا توجد أوراق بعد</p></div>'}</div>`;
+      :`<a class="btn ${paper?'sun':''}" href="${safeUrl(x.url)}" target="_blank" rel="noopener">${paper?'تحميل وطباعة':'ابدأ الحل'}</a>`}${isAdmin()&&x.html?`<button class="btn green sm" onclick="sheetReport('${x.id}')">📊 الكشف المفصل${(c=>c?` (${c})`:'')(new Set(D.scores.filter(r=>r.gid===x.id).map(r=>r.sid)).size)}</button>`:''}${delBtn(`confirmBox('حذف الورقة؟',()=>delSheet('${x.id}'))`)}</div></div>`}).join('')||'<div class="card lock"><div class="emoji">📝</div><p class="muted">لا توجد أوراق بعد</p></div>'}</div>`;
 }
 async function openSheet(id,dl){const x=D.sheets.find(s=>s.id===id);if(!x||!x.file)return;if(x.html)return openFileGame(id,{id,title:x.title,icon:'📝',key:'sheet_'+id});toast('⏳ جارٍ فتح الملف...');
   const b=await STORE.get('sheet_'+id);if(!b){toast('تعذّر فتح الملف، تحقق من الإنترنت');return}
@@ -915,6 +964,62 @@ async function openSheet(id,dl){const x=D.sheets.find(s=>s.id===id);if(!x||!x.fi
   if(dl||!/pdf|image/i.test(blob.type)){const a=document.createElement('a');a.href=u;a.download=x.fname||x.title;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return}
   if(/image/i.test(blob.type)){modal(`<div class="modal-h"><h3>${esc(x.title)}</h3><button class="icon-btn" onclick="closeLayer()" aria-label="إغلاق">✖️</button></div><img src="${u}" alt="${esc(x.title)}" style="border-radius:12px;width:100%"><a class="btn sun" href="${u}" download="${esc(x.fname||'worksheet')}" style="text-align:center">⬇️ تحميل للطباعة</a>`,true);return}
   const w=window.open(u,'_blank');if(!w){const a=document.createElement('a');a.href=u;a.target='_blank';document.body.appendChild(a);a.click();a.remove()}setTimeout(()=>URL.revokeObjectURL(u),120000)}
+/* ---------- الكشف المفصل لأوراق العمل: كل طالب، كل سؤال، والفصل كاملاً ---------- */
+function rpPick(list,mode){if(!list.length)return null;const a=list.slice().sort((x,y)=>x.t-y.t);return mode==='last'?a[a.length-1]:mode==='best'?a.slice().sort((x,y)=>(y.score/y.max)-(x.score/x.max)||x.t-y.t)[0]:a[0]}
+function rpFirst(r){const m=new Map();(r&&r.ans||[]).forEach(x=>{if(!m.has(x.q))m.set(x.q,{...x,tries:1});else m.get(x.q).tries++});return m}
+function rpData(id,mode){const recs=(D.scores||[]).filter(r=>r.gid===id);const by=new Map();recs.forEach(r=>{if(!by.has(r.sid))by.set(r.sid,[]);by.get(r.sid).push(r)});
+  const chosen=new Map();by.forEach((l,sid)=>chosen.set(sid,rpPick(l,mode)));const qs=[];
+  [...chosen.values()].sort((a,b)=>a.t-b.t).forEach(r=>rpFirst(r).forEach((x,q)=>{if(!qs.includes(q))qs.push(q)}));
+  return {recs,by,chosen,qs}}
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+function sheetReport(id,opt){const x=D.sheets.find(s=>s.id===id);if(!x)return;const U=S.ui.rp=Object.assign({id,tab:'class',mode:'first',sid:''},S.ui.rp&&S.ui.rp.id===id?S.ui.rp:{},opt||{});
+  const {recs,by,chosen,qs}=rpData(id,U.mode);const st=D.students;const done=st.filter(s=>by.has(s.id)),notDone=st.filter(s=>!by.has(s.id));
+  const avg=done.length?Math.round(done.reduce((a,s)=>{const r=chosen.get(s.id);return a+r.score/r.max},0)/done.length*100):0;
+  const head=`<div class="modal-h"><h3>📊 ${esc(x.title)}</h3><button class="icon-btn" onclick="closeLayer()" aria-label="إغلاق">✖️</button></div>
+  <div class="row rp-bar"><div class="tabs">${[['class','👥 الفصل كاملاً'],['student','👤 كل طالب'],['matrix','🔢 جدول الإجابات']].map(t=>`<button class="${U.tab===t[0]?'on':''}" onclick="sheetReport('${id}',{tab:'${t[0]}'})">${t[1]}</button>`).join('')}</div>
+    <label class="f rp-mode">المحاولة المعتمدة<select class="input" onchange="sheetReport('${id}',{mode:this.value})">${[['first','الأولى (الأدق للتقييم)'],['last','الأخيرة'],['best','الأفضل']].map(m=>`<option value="${m[0]}" ${U.mode===m[0]?'selected':''}>${m[1]}</option>`).join('')}</select></label>
+    <button class="btn ghost sm" onclick="rpCSV('${id}')">⬇️ Excel</button><button class="btn ghost sm" onclick="rpPrint()">🖨️ طباعة</button></div>`;
+  const stats=`<div class="rp-stats">${[['👥',`${done.length} / ${st.length}`,'حلّ الورقة'],['🎯',avg+'%','متوسط الفصل'],['🔁',recs.length,'محاولة'],['❓',qs.length,'سؤالاً مسجّلاً']].map(v=>`<div class="rp-stat"><span>${v[0]}</span><b>${v[1]}</b><small>${v[2]}</small></div>`).join('')}</div>`;
+  let body='';
+  if(!recs.length)body=`<div class="card lock"><div class="emoji">📊</div><p class="muted">لم يحلّ أي طالب هذه الورقة بعد.</p></div>`;
+  else if(U.tab==='class'){
+    const rows=qs.map((q,i)=>{const res=done.map(s=>({s,a:rpFirst(chosen.get(s.id)).get(q)})).filter(v=>v.a);const ok=res.filter(v=>v.a.ok),bad=res.filter(v=>!v.a.ok);
+      const wrongAns={};bad.forEach(v=>{const k=v.a.a||'—';wrongAns[k]=(wrongAns[k]||0)+1});const p=pct(ok.length,res.length);
+      return `<details class="rp-q"><summary><span class="rp-n">${i+1}</span><span class="rp-qt">${esc(q)}</span><span class="rp-p ${p>=80?'ok':p>=50?'warn':'bad'}">${p}%</span><span class="rp-bar2"><i style="width:${p}%"></i></span><small class="muted">✅ ${ok.length} · ❌ ${bad.length}</small></summary>
+        <div class="rp-qd">${Object.keys(wrongAns).length?`<div><b>الإجابات الخاطئة الأكثر:</b> ${Object.entries(wrongAns).sort((a,b)=>b[1]-a[1]).map(([a,n])=>`<span class="pill bad">«${esc(a)}» ${n} ${n===1?'طالب':'طلاب'}</span>`).join(' ')}</div>`:''}
+        ${bad.length?`<div><b>أخطأ فيه:</b> ${bad.map(v=>`<a href="#" onclick="event.preventDefault();sheetReport('${id}',{tab:'student',sid:'${v.s.id}'})">${esc(v.s.name)}</a>`).join('، ')}</div>`:'<div>🎉 أجاب الجميع إجابة صحيحة</div>'}
+        ${ok.length?`<div class="muted"><b>أصاب فيه:</b> ${ok.map(v=>esc(v.s.name)).join('، ')}</div>`:''}</div></details>`}).join('');
+    const rank=done.map(s=>({s,r:chosen.get(s.id)})).sort((a,b)=>b.r.score/b.r.max-a.r.score/a.r.max);
+    body=stats+(qs.length?`<h4>تحليل الأسئلة <small class="muted">(اضغط على السؤال للتفاصيل — مرتبة كما في الورقة)</small></h4><div class="rp-qs">${rows}</div>`:`<p class="muted">هذه الورقة ترسل الدرجة فقط بدون تفاصيل الأسئلة.</p>`)+
+      `<h4>درجات الطلاب</h4><div class="rp-rank">${rank.map(v=>{const p=pct(v.r.score,v.r.max);return `<button class="rp-chip ${p>=80?'ok':p>=50?'warn':'bad'}" onclick="sheetReport('${id}',{tab:'student',sid:'${v.s.id}'})">${esc(v.s.name)} <b>${v.r.score}/${v.r.max}</b></button>`}).join('')}</div>
+      ${notDone.length?`<h4>لم يحلّ بعد (${notDone.length})</h4><p class="muted">${notDone.map(s=>esc(s.name)).join('، ')}</p>`:''}`}
+  else if(U.tab==='student'){const sid=U.sid&&by.has(U.sid)?U.sid:(done[0]||{}).id;const list=(by.get(sid)||[]).slice().sort((a,b)=>a.t-b.t);
+    body=`<label class="f" style="max-width:340px">الطالب<select class="input" onchange="sheetReport('${id}',{sid:this.value})">${done.map(s=>`<option value="${s.id}" ${s.id===sid?'selected':''}>${esc(s.name)} — ${(by.get(s.id)||[]).length} محاولة</option>`).join('')}</select></label>`+
+      list.map((r,k)=>{const m=rpFirst(r),p=pct(r.score,r.max);return `<div class="rp-att"><div class="row" style="justify-content:space-between"><b>المحاولة ${k+1} <small class="muted">${fmt(r.t)}${r.dur?` · ⏱️ ${Math.floor(r.dur/60)}:${String(r.dur%60).padStart(2,'0')}`:''}</small></b><span class="rp-p ${p>=80?'ok':p>=50?'warn':'bad'}">${r.score}/${r.max} · ${p}%</span></div>
+        ${m.size?`<table class="rp-t"><thead><tr><th>#</th><th>السؤال</th><th>إجابة الطالب</th><th class="c">النتيجة</th></tr></thead><tbody>${[...m.values()].map((a,i)=>`<tr class="${a.ok?'':'rp-wrong'}"><td>${i+1}</td><td>${esc(a.q)}</td><td>${esc(a.a||'—')}${!a.ok&&a.r?`<br><small class="muted">الصحيحة: ${esc(a.r)}</small>`:''}${a.tries>1?`<br><small class="muted">🔁 حاول ${a.tries} مرات</small>`:''}</td><td class="c">${a.ok?'✅':'❌'}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">الدرجة فقط (لا توجد تفاصيل أسئلة لهذه المحاولة).</p>'}</div>`}).join('')}
+  else{body=stats+(qs.length?`<div class="rp-mx-wrap"><table class="rp-mx"><thead><tr><th>الطالب</th>${qs.map((q,i)=>`<th title="${esc(q)}">س${i+1}</th>`).join('')}<th>الدرجة</th></tr></thead><tbody>
+      ${st.map(s=>{const r=chosen.get(s.id);if(!r)return `<tr class="rp-none"><td>${esc(s.name)}</td>${qs.map(()=>'<td>—</td>').join('')}<td>لم يحل</td></tr>`;const m=rpFirst(r);
+        return `<tr><td><a href="#" onclick="event.preventDefault();sheetReport('${id}',{tab:'student',sid:'${s.id}'})">${esc(s.name)}</a></td>${qs.map(q=>{const a=m.get(q);return a?`<td class="${a.ok?'y':'n'}" title="${esc(a.a||'')}">${a.ok?'✓':'✗'}</td>`:'<td>—</td>'}).join('')}<td><b>${r.score}/${r.max}</b></td></tr>`}).join('')}
+      <tr class="rp-foot"><td>نسبة الإصابة</td>${qs.map(q=>{const res=done.map(s=>rpFirst(chosen.get(s.id)).get(q)).filter(Boolean);return `<td>${pct(res.filter(a=>a.ok).length,res.length)}%</td>`}).join('')}<td>${avg}%</td></tr></tbody></table></div>
+      <div class="rp-legend">${qs.map((q,i)=>`<div><b>س${i+1}:</b> ${esc(q)}</div>`).join('')}</div>`:'<p class="muted">لا توجد تفاصيل أسئلة.</p>')}
+  modal(`<div id="rpBox">${head}${body}</div>`,true)}
+function rpCSV(id){const x=D.sheets.find(s=>s.id===id),U=S.ui.rp||{mode:'first'};const {chosen,qs}=rpData(id,U.mode);const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const rows=[['الطالب',...qs.map((t,i)=>'س'+(i+1)+': '+t),'الدرجة','من','النسبة','التاريخ']];
+  D.students.forEach(s=>{const r=chosen.get(s.id);if(!r)return rows.push([s.name,...qs.map(()=>''),'لم يحل','','','']);const m=rpFirst(r);
+    rows.push([s.name,...qs.map(t=>{const a=m.get(t);return a?(a.ok?'✓ ':'✗ ')+(a.a||''):''}),r.score,r.max,pct(r.score,r.max)+'%',new Date(r.t).toLocaleString('ar-SA-u-ca-gregory')])});
+  const blob=new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`كشف-${x?x.title:'ورقة'}.csv`;document.body.appendChild(a);a.click();a.remove();toast('⬇️ نُزّل الكشف (يفتح في Excel)')}
+function rpPrint(){const b=document.getElementById('rpBox');if(!b)return;const w=window.open('','_blank');if(!w)return toast('اسمح بالنوافذ المنبثقة للطباعة');
+  w.document.write(`<html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>الكشف المفصل</title><style>body{font-family:Tajawal,Arial,sans-serif;padding:16px;color:#111}button,select,.rp-bar,.icon-btn{display:none!important}details{display:block}details>*{display:block}summary{font-weight:700}table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid #ccc;padding:4px 6px;font-size:13px;text-align:center}.y{background:#DCFCE7}.n{background:#FEE2E2}.rp-wrong{background:#FEF2F2}.rp-stats{display:flex;gap:16px}</style></head><body>${b.innerHTML.replace(/<details/g,'<details open')}</body></html>`);w.document.close();setTimeout(()=>w.print(),300)}
+const SHEET_PROMPT=`أضف إلى ورقة العمل التفاعلية (ملف HTML واحد) إرسال كل إجابة إلى منصة فصل الأبطال:
+- بعد أن يجيب الطالب على أي سؤال (عند التحقق من إجابته) نفّذ:
+  parent.postMessage({type:'fasl-answer', q:'نص السؤال كما يظهر', a:'إجابة الطالب', ok:true أو false, right:'الإجابة الصحيحة'}, '*');
+- وعند انتهاء الورقة نفّذ:
+  parent.postMessage({type:'fasl-score', score:عدد الإجابات الصحيحة, max:عدد الأسئلة}, '*');
+- اجعل لكل سؤال نصاً مختلفاً وواضحاً، ولا تكرر الإرسال للسؤال نفسه إلا إذا أعاد الطالب المحاولة.`;
+function sheetPrompt(){modal(`<div class="modal-h"><h3>🎯 الورقة الدقيقة</h3><button class="icon-btn" onclick="closeLayer()" aria-label="إغلاق">✖️</button></div>
+  <p>المنصة تلتقط إجابات أغلب الأوراق التفاعلية تلقائياً (الصح والخطأ). وللحصول على <b>دقة كاملة</b> (نص السؤال والإجابة الصحيحة)، الصق هذه التعليمات لـ Claude أو ChatGPT عند صنع الورقة:</p>
+  <pre class="abs-txt" style="direction:rtl;white-space:pre-wrap;font-size:14px;background:var(--surface-2);padding:12px;border-radius:12px">${esc(SHEET_PROMPT)}</pre>
+  <button class="btn green" onclick="navigator.clipboard&&navigator.clipboard.writeText(SHEET_PROMPT).then(()=>toast('📋 نُسخت التعليمات'))">📋 نسخ التعليمات</button>`)}
 async function delSheet(id){const x=D.sheets.find(s=>s.id===id);if(x&&x.file)await STORE.del('sheet_'+id);D.sheets=D.sheets.filter(s=>s.id!==id);save();sfx('del');render()}
 function addSheet(){form('📝 إضافة ورقة عمل',[{k:'title',label:'عنوان الورقة'},{k:'kind',label:'النوع',type:'select',options:[['paper','🖨️ ورقية (للطباعة)'],['online','💻 إلكترونية (تُحل على الجهاز)']]},{k:'file',label:'📁 ارفع ملف الورقة: تفاعلية HTML مثل الألعاب، أو PDF، أو صورة، أو Word',type:'file',accept:'.html,.htm,text/html,.pdf,image/*,.doc,.docx,.ppt,.pptx'},{k:'url',label:'🔗 أو الصق رابط الورقة',type:'url',ph:'https://...'},{k:'note',label:'ملاحظة للطالب (اختياري)'}],async v=>{
   if(!v.title)return 'اكتب عنوان الورقة';if(!v.file&&!v.url)return 'ارفع ملف الورقة أو الصق رابطها';const id=uid();
