@@ -25,27 +25,27 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;font-family:
 .btn.gr{background:var(--green);border-color:#166534;color:#fff}
 .btn.sm{font-size:15px;padding:0 8px;border-radius:8px}
 .content{flex:1;position:relative;overflow:hidden}
-.page{position:absolute;inset:0;padding:8px 16px;display:none;flex-direction:column}
+.page{position:absolute;inset:0;padding:8px 16px 14px;display:none;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
 .page.show{display:flex}
 .bot{height:52px;display:flex;align-items:center;gap:10px;padding:0 14px;border-top:2px solid var(--line)}
 #msg{flex:1;text-align:center;font-size:19px;font-weight:700;min-height:1em}
 #msg.yay{color:var(--green)}#msg.nay{color:var(--red)}
-.qh{font-size:22px;font-weight:700;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+.qh{font-size:21px;font-weight:700;margin:0 0 2px;display:flex;align-items:center;gap:8px}
 .qh .say{font-size:16px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 26px}
 .box{border:2px solid var(--line);background:#fff;position:relative}
 .box.done{border-color:var(--green);box-shadow:inset 0 0 0 2px var(--green)}
 .num{font-weight:700}
 /* Q1 */
-.w1{height:183px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4px 6px 8px}
-.w1 .wd{font-size:46px;font-weight:700;line-height:1.5;cursor:pointer;padding:0 10px;border-radius:10px}
+.w1{height:172px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4px 6px 8px}
+.w1 .wd{font-size:42px;font-weight:700;line-height:1.25;margin-top:-2px;cursor:pointer;padding:0 10px;border-radius:10px}
 .w1 .wd.play{background:#fef9c3}
 .w1 .row{display:flex;gap:6px;justify-content:center;flex-wrap:nowrap}
 .w1 .ask{font-size:14px;color:var(--muted);height:18px;line-height:18px}
 .w1 .self .btn{font-size:15px;padding:0 6px}
 .w1 .self .btn.pick{background:var(--green-l);border-color:var(--green)}
 .w1 .self .btn.pick2{background:#fef3c7;border-color:var(--sun)}
-.tip{font-size:15px;color:var(--muted);margin:0 0 6px}
+.tip{font-size:14px;color:var(--muted);margin:0 0 4px}
 /* Q2 */
 .rule{display:flex;gap:10px;align-items:center;margin-bottom:8px}
 .rule .ch{flex:1;border:2px solid #86efac;background:#f0fdf4;border-radius:10px;padding:2px 8px;font-size:19px;font-weight:700;display:flex;align-items:center;gap:8px;justify-content:center}
@@ -58,7 +58,7 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;font-family:
 .w2 .wl .num{font-size:30px;margin-left:8px}
 .pad{position:relative;width:130px;height:130px;border:3px dashed #94a3b8;border-radius:12px;background:#f8fafc;touch-action:none;margin:0 2px}
 .pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-.pad .ghost{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:96px;color:rgba(37,99,235,.22);pointer-events:none;font-weight:700;line-height:1}
+.pad .ghost{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:80px;color:rgba(37,99,235,.25);pointer-events:none;font-weight:700;line-height:1}
 .pad.lock{border-style:solid;border-color:var(--green);background:var(--green-l)}
 .w2 .full{font-size:56px;font-weight:700;line-height:1.4}
 .w2 .full .g{color:var(--green)}
@@ -72,8 +72,8 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;font-family:
 .wr{height:170px;border:2px dashed var(--line);position:relative;background:#fff}
 .wr.off{opacity:.45}
 .wr canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-.wr .ghost{position:absolute;inset:0 0 34px;display:flex;align-items:center;justify-content:center;font-size:78px;color:rgba(37,99,235,.2);pointer-events:none;font-weight:700}
-.wr .dotsl{position:absolute;left:12%;right:12%;bottom:44px;border-bottom:3px dotted #475569;pointer-events:none}
+.wr .ghost{position:absolute;top:0;left:0;right:0;height:62%;align-items:flex-end!important;padding-bottom:2px;display:flex;align-items:center;justify-content:center;font-size:78px;color:rgba(37,99,235,.2);pointer-events:none;font-weight:700}
+.wr .dotsl{position:absolute;left:12%;right:12%;top:62%;border-bottom:3px dotted #475569;pointer-events:none}
 .wr .row{position:absolute;bottom:4px;left:0;right:0}
 .wr.done{border:2px solid var(--green);background:var(--green-l)}
 .wr .lbl{position:absolute;top:2px;right:8px;font-size:13px;color:var(--muted)}
@@ -256,7 +256,7 @@ function dist(A,B){const da=dt(A.g),db=dt(B.g);let sa=0,na=0,sb=0,nb=0;for(let i
   return (na?sa/na:99)+(nb?sb/nb:99)+2.2*Math.abs(Math.log(A.ar/B.ar))}
 /* حرف المد: ا أو و أو ي */
 const ZW='‍';
-const LT={'ا':['ا',ZW+'ا'],'و':['و',ZW+'و'],'ي':['ي',ZW+'ي'+ZW,ZW+'ي','ى',ZW+'ى']};
+const LT={'ا':['ا',ZW+'ا','ـا','ــا'],'و':['و',ZW+'و','ـو','ــو'],'ي':['ي',ZW+'ي'+ZW,ZW+'ي','ى',ZW+'ى','ـيـ','ـي','ــى']};
 function classifyMadd(strokes){
   strokes=strokes.filter(s=>s.length);if(!strokes.length)return null;
   const info=strokes.map(s=>{const b=bbox(s);let L=0;for(let i=1;i<s.length;i++)L+=Math.hypot(s[i][0]-s[i-1][0],s[i][1]-s[i-1][1]);return {s,b,L,d:Math.hypot(b.w,b.h)}});
@@ -282,9 +282,9 @@ function inPoly(x,y,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){co
 /* ---------- البيانات ---------- */
 const NUM=['١','٢','٣'];
 const Q1=[{w:'صَادَ',a:'w1',s:'s1'},{w:'فَرِحَ',a:'w2',s:'s2'},{w:'سَبَحَ',a:'w3',s:'s3'},{w:'قَمَرُ',a:'w4',s:'s4'},{w:'تَمْرٌ',a:'w5',s:'s5'},{w:'حَـبْلٌ',a:'w6',s:'s6'}];
-const Q2=[{pre:'تِـ',post:'ـنْ',ans:'ي',full:'تِـ<span class="g">ـيـ</span>ـنْ',a:'m1',rule:'rY',show:'تِـ..ـنْ'},
-          {pre:'قَـ',post:'لَ',ans:'ا',full:'قَـ<span class="g">ـا</span>لَ',a:'m2',rule:'rA',show:'قَـ..لَ'},
-          {pre:'فُصُـ',post:'ل',ans:'و',full:'فُصُـ<span class="g">ـو</span>ل',a:'m3',rule:'rW',show:'فُصُـ..ل'}];
+const Q2=[{pre:'تِـ',post:'ـنْ',ans:'ي',g:'ـيـ',full:'تِ<span class="g">ي</span>نْ',a:'m1',rule:'rY',show:'تِـ..ـنْ'},
+          {pre:'قَـ',post:'لَ',ans:'ا',g:'ـا',full:'قَ<span class="g">ا</span>لَ',a:'m2',rule:'rA',show:'قَـ..لَ'},
+          {pre:'فُصُـ',post:'ل',ans:'و',g:'ـو',full:'فُصُ<span class="g">و</span>ل',a:'m3',rule:'rW',show:'فُصُـ..ل'}];
 const Q3=[{sy:['صَقْـ','ـرُ'],ans:0,word:'صَقْرُ',a:'k1',t:'صق',o:['ر','صقر'],w:'صَقْ'},
           {sy:['يَحْـ','ـرُ','سُ'],ans:0,word:'يَحْرُسُ',a:'k2',t:'يح',o:['رس','يحرس'],w:'يَحْ'},
           {sy:['تَرْ','مِي'],ans:0,word:'تَرْمِي',a:'k3',t:'تر',o:['مي','ترمي'],w:'تَرْ'}];
@@ -337,11 +337,11 @@ function q2check(i){const S=Q2S[i],x=Q2[i];if(S.done)return;const ask=$(`#q2a_${
   if(got===x.ans){q2ok(i);return}
   play('no');msg('حاول مرة أخرى 🤔 انظر إلى حركة الحرف','nay');S.pad.clear();
   const r=$('#'+x.rule);r.classList.remove('flash');void r.offsetWidth;
-  if(S.tries>=2){S.trace=true;$(`#q2p_${i} .ghost`).textContent=x.ans;r.classList.add('flash');ask.textContent='انظر للقاعدة الملوّنة، وارسم فوق الحرف الباهت'}
+  if(S.tries>=2){S.trace=true;$(`#q2p_${i} .ghost`).textContent=x.g;r.classList.add('flash');ask.textContent='انظر للقاعدة الملوّنة، وارسم فوق الحرف الباهت'}
   else ask.textContent='انظر إلى الحركة: من أبوها؟'}
 function q2ok(i){const S=Q2S[i],x=Q2[i];S.done=true;S.pad.on=false;
   $(`#q2w_${i}`).innerHTML=`<span class="num">${NUM[i]}-</span><span class="full">${x.full}</span>`;$(`#q2_${i}`).classList.add('done');
-  $(`#q2a_${i}`).textContent='✔ '+x.ans;$(`#q2_${i} .row`).style.visibility='hidden';msg('أحسنت! 🌟','yay');play('ok').then(()=>play(x.a));
+  $(`#q2a_${i}`).innerHTML='<span style="font-size:24px;color:var(--green);font-weight:700">✔ '+x.g+'</span>';$(`#q2_${i} .row`).style.visibility='hidden';msg('أحسنت! 🌟','yay');play('ok').then(()=>play(x.a));
   if(Object.values(Q2S).every(s=>s.done))setTimeout(()=>mark(2),900)}
 
 /* ---------- السؤال الثالث: دائرة على المقطع الساكن ثم كتابته ---------- */
