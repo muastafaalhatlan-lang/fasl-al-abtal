@@ -329,6 +329,8 @@ td.c,th.c{text-align:center}
 .ava.ava-h svg{width:100%;height:100%}
 .hcard .ph svg{width:70%;height:90%}
 .act-row{cursor:pointer}
+.fl-arch{display:grid;gap:6px;margin-top:8px}.fl-day{background:rgba(255,255,255,.55);border-radius:12px;padding:8px 10px}.fl-day summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fl-mini{background:rgba(0,0,0,.06);border-radius:999px;padding:0 8px;font-weight:800;font-size:14px}
 .ms-bar{position:sticky;top:8px;z-index:6;display:grid;gap:10px;padding:14px;border-radius:20px;background:var(--surface);box-shadow:0 10px 30px rgba(0,0,0,.15);border:3px solid var(--sun)}
 .ms-bar .rate-btn[disabled]{opacity:.45}
 .kr.ms-on,.kt tr.ms-on td{background:color-mix(in srgb,var(--sun) 28%,var(--surface))!important}
@@ -1018,9 +1020,16 @@ function feelAdmin(){const day=todayKey(),st=D.students.map(s=>({s,f:feelOf(s.id
     <div class="fl-sum">${FEELS.map(f=>{const n=ans.filter(x=>x.f.k===f.k).length;return `<span class="fl-chip" style="--fc:${f.c}">${f.e} ${f.t} <b>${n}</b></span>`}).join('')}</div>
     ${neg.length?`<div class="fl-alert">🔔 يحتاجون اهتمامك اليوم: ${neg.map(x=>`<b>${esc(x.s.name)}</b> ${x.f.e}`).join('، ')}</div>`:''}
     <details><summary style="cursor:pointer;font-weight:800">👀 شعور كل طالب</summary><div class="fl-list">${st.sort((a,b)=>(b.f&&NEG.has(b.f.k)?2:b.f?1:0)-(a.f&&NEG.has(a.f.k)?2:a.f?1:0)).map(x=>`<div class="fl-row">${ava(x.s)}<b>${esc(x.s.name)}</b><span>${x.f?x.f.e+' '+x.f.t:'<span class="muted">لم يُجب</span>'}</span></div>`).join('')}</div></details>
+    ${feelArchive(day)}
     <details ${unread?'open':''}><summary style="cursor:pointer;font-weight:800">💌 صندوق المشاعر (بدون أسماء) ${unread?`<span class="pill bad">${unread} جديدة</span>`:''}</summary>
       <p class="muted" style="margin:6px 0">هنا الرسائل اللي اختار أصحابها «بدون اسمي»، ولا يُحفظ معها اسم الطالب أبداً. والرسائل بالاسم تصلك في «💌 الاقتراحات والرسائل» وتقدر ترد عليها.</p>
       <div class="sec-list">${anon.map(n=>`<div class="sec-li ${n.read?'':'fl-new'}"><span class="k">✉️</span><div style="flex:1;white-space:pre-wrap">${esc(n.text)}<br><small class="muted">${fmt(n.t)}</small></div>${n.read?'':`<button class="btn sm ghost" onclick="markAnon('${n.id}')">✓ قرأتها</button>`}</div>`).join('')||'<p class="muted">لا توجد رسائل</p>'}</div></details></div>`}
+function feelDays(){const days=new Set();Object.keys(D.gstore||{}).forEach(k=>{const m=k.match(/:feel:(\d{4}-\d{2}-\d{2})$/);if(m)days.add(m[1])});return [...days].sort().reverse()}
+function feelDayLabel(d){const [y,m,dd]=d.split('-').map(Number),dt=new Date(y,m-1,dd);return dt.toLocaleDateString('ar-SA-u-ca-gregory',{weekday:'long',day:'numeric',month:'long'})}
+function feelArchive(today){const days=feelDays().filter(d=>d!==today);if(!days.length)return '';
+  return `<details><summary style="cursor:pointer;font-weight:800">📅 أرشيف المشاعر (${days.length} ${days.length===1?'يوم':'أيام'})</summary><div class="fl-arch">${days.slice(0,60).map(d=>{const st=D.students.map(s=>({s,f:feelOf(s.id,d)})).filter(x=>x.f);const neg=st.filter(x=>NEG.has(x.f.k));
+    return `<details class="fl-day"><summary><b>${feelDayLabel(d)}</b> <small class="muted">· أجاب ${st.length}</small> ${FEELS.map(f=>{const n=st.filter(x=>x.f.k===f.k).length;return n?`<span class="fl-mini">${f.e}${n}</span>`:''}).join('')}${neg.length?` <span class="pill bad">🔔 ${neg.length}</span>`:''}</summary>
+      <div class="fl-list">${FEELS.map(f=>{const who=st.filter(x=>x.f.k===f.k);return who.length?`<div class="fl-row"><span>${f.e} ${f.t}</span><span>${who.map(x=>esc(x.s.name)).join('، ')}</span></div>`:''}).join('')}</div></details>`}).join('')}</div></details>`}
 function markAnon(id){const n=D.notifs.find(x=>x.id===id);if(n){n.read=true;save();render()}}
 
 /* ======================================================
