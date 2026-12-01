@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>المد والمقطع الساكن</title>
+<title>تقييم مشابه للفترة الثانية</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@500;700&display=swap">
 <style>
@@ -85,6 +85,8 @@ table.t4{border-collapse:collapse;width:100%;table-layout:fixed}
 .t4 td.cell{cursor:pointer;position:relative}
 .t4 td.cell:empty::after{content:'';position:absolute;left:18%;right:18%;bottom:16px;border-bottom:3px dashed #94a3b8}
 .t4 td.cell.next{background:#fef9c3}
+.t4 td.cell.over{background:#bfdbfe;outline:3px solid var(--blue);outline-offset:-3px}
+.card{touch-action:none}
 .t4 td.cell.yay{background:var(--green-l)}
 .t4 td.cell.nay{background:var(--red-l);animation:sh .4s}
 @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
@@ -110,16 +112,17 @@ table.t4{border-collapse:collapse;width:100%;table-layout:fixed}
 </head>
 <body>
 <div id="wrap"><div id="stage">
-  <div class="top"><h1>📝 ورقة عمل: المدّ والمقطع الساكن</h1><div class="dots" id="dots"></div><button class="btn sm" id="bRot" onclick="toggleRot()" title="قلب الصفحة">🔄 قلب الصفحة</button></div>
+  <div class="top"><h1>📝 تقييم مشابه للفترة الثانية <span id="who" style="color:var(--blue);font-size:17px"></span></h1><div class="dots" id="dots"></div><button class="btn sm" id="bRot" onclick="toggleRot()" title="قلب الصفحة">🔄 قلب الصفحة</button></div>
   <div class="content" id="content">
 
   <!-- البداية -->
   <section class="page start show" id="p0">
     <div style="font-size:70px">✏️👆</div>
-    <h2>ورقة عمل: المدّ والمقطع الساكن</h2>
+    <h2>تقييم مشابه للفترة الثانية</h2>
+    <label style="font-size:22px;font-weight:700">✍️ اكتب اسمك: <input id="nm" maxlength="40" autocomplete="off" style="font:inherit;font-size:24px;width:300px;padding:2px 10px;border:2px solid var(--line);border-radius:10px;text-align:center;-webkit-user-select:text;user-select:text" oninput="this.style.borderColor=''" onkeydown="if(event.key==='Enter')startIt()"></label>
     <p>أربعة أسئلة، تحلّ كل سؤال في صفحة واحدة بإصبعك</p>
     <p style="font-size:17px;color:var(--muted)">📱 أمسك الهاتف بالعرض لتكبر الورقة — وزر «🔄 قلب الصفحة» في الأعلى يقلبها إن احتجت</p>
-    <button class="btn go" onclick="go(1)">ابدأ ⬅</button>
+    <button class="btn go" onclick="startIt()">ابدأ ⬅</button>
   </section>
 
   <!-- السؤال الأول -->
@@ -153,18 +156,23 @@ table.t4{border-collapse:collapse;width:100%;table-layout:fixed}
   <section class="page" id="p4">
     <div class="qh">٤_ أُحَلِّلُ الْكَلِمَةَ إِلَى مَقَاطِعَ وَأَصْوَاتٍ، ثُمَّ أَكْتُبُهَا: <button class="btn sm say" onclick="play('i4')">🔊</button></div>
     <div class="rule r4"><div class="ch">💪 الحرف المتحرك في مربع وحده <b>بَ</b></div><div class="ch">🙈 الساكن مع المتحرك قبله <b>بَحْ</b></div><div class="ch">🥺 حرف المد مع الممدود قبله <b>بَا</b></div></div>
-    <p class="tip">اضغط البطاقة الصحيحة فتنتقل إلى المربع التالي (من اليمين) — واضغط المربع لتعيد البطاقة</p>
+    <p class="tip">اسحب كل مقطع بإصبعك إلى مربعه بالترتيب (من اليمين) — واضغط المربع لتعيد البطاقة</p>
     <table class="t4" id="t4"></table>
     <div id="pools"></div>
   </section>
 
   <!-- النهاية -->
   <section class="page endp" id="p5">
+    <div class="big">🤔</div>
+    <h2>هل أنت متأكد من إجاباتك؟</h2>
+    <p id="leftTxt" style="color:var(--red)"></p>
+    <div class="row" style="gap:16px;margin-top:10px"><button class="btn gr" style="font-size:28px;padding:4px 40px" onclick="submitAll()">✔ تقييم</button><button class="btn" style="font-size:22px" onclick="go(4)">➡ أراجع إجاباتي</button></div>
+  </section>
+  <section class="page endp" id="p6">
     <div class="big">🏆</div>
-    <h2>أحسنت يا بطل!</h2>
+    <h2 id="endName">أحسنت يا بطل!</h2>
     <div class="stars" id="stars"></div>
-    <p id="endTxt"></p>
-    <p style="font-size:18px;color:var(--muted)">أُرسلت إجاباتك إلى المعلم ✉️</p>
+    <p style="font-size:28px;color:var(--green);font-weight:700">✅ تم الإرسال إلى المعلم</p>
   </section>
   </div>
   <div class="bot"><button class="btn" id="bPrev" onclick="go(cur-1)">➡ السابق</button><div id="msg"></div><button class="btn go" id="bNext" onclick="next()">التالي ⬅</button></div>
@@ -205,8 +213,11 @@ document.addEventListener('pointerdown',function pre(){document.removeEventListe
 function msg(t,c){const m=$('#msg');m.textContent=t||'';m.className=c||'';if(t){m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop')}}
 /* ---------- إرسال الإجابات إلى المنصة ---------- */
 const REC={};// key -> {ok}
-function send(key,q,a,ok,right){if(REC[key])return;REC[key]={ok:!!ok};
-  try{parent.postMessage({type:'fasl-answer',q,a,ok:!!ok,right},'*')}catch(e){}}
+const OUT=[];// تُحفظ الإجابات (المحاولة الأولى) وتُرسل كلها عند الضغط على «تقييم»
+function send(key,q,a,ok,right){if(REC[key])return;REC[key]={ok:!!ok};OUT.push({type:'fasl-answer',q,a,ok:!!ok,right})}
+let NAME='';try{NAME=localStorage.getItem('madd_name')||''}catch(e){}
+function startIt(){const v=$('#nm').value.replace(/\s+/g,' ').trim();if(v.length<2){$('#nm').style.borderColor='var(--red)';$('#nm').focus();msg('اكتب اسمك أولاً ✍️','nay');return}
+  NAME=v;try{localStorage.setItem('madd_name',v)}catch(e){}$('#who').textContent='— '+v;try{document.activeElement.blur()}catch(e){}go(1)}
 const TOTAL=17;
 /* ---------- القياس: الصفحة بحجم ثابت تُكبَّر لتملأ الشاشة ---------- */
 let SC=1,ROT=false,TX=0,TY=0,ROTPREF=null;
@@ -295,12 +306,12 @@ const Q4=[{w:'حَامِدٌ',cells:['حَا','مِـ','ـدٌ'],extra:['حَـ'
           {w:'مَقْصِفٌ',cells:['مَقْـ','ـصِـ','ـفٌ'],extra:['مَـ','ـقْصِـ'],a:'c2',a2:'a2'}];
 
 /* ---------- التنقّل ---------- */
-let cur=0;const DONE=[true,false,false,false,false,true];
+let cur=0;const DONE=[true,false,false,false,false,true,true];
 function dotsDraw(){$('#dots').innerHTML=[1,2,3,4].map(i=>`<i class="${DONE[i]?'fin':i===cur?'on':''}"></i>`).join('')}
-function go(n){if(n<0||n>5)return;stopAll();cur=n;document.querySelectorAll('.page').forEach((p,i)=>p.classList.toggle('show',i===n));
+function go(n){if(n<0||n>6||(n===6&&!sent))return;stopAll();cur=n;document.querySelectorAll('.page').forEach((p,i)=>p.classList.toggle('show',i===n));
   $('#bPrev').style.visibility=n>1&&n<5?'visible':'hidden';$('#bNext').style.visibility=n>=1&&n<5?'visible':'hidden';msg('');dotsDraw();upNext();
   requestAnimationFrame(()=>PADS.forEach(p=>p.resize()));
-  if(n>=1&&n<=4)play('i'+n);if(n===5)finish()}
+  if(n>=1&&n<=4)play('i'+n);if(n===5)confirmPage()}
 function upNext(){$('#bNext').classList.toggle('wait',!DONE[cur]);$('#bNext').textContent=cur===4?'إنهاء ✔':'التالي ⬅'}
 function mark(n){if(DONE[n])return;DONE[n]=true;upNext();dotsDraw();msg('ممتاز! اضغط «'+(n===4?'إنهاء':'التالي')+'» 👈','yay');$('#bNext').classList.add('pop')}
 let warned=-1;
@@ -391,13 +402,26 @@ function q3write(i){const S=Q3S[i],x=Q3[i];if(!S.circ){msg('ارسم الدائ�
 const Q4S={};
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function buildQ4(){
-  $('#t4').innerHTML=Q4.map((x,i)=>`<tr><td class="wcell">${x.w} <button class="btn sm" onclick="play('${x.a2}')">🔊</button></td>${x.cells.map((c,j)=>`<td class="cell" id="q4c_${i}_${j}" onclick="q4back(${i},${j})"></td>`).join('')}</tr>`).join('');
-  $('#pools').innerHTML=Q4.map((x,i)=>{const deck=shuffle([...x.cells,...x.extra]);Q4S[i]={fill:x.cells.map(()=>null),deck,done:false};
-    return `<div class="pool" id="q4p_${i}"><span class="lb">${x.w}:</span>${deck.map((c,k)=>`<button class="card" id="q4k_${i}_${k}" onclick="q4pick(${i},${k})">${c}</button>`).join('')}<button class="btn sm" onclick="play('${x.a}')">🐢 بالمقاطع</button><span class="made" id="q4m_${i}"></span></div>`}).join('');
-  hiNext()}
-function hiNext(){Q4.forEach((x,i)=>{const S=Q4S[i],n=S.fill.indexOf(null);x.cells.forEach((_,j)=>$(`#q4c_${i}_${j}`).classList.toggle('next',!S.done&&j===n))})}
-function q4pick(i,k){const S=Q4S[i];if(S.done)return;const j=S.fill.indexOf(null);if(j<0)return;S.fill[j]=k;$(`#q4k_${i}_${k}`).classList.add('used');
+  $('#t4').innerHTML=Q4.map((x,i)=>`<tr><td class="wcell">${x.w} <button class="btn sm" onclick="play('${x.a2}')">🔊</button></td>${x.cells.map((c,j)=>`<td class="cell" id="q4c_${i}_${j}" data-i="${i}" data-j="${j}" onclick="q4back(${i},${j})"></td>`).join('')}</tr>`).join('');
+  $('#pools').innerHTML=Q4.map((x,i)=>{let deck=shuffle(x.cells);while(x.cells.length>1&&deck.every((c,j)=>c===x.cells[j]))deck=shuffle(x.cells);Q4S[i]={fill:x.cells.map(()=>null),deck,done:false};
+    return `<div class="pool" id="q4p_${i}"><span class="lb">${x.w}:</span>${deck.map((c,k)=>`<button class="card" id="q4k_${i}_${k}" data-i="${i}" data-k="${k}">${c}</button>`).join('')}<button class="btn sm" onclick="play('${x.a}')">🐢 بالمقاطع</button><span class="made" id="q4m_${i}"></span></div>`}).join('');
+  document.querySelectorAll('#pools .card').forEach(dragCard);hiNext()}
+// سحب البطاقة بالإصبع إلى المربع (والضغط عليها يضعها في المربع التالي)
+function dragCard(el){let d=null;
+  el.addEventListener('pointerdown',e=>{const i=+el.dataset.i,k=+el.dataset.k;if(Q4S[i].done||el.classList.contains('used'))return;e.preventDefault();el.setPointerCapture&&el.setPointerCapture(e.pointerId);
+    const st=$('#stage'),o=offIn(el,st),p=toStage(e.clientX,e.clientY),g=el.cloneNode(true);g.removeAttribute('id');
+    Object.assign(g.style,{position:'absolute',left:o[0]+'px',top:o[1]+'px',margin:0,zIndex:50,pointerEvents:'none',transform:'scale(1.12)',boxShadow:'0 8px 18px rgba(0,0,0,.25)'});st.appendChild(g);
+    d={i,k,g,o,p,moved:false};el.style.opacity=.3});
+  el.addEventListener('pointermove',e=>{if(!d)return;const p=toStage(e.clientX,e.clientY),dx=p[0]-d.p[0],dy=p[1]-d.p[1];if(Math.hypot(dx,dy)>6)d.moved=true;
+    d.g.style.left=d.o[0]+dx+'px';d.g.style.top=d.o[1]+dy+'px';const c=cellAt(p,d.i);document.querySelectorAll('.t4 td.cell').forEach(t=>t.classList.toggle('over',t===c))});
+  const end=e=>{if(!d)return;const D=d;d=null;D.g.remove();el.style.opacity='';document.querySelectorAll('.t4 td.over').forEach(t=>t.classList.remove('over'));
+    if(!D.moved){q4pick(D.i,D.k);return}const c=cellAt(toStage(e.clientX,e.clientY),D.i);if(c)q4put(D.i,D.k,+c.dataset.j);else msg('اسحب البطاقة إلى مربع في صف الكلمة نفسها','nay')};
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',e=>{if(!d)return;d.g.remove();el.style.opacity='';d=null})}
+function cellAt(p,i){const st=$('#stage');let hit=null;document.querySelectorAll(`.t4 td.cell[data-i="${i}"]`).forEach(c=>{const o=offIn(c,st);if(p[0]>=o[0]-6&&p[0]<=o[0]+c.offsetWidth+6&&p[1]>=o[1]-10&&p[1]<=o[1]+c.offsetHeight+10)hit=c});return hit}
+function q4put(i,k,j){const S=Q4S[i];if(S.done)return;if(S.fill[j]!=null)q4back(i,j);S.fill[j]=k;$(`#q4k_${i}_${k}`).classList.add('used');
   const c=$(`#q4c_${i}_${j}`);c.textContent=S.deck[k];c.className='cell pop';hiNext();if(S.fill.indexOf(null)<0)setTimeout(()=>q4check(i),250)}
+function hiNext(){Q4.forEach((x,i)=>{const S=Q4S[i],n=S.fill.indexOf(null);x.cells.forEach((_,j)=>$(`#q4c_${i}_${j}`).classList.toggle('next',!S.done&&j===n))})}
+function q4pick(i,k){const j=Q4S[i].fill.indexOf(null);if(j>=0)q4put(i,k,j)}
 function q4back(i,j){const S=Q4S[i];if(S.done||S.fill[j]==null)return;$(`#q4k_${i}_${S.fill[j]}`).classList.remove('used');S.fill[j]=null;const c=$(`#q4c_${i}_${j}`);c.textContent='';c.className='cell';hiNext()}
 function q4check(i){const S=Q4S[i],x=Q4[i];const got=S.fill.map(k=>S.deck[k]);const ok=got.every((g,j)=>g===x.cells[j]);
   send('q4_'+i,'س٤ تحليل الكلمة: '+x.w,got.join(' | '),ok,x.cells.join(' | '));
@@ -409,12 +433,12 @@ function q4check(i){const S=Q4S[i],x=Q4[i];const got=S.fill.map(k=>S.deck[k]);co
 
 /* ---------- النهاية ---------- */
 let sent=false;
-function finish(){const ok=Object.values(REC).filter(r=>r.ok).length;
-  if(!sent){sent=true;try{parent.postMessage({type:'fasl-score',score:ok,max:TOTAL,detail:'المد والمقطع الساكن'},'*')}catch(e){}}
-  const p=ok/TOTAL,st=p>=.9?3:p>=.6?2:1;$('#stars').textContent='⭐'.repeat(st)+'☆'.repeat(3-st);
-  $('#endTxt').textContent=`أجبت إجابة صحيحة من أول مرة في ${ok} من ${TOTAL}`;play('end')}
-
-buildQ1();buildQ2();buildQ3();buildQ4();go(0);fit();
+function confirmPage(){const n=TOTAL-Object.keys(REC).length;$('#leftTxt').textContent=n>0?`بقي ${n} من الأسئلة لم تُجب عنها`:'';$('#bNext').style.visibility='hidden'}
+function submitAll(){if(sent)return go(6);sent=true;const ok=Object.values(REC).filter(r=>r.ok).length;
+  try{OUT.forEach(m=>parent.postMessage(m,'*'));parent.postMessage({type:'fasl-score',score:ok,max:TOTAL,detail:(NAME?'الاسم: '+NAME+' — ':'')+'تقييم الفترة الثانية'},'*')}catch(e){}
+  const p=ok/TOTAL,st=p>=.9?3:p>=.6?2:1;$('#stars').textContent='⭐'.repeat(st)+'☆'.repeat(3-st);$('#endName').textContent='أحسنت يا '+(NAME||'بطل')+'!';
+  go(6);play('end')}
+buildQ1();buildQ2();buildQ3();buildQ4();go(0);fit();$('#nm').value=NAME;
 (document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>{for(const k in TPL)delete TPL[k];fit()});
 </script>
 </body>
