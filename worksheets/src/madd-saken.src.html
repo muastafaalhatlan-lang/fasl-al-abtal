@@ -20,6 +20,7 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;font-family:
 .btn{font:inherit;font-weight:700;border:2px solid var(--line);background:#fff;border-radius:10px;padding:2px 12px;font-size:17px;cursor:pointer;color:var(--ink);line-height:1.6}
 .btn:active{transform:scale(.95)}
 .btn[disabled]{opacity:.35;pointer-events:none}
+.btn.go.wait{background:#fde68a;border-color:#d4a017;opacity:.8}
 .btn.go{background:var(--sun);border-color:#b45309}
 .btn.gr{background:var(--green);border-color:#166534;color:#fff}
 .btn.sm{font-size:15px;padding:0 8px;border-radius:8px}
@@ -172,9 +173,33 @@ table.t4{border-collapse:collapse;width:100%;table-layout:fixed}
 'use strict';
 const $=s=>document.querySelector(s);
 /* ---------- الصوت ---------- */
-let curA=null;
-function play(k){try{if(curA){curA.pause();curA.currentTime=0}const src=window.AUD&&AUD[k];if(!src)return Promise.resolve();curA=new Audio(src);
-  return new Promise(r=>{curA.onended=r;curA.onerror=r;curA.play().catch(r)})}catch(e){return Promise.resolve()}}
+/* ثلاث طرق للصوت حتى يعمل على كل الأجهزة (آيفون وأندرويد وداخل إطار المنصة):
+   ١) Web Audio: يُفك الصوت من داخل الملف مباشرة (الأقوى داخل الإطار المعزول)  ٢) عنصر Audio  ٣) قارئ الجهاز للكلمات */
+const TXT={w1:'صَادَ',w2:'فَرِحَ',w3:'سَبَحَ',w4:'قَمَرُ',w5:'تَمْرٌ',w6:'حَبْلٌ',s1:'صا، دَ، صادَ',s2:'فَ، رِ، حَ، فَرِحَ',s3:'سَ، بَ، حَ، سَبَحَ',s4:'قَ، مَ، رُ، قَمَرُ',s5:'تَمْ، رٌ، تَمْرٌ',s6:'حَبْ، لٌ، حَبْلٌ',
+  m1:'تِين',m2:'قَال',m3:'فُصُول',k1:'صَقْرُ',k2:'يَحْرُسُ',k3:'تَرْمِي',a1:'حَامِدٌ',a2:'مَقْصِف',c1:'حا، مِ، دٌ، حَامِدٌ',c2:'مَقْ، صِفْ، مَقْصِف',ok:'أحسنت',no:'حاول مرة أخرى'};
+let AC=null,BUF={},curS=null,curA=null,curEnd=null,SEQ=0;
+function unlock(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}
+    if(AC){if(AC.state!=='running')AC.resume();const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0)}}catch(e){}
+  try{if(window.speechSynthesis&&!unlock.sp){unlock.sp=1;const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}}
+['pointerdown','touchend','click'].forEach(ev=>document.addEventListener(ev,unlock,true));
+function b64buf(d){const b=atob(d.slice(d.indexOf(',')+1)),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer}
+function decode(k){if(BUF[k])return BUF[k];const src=window.AUD&&AUD[k];if(!src||!AC)return Promise.reject();
+  BUF[k]=new Promise((res,rej)=>{try{const pr=AC.decodeAudioData(b64buf(src),res,rej);if(pr&&pr.catch)pr.catch(rej)}catch(e){rej(e)}});BUF[k].catch(()=>{delete BUF[k]});return BUF[k]}
+function stopAll(){SEQ++;try{curS&&curS.stop()}catch(e){}curS=null;try{if(curA){curA.pause()}}catch(e){}curA=null;try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}if(curEnd){const f=curEnd;curEnd=null;f()}}
+function speakTxt(k){return new Promise(r=>{try{const t=TXT[k];if(!t||!window.speechSynthesis)return r(false);const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=.8;
+  const v=speechSynthesis.getVoices().find(v=>/^ar/i.test(v.lang));if(v)u.voice=v;u.onend=()=>r(true);u.onerror=()=>r(false);speechSynthesis.speak(u);setTimeout(()=>r(true),6000)}catch(e){r(false)}})}
+function viaTag(k){return new Promise((res,rej)=>{try{const a=new Audio(AUD[k]);curA=a;let st=false;a.onended=()=>res();a.onerror=()=>rej();a.onplaying=()=>{st=true};
+  const p=a.play();if(p&&p.catch)p.catch(rej);setTimeout(()=>{if(!st&&a.paused)rej()},2500)}catch(e){rej(e)}})}
+function running(){if(AC.state==='running')return Promise.resolve();try{AC.resume()}catch(e){}return new Promise((res,rej)=>{let n=0;const t=setInterval(()=>{if(AC.state==='running'){clearInterval(t);res()}else if(++n>8){clearInterval(t);rej()}},60)})}
+function viaWA(k){return running().then(()=>decode(k)).then(buf=>new Promise(res=>{const s=AC.createBufferSource();s.buffer=buf;s.connect(AC.destination);s.onended=()=>res();curS=s;s.start(0)}))}
+function play(k){stopAll();unlock();const my=SEQ;if(!window.AUD||!AUD[k])return Promise.resolve();
+  return new Promise(done=>{curEnd=done;const fin=()=>{if(my===SEQ){curEnd=null;done()}};
+    const okWA=AC&&AC.state!=='closed';
+    (okWA?viaWA(k):Promise.reject()).catch(()=>my===SEQ?viaTag(k):null).catch(()=>my===SEQ?speakTxt(k).then(ok=>{if(!ok)soundOff()}):null).then(fin,fin)})}
+function soundOff(){msg('🔇 لا أسمع صوتاً؟ ارفع صوت الجهاز وألغِ الوضع الصامت','nay')}
+// تجهيز الأصوات مسبقاً بعد أول لمسة
+document.addEventListener('pointerdown',function pre(){document.removeEventListener('pointerdown',pre,true);setTimeout(()=>{for(const k in (window.AUD||{}))decode(k).catch(()=>{})},50)},true);
 function msg(t,c){const m=$('#msg');m.textContent=t||'';m.className=c||'';if(t){m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop')}}
 /* ---------- إرسال الإجابات إلى المنصة ---------- */
 const REC={};// key -> {ok}
@@ -269,23 +294,24 @@ const Q4=[{w:'حَامِدٌ',cells:['حَـ','ـا','مِـ','ـدٌ'],extra:['
 /* ---------- التنقّل ---------- */
 let cur=0;const DONE=[true,false,false,false,false,true];
 function dotsDraw(){$('#dots').innerHTML=[1,2,3,4].map(i=>`<i class="${DONE[i]?'fin':i===cur?'on':''}"></i>`).join('')}
-function go(n){if(n<0||n>5)return;if(curA)curA.pause();cur=n;document.querySelectorAll('.page').forEach((p,i)=>p.classList.toggle('show',i===n));
+function go(n){if(n<0||n>5)return;stopAll();cur=n;document.querySelectorAll('.page').forEach((p,i)=>p.classList.toggle('show',i===n));
   $('#bPrev').style.visibility=n>1&&n<5?'visible':'hidden';$('#bNext').style.visibility=n>=1&&n<5?'visible':'hidden';msg('');dotsDraw();upNext();
   requestAnimationFrame(()=>PADS.forEach(p=>p.resize()));
   if(n>=1&&n<=4)play('i'+n);if(n===5)finish()}
-function upNext(){$('#bNext').disabled=!DONE[cur];$('#bNext').textContent=cur===4?'إنهاء ✔':'التالي ⬅'}
+function upNext(){$('#bNext').classList.toggle('wait',!DONE[cur]);$('#bNext').textContent=cur===4?'إنهاء ✔':'التالي ⬅'}
 function mark(n){if(DONE[n])return;DONE[n]=true;upNext();dotsDraw();msg('ممتاز! اضغط «'+(n===4?'إنهاء':'التالي')+'» 👈','yay');$('#bNext').classList.add('pop')}
-function next(){if(!DONE[cur]){msg('أكمل كل أجزاء السؤال أولاً','nay');return}go(cur+1)}
+let warned=-1;
+function next(){if(!DONE[cur]&&warned!==cur){warned=cur;msg('لم تُكمل كل أجزاء السؤال — اضغط «التالي» مرة أخرى للمتابعة','nay');return}go(cur+1)}
 
 /* ---------- السؤال الأول: القراءة والتقييم الذاتي ---------- */
 function buildQ1(){$('#g1').innerHTML=Q1.map((x,i)=>`<div class="box w1" id="q1_${i}">
    <div class="wd" onclick="q1hear(${i},'a')"><span class="num">${NUM[i%3]}-</span> ${x.w}</div>
    <div class="row"><button class="btn sm" onclick="q1hear(${i},'a')">🔊 الكلمة</button><button class="btn sm" onclick="q1hear(${i},'s')">🐢 بالمقاطع</button></div>
-   <div class="ask" id="q1a_${i}">اقرأها أنت أولاً، ثم اسمعها</div>
-   <div class="row self"><button class="btn" disabled id="q1y_${i}" onclick="q1self(${i},1)">😊 قرأتها صحيحة</button><button class="btn" disabled id="q1n_${i}" onclick="q1self(${i},0)">🔁 أحتاج تدريباً</button></div></div>`).join('')}
+   <div class="ask" id="q1a_${i}">اقرأها أنت، ثم اسمعها 🔊 وقيّم قراءتك</div>
+   <div class="row self"><button class="btn" id="q1y_${i}" onclick="q1self(${i},1)">😊 قرأتها صحيحة</button><button class="btn" id="q1n_${i}" onclick="q1self(${i},0)">🔁 أحتاج تدريباً</button></div></div>`).join('')}
 const Q1S={};
 function q1hear(i,k){const x=Q1[i],el=$(`#q1_${i} .wd`);el.classList.add('play');play(x[k]).then(()=>el.classList.remove('play'));
-  if(Q1S[i]==null){$(`#q1y_${i}`).disabled=$(`#q1n_${i}`).disabled=false;$(`#q1a_${i}`).textContent='هل قرأتها مثل ما سمعت؟'}}
+  if(Q1S[i]==null)$(`#q1a_${i}`).textContent='هل قرأتها مثل ما سمعت؟'}
 function q1self(i,ok){if(Q1S[i]!=null)return;Q1S[i]=ok;const x=Q1[i];
   send('q1_'+i,'س١ أقرأ الكلمة: '+x.w.replace('ـ',''),ok?'نطقها صحيحاً (تقييم ذاتي)':'يحتاج تدريباً (تقييم ذاتي)',ok,'النطق الصحيح');
   $(`#q1y_${i}`).classList.toggle('pick',!!ok);$(`#q1n_${i}`).classList.toggle('pick2',!ok);$(`#q1y_${i}`).disabled=$(`#q1n_${i}`).disabled=true;
