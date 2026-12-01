@@ -329,6 +329,10 @@ td.c,th.c{text-align:center}
 .ava.ava-h svg{width:100%;height:100%}
 .hcard .ph svg{width:70%;height:90%}
 .act-row{cursor:pointer}
+.ist-card{display:grid;gap:4px;justify-items:center;text-align:center;background:linear-gradient(135deg,#ECFDF5,#D1FAE5);color:#065F46;border:2px solid #34D399;border-radius:18px;padding:12px 14px;width:100%}
+.ist-l{font-family:var(--f-display);font-size:clamp(20px,5vw,28px);font-weight:800;line-height:1.6}
+.t-note{background:color-mix(in srgb,var(--sun) 22%,var(--surface));border-radius:14px;padding:10px 12px;line-height:1.7;width:100%}
+.rv-note textarea{font-size:16px;line-height:1.6}
 .rp-bar{gap:8px;flex-wrap:wrap;align-items:end}.rp-mode{margin:0;min-width:200px}
 .rp-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}.rp-stat{background:var(--surface-2);border-radius:14px;padding:10px;display:grid;justify-items:center;gap:2px}.rp-stat span{font-size:22px}.rp-stat b{font-size:22px;font-family:var(--f-display)}
 .rp-qs{display:grid;gap:6px}.rp-q{background:var(--surface-2);border-radius:14px;padding:8px 12px}.rp-q summary{cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
@@ -1625,6 +1629,7 @@ function vReport(){
   <div class="stats">${[['📖',done.length+' / '+SL().length,'سور سمّعها','var(--grass)'],['⏳',left.length,'سور متبقية','var(--coral)'],['🎮',sc.length,'محاولة لعب','var(--grape)'],['🌟',hero.length,'تكريم في لوحة الأبطال','var(--sun)']].map(x=>`<div class="card stat"><span class="nav-ic" style="background:${x[3]}">${x[0]}</span><div><div class="n">${x[1]}</div><small class="muted">${x[2]}</small></div></div>`).join('')}</div>
   <div class="card"><h3>تقدّمه في السور</h3><div class="progress" style="margin:10px 0"><i style="width:${done.length/SL().length*100}%"></i></div>
   <div class="surahs">${SL().map(x=>{const st=status(s.id,x);return `<div class="surah ${st==='ok'?'done':st==='new'?'pend':st==='rep'?'rep':''}"><span style="font-size:24px">${st==='ok'?'✅':st==='new'?'⏳':st==='rep'?'🔁':'⬜'}</span><b>${x}</b><small class="muted">${st==='ok'?'سمّعها':st==='new'?'عند المعلم':st==='rep'?'يحتاج إعادة':'لم يسمّعها'}</small></div>`}).join('')}</div></div>
+  ${(n=>n.length?`<div class="card"><h3>📝 ملاحظات المعلم على التسميع</h3><div class="sec-list" style="margin-top:8px">${n.map(x=>{const as=asg(x.aid);return `<div class="t-note"><b>${as?'سورة '+esc(as.surah):''}</b> ${x.rating?RATING[x.rating].e+' '+RATING[x.rating].t:''}<br>${esc(x.note)}<br><small class="muted">${fmt(x.noteAt||x.ratedAt||x.t)}</small></div>`}).join('')}</div></div>`:'')((D.subs||[]).filter(x=>x.sid===s.id&&x.note).sort((a,b)=>(b.noteAt||b.ratedAt||b.t)-(a.noteAt||a.ratedAt||a.t)).slice(0,10))}
   ${left.length?`<div class="card"><h3 style="color:var(--bad)">سور لم يسمّعها بعد</h3><p style="margin:6px 0 0">${left.map(esc).join('، ')}</p></div>`:''}
   ${reportReading(s)}
   <div class="card tbl-wrap"><h3 style="margin-bottom:8px">آخر نتائج الألعاب</h3><table><thead><tr><th>اللعبة</th><th class="c">النتيجة</th><th>الوقت</th></tr></thead><tbody>${sc.slice(0,10).map(x=>`<tr><td>${esc((D.games.find(g=>g.id===x.gid)||{}).title||'—')}</td><td class="c">${x.score}/${x.max}</td><td>${fmt(x.t)}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">لا توجد نتائج بعد</td></tr>'}</tbody></table></div>`;
@@ -1810,6 +1815,7 @@ function classRate(sid,aid){const a=asg(aid),st=stu(sid);if(!a)return;const x=su
   ${x&&!x.inclass?`<span class="pill info">🎙️ أرسل تسجيلاً</span>`:x&&x.inclass?`<span class="pill ok">🏫 قُيّم في الصف</span>`:`<span class="pill warn">لم يرسل تسجيلاً، قيّمه إن سمّع عندك في الصف</span>`}</div>
   ${x&&!x.inclass?`<button class="btn green" data-sfx onclick="openReview('${x.id}')">🎧 استمع لتسجيله</button>`:''}
   <b>تقييمك:</b><div class="rate-btns" id="rateBtns">${Object.entries(RATING).map(([k,r])=>`<button class="rate-btn ${k} ${x&&x.rating===k?'on':''}" data-sfx onclick="classRateSet('${sid}','${aid}','${k}')"><span>${r.e}</span>${r.t}</button>`).join('')}</div>
+  ${noteBox(x)}
   ${x&&x.inclass?`<button class="btn ghost" onclick="classRateSet('${sid}','${aid}','')">🗑️ مسح التقييم</button>`:''}`)}
 function msToggle(sid){const a=S.ui.sel||(S.ui.sel=[]);const i=a.indexOf(sid);if(i>=0)a.splice(i,1);else a.push(sid);sfx('tap');render()}
 function classRateMany(k){const sl=SL(),su=S.ui.msu&&sl.includes(S.ui.msu)?S.ui.msu:sl[sl.length-1],a=su&&surahAsg(su),ids=(S.ui.sel||[]).filter(id=>stu(id));if(!a||!ids.length)return;
@@ -1822,7 +1828,7 @@ function classRateMany(k){const sl=SL(),su=S.ui.msu&&sl.includes(S.ui.msu)?S.ui.
 function classRateSet(sid,aid,k){let x=subOf(aid,sid);
   if(!k){if(x&&x.inclass){D.subs=D.subs.filter(s=>s!==x);save();sfx('del');closeLayer();render();toast('مُسح التقييم')}return}
   if(!x){x={id:uid(),aid,sid,t:Date.now(),dur:0,mime:'',size:0,inclass:true,rating:null,seen:true};D.subs.push(x)}
-  x.rating=k;x.ratedAt=Date.now();x.seen=false;save();sfx(RATING[k].s);if(k==='ex')confetti(50);
+  {const v=noteVal();if(v)x.note=v}x.rating=k;x.ratedAt=Date.now();x.seen=false;save();sfx(RATING[k].s);if(k==='ex')confetti(50);
   toast(`${RATING[k].e} ${stu(sid).name}: ${RATING[k].t}`);closeLayer();render()}
 function SL(){const seen=[];[...(D.assign||[])].sort((a,b)=>(a.t||0)-(b.t||0)).forEach(a=>{const n=String(a.surah||'').trim();if(n&&!seen.includes(n))seen.push(n)});return seen}
 function editAsg(id){const a=id?asg(id):{title:'',surah:'',range:'السورة كاملة',note:'',due:new Date(Date.now()+3*864e5).toISOString().slice(0,10)};
@@ -1838,11 +1844,20 @@ async function openReview(id){const x=D.subs.find(s=>s.id===id);if(!x)return;if(
   <div class="asg"><b>${esc(a?a.title:'')}</b>${a?asgMeta(a):''}<small class="muted">${fmt(x.t)} · ⏱️ ${mmss(x.dur)} · الصيغة: ${fmtName(x.mime)} · ${kb(x.size||0)}${x.demo?' · (صوت نموذجي للتجربة)':''}</small></div>
   ${playerHTML('rvp')}
   <b>تقييمك للطالب:</b><div class="rate-btns" id="rateBtns">${Object.entries(RATING).map(([k,r])=>`<button class="rate-btn ${k} ${x.rating===k?'on':''}" data-sfx onclick="rate('${x.id}','${k}',this)"><span>${r.e}</span>${r.t}</button>`).join('')}</div>
+  ${noteBox(x)}
   <div id="rvDel">${rvDelBtn(x.id)}</div>`);
   bindPlayer('rvp',await srcFor(x),x.dur)}
 const rvDelBtn=id=>`<button class="btn ghost" onclick="rvAsk('${id}')">🗑️ حذف التسجيل</button>`;
 function rvAsk(id){const z=document.getElementById('rvDel');if(z)z.innerHTML=`<div class="inline-confirm"><b>حذف هذا التسجيل نهائياً؟</b><button class="btn sm coral" data-sfx onclick="closeLayer();delSub('${id}')">نعم، احذف</button><button class="btn sm ghost" onclick="document.getElementById('rvDel').innerHTML=rvDelBtn('${id}')">إلغاء</button></div>`}
-function rate(id,k,btn){const x=D.subs.find(s=>s.id===id);if(!x)return;x.rating=k;x.ratedAt=Date.now();x.seen=false;save();sfx(RATING[k].s);if(k==='ex')confetti(60);
+function istiadha(a){const tawba=/توبة|براءة/.test(String(a&&a.surah||''));
+  return `<div class="ist-card pop"><b>🤲 تذكّر قبل أن تبدأ يا بطل:</b>
+    <div class="ist-l">أَعُوذُ بِاللهِ مِنَ الشَّيْطَانِ الرَّجِيمِ</div>${tawba?'<small class="muted">سورة التوبة تبدأ بدون بسملة</small>':'<div class="ist-l">بِسْمِ اللهِ الرَّحْمَنِ الرَّحِيمِ</div>'}
+    <small class="muted">قُلها بصوت واضح في بداية التسجيل، ثم ابدأ التسميع</small></div>`}
+function noteBox(x){return `<label class="f rv-note">📝 ملاحظتك على التسميع <small class="muted">(تظهر للطالب وولي أمره)</small><textarea class="input" id="rvNote" rows="3" maxlength="500" placeholder="مثال: أحسنت في الحفظ، انتبه لمدّ «الرحيم» ونطق حرف الحاء">${esc(x&&x.note||'')}</textarea></label>
+  ${x?`<button class="btn sm sun" onclick="saveNote('${x.id}')">💾 حفظ الملاحظة</button>`:''}`}
+function noteVal(){const t=document.getElementById('rvNote');return t?t.value.trim().slice(0,500):null}
+function saveNote(id){const x=D.subs.find(s=>s.id===id);if(!x)return;const v=noteVal();if(v===null)return;if(v)x.note=v;else delete x.note;x.noteAt=Date.now();x.seen=false;save();sfx('good');toast(v?'📝 حُفظت الملاحظة':'حُذفت الملاحظة');render()}
+function rate(id,k,btn){const x=D.subs.find(s=>s.id===id);if(!x)return;{const v=noteVal();if(v)x.note=v}x.rating=k;x.ratedAt=Date.now();x.seen=false;save();sfx(RATING[k].s);if(k==='ex')confetti(60);
   document.querySelectorAll('#rateBtns .rate-btn').forEach(b=>b.classList.toggle('on',b===btn));btn.classList.remove('wiggle');void btn.offsetWidth;btn.classList.add('wiggle');render();toast(`${RATING[k].e} تم التقييم: ${RATING[k].t}`)}
 
 function portalStudent(){
@@ -1860,13 +1875,14 @@ async function drawRec(n){
   const box=document.getElementById('recArea');if(!box)return;const s=me();const a=asg(REC.aid);if(!s||!a)return;const x=subOf(a.id,s.id);
   if(x&&REC.st==='idle'){
     box.innerHTML=`${x.rating?`<span class="stamp ${RATING[x.rating].c} new">${RATING[x.rating].e} ${RATING[x.rating].t}</span><p style="margin:0;font-weight:800">${RATING[x.rating].msg}</p>`:'<span class="pill warn">⏳ تسجيلك عند المعلم</span>'}
+    ${x.note?`<div class="t-note">📝 <b>ملاحظة معلمك:</b> ${esc(x.note)}</div>`:''}
     ${x.inclass?`<p style="margin:0;font-weight:800">🏫 سمّعت هذا المقطع عند المعلم في الصف</p>${x.rating==='weak'&&a.open?`<button class="btn coral" data-sfx onclick="mySubDel('${x.id}')">🎙️ سجّل من جديد</button>`:''}`:`<small class="muted">أُرسل ${fmt(x.t)} · ⏱️ ${mmss(x.dur)} · الصيغة: ${fmtName(x.mime)}</small>${playerHTML('myp')}`}
     <div id="delZone">${REC.confirm?`<div class="inline-confirm"><b>حذف تسجيلك؟ ${x.rating?'سيُحذف تقييمه أيضاً.':''}</b><button class="btn sm coral" data-sfx onclick="mySubDel('${x.id}')">نعم، احذف</button><button class="btn sm ghost" onclick="REC.confirm=false;drawRec()">إلغاء</button></div>`
       :x.inclass?'':`<div class="ctl"><button class="btn ghost" onclick="REC.confirm=true;drawRec()">🗑️ حذف التسجيل</button>${a.open?'<small class="muted" style="align-self:center">احذفه لتسجّل من جديد</small>':''}</div>`}</div>`;
     if(!x.inclass)bindPlayer('myp',await srcFor(x),x.dur);return}
   if(REC.st==='idle'){
     const errs={denied:'لم يُسمح باستخدام الميكروفون. اسمح للموقع باستخدامه من إعدادات المتصفح ثم حاول مرة أخرى.',nomic:'لم نجد ميكروفوناً في هذا الجهاز.',unsupported:'هذا المتصفح لا يدعم التسجيل بصيغة Opus. حدّث المتصفح أو استخدم Google Chrome.',empty:'التسجيل فارغ، حاول مرة أخرى.',failed:'حدث خطأ أثناء التسجيل، حاول مرة أخرى.'};
-    box.innerHTML=a.open?`<button class="mic pop" data-sfx onclick="startRec()" aria-label="ابدأ التسجيل">🎤</button><b style="font-size:20px">اضغط وابدأ التسميع</b><small class="muted">العدّ التنازلي 3، 2، 1 ثم يبدأ التسجيل</small>
+    box.innerHTML=a.open?`${istiadha(a)}<button class="mic pop" data-sfx onclick="startRec()" aria-label="ابدأ التسجيل">🎤</button><b style="font-size:20px">اضغط وابدأ التسميع</b><small class="muted">العدّ التنازلي 3، 2، 1 ثم يبدأ التسجيل</small>
       ${REC.err?`<div class="err">${errs[REC.err]||''}</div>`:''}`
       :'<p class="muted">الباب مغلق لهذا الواجب.</p>';return}
   if(REC.st==='asking'){box.innerHTML='<div class="count" style="font-size:70px">🎤</div><b>اسمح باستخدام الميكروفون...</b>';return}
