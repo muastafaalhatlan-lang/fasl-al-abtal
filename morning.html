@@ -590,8 +590,9 @@ pick(){
     ${(S.pickLog||[]).length?`<div class="pick-log">${S.pickLog.slice(-12).reverse().map(x=>`<span>${esc(x.n)}${x.k?' '+'⭐'.repeat(x.k):''}</span>`).join('')}</div>`:''}
     <div class="row" style="justify-content:space-between">
       <label class="chk"><input type="checkbox" ${S.noRepeat?'checked':''} onchange="S.noRepeat=this.checked;save();render()"> لا تكرر الاسم حتى اختيار الجميع</label>
+      ${(p=>p?`<label class="chk"><input type="checkbox" ${S.attOnly?'checked':''} onchange="S.attOnly=this.checked;WH.hold=false;save();render()"> 👥 الحاضرون فقط (${p.toLocaleString('ar-SA')} من ${S.names.length.toLocaleString('ar-SA')})</label>`:'')(S.names.filter(x=>S.att[x]).length)}
       <label class="chk"><input type="checkbox" ${S.pickVoice?'checked':''} onchange="S.pickVoice=this.checked;save()"> 🔊 قراءة الاسم</label>
-      ${S.noRepeat?`<span class="note">باقٍ ${pool.length.toLocaleString('ar-SA')} من ${n.toLocaleString('ar-SA')} <button class="btn ghost sm" onclick="S.used=[];S.lastPick='';WH.hold=false;save();render()">↺ جولة جديدة</button></span>`:''}
+      ${S.noRepeat?`<span class="note">باقٍ ${pool.length.toLocaleString('ar-SA')} من ${n.toLocaleString('ar-SA')} <button class="btn ghost sm" onclick="newRound()">↺ جولة جديدة</button></span>`:''}
     </div>
     <div class="teach"><div class="names-list">${S.names.map(x=>`<span class="nchip ${S.noRepeat&&S.used.includes(x)?'used':''}">${esc(x)}</span>`).join('')||'<span class="empty" style="width:100%">أضف أسماء الطلاب من ⚙️ الإعدادات</span>'}</div></div>`,
     `<button class="btn ghost sm teach" onclick="openSettings('names')">✏️ الأسماء</button>`)
@@ -748,6 +749,7 @@ function render(){
 }
 
 /* ---------- منطق الأدوات ---------- */
+function newRound(auto){S.used=[];S.pickLog=[];S.lastReward=null;WH.hold=false;if(!auto){S.lastPick='';save();render();toast(`↺ جولة جديدة: ${roster().length.toLocaleString('ar-SA')} طالباً على القرص`)}}
 function roster(){const pres=S.names.filter(n=>S.att[n]);return (S.attOnly&&pres.length)?pres:S.names.slice()}
 function avail(){const r=roster();return S.noRepeat?r.filter(n=>!S.used.includes(n)):r}
 let picking=false;
@@ -796,7 +798,7 @@ function deviceSay(n,force){try{const ss=window.speechSynthesis;if(!ss)return;co
 function pickStudent(forQ){
   if(picking||!S.names.length)return;
   let pool=avail();
-  if(!pool.length){S.used=[];pool=roster();toast('🔄 اختير الجميع — بدأت جولة جديدة')}
+  if(!pool.length){newRound(true);pool=roster();toast('🔄 اختير الجميع — بدأت جولة جديدة')}
   const pick=pool[Math.floor(Math.random()*pool.length)];
   if(S.noRepeat)S.used.push(pick);
   save();
