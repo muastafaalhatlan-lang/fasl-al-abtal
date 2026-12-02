@@ -47,6 +47,17 @@ h2{font-size:clamp(24px,6vw,32px);margin:4px 0;font-weight:900}
 input.name{font:inherit;font-size:22px;font-weight:800;text-align:center;border:3px solid var(--line);border-radius:16px;padding:10px;width:min(320px,100%);background:var(--card2);color:var(--ink)}
 .pl{display:inline-flex;align-items:center;gap:8px;background:var(--card2);border-radius:14px;padding:6px 12px;margin:4px;font-weight:800;font-size:18px}
 .pl i{width:18px;height:18px;border-radius:50%;display:inline-block}
+.nlab{display:block;font-size:20px;font-weight:900;margin:10px 0 6px}
+.rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:10px;margin-top:6px}
+.room{background:var(--card2);border:4px solid var(--rc);border-radius:22px;padding:10px 6px;transition:transform .15s;min-height:132px}
+.room:hover,.room:focus-visible{transform:translateY(-3px)}
+.room .e{font-size:46px;line-height:1.1}.room .n{font-size:19px;font-weight:900}
+.room .who{font-size:14px;color:var(--muted);font-weight:800;line-height:1.35;min-height:19px}
+.room.busy{background:color-mix(in srgb,var(--rc) 16%,var(--card2))}.room.full{opacity:.55}
+.stg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px}
+.stg button{background:var(--card2);border:3px solid var(--line);border-radius:16px;padding:8px 6px;font-weight:900;font-size:16px;line-height:1.3}
+.stg button.on{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card2))}
+.stg button:disabled{cursor:default;color:var(--ink)}.stg button:disabled:not(.on){opacity:.5}
 .err{color:var(--bad);font-weight:800;min-height:24px;margin-top:6px}
 .how{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0;text-align:center}
 .how div{background:var(--card2);border-radius:18px;padding:10px 8px;font-size:16px;font-weight:800;line-height:1.4}
@@ -105,10 +116,14 @@ input.name{font:inherit;font-size:22px;font-weight:800;text-align:center;border:
   <div class="hero">🏝️🧩</div>
   <h1>جزيرة الحروف</h1>
   <p class="sub">مغامرة ثلاثية الأبعاد لأبطال الصف الأول: احملوا الحروف، ركّبوا الكلمات، وافتحوا الجسور معاً!</p>
+  <label class="nlab" for="nm">✍️ اكتب اسمك</label>
+  <input class="name" id="nm" maxlength="14" placeholder="اسمك" autocomplete="off">
+  <div class="err" id="nmErr"></div>
+  <p class="nlab">كيف تريد أن تلعب؟</p>
   <div class="modes">
-    <button class="mode" id="m1"><span class="ic">🧒</span><span><b>لاعب واحد</b><small>العب وحدك واحمل الحجر لتفتح الأقفاص</small></span></button>
-    <button class="mode c2" id="m2"><span class="ic">👫</span><span><b>بطلان على جهاز واحد</b><small>كل لاعب يحرّك بطله في نصف الشاشة، في الوقت نفسه</small></span></button>
-    <button class="mode c3" id="m3"><span class="ic">🌐</span><span><b>مع أصدقائي (كل واحد بجهازه)</b><small>بدون رمز: ندخل معاً ونلعب فريقاً واحداً حتى ٤ أبطال</small></span></button>
+    <button class="mode" id="m1"><span class="ic">🧒</span><span><b>وحدي</b><small>العب وحدك، واحمل الحجر لتفتح الأقفاص</small></span></button>
+    <button class="mode c2" id="m2"><span class="ic">👫</span><span><b>مع صديق على نفس الجهاز</b><small>كل واحد يحرّك بطله في نصف الشاشة</small></span></button>
+    <button class="mode c3" id="m3"><span class="ic">🌐</span><span><b>أون لاين مع أصدقائي</b><small>كل واحد بجهازه: ندخل نفس الغرفة ونلعب معاً، حتى ٤ أبطال</small></span></button>
   </div>
   <div class="row"><button class="btn alt" id="howB">❓ كيف نلعب؟</button></div>
 </div></div>
@@ -136,19 +151,20 @@ input.name{font:inherit;font-size:22px;font-weight:800;text-align:center;border:
 
 <div id="mp" class="layer" hidden><div class="panel">
   <button class="btn alt back" id="mpX" aria-label="رجوع">➜</button>
-  <h2>🌐 مع أصدقائي</h2>
-  <div id="mpForm">
-    <p class="sub">اكتب اسمك، ثم اختر المرحلة. يجتمع كل من يضغط «ابحث عن أصدقاء» في فريق واحد تلقائياً، بدون رمز.</p>
-    <input class="name" id="mpName" maxlength="14" placeholder="اسمك" autocomplete="off">
-    <div class="row"><button class="btn go" id="mpGo">ابحث عن أصدقاء 🔎</button></div>
+  <div id="mpRooms">
+    <h2>🌐 اختاروا غرفتكم</h2>
+    <p class="sub">اتفق مع صديقك على غرفة واحدة، مثل «غرفة الأسد 🦁»، ثم ادخلاها معاً 🤝</p>
+    <div class="rooms" id="rooms"><p class="sub">جارٍ الاتصال…</p></div>
   </div>
-  <div id="mpWait" hidden>
-    <div class="hero">🔎</div>
-    <h2 id="mpWaitT">جارٍ الاتصال…</h2>
+  <div id="mpRoom" hidden>
+    <div class="hero" id="rmIc">🦁</div>
+    <h2 id="rmT"></h2>
     <div id="mpPlayers"></div>
     <p class="sub" id="mpStatus"></p>
-    <button class="btn alt" id="mpCancel">إلغاء</button>
+    <div class="stg" id="rmStages"></div>
+    <div class="row"><button class="btn go" id="rmGo">ابدأ اللعب ◀</button><button class="btn alt" id="rmLeave">↩ غرفة أخرى</button></div>
   </div>
+  <div id="mpWait" hidden><div class="hero">🏝️</div><h2 id="mpWaitT"></h2></div>
   <div class="err" id="mpErr"></div>
 </div></div>
 
@@ -792,7 +808,7 @@ function renderDots(){if(!W.isl)return;let h='';for(let k=0;k<=W.isl.length;k++)
 $('sayB').onclick=()=>{ac();say(lastSay||'')};
 function setMute(){$('muteB').textContent=muted?'🔇':'🔈'}setMute();
 $('muteB').onclick=()=>{muted=!muted;try{localStorage.setItem('island_mute',muted?'1':'0')}catch(e){}if(muted)stopVoice();setMute()};
-$('homeB').onclick=()=>{if(MODE==='online'){leaveRoom()}stopGame();showMap()};
+$('homeB').onclick=()=>{stopGame();if(MODE==='online'){leaveRoom();showRooms()}else showMap()};
 
 /* ================= input ================= */
 const KEYS=new Set();
@@ -924,7 +940,7 @@ function animateWorld(dt){
 let PROG={};try{PROG=JSON.parse(localStorage.getItem('island_prog')||'{}')||{}}catch(e){}
 function saveProg(i,n){if(n>(PROG[i]||0)){PROG[i]=n;try{localStorage.setItem('island_prog',JSON.stringify(PROG))}catch(e){}}}
 function hideAll(){['menu','how','map','mp','intro','end'].forEach(id=>$(id).hidden=true)}
-function showMenu(){hideAll();$('menu').hidden=false;$('hud').hidden=true;$('keys').hidden=true}
+function showMenu(){hideAll();$('menu').hidden=false;$('nm').value=MP.name||'';$('hud').hidden=true;$('keys').hidden=true}
 function showMap(){hideAll();$('hud').hidden=true;$('keys').hidden=true;$('map').hidden=false;
  $('mapSub').textContent=MODE==='online'?'اختر المرحلة، ثم نبحث لك عن أصدقاء يلعبون معك':MODE==='duo'?'بطلان على جهاز واحد: كل مرحلة ثلاث جزر وكنز في آخرها':'كل مرحلة ثلاث جزر فيها ألغاز، وفي آخرها كنز!';
  $('topics').innerHTML=STAGES.map((s,i)=>`<button class="topic" data-i="${i}"><div class="ic">${esc(s.ic)}</div><div class="t">${i+1}. ${esc(s.t)}</div><div class="d">${esc(s.d)}</div><div class="st">${PROG[i]?'⭐'.repeat(PROG[i])+'☆'.repeat(3-PROG[i]):'☆☆☆'}</div></button>`).join('');
@@ -932,7 +948,7 @@ function showMap(){hideAll();$('hud').hidden=true;$('keys').hidden=true;$('map')
 let CUR=0;
 function startLocal(stage){clearInterval(AUTO);CUR=stage;clearPlayers();const solo=MODE==='solo';
  const defs=layout(MAKE[stage](),solo);
- const names=solo?['أنا']:['الأزرق','البرتقالي'];names.forEach((n,i)=>{const s=spawnPos(i,names.length);addPlayer('p'+(i+1),n,i,true,s.x,s.z)});
+ const names=solo?[MP.name||'أنا']:[MP.name||'الأزرق',MP.name?'صديقي':'البرتقالي'];names.forEach((n,i)=>{const s=spawnPos(i,names.length);addPlayer('p'+(i+1),n,i,true,s.x,s.z)});
  buildWorld(stage,defs);beginPlay(stage)}
 function beginPlay(stage){hideAll();GAME=true;$('hud').hidden=false;setupControls();renderStars();updateCamera(0,true);
  setPrompt('🏝️',STAGES[stage].t,'المرحلة '+(stage+1));
@@ -960,17 +976,21 @@ function finish(){if(W.ended)return;W.ended=true;const st=W.isl.map(I=>I.stars||
 let AUTO=0;
 $('enNext').onclick=()=>{ac();if(MODE==='online')hostStart(W.stage+1);else startLocal(W.stage+1)};
 $('enAgain').onclick=()=>{clearInterval(AUTO);ac();if(MODE==='online')hostStart(W.stage);else startLocal(W.stage)};
-$('enMap').onclick=()=>{clearInterval(AUTO);ac();if(MODE==='online')leaveRoom();stopGame();showMap()};
-$('m1').onclick=()=>{ac();SFX.click();MODE='solo';showMap()};
-$('m2').onclick=()=>{ac();SFX.click();MODE='duo';showMap()};
-$('m3').onclick=()=>{ac();SFX.click();MODE='online';showMap()};
+$('enMap').onclick=()=>{clearInterval(AUTO);ac();stopGame();if(MODE==='online'){leaveRoom();showRooms()}else showMap()};
+// the name comes first, then how to play
+function takeName(need){const n=$('nm').value.trim().slice(0,14);if(!n&&need){$('nmErr').textContent='اكتب اسمك أولاً ✍️';$('nm').focus();return null}
+ $('nmErr').textContent='';MP.name=n;if(n)try{localStorage.setItem('island_name',n)}catch(e){}return n||'أنا'}
+$('m1').onclick=()=>{ac();SFX.click();if(!takeName(false))return;MODE='solo';showMap()};
+$('m2').onclick=()=>{ac();SFX.click();if(!takeName(false))return;MODE='duo';showMap()};
+$('m3').onclick=()=>{ac();SFX.click();if(!takeName(true))return;MODE='online';showRooms()};
+$('nm').addEventListener('keydown',e=>{if(e.key==='Enter')$('nm').blur()});
 $('howB').onclick=()=>{hideAll();$('how').hidden=false};
 $('howX').onclick=()=>showMenu();
-$('mapX').onclick=()=>{if(MODE==='online')leaveLobby();showMenu()};
+$('mapX').onclick=()=>showMenu();
 
 /* ================= online co-op without a code (Supabase Realtime) ================= */
 const SB_URL='https://ivqxjswamlqwmrkirmqo.supabase.co',SB_KEY='sb_publishable_94PDmT9UTFbuUNigLrnV2A_0ztOFaVj';
-const MAXP=4,LOBBY='fasl-island-lobby-v1';
+const MAXP=4,LOBBY='fasl-island-rooms-v1';
 const MP={on:false,host:false,code:'',pid:rid(),name:'',stage:0,sb:null,lobby:null,ch:null,peers:{},members:null,started:false,hostSeen:false,gid:0};
 let sbLoading=null;
 function loadSB(){if(window.supabase)return Promise.resolve();return sbLoading||(sbLoading=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';s.onload=res;s.onerror=()=>{sbLoading=null;rej()};document.head.appendChild(s)}))}
@@ -979,50 +999,65 @@ function send(t,data){if(!MP.ch)return;try{MP.ch.send({type:'broadcast',event:'m
 try{MP.name=localStorage.getItem('island_name')||''}catch(e){}
 // opened from «فصل الأبطال»: the student's name comes from their account
 const FROM_NAME=(()=>{try{return (new URLSearchParams(location.search).get('n')||'').trim().slice(0,14)}catch(e){return ''}})();if(FROM_NAME)MP.name=FROM_NAME;
-function showMp(){hideAll();$('mp').hidden=false;$('mpForm').hidden=false;$('mpWait').hidden=true;$('mpErr').textContent='';$('mpName').value=MP.name;setTimeout(()=>$('mpName').focus(),100)}
-$('mpX').onclick=()=>{leaveLobby();leaveRoom();showMap()};
-$('mpCancel').onclick=()=>{leaveLobby();leaveRoom();showMp()};
-$('mpGo').onclick=()=>{ac();const n=$('mpName').value.trim().slice(0,14);if(!n){$('mpErr').textContent='اكتب اسمك أولاً ✍️';return}MP.name=n;try{localStorage.setItem('island_name',n)}catch(e){}joinLobby()};
-$('mpName').addEventListener('keydown',e=>{if(e.key==='Enter')$('mpGo').click()});
-function waitUI(t){$('mpForm').hidden=true;$('mpWait').hidden=false;$('mpWaitT').textContent=t}
+// online: friends meet in a room they agree on (🦁 الأسد، 🐘 الفيل…); the first one in picks the stage and starts
+const ROOMS=[{id:'lion',e:'🦁',n:'الأسد',c:'#f59e0b'},{id:'elephant',e:'🐘',n:'الفيل',c:'#64748b'},{id:'camel',e:'🐪',n:'الجمل',c:'#c0843f'},{id:'giraffe',e:'🦒',n:'الزرافة',c:'#eab308'},
+ {id:'dolphin',e:'🐬',n:'الدلفين',c:'#0ea5e9'},{id:'falcon',e:'🦅',n:'الصقر',c:'#8b5cf6'},{id:'turtle',e:'🐢',n:'السلحفاة',c:'#22c55e'},{id:'bee',e:'🐝',n:'النحلة',c:'#f97316'}];
+const roomOf=id=>ROOMS.find(r=>r.id===id);
+MP.room=null;MP.rj=0;
+function showRooms(msg){hideAll();$('mp').hidden=false;$('mpWait').hidden=true;mpErr(msg||'');$('mpRooms').hidden=!!MP.room;$('mpRoom').hidden=!MP.room;
+ if(!MP.lobby)joinLobby();else lobbySync()}
+function showMp(){showRooms()}
+$('mpX').onclick=()=>{MP.room=null;leaveLobby();leaveRoom();showMenu()};
+$('rmLeave').onclick=()=>{ac();SFX.click();MP.room=null;trackMe();showRooms()};
+$('rmGo').onclick=()=>{ac();const m=roomMembers(MP.room);if(m.length<2||m[0].pid!==MP.pid)return;SFX.click();doMatch(m.slice(0,MAXP))};
+function waitUI(t){$('mpRooms').hidden=$('mpRoom').hidden=true;$('mpWait').hidden=false;$('mpWaitT').textContent=t}
 function mpErr(t){$('mpErr').textContent=t||''}
 function plRow(p){return `<div class="pl"><i style="background:${COLORS[(p.ci||0)%4].c}"></i>${esc(p.name)} ${p.pid===MP.pid?'<small>(أنت)</small>':''}</div>`}
-async function joinLobby(msg){mpErr(msg||'');waitUI('جارٍ الاتصال…');$('mpPlayers').innerHTML='';$('mpStatus').textContent='';
- try{await loadSB()}catch(e){showMp();mpErr('تعذّر الاتصال بالإنترنت. تأكد من الشبكة وحاول مرة أخرى');return}
- MP.joined=Date.now();const ch=client().channel(LOBBY,{config:{broadcast:{self:true},presence:{key:MP.pid}}});MP.lobby=ch;
+function trackMe(){if(MP.lobby&&MP.lobbyOn)try{MP.lobby.track({pid:MP.pid,name:MP.name,joined:MP.joined,room:MP.room,rj:MP.rj,stage:MP.stage})}catch(e){}}
+async function joinLobby(){
+ try{await loadSB()}catch(e){$('rooms').innerHTML='';mpErr('تعذّر الاتصال بالإنترنت. تأكد من الشبكة وحاول مرة أخرى');return}
+ if(MP.lobby)return;MP.joined=Date.now();MP.lobbyOn=false;const ch=client().channel(LOBBY,{config:{broadcast:{self:true},presence:{key:MP.pid}}});MP.lobby=ch;
  ch.on('presence',{event:'sync'},lobbySync);ch.on('broadcast',{event:'match'},({payload})=>onMatch(payload));
- ch.subscribe(async st=>{if(st==='SUBSCRIBED'){await ch.track({pid:MP.pid,name:MP.name,joined:MP.joined,stage:MP.stage});lobbySync()}
-  else if((st==='CHANNEL_ERROR'||st==='TIMED_OUT')&&MP.lobby===ch){leaveLobby();showMp();mpErr('تعذّر الاتصال. حاول مرة أخرى')}})}
-function leaveLobby(){const ch=MP.lobby;MP.lobby=null;clearInterval(MP.cd);MP.cd=null;if(ch){try{ch.untrack();MP.sb.removeChannel(ch)}catch(e){}}}
+ ch.subscribe(async st=>{if(st==='SUBSCRIBED'){MP.lobbyOn=true;trackMe();lobbySync()}
+  else if((st==='CHANNEL_ERROR'||st==='TIMED_OUT')&&MP.lobby===ch){leaveLobby();mpErr('تعذّر الاتصال. ارجع وحاول مرة أخرى')}})}
+function leaveLobby(){const ch=MP.lobby;MP.lobby=null;MP.lobbyOn=false;if(ch){try{ch.untrack();MP.sb.removeChannel(ch)}catch(e){}}}
 function presList(ch){const st=ch?ch.presenceState():{},list=[];for(const k in st){const m=st[k][st[k].length-1];if(m&&m.pid)list.push(m)}return list.sort((a,b)=>a.joined-b.joined||(a.pid<b.pid?-1:1))}
-function lobbySync(){if(!MP.lobby)return;const list=presList(MP.lobby),n=list.length,leader=n&&list[0].pid===MP.pid;
- $('mpPlayers').innerHTML=list.slice(0,8).map((p,i)=>plRow(Object.assign({ci:i},p))).join('');
- if(n<2){clearInterval(MP.cd);MP.cd=null;$('mpWaitT').textContent='بانتظار صديق…';$('mpStatus').textContent='تبدأ المغامرة عندما يضغط صديقك «ابحث عن أصدقاء» ✋';return}
- $('mpWaitT').textContent='وجدنا أصدقاء! 🎉';
- if(leader&&n>=MAXP){doMatch(list.slice(0,MAXP));return}
- if(leader&&!MP.cd){MP.cdEnd=Date.now()+8000;MP.cd=setInterval(()=>{const left=Math.ceil((MP.cdEnd-Date.now())/1000);$('mpStatus').textContent=`نبدأ خلال ${Math.max(0,left)}… (ننتظر أصدقاء آخرين)`;
-  if(left<=0){clearInterval(MP.cd);MP.cd=null;const l=presList(MP.lobby);if(l.length>=2&&l[0].pid===MP.pid)doMatch(l.slice(0,MAXP))}},250)}
- if(!leader)$('mpStatus').textContent='نبدأ بعد لحظات… المرحلة يختارها أول من دخل';}
-function doMatch(members){if(!MP.lobby)return;MP.lobby.send({type:'broadcast',event:'match',payload:{room:'i'+MP.pid+(Date.now()%1e5),host:MP.pid,members:members.map(m=>m.pid),stage:MP.stage}})}
-function onMatch(p){if(!p||MP.on||!MP.lobby||!Array.isArray(p.members)||!p.members.includes(MP.pid))return;leaveLobby();enterRoom(p.room,p.host===MP.pid,p.members,p.stage|0)}
+function roomMembers(id){if(!id)return [];return presList(MP.lobby).filter(p=>p.room===id).sort((a,b)=>a.rj-b.rj||(a.pid<b.pid?-1:1))}
+function pickRoom(id){ac();const m=roomMembers(id);if(m.length>=MAXP&&!m.some(p=>p.pid===MP.pid)){mpErr('هذه الغرفة ممتلئة (٤ أبطال). اختاروا غرفة أخرى');return}
+ SFX.click();mpErr('');MP.room=id;MP.rj=Date.now();trackMe();$('mpRooms').hidden=true;$('mpRoom').hidden=false;lobbySync();const R=roomOf(id);tts('دخلتَ غرفةَ '+R.n,.9)}
+function lobbySync(){if(!MP.lobby||$('mp').hidden)return;
+ if(!MP.room){$('rooms').innerHTML=ROOMS.map(R=>{const m=roomMembers(R.id);const who=m.length?m.slice(0,4).map(p=>esc(p.name)).join('، '):'فارغة';
+   return `<button class="room${m.length?' busy':''}${m.length>=MAXP?' full':''}" style="--rc:${R.c}" data-r="${R.id}"><div class="e">${R.e}</div><div class="n">غرفة ${R.n}</div><div class="who">${m.length?'👫 ':''}${who}</div></button>`}).join('');
+  $('rooms').querySelectorAll('.room').forEach(b=>b.onclick=()=>pickRoom(b.dataset.r));return}
+ const R=roomOf(MP.room),m=roomMembers(MP.room),me=m.findIndex(p=>p.pid===MP.pid);
+ if(me>=MAXP){MP.room=null;trackMe();showRooms('امتلأت الغرفة قبل دخولك. اختاروا غرفة أخرى');return}
+ const team=m.slice(0,MAXP),host=team[0],isHost=host&&host.pid===MP.pid,stage=host?(host.pid===MP.pid?MP.stage:host.stage|0):MP.stage;
+ $('rmIc').textContent=R.e;$('rmT').textContent='غرفة '+R.n;
+ $('mpPlayers').innerHTML=team.map((p,i)=>plRow(Object.assign({ci:i},p))+(i===0?'<small>👑</small>':'')).join('');
+ $('mpStatus').textContent=team.length<2?`بانتظار صديقك… قل له: ادخل «غرفة ${R.n}» ${R.e}`:isHost?'أنت أول من دخل 👑 اختر المرحلة، ثم اضغط «ابدأ اللعب»':`${host.name} 👑 يختار المرحلة ويبدأ اللعب… استعد!`;
+ $('rmStages').innerHTML=STAGES.map((s,i)=>`<button data-i="${i}" class="${i===stage?'on':''}" ${isHost?'':'disabled'}>${i+1}. ${esc(s.t)}</button>`).join('');
+ if(isHost)$('rmStages').querySelectorAll('button').forEach(b=>b.onclick=()=>{SFX.click();MP.stage=+b.dataset.i;trackMe();lobbySync()});
+ $('rmGo').hidden=!isHost;$('rmGo').disabled=team.length<2;$('rmGo').style.opacity=team.length<2?.5:1}
+function doMatch(members){if(!MP.lobby)return;MP.lobby.send({type:'broadcast',event:'match',payload:{room:'i'+MP.pid+(Date.now()%1e5),host:MP.pid,members:members.map(m=>m.pid),stage:MP.stage,from:MP.room}})}
+function onMatch(p){if(!p||MP.on||!MP.lobby||!Array.isArray(p.members)||!p.members.includes(MP.pid)||(p.from&&p.from!==MP.room))return;leaveLobby();enterRoom(p.room,p.host===MP.pid,p.members,p.stage|0)}
 function enterRoom(code,host,members,stage){Object.assign(MP,{code,host,on:true,peers:{},members,started:false,hostSeen:host,stage,gid:0});
  waitUI('تكوّن الفريق! 🎉 نجهّز الجزيرة…');
  const ch=client().channel('fasl-island-'+code,{config:{broadcast:{self:false},presence:{key:MP.pid}}});MP.ch=ch;
  ch.on('broadcast',{event:'m'},({payload})=>onMsg(payload));ch.on('presence',{event:'sync'},onPresence);
  ch.subscribe(async st=>{if(st==='SUBSCRIBED'){await ch.track({pid:MP.pid,name:MP.name,joined:MP.joined,host});
-   if(host)setTimeout(()=>{if(MP.ch===ch&&!MP.started){if(Object.keys(MP.peers).length>=2)hostStart(MP.stage);else{leaveRoom();joinLobby()}}},5000);
-   else{setTimeout(()=>{if(MP.ch===ch&&!MP.hostSeen){leaveRoom();joinLobby()}},6000);setTimeout(function ask(){if(MP.ch===ch&&!MP.started){send('need',{});setTimeout(ask,2500)}},3000)}}
-  else if((st==='CHANNEL_ERROR'||st==='TIMED_OUT')&&MP.ch===ch){leaveRoom();showMp();mpErr('تعذّر الاتصال. حاول مرة أخرى')}})}
+   if(host)setTimeout(()=>{if(MP.ch===ch&&!MP.started){if(Object.keys(MP.peers).length>=2)hostStart(MP.stage);else{leaveRoom();showRooms('لم يكتمل الفريق. أنتم في نفس الغرفة، حاولوا مرة أخرى')}}},5000);
+   else{setTimeout(()=>{if(MP.ch===ch&&!MP.hostSeen){leaveRoom();showRooms('لم يكتمل الفريق. أنتم في نفس الغرفة، حاولوا مرة أخرى')}},6000);setTimeout(function ask(){if(MP.ch===ch&&!MP.started){send('need',{});setTimeout(ask,2500)}},3000)}}
+  else if((st==='CHANNEL_ERROR'||st==='TIMED_OUT')&&MP.ch===ch){leaveRoom();showRooms('تعذّر الاتصال. حاول مرة أخرى')}})}
 function leaveRoom(){const ch=MP.ch;MP.on=false;MP.ch=null;MP.peers={};MP.host=false;MP.started=false;if(ch){try{ch.untrack();MP.sb.removeChannel(ch)}catch(e){}}}
 function onPresence(){if(!MP.ch)return;const list=presList(MP.ch).slice(0,MAXP);const old=MP.peers;MP.peers={};list.forEach(p=>MP.peers[p.pid]=p);
  const h=list.find(p=>p.host);if(h)MP.hostSeen=true;
- else if(MP.hostSeen&&!MP.host){backToMp('خرج صاحب الفريق من اللعبة. ابحث عن فريق جديد 🔎');return}
+ else if(MP.hostSeen&&!MP.host){backToMp('خرج صاحب الغرفة من اللعبة. أنتم ما زلتم في نفس الغرفة');return}
  if(!MP.started){$('mpPlayers').innerHTML=list.map((p,i)=>plRow(Object.assign({ci:i},p))).join('');
   if(MP.host&&MP.members&&MP.members.every(id=>MP.peers[id]))hostStart(MP.stage)}
  else{for(const pid in P){if(pid!==MP.pid&&!MP.peers[pid]){toast(`👋 خرج ${P[pid].name} من اللعبة`);if(MP.host){const p=P[pid];if(p.hold!=null){const it=W.items[p.hold];if(it)release(it,p)}}scene.remove(P[pid].m);delete P[pid]}}
-  if(Object.keys(P).length<2&&!W.ended){backToMp('خرج أصدقاؤك من اللعبة. ابحث عن فريق جديد 🔎')}}}
-function backToMp(t){leaveRoom();stopGame();showMp();mpErr(t)}
-function hostStart(stage){clearInterval(AUTO);if(!MP.on||!MP.host)return;const order=presList(MP.ch).slice(0,MAXP).map(p=>({pid:p.pid,name:p.name}));if(order.length<2){backToMp('لا يوجد أصدقاء في الفريق الآن 🔎');return}
+  if(Object.keys(P).length<2&&!W.ended){backToMp('خرج أصدقاؤك من اللعبة. انتظرهم في نفس الغرفة')}}}
+function backToMp(t){leaveRoom();stopGame();showRooms(t)}
+function hostStart(stage){clearInterval(AUTO);if(!MP.on||!MP.host)return;const order=presList(MP.ch).slice(0,MAXP).map(p=>({pid:p.pid,name:p.name}));if(order.length<2){backToMp('لا يوجد أصدقاء في الغرفة الآن');return}
  MP.started=true;MP.gid++;const defs=layout(MAKE[stage](),false);MP.lastStart={stage,defs,order,gid:MP.gid};send('start',MP.lastStart);startOnline(MP.lastStart)}
 function startOnline(m){MP.started=true;MP.curGid=m.gid;CUR=m.stage;clearPlayers();
  m.order.forEach((o,i)=>{const s=spawnPos(i,m.order.length);addPlayer(o.pid,o.name,i,o.pid===MP.pid,s.x,s.z)});
