@@ -21,6 +21,8 @@ create table if not exists public.students (
   created bigint,
   sort int not null default 0
 );
+alter table public.students add column if not exists blocked boolean not null default false;
+alter table public.students add column if not exists block_note text;
 
 create table if not exists public.student_sessions (
   uid uuid primary key references auth.users(id) on delete cascade,
@@ -52,7 +54,8 @@ $$;
 
 create or replace function public.my_student_id() returns text
 language sql stable security definer set search_path = public as $$
-  select student_id from public.student_sessions where uid = auth.uid();
+  select ss.student_id from public.student_sessions ss join public.students s on s.id = ss.student_id
+  where ss.uid = auth.uid() and not s.blocked;
 $$;
 
 -- أول حساب معلم (غير مجهول) يسجّل الدخول يصبح هو المعلم، ولا يتغير بعدها
@@ -101,7 +104,7 @@ begin
   end if;
   delete from public.login_attempts where key in (ku, kd);
   perform public._bind(s.id);
-  return json_build_object('ok', true, 'id', s.id);
+  return json_build_object('ok', true, 'id', s.id, 'blocked', s.blocked);
 end $$;
 
 -- دخول الطالب بالباركود
@@ -114,8 +117,16 @@ begin
   select * into s from public.students where qr = trim(p_token) and length(trim(p_token)) >= 16;
   if s.id is null then perform public._fail(kd); return json_build_object('ok', false, 'error', 'bad'); end if;
   perform public._bind(s.id);
-  return json_build_object('ok', true, 'id', s.id);
+  return json_build_object('ok', true, 'id', s.id, 'blocked', s.blocked);
 end $$;
+
+-- الطالب المحظور يدخل لكن يجد كل شيء مغلقاً: يعرف حالته فقط (لا يصل لأي بيانات)
+create or replace function public.my_block() returns json
+language sql stable security definer set search_path = public as $$
+  select json_build_object('blocked', s.blocked, 'note', coalesce(s.block_note, ''), 'name', s.name, 'id', s.id)
+  from public.student_sessions ss join public.students s on s.id = ss.student_id where ss.uid = auth.uid();
+$$;
+grant execute on function public.my_block() to authenticated;
 
 -- خروج الطالب من هذا الجهاز
 create or replace function public.student_logout() returns void
