@@ -329,6 +329,8 @@ td.c,th.c{text-align:center}
 .ava.ava-h svg{width:100%;height:100%}
 .hcard .ph svg{width:70%;height:90%}
 .act-row{cursor:pointer}
+.ava-hero{width:42px;height:52px;flex-shrink:0;display:block}.ava-hero svg{width:100%;height:100%}
+tr.st-blocked td{background:color-mix(in srgb,var(--coral) 10%,transparent)}tr.st-blocked .ava-hero{filter:grayscale(1);opacity:.6}
 .h-anim .h-body{animation:hBob 2.6s ease-in-out infinite;transform-origin:60px 140px}
 .h-anim .h-shadow{animation:hShadow 2.6s ease-in-out infinite;transform-origin:60px 144px}
 .h-anim .h-cape{animation:hCape 1.6s ease-in-out infinite alternate;transform-origin:60px 80px}
@@ -1587,9 +1589,9 @@ function vStudents(){
   const tab=S.ui.st||'list';
   const tabs=`<div class="tabs" style="max-width:640px">${[['list','📋 قائمة الطلاب'],['add','➕ إضافة طلاب'],['cards','🪪 بطاقات الدخول']].map(t=>`<button class="${tab===t[0]?'on':''}" onclick="S.ui.st='${t[0]}';render()">${t[1]}</button>`).join('')}</div>`;
   if(tab==='list')return tabs+`<div class="card tbl-wrap"><table><thead><tr><th>الطالب</th><th>اسم المستخدم</th><th>الرقم السري</th><th class="c">متميز</th><th class="c">النقاط</th><th>إجراءات</th></tr></thead><tbody>
-    ${D.students.map(s=>`<tr><td><div class="row">${ava(s)}<b>${esc(s.name)}</b></div></td><td dir="ltr">${esc(s.username)}</td><td dir="ltr">${S.ui.show===s.id?esc(s.pin):'••••'} <button class="btn sm ghost" onclick="S.ui.show=S.ui.show==='${s.id}'?null:'${s.id}';render()" aria-label="إظهار">👁️</button></td>
+    ${D.students.map(s=>`<tr class="${BLK(s.id)!==null?'st-blocked':''}"><td><div class="row"><span class="ava-hero">${heroSVG(s.name,true,POSES[hsh(String(s.name))%POSES.length])}</span><div><b>${esc(s.name)}</b>${BLK(s.id)!==null?`<br><span class="pill bad">⛔ موقوف${BLK(s.id)?': '+esc(BLK(s.id)):''}</span>`:''}</div></div></td><td dir="ltr">${esc(s.username)}</td><td dir="ltr">${S.ui.show===s.id?esc(s.pin):'••••'} <button class="btn sm ghost" onclick="S.ui.show=S.ui.show==='${s.id}'?null:'${s.id}';render()" aria-label="إظهار">👁️</button></td>
     <td class="c"><button class="btn sm ${s.star?'sun':'ghost'}" onclick="stu('${s.id}').star=!stu('${s.id}').star;save();render()">${s.star?'⭐ نعم':'لا'}</button></td><td class="c">${totalScore(s.id)}</td>
-    <td><div class="row"><button class="btn sm" onclick="showCard('${s.id}')">🪪 البطاقة</button><button class="btn sm ghost" onclick="resetPin('${s.id}')">🔄 رقم جديد</button><button class="btn sm ghost" onclick="confirmBox('حذف الطالب وكل بياناته؟',()=>delStudent('${s.id}'))">🗑️</button></div></td></tr>`).join('')}</tbody></table></div>`;
+    <td><div class="row"><button class="btn sm" onclick="renameStudent('${s.id}')">✏️ الاسم</button>${BLK(s.id)!==null?`<button class="btn sm green" onclick="setBlocked('${s.id}',false)">✅ السماح بالدخول</button>`:`<button class="btn sm coral" onclick="blockStudent('${s.id}')">⛔ إيقاف الدخول</button>`}<button class="btn sm" onclick="showCard('${s.id}')">🪪 البطاقة</button><button class="btn sm ghost" onclick="resetPin('${s.id}')">🔄 رقم جديد</button><button class="btn sm ghost" onclick="confirmBox('حذف الطالب وكل بياناته؟',()=>delStudent('${s.id}'))">🗑️</button></div></td></tr>`).join('')}</tbody></table></div>`;
   if(tab==='add'){const m=S.ui.am||'one';return tabs+`<div class="card" style="display:grid;gap:14px;max-width:680px">
     <div class="tabs">${[['one','طالب واحد'],['list','قائمة أسماء'],['csv','ملف CSV / Excel']].map(t=>`<button class="${m===t[0]?'on':''}" onclick="S.ui.am='${t[0]}';render()">${t[1]}</button>`).join('')}</div>
     ${m==='one'?`<label class="f">اسم الطالب<input class="input" id="n1" placeholder="مثال: نواف"></label><label class="f">اسم المستخدم (اختياري، يُولَّد تلقائياً)<input class="input" id="u1" dir="ltr" placeholder="nawaf"></label><button class="btn green" onclick="addOne()">إضافة وتوليد الباركود</button>`
@@ -1603,6 +1605,21 @@ function cardHTML(s){return `<div class="qr-card"><span class="qr-hero">${heroSV
 function drawQR(id,s){const el=document.getElementById(id);if(!el)return;if(!window.QRCode){el.innerHTML='<small style="display:grid;place-items:center;height:100%;text-align:center">تعذّر رسم الباركود، تحقق من الاتصال بالإنترنت ثم أعد فتح الصفحة</small>';return}el.innerHTML='';new QRCode(el,{text:'FASL1:'+s.qr,width:260,height:260,correctLevel:QRCode.CorrectLevel.M})}
 function showCard(id){const s=stu(id);modal(`<div class="modal-h"><h3>بطاقة دخول الطالب</h3><button class="icon-btn" onclick="closeLayer()" aria-label="إغلاق">✖️</button></div>${cardHTML(s).replace('id="qr_','id="mqr_')}
   <div class="row"><button class="btn green" onclick="closeLayer();S.session=null;qrLogin('FASL1:${s.qr}')">📷 تجربة الدخول بالباركود</button><button class="btn ghost" onclick="newQR('${s.id}')">🔄 باركود جديد (يلغي القديم)</button></div>`);drawQR('mqr_'+s.id,s)}
+/* ---------- إيقاف دخول طالب وتعديل اسمه (للمعلم) ---------- */
+const BLK=id=>SYNC.blk&&SYNC.blk.has(id)?SYNC.blk.get(id):null;
+function renameStudent(id){const st=stu(id);if(!st)return;form('✏️ تعديل اسم الطالب',[{k:'name',label:'اسم الطالب',value:st.name}],v=>{const n=String(v.name||'').replace(/\s+/g,' ').trim();if(!n)return 'اكتب اسم الطالب';if(n.length>60)return 'الاسم طويل جداً';st.name=n;save();toast('✅ تم تعديل الاسم')})}
+function blockStudent(id){const st=stu(id);if(!st)return;if(!SYNC.blkCol)return blockSetup();
+  form('⛔ إيقاف دخول '+st.name,[{k:'note',label:'السبب (يظهر للطالب عند محاولة الدخول)',value:'كثرة المخالفات',ph:'مثال: كثرة المخالفات'},{k:'h',type:'html',html:'<p class="muted" style="margin:0">يخرج الطالب من المنصة فوراً على كل أجهزته، ولا يستطيع الدخول بالرقم السري ولا بالباركود حتى تسمح له. بياناته ونتائجه تبقى كما هي.</p>'}],async v=>{const r=await setBlocked(id,true,String(v.note||'').trim().slice(0,120));if(r)return r})}
+async function setBlocked(id,on,note){if(!sb)return 'تعذّر الاتصال';const {error}=await sb.from('students').update(on?{blocked:true,block_note:note||''}:{blocked:false,block_note:null}).eq('id',id);
+  if(error){if(/blocked|column/i.test(error.message||'')){SYNC.blkCol=false;closeLayer();blockSetup();return}toast('⚠️ تعذّر الحفظ، حاول مرة أخرى');return 'تعذّر الحفظ'}
+  SYNC.blk=SYNC.blk||new Map();if(on)SYNC.blk.set(id,note||'');else SYNC.blk.delete(id);SYNC.blkJ='';sfx(on?'del':'good');toast(on?'⛔ أُوقف دخول '+stu(id).name:'✅ عاد '+stu(id).name+' يستطيع الدخول');render()}
+const BLOCK_SQL=`alter table public.students add column if not exists blocked boolean not null default false;
+alter table public.students add column if not exists block_note text;
+create or replace function public.my_student_id() returns text language sql stable security definer set search_path = public as $$ select ss.student_id from public.student_sessions ss join public.students s on s.id = ss.student_id where ss.uid = auth.uid() and not s.blocked; $$;`;
+function blockSetup(){modal(`<div class="modal-h"><h3>⛔ تفعيل إيقاف الدخول (مرة واحدة)</h3><button class="icon-btn" onclick="closeLayer()" aria-label="إغلاق">✖️</button></div>
+  <p>هذه الميزة تحتاج تحديثاً بسيطاً لقاعدة البيانات، مرة واحدة فقط:</p>
+  <ol style="line-height:2;margin:0"><li>افتح موقع Supabase ← مشروعك ← <b>SQL Editor</b> ← <b>New query</b></li><li>افتح الملف <b>supabase/block-students.sql</b> من مستودع المنصة في GitHub، وانسخه كاملاً والصقه، ثم اضغط <b>Run</b></li><li>أعد تحميل المنصة</li></ol>
+  <a class="btn green" href="https://github.com/muastafaalhatlan-lang/fasl-al-abtal/blob/main/supabase/block-students.sql" target="_blank" rel="noopener">📄 افتح ملف التحديث</a>`)}
 function newQR(id){stu(id).qr=token();save();toast('تم توليد باركود جديد، البطاقة القديمة لم تعد تعمل');showCard(id)}
 function resetPin(id){stu(id).pin=pin();save();S.ui.show=id;render();toast('تم توليد رقم سري جديد')}
 function delStudent(id){D.students=D.students.filter(s=>s.id!==id);D.recs=D.recs.filter(r=>r.sid!==id);D.scores=D.scores.filter(r=>r.sid!==id);D.heroes=D.heroes.filter(r=>r.sid!==id);D.subs.filter(x=>x.sid===id).forEach(x=>STORE.del(x.id));D.subs=D.subs.filter(x=>x.sid!==id);D.threads=D.threads.filter(t=>t.sid!==id);save();render();toast('تم الحذف')}
@@ -2020,7 +2037,8 @@ async function fetchAll(){
   const all=[];for(let from=0;;from+=1000){const {data,error}=await sb.from('docs').select('col,id,data').range(from,from+999);if(error)throw error;all.push(...data);if(data.length<1000)break}
   const by={};[...DOCK,...MAPK].forEach(k=>by[k]=[]);all.forEach(r=>{if(by[r.col])by[r.col].push(r)});
   let changed=false;for(const k in by)if(ingestKey(k,by[k]))changed=true;
-  if(SYNC.role==='admin'){const {data,error}=await sb.from('students').select('*');if(error)throw error;if(ingestKey('students',data.map(r=>({id:r.id,data:stuRow(r,r.sort)}))))changed=true}
+  if(SYNC.role==='admin'){const {data,error}=await sb.from('students').select('*');if(error)throw error;
+    {const col=!!(data[0]&&'blocked' in data[0]),m=new Map(data.filter(r=>r.blocked).map(r=>[r.id,r.block_note||'']));const j=JSON.stringify([col,[...m]]);if(j!==SYNC.blkJ){SYNC.blkJ=j;SYNC.blkCol=col||(!data.length&&SYNC.blkCol);SYNC.blk=m;changed=true}}if(ingestKey('students',data.map(r=>({id:r.id,data:stuRow(r,r.sort)}))))changed=true}
   else{const {data,error}=await sb.rpc('class_roster');if(error)throw error;const j=canon(data);if(j!==SYNC.rosterJ){SYNC.rosterJ=j;D.students=(data||[]).map(r=>({...r}));changed=true}}
   return changed;
 }
@@ -2046,7 +2064,9 @@ async function flush(){
 }
 function save(){if(!SYNC.ready)return;clearTimeout(SYNC.ft);SYNC.ft=setTimeout(flush,150)}
 async function poll(){
-  if(!SYNC.ready||SYNC.polling||SYNC.busy||!S.session)return;SYNC.polling=true;
+  if(!SYNC.ready||SYNC.polling||SYNC.busy||!S.session)return;
+  if(SYNC.role==='student'&&sb){try{const {data:sid,error}=await sb.rpc('my_student_id');if(!error&&!sid){await logout();toast('⛔ دخولك موقوف مؤقتاً. راجع معلمك');return}}catch(e){}}
+  SYNC.polling=true;
   try{const ch=await fetchAll();if(ch){const a=document.activeElement;if($('#layer').innerHTML||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&$('#app').contains(a)))SYNC.dirtyRender=true;else{const y=scrollY;render();scrollTo(0,y)}}}catch(e){}finally{SYNC.polling=false}
 }
 setInterval(poll,30000);
@@ -2111,6 +2131,7 @@ async function studentAuth(call,mode){
   const err=t=>{const x=$('#le');if(x)x.textContent=t;else toast(t)};
   try{if(!await ensureAnon()){err('تعذّر الاتصال، تحقق من الإنترنت');return}
     const {data,error}=await call();if(error){err('تعذّر الاتصال، حاول مرة أخرى');return}
+    if(data&&data.error==='blocked'){err('⛔ دخولك موقوف مؤقتاً'+(data.note?' بسبب: '+data.note:'')+'. راجع معلمك 🤝');sfx&&sfx('weak');return}
     if(!data||!data.ok){err(data&&data.error==='locked'?'محاولات خاطئة كثيرة. انتظر 10 دقائق ثم حاول':mode==='qr'?'قرأنا الباركود لكن البطاقة غير صالحة، ربما أُلغيت وصدرت بطاقة جديدة. اطلب بطاقتك الحالية من المعلم.':'اسم المستخدم أو الرقم السري غير صحيح');return}
     await startData('student');closeLayer();login('student',data.id)}catch(x){err('تعذّر الاتصال، تحقق من الإنترنت')}
 }

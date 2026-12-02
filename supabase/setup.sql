@@ -21,6 +21,8 @@ create table if not exists public.students (
   created bigint,
   sort int not null default 0
 );
+alter table public.students add column if not exists blocked boolean not null default false;
+alter table public.students add column if not exists block_note text;
 
 create table if not exists public.student_sessions (
   uid uuid primary key references auth.users(id) on delete cascade,
@@ -52,7 +54,8 @@ $$;
 
 create or replace function public.my_student_id() returns text
 language sql stable security definer set search_path = public as $$
-  select student_id from public.student_sessions where uid = auth.uid();
+  select ss.student_id from public.student_sessions ss join public.students s on s.id = ss.student_id
+  where ss.uid = auth.uid() and not s.blocked;
 $$;
 
 -- أول حساب معلم (غير مجهول) يسجّل الدخول يصبح هو المعلم، ولا يتغير بعدها
@@ -100,6 +103,7 @@ begin
     return json_build_object('ok', false, 'error', 'bad');
   end if;
   delete from public.login_attempts where key in (ku, kd);
+  if s.blocked then return json_build_object('ok', false, 'error', 'blocked', 'note', coalesce(s.block_note, '')); end if;
   perform public._bind(s.id);
   return json_build_object('ok', true, 'id', s.id);
 end $$;
@@ -113,6 +117,7 @@ begin
   if public._locked(kd) then return json_build_object('ok', false, 'error', 'locked'); end if;
   select * into s from public.students where qr = trim(p_token) and length(trim(p_token)) >= 16;
   if s.id is null then perform public._fail(kd); return json_build_object('ok', false, 'error', 'bad'); end if;
+  if s.blocked then return json_build_object('ok', false, 'error', 'blocked', 'note', coalesce(s.block_note, '')); end if;
   perform public._bind(s.id);
   return json_build_object('ok', true, 'id', s.id);
 end $$;
