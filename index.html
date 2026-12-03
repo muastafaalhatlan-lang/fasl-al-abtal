@@ -2296,6 +2296,15 @@ setInterval(()=>{if(S.session&&Date.now()-S.session.last>20*60000){logout();toas
       else{const {data:sid}=await sb.rpc('my_student_id');if(sid){await startData('student');if(me()){S.session={role:'student',id:sid,at:Date.now(),last:Date.now()};sb.rpc('student_visit').then(()=>{},()=>{})}}else{try{const {data:b}=await sb.rpc('my_block');if(b&&b.blocked)S.blocked=b}catch(e){}}}}
   }catch(e){}
   saveSess();render()})();
+
+/* ---------- تحديث تلقائي: إذا نُشرت نسخة أحدث من الصفحة، تُحدَّث تلقائياً (مرة في الدقيقة على الأكثر) ---------- */
+(function(){const BUSY=()=>{const l=document.getElementById('layer');const a=document.activeElement;return !!(l&&l.innerHTML)||!!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))||(typeof REC!=='undefined'&&REC.st&&REC.st!=='idle')};const H=t=>{let x=0x811c9dc5;for(let i=0;i<t.length;i++){x^=t.charCodeAt(i);x=Math.imul(x,16777619)>>>0}return x};
+  const code=d=>[...d.querySelectorAll('script:not([src])')].map(x=>x.textContent).join('\n');const MINE=H(code(document));
+  async function check(){try{if(BUSY())return;const r=await fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+    const t=code(new DOMParser().parseFromString(await r.text(),'text/html'));if(!t||H(t)===MINE)return;
+    let last=0;try{last=+sessionStorage.getItem('fasl_upd')||0;sessionStorage.setItem('fasl_upd',Date.now())}catch(e){}if(Date.now()-last<60000)return;
+    const u=new URL(location.href);u.searchParams.set('v',Date.now().toString(36));location.replace(u.href)}catch(e){}}
+  setTimeout(check,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(check,800)});setInterval(check,10*60000)})();
 </script>
 </body>
 </html>
