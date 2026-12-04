@@ -519,8 +519,11 @@ async function joinLobby(msg){
  ch.on('presence',{event:'sync'},lobbySync);
  ch.on('broadcast',{event:'match'},({payload})=>onMatch(payload));
  ch.subscribe(async st=>{
-  if(st==='SUBSCRIBED'){await ch.track({pid:MP.pid,name:MP.name,color:MP.color,joined:MP.joined});lobbySync()}
-  else if((st==='CHANNEL_ERROR'||st==='TIMED_OUT')&&MP.lobby===ch){leaveLobby();showForm();mpErr('تعذّر الاتصال. حاول مرة أخرى')}});
+  if(st==='SUBSCRIBED'){if(MP.retry){MP.retry=0;mpErr('')}await ch.track({pid:MP.pid,name:MP.name,color:MP.color,joined:MP.joined});lobbySync()}
+  else if((st==='CHANNEL_ERROR'||st==='TIMED_OUT')&&MP.lobby===ch){leaveLobby();
+   // the network blinked: stay in the waiting room and reconnect by itself
+   MP.retry=(MP.retry||0)+1;if(MP.retry<=8&&!MP.on&&!$('mpL').hidden)setTimeout(()=>{if(!MP.on&&!MP.lobby&&!$('mpL').hidden)joinLobby('انقطع الاتصال… نعيد الاتصال تلقائياً ⏳')},Math.min(10000,1500*MP.retry));
+   else{showForm();mpErr('تعذّر الاتصال. حاول مرة أخرى')}}});
 }
 function leaveLobby(){const ch=MP.lobby;MP.lobby=null;clearInterval(MP.cd);MP.cd=null;if(ch){try{ch.untrack();MP.sb.removeChannel(ch)}catch(e){}}}
 function lobbyList(){const st=MP.lobby?MP.lobby.presenceState():{},list=[];for(const k in st){const m=st[k][st[k].length-1];if(m&&m.pid)list.push(m)}
