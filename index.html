@@ -185,7 +185,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .lt-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .gm-hero{border-radius:26px;padding:20px;color:#fff;background:linear-gradient(135deg,var(--grape),var(--pink));display:flex;gap:14px;align-items:center;box-shadow:var(--shadow)}
 .gm-hero h1{font-size:clamp(24px,5vw,32px)}.gm-hero p{margin:2px 0 0;opacity:.95}
-.gm-hero{flex-wrap:wrap;min-width:0;max-width:100%;overflow:hidden}.gm-hero>div{flex:1;min-width:0}.gm-hero>.gm-live{flex:0 0 100%}
+.gm-hero{flex-wrap:wrap;min-width:0;max-width:100%;overflow:hidden}.gm-hero>div{flex:1;min-width:0}.gm-hero>.gm-live{flex:0 0 100%}.gm-hero>.gm-live2{flex:0 0 100%;min-width:0;display:grid;gap:8px}.gm-live2[hidden]{display:none}
+.gm-on .gm-live-b{color:#15803d}.gm-idle{opacity:.9}.gm-live-s{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gm-live{flex-basis:100%;min-width:0;max-width:100%;overflow:hidden;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.32);border-radius:999px;padding:6px}
 .gm-live[hidden]{display:none}
 .gm-live-b{flex-shrink:0;display:flex;align-items:center;gap:6px;background:#fff;color:#d23c7a;font-weight:800;font-size:13px;padding:4px 10px;border-radius:999px}
@@ -860,17 +861,18 @@ function liveDbg(){if(!LIVE.dbg)return;let b=document.getElementById('liveDbg');
   b.textContent=['live debug · '+new Date().toLocaleTimeString(),'sb: '+(sb?'ok':'NULL')+' · me: '+(me()?me().name:'-'),
    ...LIVE_SRC.map(s=>{const g=liveGame(s.url),ch=LIVE.ch[s.url];let pr='';try{pr=ch?livePres(ch).map(p=>p.name+(p.room?'@'+p.room:'')).join(', '):''}catch(e){pr='ERR '+e.message}
     return `${s.url}: game=${g?'yes':'NO'} status=${LIVE.st[s.url]||'-'} presence=[${pr}]`}),'items: '+(LIVE.wait||[]).length].join('\n')}
-const liveGame=url=>D.games.find(g=>g.kind==='page'&&g.url===url);
+const liveGame=url=>D.games.find(g=>g.url===url);
 function livePres(ch){const st=ch.presenceState(),out=[];for(const k in st){const m=st[k][st[k].length-1];if(m&&m.pid&&m.name)out.push(m)}return out.sort((a,b)=>(a.joined||0)-(b.joined||0))}
 function liveStart(){if(!sb)return;for(const s of LIVE_SRC){if(LIVE.ch[s.url]||!liveGame(s.url))continue;
   try{const ch=sb.channel(s.topic,{config:{presence:{key:'watch-'+uid()}}});LIVE.ch[s.url]=ch;ch.on('presence',{event:'sync'},liveSync);
-   ch.subscribe(st=>{LIVE.st[s.url]=st;liveDbg();if((st==='CHANNEL_ERROR'||st==='TIMED_OUT')&&LIVE.ch[s.url]===ch){try{sb.removeChannel(ch)}catch(e){}delete LIVE.ch[s.url];setTimeout(liveStart,15000)}})}catch(e){}}}
+   ch.subscribe(st=>{LIVE.st[s.url]=st;liveDbg();liveRepaint();if((st==='CHANNEL_ERROR'||st==='TIMED_OUT')&&LIVE.ch[s.url]===ch){try{sb.removeChannel(ch)}catch(e){}delete LIVE.ch[s.url];setTimeout(liveStart,15000)}})}catch(e){}}}
 function liveSync(){const items=[],mine=me()?me().name:null;
   for(const s of LIVE_SRC){const ch=LIVE.ch[s.url],g=liveGame(s.url);if(!ch||!g)continue;const ps=livePres(ch).filter(p=>p.name!==mine);
    const gt=`${esc(g.icon||'🎮')} <b>${esc(g.title)}</b>`;
    if(s.url==='island.html'){const rooms={};ps.forEach(p=>{if(LIVE_ROOMS[p.room])(rooms[p.room]=rooms[p.room]||[]).push(p)});
      for(const r in rooms){const m=rooms[r];if(m.length>=4)continue;const R=LIVE_ROOMS[r],nm=m.map(p=>esc(p.name)).join(' و');
-      items.push({url:s.url,room:r,html:`🟢 ${m.length>1?'الأبطال':'الطالب'} <b>${nm}</b> في ${R[0]} غرفة ${R[1]} بلعبة ${gt} ${m.length>1?'ينتظرون من يشاركهم':'ينتظر من يشاركه'}`})}}
+      items.push({url:s.url,room:r,html:`🟢 ${m.length>1?'الأبطال':'الطالب'} <b>${nm}</b> في ${R[0]} غرفة ${R[1]} بلعبة ${gt} ${m.length>1?'ينتظرون من يشاركهم':'ينتظر من يشاركه'}`})}
+     ps.filter(p=>!LIVE_ROOMS[p.room]).slice(0,6).forEach(p=>items.push({url:s.url,room:'',html:`🟢 الطالب <b>${esc(p.name)}</b> دخل ${gt} أون لاين ويبحث عن صديق`}))}
    else ps.slice(0,8).forEach(p=>items.push({url:s.url,room:'',html:`🟢 الطالب <b>${esc(p.name)}</b> يلعب ${gt} وينتظر من يشاركه`}))}
   LIVE.wait=items;liveRepaint();liveDbg()}
 // آخر النتائج في الألعاب (آخر ٢٤ ساعة، الأحدث أولاً)
@@ -882,12 +884,15 @@ function liveDone(){const out=[],seen=new Set();
   return out}
 function liveRepaint(){const el=document.getElementById('gmLive');if(!el)return;const h=liveHTML();if(h===LIVE.sig)return;LIVE.sig=h;el.outerHTML=h}
 function liveTicker(){setTimeout(()=>{liveStart();liveDbg()},0);return LIVE.sig=liveHTML()}
-function liveHTML(){const w=LIVE.wait||[],d=liveDone();
-  if(!w.length&&!d.length)return '<div id="gmLive" class="gm-live" hidden></div>';
-  const one=w.map(x=>`<button class="gm-live-i" onclick="liveJoin('${x.url}','${x.room}')">${x.html} <u>انضم ⚡</u></button>`).join('')
-   +d.map(x=>`<button class="gm-live-i" onclick="playG('${x.gid}')">${x.html} <u>العب أنت ▶</u></button>`).join('');
-  const n=w.length+d.length;
-  return `<div id="gmLive" class="gm-live" role="marquee" aria-label="ماذا يحدث الآن في الألعاب"><span class="gm-live-b"><i></i>${w.length?'مباشر':'آخر الأخبار'}</span><div class="gm-live-w"><div class="gm-live-t" style="--d:${Math.max(14,n*8)}s">${one}${one}</div></div></div>`}
+function liveRow(cls,badge,items,label){const one=items.join('');
+  return `<div class="gm-live ${cls}" role="marquee" aria-label="${label}"><span class="gm-live-b"><i></i>${badge}</span><div class="gm-live-w"><div class="gm-live-t" style="--d:${Math.max(14,items.length*8)}s">${one}${one}</div></div></div>`}
+// سطران: الأول لآخر الأخبار (النتائج)، والثاني لمن ينتظر شريكاً أون لاين (يظهر دائماً مع حالته)
+function liveHTML(){const w=LIVE.wait||[],d=liveDone(),srcs=LIVE_SRC.filter(s=>liveGame(s.url));let h='';
+  if(d.length)h+=liveRow('gm-news','آخر الأخبار',d.map(x=>`<button class="gm-live-i" onclick="playG('${x.gid}')">${x.html} <u>العب أنت ▶</u></button>`),'آخر نتائج الألعاب');
+  if(w.length)h+=liveRow('gm-on','أون لاين',w.map(x=>`<button class="gm-live-i" onclick="liveJoin('${x.url}','${x.room}')">${x.html} <u>انضم ⚡</u></button>`),'طلاب ينتظرون من يلعب معهم');
+  else if(srcs.length){const st=srcs.map(s=>LIVE.st[s.url]),ok=st.some(x=>x==='SUBSCRIBED'),bad=!sb||st.every(x=>x==='CHANNEL_ERROR'||x==='TIMED_OUT'||x==='CLOSED');
+   h+=`<div class="gm-live gm-on gm-idle"><span class="gm-live-b"><i></i>أون لاين</span><span class="gm-live-s">${ok?'لا أحد ينتظر الآن… ادخل لعبة جماعية أون لاين ليظهر اسمك هنا':bad?'⚠️ تعذّر الاتصال بالألعاب الجماعية':'⏳ جارٍ الاتصال بالألعاب الجماعية…'}</span></div>`}
+  return h?`<div id="gmLive" class="gm-live2">${h}</div>`:'<div id="gmLive" class="gm-live2" hidden></div>'}
 function liveJoin(url,room){const g=liveGame(url);if(!g)return;sfx('open');openPageGame(g,{mp:'1',room:LIVE_ROOMS[room]?room:''})}
 function catGames(cat){return D.games.filter(g=>gcatOf(g)===cat)}
 function moveGameTo(id,to){const g=D.games.find(x=>x.id===id);if(!g)return;const cat=gcatOf(g);
