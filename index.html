@@ -860,7 +860,7 @@ const LIVE={ch:{},wait:[],sig:'',st:{},dbg:/[?&#]livedebug/.test(location.href)}
 function liveDbg(){if(!LIVE.dbg)return;let b=document.getElementById('liveDbg');if(!b){b=document.createElement('pre');b.id='liveDbg';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99999;max-width:92vw;max-height:40vh;overflow:auto;margin:0;padding:8px 10px;background:#111c;color:#9f9;font:12px/1.5 monospace;border-radius:10px;direction:ltr;text-align:left;white-space:pre-wrap';document.body.appendChild(b)}
   b.textContent=['live debug · '+new Date().toLocaleTimeString(),'sb: '+(sb?'ok':'NULL')+' · me: '+(me()?me().name:'-'),
    ...LIVE_SRC.map(s=>{const g=liveGame(s.url),ch=LIVE.ch[s.url];let pr='';try{pr=ch?livePres(ch).map(p=>p.name+(p.room?'@'+p.room:'')).join(', '):''}catch(e){pr='ERR '+e.message}
-    return `${s.url}: db=${(LIVE.db||[]).filter(d=>d.url===s.url).length}${LIVE.dbErr?' ERR '+LIVE.dbErr:''} game=${g?'yes':'NO'} status=${LIVE.st[s.url]||'-'} presence=[${pr}]`}),'items: '+(LIVE.wait||[]).length].join('\n')}
+    return `${s.url}: db=${(LIVE.db||[]).filter(d=>d.url===s.url).length}${LIVE.dbErr?' ERR '+LIVE.dbErr:''} game=${g?'yes':'NO'} status=${LIVE.st[s.url]||'-'} presence=[${pr}]`}),'items: '+(LIVE.wait||[]).length,'games: '+D.games.filter(g=>/island|bike|جزيرة|سباق/i.test((g.url||'')+g.title)).map(g=>g.title+'['+g.kind+(g.url?':'+g.url:'')+']').join(' | '),'game msg: '+(LIVE.lastMsg||'-'),'save: '+(LIVE.markRes||'-')].join('\n')}
 const liveGame=url=>D.games.find(g=>g.url===url);
 function livePres(ch){const st=ch.presenceState(),out=[];for(const k in st){const m=st[k][st[k].length-1];if(m&&m.pid&&m.name)out.push(m)}return out.sort((a,b)=>(a.joined||0)-(b.joined||0))}
 function liveStart(){if(!sb)return;liveDbStart();for(const s of LIVE_SRC){if(LIVE.ch[s.url]||!liveGame(s.url))continue;
@@ -886,10 +886,10 @@ function liveSync(){const items=[],mine=me()?me().id:null,myName=me()?me().name:
    else ps.slice(0,8).forEach(p=>items.push({url:s.url,room:'',html:`🟢 الطالب <b>${esc(p.name)}</b> يلعب ${gt} وينتظر من يشاركه`}))}
   LIVE.wait=items;liveRepaint();liveDbg()}
 // جهاز الطالب: اللعبة تخبر المنصة أنه ينتظر (postMessage)، والمنصة تكتب ذلك في قاعدة البيانات
-function liveMark(m){const s=me();if(!s||!sb||!GF||!GF.url)return;const url=GF.url;if(!LIVE_SRC.some(x=>x.url===url))return;
+function liveMark(m){LIVE.lastMsg=new Date().toLocaleTimeString()+' '+JSON.stringify(m)+' gf='+(GF&&(GF.url||('gid:'+GF.gid)));liveDbg();const s=me();if(!s||!sb||!GF||!GF.url)return;const url=GF.url;if(!LIVE_SRC.some(x=>x.url===url))return;
   const waiting=!!m.waiting,room=LIVE_ROOMS[m.room]?m.room:'';const prev=LIVE.mine||{};
   const since=waiting&&prev.waiting&&prev.url===url?prev.since:Date.now();LIVE.mine={waiting,url,since};
-  sb.from('docs').upsert({col:'live',id:s.id,data:{sid:s.id,url,room,waiting,since,t:Date.now()}},{onConflict:'col,id'}).then(({error})=>{if(error)console.warn('live',error)},()=>{})}
+  sb.from('docs').upsert({col:'live',id:s.id,data:{sid:s.id,url,room,waiting,since,t:Date.now()}},{onConflict:'col,id'}).then(({error})=>{LIVE.markRes=error?'ERR '+(error.message||error.code):'saved ✓ '+new Date().toLocaleTimeString();liveDbg()},e=>{LIVE.markRes='ERR '+e;liveDbg()})}
 // آخر النتائج في الألعاب (آخر ٢٤ ساعة، الأحدث أولاً)
 function liveDone(){const out=[],seen=new Set();
   for(const r of [...(D.scores||[])].sort((a,b)=>(b.t||0)-(a.t||0))){if(out.length>=8||Date.now()-(r.t||0)>864e5)break;if(r.kind==='sheet')continue;
