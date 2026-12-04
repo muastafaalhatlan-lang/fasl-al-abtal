@@ -185,14 +185,14 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .lt-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .gm-hero{border-radius:26px;padding:20px;color:#fff;background:linear-gradient(135deg,var(--grape),var(--pink));display:flex;gap:14px;align-items:center;box-shadow:var(--shadow)}
 .gm-hero h1{font-size:clamp(24px,5vw,32px)}.gm-hero p{margin:2px 0 0;opacity:.95}
-.gm-hero{flex-wrap:wrap}.gm-hero>div{flex:1;min-width:0}.gm-hero>.gm-live{flex:0 0 100%}
+.gm-hero{flex-wrap:wrap;min-width:0;max-width:100%;overflow:hidden}.gm-hero>div{flex:1;min-width:0}.gm-hero>.gm-live{flex:0 0 100%}
 .gm-live{flex-basis:100%;min-width:0;max-width:100%;overflow:hidden;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.32);border-radius:999px;padding:6px}
 .gm-live[hidden]{display:none}
 .gm-live-b{flex-shrink:0;display:flex;align-items:center;gap:6px;background:#fff;color:#d23c7a;font-weight:800;font-size:13px;padding:4px 10px;border-radius:999px}
 .gm-live-b i{width:8px;height:8px;border-radius:50%;background:#22c55e;animation:gmLiveP 1.2s infinite}
 @keyframes gmLiveP{50%{opacity:.35;transform:scale(.7)}}
-.gm-live-w{flex:1;min-width:0;overflow:hidden;-webkit-mask-image:linear-gradient(to left,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(to left,transparent,#000 7%,#000 93%,transparent)}
-.gm-live-t{display:inline-flex;width:max-content;animation:gmLiveS var(--d,20s) linear infinite}
+.gm-live-w{flex:1;min-width:0;position:relative;height:30px;overflow:hidden;-webkit-mask-image:linear-gradient(to left,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(to left,transparent,#000 7%,#000 93%,transparent)}
+.gm-live-t{position:absolute;top:0;right:0;height:100%;align-items:center;display:inline-flex;width:max-content;animation:gmLiveS var(--d,20s) linear infinite}
 .gm-live-w:hover .gm-live-t,.gm-live-w:active .gm-live-t{animation-play-state:paused}
 @keyframes gmLiveS{from{transform:translateX(0)}to{transform:translateX(50%)}}
 .gm-live-i{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font:inherit;font-size:15px;color:#fff;background:none;border:0;padding:0 16px;cursor:pointer}
