@@ -1007,6 +1007,10 @@ MP.room=null;MP.rj=0;
 function showRooms(msg){hideAll();$('mp').hidden=false;$('mpWait').hidden=true;mpErr(msg||'');$('mpRooms').hidden=!!MP.room;$('mpRoom').hidden=!MP.room;
  if(!MP.lobby)joinLobby();else lobbySync()}
 function showMp(){showRooms()}
+// tell «فصل الأبطال» (the parent page) that this student is waiting for a friend, so the «أون لاين» ticker shows it
+const LB={w:false,r:'',t:0};function liveBeat(){if(window.parent===window)return;const w=!!(MODE==='online'&&!MP.on&&!$('mp').hidden),r=w?(MP.room||''):'';
+ if(w!==LB.w||r!==LB.r||(w&&Date.now()-LB.t>20000)){LB.w=w;LB.r=r;LB.t=Date.now();try{parent.postMessage({type:'fasl-live',waiting:w,room:r},'*')}catch(e){}}}
+setInterval(liveBeat,2000);
 // opened from the «مباشر» ticker in «فصل الأبطال» (?mp=1&room=lion): go online and enter the friend's room
 function autoJoin(){let q;try{q=new URLSearchParams(location.search)}catch(e){return}if(q.get('mp')!=='1'||!MP.name)return;
  MODE='online';showRooms();const R=roomOf(q.get('room'));if(!R)return;const t0=Date.now();
