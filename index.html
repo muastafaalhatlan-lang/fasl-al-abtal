@@ -860,14 +860,24 @@ const LIVE={ch:{},wait:[],sig:'',st:{},dbg:/[?&#]livedebug/.test(location.href)}
 function liveDbg(){if(!LIVE.dbg)return;let b=document.getElementById('liveDbg');if(!b){b=document.createElement('pre');b.id='liveDbg';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99999;max-width:92vw;max-height:40vh;overflow:auto;margin:0;padding:8px 10px;background:#111c;color:#9f9;font:12px/1.5 monospace;border-radius:10px;direction:ltr;text-align:left;white-space:pre-wrap';document.body.appendChild(b)}
   b.textContent=['live debug · '+new Date().toLocaleTimeString(),'sb: '+(sb?'ok':'NULL')+' · me: '+(me()?me().name:'-'),
    ...LIVE_SRC.map(s=>{const g=liveGame(s.url),ch=LIVE.ch[s.url];let pr='';try{pr=ch?livePres(ch).map(p=>p.name+(p.room?'@'+p.room:'')).join(', '):''}catch(e){pr='ERR '+e.message}
-    return `${s.url}: game=${g?'yes':'NO'} status=${LIVE.st[s.url]||'-'} presence=[${pr}]`}),'items: '+(LIVE.wait||[]).length].join('\n')}
+    return `${s.url}: db=${(LIVE.db||[]).filter(d=>d.url===s.url).length}${LIVE.dbErr?' ERR '+LIVE.dbErr:''} game=${g?'yes':'NO'} status=${LIVE.st[s.url]||'-'} presence=[${pr}]`}),'items: '+(LIVE.wait||[]).length].join('\n')}
 const liveGame=url=>D.games.find(g=>g.url===url);
 function livePres(ch){const st=ch.presenceState(),out=[];for(const k in st){const m=st[k][st[k].length-1];if(m&&m.pid&&m.name)out.push(m)}return out.sort((a,b)=>(a.joined||0)-(b.joined||0))}
-function liveStart(){if(!sb)return;for(const s of LIVE_SRC){if(LIVE.ch[s.url]||!liveGame(s.url))continue;
+function liveStart(){if(!sb)return;liveDbStart();for(const s of LIVE_SRC){if(LIVE.ch[s.url]||!liveGame(s.url))continue;
   try{const ch=sb.channel(s.topic,{config:{presence:{key:'watch-'+uid(),enabled:true}}});LIVE.ch[s.url]=ch;ch.on('presence',{event:'sync'},liveSync);
    ch.subscribe(st=>{LIVE.st[s.url]=st;if(st==='SUBSCRIBED'){try{ch.track({watch:1})}catch(e){}}liveDbg();liveRepaint();if((st==='CHANNEL_ERROR'||st==='TIMED_OUT')&&LIVE.ch[s.url]===ch){try{sb.removeChannel(ch)}catch(e){}delete LIVE.ch[s.url];setTimeout(liveStart,5000)}})}catch(e){}}}
-function liveSync(){const items=[],mine=me()?me().name:null;
-  for(const s of LIVE_SRC){const ch=LIVE.ch[s.url],g=liveGame(s.url);if(!ch||!g)continue;const ps=livePres(ch).filter(p=>p.name!==mine);
+// من ينتظر: يأتي من قاعدة البيانات (col='live'، يكتبه جهاز الطالب كل ٢٠ ثانية وهو في غرفة الانتظار)
+// ومن الاتصال المباشر إن توفّر؛ ويُدمج الاثنان بالاسم
+function liveDbPoll(){if(!sb||LIVE.polling)return;if(!document.getElementById('gmLive')){clearInterval(LIVE.dbT);LIVE.dbT=0;return}
+  LIVE.polling=true;sb.from('docs').select('id,data').eq('col','live').gt('updated_at',new Date(Date.now()-60000).toISOString())
+   .then(({data,error})=>{LIVE.dbErr=error?String(error.message||error.code||error):'';LIVE.db=error?[]:(data||[]).map(r=>r.data).filter(d=>d&&d.waiting&&d.sid&&(Date.now()-(d.t||0)<90000));liveSync()},e=>{LIVE.dbErr=String(e)})
+   .finally(()=>{LIVE.polling=false})}
+function liveDbStart(){if(LIVE.dbT||!sb)return;LIVE.dbT=setInterval(liveDbPoll,8000);liveDbPoll()}
+function liveSync(){const items=[],mine=me()?me().id:null,myName=me()?me().name:null;
+  for(const s of LIVE_SRC){const g=liveGame(s.url);if(!g)continue;const by=new Map();
+   (LIVE.db||[]).filter(d=>d.url===s.url&&d.sid!==mine).forEach(d=>{const st=D.students.find(x=>x.id===d.sid);if(st)by.set(st.name,{name:st.name,room:d.room||null,joined:d.since||d.t||0})});
+   const ch=LIVE.ch[s.url];if(ch)try{livePres(ch).forEach(p=>{if(!by.has(p.name))by.set(p.name,p)})}catch(e){}
+   const ps=[...by.values()].filter(p=>p.name!==myName).sort((a,b)=>(a.joined||0)-(b.joined||0));
    const gt=`${esc(g.icon||'🎮')} <b>${esc(g.title)}</b>`;
    if(s.url==='island.html'){const rooms={};ps.forEach(p=>{if(LIVE_ROOMS[p.room])(rooms[p.room]=rooms[p.room]||[]).push(p)});
      for(const r in rooms){const m=rooms[r];if(m.length>=4)continue;const R=LIVE_ROOMS[r],nm=m.map(p=>esc(p.name)).join(' و');
@@ -875,6 +885,11 @@ function liveSync(){const items=[],mine=me()?me().name:null;
      ps.filter(p=>!LIVE_ROOMS[p.room]).slice(0,6).forEach(p=>items.push({url:s.url,room:'',html:`🟢 الطالب <b>${esc(p.name)}</b> دخل ${gt} أون لاين ويبحث عن صديق`}))}
    else ps.slice(0,8).forEach(p=>items.push({url:s.url,room:'',html:`🟢 الطالب <b>${esc(p.name)}</b> يلعب ${gt} وينتظر من يشاركه`}))}
   LIVE.wait=items;liveRepaint();liveDbg()}
+// جهاز الطالب: اللعبة تخبر المنصة أنه ينتظر (postMessage)، والمنصة تكتب ذلك في قاعدة البيانات
+function liveMark(m){const s=me();if(!s||!sb||!GF||!GF.url)return;const url=GF.url;if(!LIVE_SRC.some(x=>x.url===url))return;
+  const waiting=!!m.waiting,room=LIVE_ROOMS[m.room]?m.room:'';const prev=LIVE.mine||{};
+  const since=waiting&&prev.waiting&&prev.url===url?prev.since:Date.now();LIVE.mine={waiting,url,since};
+  sb.from('docs').upsert({col:'live',id:s.id,data:{sid:s.id,url,room,waiting,since,t:Date.now()}},{onConflict:'col,id'}).then(({error})=>{if(error)console.warn('live',error)},()=>{})}
 // آخر النتائج في الألعاب (آخر ٢٤ ساعة، الأحدث أولاً)
 function liveDone(){const out=[],seen=new Set();
   for(const r of [...(D.scores||[])].sort((a,b)=>(b.t||0)-(a.t||0))){if(out.length>=8||Date.now()-(r.t||0)>864e5)break;if(r.kind==='sheet')continue;
@@ -991,9 +1006,9 @@ function openPageGame(g,extra){if(!/^[a-z0-9_-]+\.html$/i.test(g.url||''))return
   const q=new URLSearchParams();if(me())q.set('n',me().name);for(const k in (extra||{}))if(extra[k])q.set(k,extra[k]);const qs=q.toString();
   modal('');const bg=$('#layer .modal-bg');bg.className='game-full';bg.onclick=null;
   bg.innerHTML=`<div class="gf-bar"><b>${esc(g.icon)} ${esc(g.title)}</b><span id="gfMsg" class="muted">${me()?'نتيجتك تُرسل للمعلم عند نهاية كل مرحلة':'وضع المعلم: للتجربة فقط'}</span><button class="btn coral sm" onclick="closeLayer()">✖ خروج</button></div><iframe id="gfFrame" title="${esc(g.title)}" src="${esc(g.url+(qs?'?'+qs:''))}" allow="autoplay; fullscreen"></iframe>`;
-  const f=$('#gfFrame');GF={frame:f,gid:g.id,last:0,sk:null};setTimeout(()=>{try{f.focus()}catch(e){}},400)}
+  const f=$('#gfFrame');GF={frame:f,gid:g.id,last:0,sk:null,url:g.url};setTimeout(()=>{try{f.focus()}catch(e){}},400)}
 window.addEventListener('message',e=>{
-  const d=e.data;if(d&&d.type==='fasl-storage'&&GF.frame&&GF.frame.isConnected&&e.source===GF.frame.contentWindow&&GF.sk){try{const j=JSON.stringify(d.data||{});if(j.length<300000&&typeof d.data==='object'){D.gstore=D.gstore||{};D.gstore[GF.sk]=JSON.parse(j);save()}}catch(_){}return}
+  const d=e.data;if(d&&d.type==='fasl-live'&&GF.frame&&GF.frame.isConnected&&e.source===GF.frame.contentWindow){liveMark(d);return}if(d&&d.type==='fasl-storage'&&GF.frame&&GF.frame.isConnected&&e.source===GF.frame.contentWindow&&GF.sk){try{const j=JSON.stringify(d.data||{});if(j.length<300000&&typeof d.data==='object'){D.gstore=D.gstore||{};D.gstore[GF.sk]=JSON.parse(j);save()}}catch(_){}return}
   if(d&&d.type==='fasl-answer'&&GF.frame&&GF.frame.isConnected&&e.source===GF.frame.contentWindow&&GF.sheet){
     if(!d.auto)GF.explicit=true;else if(GF.explicit)return;if(GF.ans.length>=150)return;GF.ans.push(gfAnsClean(d));
     const m=$('#gfMsg');if(m&&!me())m.textContent=`وضع المعلم: ${d.ok?'✅':'❌'} «${String(d.a||'').slice(0,30)}» (لا تُحفظ)`;return}

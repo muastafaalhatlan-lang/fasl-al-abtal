@@ -525,6 +525,10 @@ async function joinLobby(msg){
    MP.retry=(MP.retry||0)+1;if(MP.retry<=8&&!MP.on&&!$('mpL').hidden)setTimeout(()=>{if(!MP.on&&!MP.lobby&&!$('mpL').hidden)joinLobby('انقطع الاتصال… نعيد الاتصال تلقائياً ⏳')},Math.min(10000,1500*MP.retry));
    else{showForm();mpErr('تعذّر الاتصال. حاول مرة أخرى')}}});
 }
+// tell «فصل الأبطال» (the parent page) that this student is waiting for a friend, so the «أون لاين» ticker shows it
+const LB={w:false,r:'',t:0};function liveBeat(){if(window.parent===window)return;const w=!!(MP.lobby&&!MP.on&&!$('mpL').hidden),r=w?(''):'';
+ if(w!==LB.w||r!==LB.r||(w&&Date.now()-LB.t>20000)){LB.w=w;LB.r=r;LB.t=Date.now();try{parent.postMessage({type:'fasl-live',waiting:w,room:r},'*')}catch(e){}}}
+setInterval(liveBeat,2000);
 function leaveLobby(){const ch=MP.lobby;MP.lobby=null;clearInterval(MP.cd);MP.cd=null;if(ch){try{ch.untrack();MP.sb.removeChannel(ch)}catch(e){}}}
 function lobbyList(){const st=MP.lobby?MP.lobby.presenceState():{},list=[];for(const k in st){const m=st[k][st[k].length-1];if(m&&m.pid)list.push(m)}
  return list.sort((a,b)=>a.joined-b.joined||(a.pid<b.pid?-1:1))}
