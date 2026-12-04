@@ -1007,6 +1007,11 @@ MP.room=null;MP.rj=0;
 function showRooms(msg){hideAll();$('mp').hidden=false;$('mpWait').hidden=true;mpErr(msg||'');$('mpRooms').hidden=!!MP.room;$('mpRoom').hidden=!MP.room;
  if(!MP.lobby)joinLobby();else lobbySync()}
 function showMp(){showRooms()}
+// opened from the «مباشر» ticker in «فصل الأبطال» (?mp=1&room=lion): go online and enter the friend's room
+function autoJoin(){let q;try{q=new URLSearchParams(location.search)}catch(e){return}if(q.get('mp')!=='1'||!MP.name)return;
+ MODE='online';showRooms();const R=roomOf(q.get('room'));if(!R)return;const t0=Date.now();
+ const t=setInterval(()=>{if(!MP.lobby||MODE!=='online'||Date.now()-t0>15000){clearInterval(t);return}
+  if(MP.lobbyOn&&Date.now()-t0>700){clearInterval(t);if(!MP.room&&!$('mp').hidden)pickRoom(R.id)}},200)}
 $('mpX').onclick=()=>{MP.room=null;leaveLobby();leaveRoom();showMenu()};
 $('rmLeave').onclick=()=>{ac();SFX.click();MP.room=null;trackMe();showRooms()};
 $('rmGo').onclick=()=>{ac();const m=roomMembers(MP.room);if(m.length<2||m[0].pid!==MP.pid)return;SFX.click();doMatch(m.slice(0,MAXP))};
@@ -1086,7 +1091,7 @@ function onMsg(m){if(!m||m.from===MP.pid)return;
 (async()=>{try{await Promise.race([Promise.all([document.fonts.load(FNT(100)),document.fonts.load(FNT(40,800)),document.fonts.load('800 40px "Baloo Bhaijaan 2"')]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
  // show a calm island behind the menu
  MODE='solo';const defs=layout(MAKE[2](),true);addPlayer('demo','🙂',0,false,4.6,1.4);addPlayer('demo2','🙂',1,false,3.4,2.6);buildWorld(2,defs);W.on=true;updateCamera(0,true);
- $('load').remove();showMenu();requestAnimationFrame(frame)})();
+ $('load').remove();showMenu();autoJoin();requestAnimationFrame(frame)})();
 addEventListener('pointerdown',()=>ac(),{once:true});
 window.__island={W,P,T:()=>T};
 </script>

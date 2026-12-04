@@ -609,6 +609,9 @@ function readName(){const n=$('mpName').value.trim().slice(0,12);if(!n){mpErr('�
 $('mpB').onclick=()=>{ac();SFX.bell();$('menu').hidden=true;$('mpL').hidden=false;mpErr('');showForm()};
 $('mpGo').onclick=()=>{ac();if(!readName())return;joinLobby()};
 $('mpName').addEventListener('keydown',e=>{if(e.key==='Enter')$('mpGo').click()});
+// opened from «فصل الأبطال»: the name comes from the student's account; ?mp=1 (the «مباشر» ticker) goes straight to the waiting room
+(()=>{let q;try{q=new URLSearchParams(location.search)}catch(e){return}const n=(q.get('n')||'').trim().slice(0,12);if(n){MP.name=n;$('mpName').value=n}
+ if(q.get('mp')==='1'){$('menu').hidden=true;$('mpL').hidden=false;mpErr('');showForm();if(MP.name)joinLobby()}})();
 $('mpBack').onclick=()=>{leaveLobby();if(MP.on)leaveRoom();$('mpL').hidden=true;$('menu').hidden=false;syncMenu();renderStages()};
 setInterval(()=>{if(MP.on&&S.mode==='play')send('lane',{lane:S.lane})},2000);
 
