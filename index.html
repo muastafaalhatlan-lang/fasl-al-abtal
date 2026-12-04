@@ -854,7 +854,7 @@ function vGames(){
 // يراقب غرف الانتظار في الألعاب الجماعية (Supabase Realtime Presence) دون أن يظهر هو فيها
 const LIVE_SRC=[{url:'bike.html',topic:'fasl-race-lobby-v1'},{url:'island.html',topic:'fasl-island-rooms-v1'}];
 const LIVE_ROOMS={lion:['🦁','الأسد'],elephant:['🐘','الفيل'],camel:['🐪','الجمل'],giraffe:['🦒','الزرافة'],dolphin:['🐬','الدلفين'],falcon:['🦅','الصقر'],turtle:['🐢','السلحفاة'],bee:['🐝','النحلة']};
-const LIVE={ch:{},items:[],sig:''};
+const LIVE={ch:{},wait:[],sig:''};
 const liveGame=url=>D.games.find(g=>g.kind==='page'&&g.url===url);
 function livePres(ch){const st=ch.presenceState(),out=[];for(const k in st){const m=st[k][st[k].length-1];if(m&&m.pid&&m.name)out.push(m)}return out.sort((a,b)=>(a.joined||0)-(b.joined||0))}
 function liveStart(){if(!sb)return;for(const s of LIVE_SRC){if(LIVE.ch[s.url]||!liveGame(s.url))continue;
@@ -865,14 +865,24 @@ function liveSync(){const items=[],mine=me()?me().name:null;
    const gt=`${esc(g.icon||'🎮')} <b>${esc(g.title)}</b>`;
    if(s.url==='island.html'){const rooms={};ps.forEach(p=>{if(LIVE_ROOMS[p.room])(rooms[p.room]=rooms[p.room]||[]).push(p)});
      for(const r in rooms){const m=rooms[r];if(m.length>=4)continue;const R=LIVE_ROOMS[r],nm=m.map(p=>esc(p.name)).join(' و');
-      items.push({url:s.url,room:r,html:`${m.length>1?'الأبطال':'الطالب'} <b>${nm}</b> في ${R[0]} غرفة ${R[1]} بلعبة ${gt} ${m.length>1?'ينتظرون من يشاركهم':'ينتظر من يشاركه'}`})}}
-   else ps.slice(0,8).forEach(p=>items.push({url:s.url,room:'',html:`الطالب <b>${esc(p.name)}</b> يلعب ${gt} وينتظر من يشاركه`}))}
-  LIVE.items=items;const sig=JSON.stringify(items);if(sig===LIVE.sig)return;LIVE.sig=sig;
-  const el=document.getElementById('gmLive');if(el)el.outerHTML=liveTicker(true)}
-function liveTicker(skipStart){if(!skipStart)setTimeout(liveStart,0);const it=LIVE.items;
-  if(!it.length)return '<div id="gmLive" class="gm-live" hidden></div>';
-  const one=it.map(x=>`<button class="gm-live-i" onclick="liveJoin('${x.url}','${x.room}')">${x.html} <u>انضم ⚡</u></button>`).join('');
-  return `<div id="gmLive" class="gm-live" role="marquee" aria-label="طلاب ينتظرون من يلعب معهم"><span class="gm-live-b"><i></i>مباشر</span><div class="gm-live-w"><div class="gm-live-t" style="--d:${Math.max(14,it.length*8)}s">${one}${one}</div></div></div>`}
+      items.push({url:s.url,room:r,html:`🟢 ${m.length>1?'الأبطال':'الطالب'} <b>${nm}</b> في ${R[0]} غرفة ${R[1]} بلعبة ${gt} ${m.length>1?'ينتظرون من يشاركهم':'ينتظر من يشاركه'}`})}}
+   else ps.slice(0,8).forEach(p=>items.push({url:s.url,room:'',html:`🟢 الطالب <b>${esc(p.name)}</b> يلعب ${gt} وينتظر من يشاركه`}))}
+  LIVE.wait=items;liveRepaint()}
+// آخر النتائج في الألعاب (آخر ٢٤ ساعة، الأحدث أولاً)
+function liveDone(){const out=[],seen=new Set();
+  for(const r of [...(D.scores||[])].sort((a,b)=>(b.t||0)-(a.t||0))){if(out.length>=8||Date.now()-(r.t||0)>864e5)break;if(r.kind==='sheet')continue;
+   const g=D.games.find(x=>x.id===r.gid),st=D.students.find(x=>x.id===r.sid);if(!g||!st)continue;const k=r.sid+'|'+r.gid;if(seen.has(k))continue;seen.add(k);
+   const full=r.max&&r.score>=r.max;
+   out.push({gid:g.id,html:`${full?'🏆':'🎉'} الطالب <b>${esc(st.name)}</b> أنهى ${esc(g.icon||'🎮')} <b>${esc(g.title)}</b> بنتيجة <b>${r.score|0}${r.max?' من '+(r.max|0):''}</b>${full?' — علامة كاملة!':''}`})}
+  return out}
+function liveRepaint(){const el=document.getElementById('gmLive');if(!el)return;const h=liveHTML();if(h===LIVE.sig)return;LIVE.sig=h;el.outerHTML=h}
+function liveTicker(){setTimeout(liveStart,0);return LIVE.sig=liveHTML()}
+function liveHTML(){const w=LIVE.wait||[],d=liveDone();
+  if(!w.length&&!d.length)return '<div id="gmLive" class="gm-live" hidden></div>';
+  const one=w.map(x=>`<button class="gm-live-i" onclick="liveJoin('${x.url}','${x.room}')">${x.html} <u>انضم ⚡</u></button>`).join('')
+   +d.map(x=>`<button class="gm-live-i" onclick="playG('${x.gid}')">${x.html} <u>العب أنت ▶</u></button>`).join('');
+  const n=w.length+d.length;
+  return `<div id="gmLive" class="gm-live" role="marquee" aria-label="ماذا يحدث الآن في الألعاب"><span class="gm-live-b"><i></i>${w.length?'مباشر':'آخر الأخبار'}</span><div class="gm-live-w"><div class="gm-live-t" style="--d:${Math.max(14,n*8)}s">${one}${one}</div></div></div>`}
 function liveJoin(url,room){const g=liveGame(url);if(!g)return;sfx('open');openPageGame(g,{mp:'1',room:LIVE_ROOMS[room]?room:''})}
 function catGames(cat){return D.games.filter(g=>gcatOf(g)===cat)}
 function moveGameTo(id,to){const g=D.games.find(x=>x.id===id);if(!g)return;const cat=gcatOf(g);
