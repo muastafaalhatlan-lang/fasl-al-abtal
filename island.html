@@ -1023,8 +1023,11 @@ async function joinLobby(){
  try{await loadSB()}catch(e){$('rooms').innerHTML='';mpErr('تعذّر الاتصال بالإنترنت. تأكد من الشبكة وحاول مرة أخرى');return}
  if(MP.lobby)return;MP.joined=Date.now();MP.lobbyOn=false;const ch=client().channel(LOBBY,{config:{broadcast:{self:true},presence:{key:MP.pid}}});MP.lobby=ch;
  ch.on('presence',{event:'sync'},lobbySync);ch.on('broadcast',{event:'match'},({payload})=>onMatch(payload));
- ch.subscribe(async st=>{if(st==='SUBSCRIBED'){MP.lobbyOn=true;trackMe();lobbySync()}
-  else if((st==='CHANNEL_ERROR'||st==='TIMED_OUT')&&MP.lobby===ch){leaveLobby();mpErr('تعذّر الاتصال. ارجع وحاول مرة أخرى')}})}
+ ch.subscribe(async st=>{if(st==='SUBSCRIBED'){MP.lobbyOn=true;if(MP.retry){MP.retry=0;mpErr('')}trackMe();lobbySync()}
+  else if((st==='CHANNEL_ERROR'||st==='TIMED_OUT')&&MP.lobby===ch){leaveLobby();
+   // the network blinked: keep the room and reconnect by itself instead of giving up
+   if(MODE==='online'&&!MP.on&&!$('mp').hidden){MP.retry=(MP.retry||0)+1;mpErr('انقطع الاتصال… نعيد الاتصال تلقائياً ⏳');setTimeout(()=>{if(MODE==='online'&&!MP.on&&!MP.lobby&&!$('mp').hidden)joinLobby()},Math.min(10000,1500*MP.retry))}
+   else mpErr('تعذّر الاتصال. ارجع وحاول مرة أخرى')}})}
 function leaveLobby(){const ch=MP.lobby;MP.lobby=null;MP.lobbyOn=false;if(ch){try{ch.untrack();MP.sb.removeChannel(ch)}catch(e){}}}
 function presList(ch){const st=ch?ch.presenceState():{},list=[];for(const k in st){const m=st[k][st[k].length-1];if(m&&m.pid)list.push(m)}return list.sort((a,b)=>a.joined-b.joined||(a.pid<b.pid?-1:1))}
 function roomMembers(id){if(!id)return [];return presList(MP.lobby).filter(p=>p.room===id).sort((a,b)=>a.rj-b.rj||(a.pid<b.pid?-1:1))}

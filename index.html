@@ -864,8 +864,8 @@ function liveDbg(){if(!LIVE.dbg)return;let b=document.getElementById('liveDbg');
 const liveGame=url=>D.games.find(g=>g.url===url);
 function livePres(ch){const st=ch.presenceState(),out=[];for(const k in st){const m=st[k][st[k].length-1];if(m&&m.pid&&m.name)out.push(m)}return out.sort((a,b)=>(a.joined||0)-(b.joined||0))}
 function liveStart(){if(!sb)return;for(const s of LIVE_SRC){if(LIVE.ch[s.url]||!liveGame(s.url))continue;
-  try{const ch=sb.channel(s.topic,{config:{presence:{key:'watch-'+uid()}}});LIVE.ch[s.url]=ch;ch.on('presence',{event:'sync'},liveSync);
-   ch.subscribe(st=>{LIVE.st[s.url]=st;liveDbg();liveRepaint();if((st==='CHANNEL_ERROR'||st==='TIMED_OUT')&&LIVE.ch[s.url]===ch){try{sb.removeChannel(ch)}catch(e){}delete LIVE.ch[s.url];setTimeout(liveStart,15000)}})}catch(e){}}}
+  try{const ch=sb.channel(s.topic,{config:{presence:{key:'watch-'+uid(),enabled:true}}});LIVE.ch[s.url]=ch;ch.on('presence',{event:'sync'},liveSync);
+   ch.subscribe(st=>{LIVE.st[s.url]=st;if(st==='SUBSCRIBED'){try{ch.track({watch:1})}catch(e){}}liveDbg();liveRepaint();if((st==='CHANNEL_ERROR'||st==='TIMED_OUT')&&LIVE.ch[s.url]===ch){try{sb.removeChannel(ch)}catch(e){}delete LIVE.ch[s.url];setTimeout(liveStart,5000)}})}catch(e){}}}
 function liveSync(){const items=[],mine=me()?me().name:null;
   for(const s of LIVE_SRC){const ch=LIVE.ch[s.url],g=liveGame(s.url);if(!ch||!g)continue;const ps=livePres(ch).filter(p=>p.name!==mine);
    const gt=`${esc(g.icon||'🎮')} <b>${esc(g.title)}</b>`;
