@@ -519,9 +519,16 @@ async function joinLobby(msg){
  ch.on('presence',{event:'sync'},lobbySync);
  ch.on('broadcast',{event:'match'},({payload})=>onMatch(payload));
  ch.subscribe(async st=>{
-  if(st==='SUBSCRIBED'){await ch.track({pid:MP.pid,name:MP.name,color:MP.color,joined:MP.joined});lobbySync()}
-  else if((st==='CHANNEL_ERROR'||st==='TIMED_OUT')&&MP.lobby===ch){leaveLobby();showForm();mpErr('تعذّر الاتصال. حاول مرة أخرى')}});
+  if(st==='SUBSCRIBED'){if(MP.retry){MP.retry=0;mpErr('')}await ch.track({pid:MP.pid,name:MP.name,color:MP.color,joined:MP.joined});lobbySync()}
+  else if((st==='CHANNEL_ERROR'||st==='TIMED_OUT')&&MP.lobby===ch){leaveLobby();
+   // the network blinked: stay in the waiting room and reconnect by itself
+   MP.retry=(MP.retry||0)+1;if(MP.retry<=8&&!MP.on&&!$('mpL').hidden)setTimeout(()=>{if(!MP.on&&!MP.lobby&&!$('mpL').hidden)joinLobby('انقطع الاتصال… نعيد الاتصال تلقائياً ⏳')},Math.min(10000,1500*MP.retry));
+   else{showForm();mpErr('تعذّر الاتصال. حاول مرة أخرى')}}});
 }
+// tell «فصل الأبطال» (the parent page) that this student is waiting for a friend, so the «أون لاين» ticker shows it
+const LB={w:false,r:'',t:0};function liveBeat(){if(window.parent===window)return;const w=!!(MP.lobby&&!MP.on&&!$('mpL').hidden),r=w?(''):'';
+ if(w!==LB.w||r!==LB.r||(w&&Date.now()-LB.t>20000)){LB.w=w;LB.r=r;LB.t=Date.now();try{parent.postMessage({type:'fasl-live',waiting:w,room:r},'*')}catch(e){}}}
+setInterval(liveBeat,2000);
 function leaveLobby(){const ch=MP.lobby;MP.lobby=null;clearInterval(MP.cd);MP.cd=null;if(ch){try{ch.untrack();MP.sb.removeChannel(ch)}catch(e){}}}
 function lobbyList(){const st=MP.lobby?MP.lobby.presenceState():{},list=[];for(const k in st){const m=st[k][st[k].length-1];if(m&&m.pid)list.push(m)}
  return list.sort((a,b)=>a.joined-b.joined||(a.pid<b.pid?-1:1))}
@@ -609,6 +616,9 @@ function readName(){const n=$('mpName').value.trim().slice(0,12);if(!n){mpErr('�
 $('mpB').onclick=()=>{ac();SFX.bell();$('menu').hidden=true;$('mpL').hidden=false;mpErr('');showForm()};
 $('mpGo').onclick=()=>{ac();if(!readName())return;joinLobby()};
 $('mpName').addEventListener('keydown',e=>{if(e.key==='Enter')$('mpGo').click()});
+// opened from «فصل الأبطال»: the name comes from the student's account; ?mp=1 (the «مباشر» ticker) goes straight to the waiting room
+(()=>{let q;try{q=new URLSearchParams(location.search)}catch(e){return}const n=(q.get('n')||'').trim().slice(0,12);if(n){MP.name=n;$('mpName').value=n}
+ if(q.get('mp')==='1'){$('menu').hidden=true;$('mpL').hidden=false;mpErr('');showForm();if(MP.name)joinLobby()}})();
 $('mpBack').onclick=()=>{leaveLobby();if(MP.on)leaveRoom();$('mpL').hidden=true;$('menu').hidden=false;syncMenu();renderStages()};
 setInterval(()=>{if(MP.on&&S.mode==='play')send('lane',{lane:S.lane})},2000);
 

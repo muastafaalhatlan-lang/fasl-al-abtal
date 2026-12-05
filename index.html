@@ -185,6 +185,21 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .lt-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .gm-hero{border-radius:26px;padding:20px;color:#fff;background:linear-gradient(135deg,var(--grape),var(--pink));display:flex;gap:14px;align-items:center;box-shadow:var(--shadow)}
 .gm-hero h1{font-size:clamp(24px,5vw,32px)}.gm-hero p{margin:2px 0 0;opacity:.95}
+.gm-hero{flex-wrap:wrap;min-width:0;max-width:100%;overflow:hidden}.gm-hero>div{flex:1;min-width:0}.gm-hero>.gm-live{flex:0 0 100%}.gm-hero>.gm-live2{flex:0 0 100%;min-width:0;display:grid;gap:8px}.gm-live2[hidden]{display:none}
+.gm-on .gm-live-b{color:#15803d}.gm-idle{opacity:.9}.gm-live-s{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gm-live{flex-basis:100%;min-width:0;max-width:100%;overflow:hidden;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.32);border-radius:999px;padding:6px}
+.gm-live[hidden]{display:none}
+.gm-live-b{flex-shrink:0;display:flex;align-items:center;gap:6px;background:#fff;color:#d23c7a;font-weight:800;font-size:13px;padding:4px 10px;border-radius:999px}
+.gm-live-b i{width:8px;height:8px;border-radius:50%;background:#22c55e;animation:gmLiveP 1.2s infinite}
+@keyframes gmLiveP{50%{opacity:.35;transform:scale(.7)}}
+.gm-live-w{flex:1;min-width:0;position:relative;height:30px;overflow:hidden;-webkit-mask-image:linear-gradient(to left,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(to left,transparent,#000 7%,#000 93%,transparent)}
+.gm-live-t{position:absolute;top:0;right:0;height:100%;align-items:center;display:inline-flex;width:max-content;animation:gmLiveS var(--d,20s) linear infinite}
+.gm-live-w:hover .gm-live-t,.gm-live-w:active .gm-live-t{animation-play-state:paused}
+@keyframes gmLiveS{from{transform:translateX(0)}to{transform:translateX(50%)}}
+.gm-live-i{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font:inherit;font-size:15px;color:#fff;background:none;border:0;padding:0 16px;cursor:pointer}
+.gm-live-i b{color:#fff59d}.gm-live-i u{text-decoration:none;background:#fff;color:var(--grape);font-weight:800;font-size:12px;padding:2px 10px;border-radius:999px}
+.gm-live-i::after{content:"•";margin-right:16px;opacity:.6}
+@media (prefers-reduced-motion:reduce){.gm-live-t{animation-duration:calc(var(--d,20s)*2)}}
 .gm-joy{font-size:54px;line-height:1;animation:bob 2.6s ease-in-out infinite}
 .gc-nav .chip{font-size:15px;font-family:var(--f-body)}
 .gc-nav .chip.on{background:var(--cc,var(--sky));border-color:var(--cc,var(--sky))}
@@ -830,12 +845,66 @@ function vGames(){
   ensureCats();ensureOther();const cats=gcats(),f=S.ui.gc||'';
   const secs=cats.map(c=>({c,games:D.games.filter(g=>gcatOf(g)===c.id)}))
     .filter(x=>(!f||x.c.id===f)&&(x.games.length||isAdmin()));
-  return head+`<div class="gm-hero pop"><span class="gm-joy">🎮</span><div><h1>هيا نلعب ونتعلم!</h1><p>كل إجابة صحيحة تعطيك نجمة ⭐</p></div></div>
+  return head+`<div class="gm-hero pop"><span class="gm-joy">🎮</span><div><h1>هيا نلعب ونتعلم!</h1><p>كل إجابة صحيحة تعطيك نجمة ⭐</p></div>${liveTicker()}</div>
   ${isAdmin()?`<div class="row"><button class="btn green" data-sfx onclick="sfx('open');addGame()">＋ إضافة لعبة</button><button class="btn ghost" onclick="manageCats()">🗂️ ترتيب الأقسام</button></div>`:''}
   ${dsHint('اسحب أسماء الأقسام لترتيبها، واسحب بطاقات الألعاب لترتيبها داخل القسم')}<div class="chips gc-nav" data-dsg="cats"><button class="chip ${!f?'on':''}" onclick="S.ui.gc='';render()">الكل</button>${cats.filter(c=>isAdmin()||D.games.some(g=>gcatOf(g)===c.id)).map(c=>`<button class="chip ${f===c.id?'on':''}" ${isAdmin()?`data-ds="${c.id}"`:''} style="--cc:${c.color}" onclick="S.ui.gc='${c.id}';render()">${esc(c.icon)} ${esc(c.name)}</button>`).join('')}</div>
   ${secs.map(({c,games})=>`<section class="gsec" style="--gc:${c.color}"><div class="gsec-h"><span class="gsec-i">${esc(c.icon)}</span><h3>${esc(c.name)}</h3><span class="lt-cnt">${games.length} ألعاب</span>${isAdmin()?`<span class="gsec-tools"><button class="btn sm ghost" onclick="editCat('${c.id}',1)">✏️ الاسم</button><button class="btn sm ghost" onclick="catStep('${c.id}',-1)" aria-label="القسم لأعلى">⬆️</button><button class="btn sm ghost" onclick="catStep('${c.id}',1)" aria-label="القسم لأسفل">⬇️</button>${games.length?`<button class="btn sm ghost" onclick="sortGames('${c.id}')">↕️ ترتيب ونقل</button>`:''}</span>`:''}</div>
     ${games.length?`<div class="ggrid" data-dsg="g:${c.id}">${games.map(g=>gameCard(g,c)).join('')}</div>`:`<p class="muted" style="margin:0">لا توجد ألعاب في هذا القسم بعد. أضف لعبة واختر هذا القسم.</p>`}</section>`).join('')||'<div class="card lock"><div class="emoji">🎮</div><p class="muted">لا توجد ألعاب بعد</p></div>'}`;
 }
+// ===== شريط «مباشر»: يعرض للجميع من دخل لعبة جماعية أون لاين وينتظر من يشاركه =====
+// يراقب غرف الانتظار في الألعاب الجماعية (Supabase Realtime Presence) دون أن يظهر هو فيها
+const LIVE_SRC=[{url:'bike.html'},{url:'island.html'}];
+const LIVE_ROOMS={lion:['🦁','الأسد'],elephant:['🐘','الفيل'],camel:['🐪','الجمل'],giraffe:['🦒','الزرافة'],dolphin:['🐬','الدلفين'],falcon:['🦅','الصقر'],turtle:['🐢','السلحفاة'],bee:['🐝','النحلة']};
+const LIVE={wait:[],sig:'',dbg:/[?&#]livedebug/.test(location.href)};
+// تشخيص: افتح المنصة مع ?livedebug=1 فيظهر مربع صغير بحالة الاتصال ومن في غرف الانتظار
+function liveDbg(){if(!LIVE.dbg)return;let b=document.getElementById('liveDbg');if(!b){b=document.createElement('pre');b.id='liveDbg';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99999;max-width:92vw;max-height:40vh;overflow:auto;margin:0;padding:8px 10px;background:#111c;color:#9f9;font:12px/1.5 monospace;border-radius:10px;direction:ltr;text-align:left;white-space:pre-wrap';document.body.appendChild(b)}
+  b.textContent=['live debug · '+new Date().toLocaleTimeString(),'sb: '+(sb?'ok':'NULL')+' · me: '+(me()?me().name:'-'),
+   ...LIVE_SRC.map(s=>{const g=liveGame(s.url);
+    return `${s.url}: db=${(LIVE.db||[]).filter(d=>d.url===s.url).length}${LIVE.dbErr?' ERR '+LIVE.dbErr:''} game=${g?'yes':'NO'}`}),'items: '+(LIVE.wait||[]).length,'games: '+D.games.filter(g=>/island|bike|جزيرة|سباق/i.test((g.url||'')+g.title)).map(g=>g.title+'['+g.kind+(g.url?':'+g.url:'')+']').join(' | '),'game msg: '+(LIVE.lastMsg||'-'),'save: '+(LIVE.markRes||'-')].join('\n')}
+const liveGame=url=>D.games.find(g=>g.url===url);
+function liveStart(){if(sb)liveDbStart()}
+// من ينتظر: يأتي من قاعدة البيانات (col='live'، يكتبه جهاز الطالب كل ٢٠ ثانية وهو في غرفة الانتظار)
+// ومن الاتصال المباشر إن توفّر؛ ويُدمج الاثنان بالاسم
+function liveDbPoll(){if(!sb||LIVE.polling)return;if(!document.getElementById('gmLive')){clearInterval(LIVE.dbT);LIVE.dbT=0;return}
+  LIVE.polling=true;sb.from('docs').select('id,data').eq('col','live').gt('updated_at',new Date(Date.now()-60000).toISOString())
+   .then(({data,error})=>{LIVE.dbErr=error?String(error.message||error.code||error):'';LIVE.dbOk=!error;LIVE.db=error?[]:(data||[]).map(r=>r.data).filter(d=>d&&d.waiting&&d.sid&&(Date.now()-(d.t||0)<90000));liveSync()},e=>{LIVE.dbErr=String(e)})
+   .finally(()=>{LIVE.polling=false})}
+function liveDbStart(){if(LIVE.dbT||!sb)return;LIVE.dbT=setInterval(liveDbPoll,8000);liveDbPoll()}
+function liveSync(){const items=[],mine=me()?me().id:null,myName=me()?me().name:null;
+  for(const s of LIVE_SRC){const g=liveGame(s.url);if(!g)continue;const by=new Map();
+   (LIVE.db||[]).filter(d=>d.url===s.url&&d.sid!==mine).forEach(d=>{const st=D.students.find(x=>x.id===d.sid);if(st)by.set(st.name,{name:st.name,room:d.room||null,joined:d.since||d.t||0})});
+   const ps=[...by.values()].filter(p=>p.name!==myName).sort((a,b)=>(a.joined||0)-(b.joined||0));
+   const gt=`${esc(g.icon||'🎮')} <b>${esc(g.title)}</b>`;
+   if(s.url==='island.html'){const rooms={};ps.forEach(p=>{if(LIVE_ROOMS[p.room])(rooms[p.room]=rooms[p.room]||[]).push(p)});
+     for(const r in rooms){const m=rooms[r];if(m.length>=4)continue;const R=LIVE_ROOMS[r],nm=m.map(p=>esc(p.name)).join(' و');
+      items.push({url:s.url,room:r,html:`🟢 ${m.length>1?'الأبطال':'الطالب'} <b>${nm}</b> في ${R[0]} غرفة ${R[1]} بلعبة ${gt} ${m.length>1?'ينتظرون من يشاركهم':'ينتظر من يشاركه'}`})}
+     ps.filter(p=>!LIVE_ROOMS[p.room]).slice(0,6).forEach(p=>items.push({url:s.url,room:'',html:`🟢 الطالب <b>${esc(p.name)}</b> دخل ${gt} أون لاين ويبحث عن صديق`}))}
+   else ps.slice(0,8).forEach(p=>items.push({url:s.url,room:'',html:`🟢 الطالب <b>${esc(p.name)}</b> يلعب ${gt} وينتظر من يشاركه`}))}
+  LIVE.wait=items;liveRepaint();liveDbg()}
+// جهاز الطالب: اللعبة تخبر المنصة أنه ينتظر (postMessage)، والمنصة تكتب ذلك في قاعدة البيانات
+function liveMark(m){LIVE.lastMsg=new Date().toLocaleTimeString()+' '+JSON.stringify(m)+' gf='+(GF&&(GF.url||('gid:'+GF.gid)));liveDbg();const s=me();if(!s||!sb||!GF||!GF.url)return;const url=GF.url;if(!LIVE_SRC.some(x=>x.url===url))return;
+  const waiting=!!m.waiting,room=LIVE_ROOMS[m.room]?m.room:'';const prev=LIVE.mine||{};
+  const since=waiting&&prev.waiting&&prev.url===url?prev.since:Date.now();LIVE.mine={waiting,url,since};
+  sb.from('docs').upsert({col:'live',id:s.id,data:{sid:s.id,url,room,waiting,since,t:Date.now()}},{onConflict:'col,id'}).then(({error})=>{LIVE.markRes=error?'ERR '+(error.message||error.code):'saved ✓ '+new Date().toLocaleTimeString();liveDbg()},e=>{LIVE.markRes='ERR '+e;liveDbg()})}
+// آخر النتائج في الألعاب (آخر ٢٤ ساعة، الأحدث أولاً)
+function liveDone(){const out=[],seen=new Set();
+  for(const r of [...(D.scores||[])].sort((a,b)=>(b.t||0)-(a.t||0))){if(out.length>=8||Date.now()-(r.t||0)>864e5)break;if(r.kind==='sheet')continue;
+   const g=D.games.find(x=>x.id===r.gid),st=D.students.find(x=>x.id===r.sid);if(!g||!st)continue;const k=r.sid+'|'+r.gid;if(seen.has(k))continue;seen.add(k);
+   const full=r.max&&r.score>=r.max;
+   out.push({gid:g.id,html:`${full?'🏆':'🎉'} الطالب <b>${esc(st.name)}</b> أنهى ${esc(g.icon||'🎮')} <b>${esc(g.title)}</b> بنتيجة <b>${r.score|0}${r.max?' من '+(r.max|0):''}</b>${full?' — علامة كاملة!':''}`})}
+  return out}
+function liveRepaint(){const el=document.getElementById('gmLive');if(!el)return;const h=liveHTML();if(h===LIVE.sig)return;LIVE.sig=h;el.outerHTML=h}
+function liveTicker(){setTimeout(()=>{liveStart();liveDbg()},0);return LIVE.sig=liveHTML()}
+function liveRow(cls,badge,items,label){const one=items.join('');
+  return `<div class="gm-live ${cls}" role="marquee" aria-label="${label}"><span class="gm-live-b"><i></i>${badge}</span><div class="gm-live-w"><div class="gm-live-t" style="--d:${Math.max(14,items.length*8)}s">${one}${one}</div></div></div>`}
+// سطران: الأول لآخر الأخبار (النتائج)، والثاني لمن ينتظر شريكاً أون لاين (يظهر دائماً مع حالته)
+function liveHTML(){const w=LIVE.wait||[],d=liveDone(),srcs=LIVE_SRC.filter(s=>liveGame(s.url));let h='';
+  if(d.length)h+=liveRow('gm-news','آخر الأخبار',d.map(x=>`<button class="gm-live-i" onclick="playG('${x.gid}')">${x.html} <u>العب أنت ▶</u></button>`),'آخر نتائج الألعاب');
+  if(w.length)h+=liveRow('gm-on','أون لاين',w.map(x=>`<button class="gm-live-i" onclick="liveJoin('${x.url}','${x.room}')">${x.html} <u>انضم ⚡</u></button>`),'طلاب ينتظرون من يلعب معهم');
+  else if(srcs.length){const ok=!!LIVE.dbOk,bad=!sb||!!LIVE.dbErr;
+   h+=`<div class="gm-live gm-on gm-idle"><span class="gm-live-b"><i></i>أون لاين</span><span class="gm-live-s">${ok?'لا أحد ينتظر الآن… ادخل لعبة جماعية أون لاين ليظهر اسمك هنا':bad?'⚠️ تعذّر الاتصال بالألعاب الجماعية':'⏳ جارٍ الاتصال بالألعاب الجماعية…'}</span></div>`}
+  return h?`<div id="gmLive" class="gm-live2">${h}</div>`:'<div id="gmLive" class="gm-live2" hidden></div>'}
+function liveJoin(url,room){const g=liveGame(url);if(!g)return;sfx('open');openPageGame(g,{mp:'1',room:LIVE_ROOMS[room]?room:''})}
 function catGames(cat){return D.games.filter(g=>gcatOf(g)===cat)}
 function moveGameTo(id,to){const g=D.games.find(x=>x.id===id);if(!g)return;const cat=gcatOf(g);
   const list=catGames(cat),k=list.indexOf(g);let t=to==='top'?0:to==='bottom'?list.length-1:k+to;t=Math.max(0,Math.min(list.length-1,t));if(t===k)return;
@@ -929,12 +998,13 @@ Object.defineProperty(st,'length',{get:function(){return Object.keys(d).length}}
   html=/<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,m=>m+shim+trk):shim+trk+html;
   GF.sk=sk;GF.sheet=!!trk;GF.ans=[];GF.explicit=false;GF.start=Date.now();f.srcdoc=html;setTimeout(()=>{try{f.focus()}catch(e){}},300)}
 // built-in game pages from this site (e.g. bike.html): open inside the platform so results are saved
-function openPageGame(g){if(!/^[a-z0-9_-]+\.html$/i.test(g.url||''))return;
+function openPageGame(g,extra){if(!/^[a-z0-9_-]+\.html$/i.test(g.url||''))return;
+  const q=new URLSearchParams();if(me())q.set('n',me().name);for(const k in (extra||{}))if(extra[k])q.set(k,extra[k]);const qs=q.toString();
   modal('');const bg=$('#layer .modal-bg');bg.className='game-full';bg.onclick=null;
-  bg.innerHTML=`<div class="gf-bar"><b>${esc(g.icon)} ${esc(g.title)}</b><span id="gfMsg" class="muted">${me()?'نتيجتك تُرسل للمعلم عند نهاية كل مرحلة':'وضع المعلم: للتجربة فقط'}</span><button class="btn coral sm" onclick="closeLayer()">✖ خروج</button></div><iframe id="gfFrame" title="${esc(g.title)}" src="${esc(g.url+(me()?'?n='+encodeURIComponent(me().name):''))}" allow="autoplay; fullscreen"></iframe>`;
-  const f=$('#gfFrame');GF={frame:f,gid:g.id,last:0,sk:null};setTimeout(()=>{try{f.focus()}catch(e){}},400)}
+  bg.innerHTML=`<div class="gf-bar"><b>${esc(g.icon)} ${esc(g.title)}</b><span id="gfMsg" class="muted">${me()?'نتيجتك تُرسل للمعلم عند نهاية كل مرحلة':'وضع المعلم: للتجربة فقط'}</span><button class="btn coral sm" onclick="closeLayer()">✖ خروج</button></div><iframe id="gfFrame" title="${esc(g.title)}" src="${esc(g.url+(qs?'?'+qs:''))}" allow="autoplay; fullscreen"></iframe>`;
+  const f=$('#gfFrame');GF={frame:f,gid:g.id,last:0,sk:null,url:g.url};setTimeout(()=>{try{f.focus()}catch(e){}},400)}
 window.addEventListener('message',e=>{
-  const d=e.data;if(d&&d.type==='fasl-storage'&&GF.frame&&GF.frame.isConnected&&e.source===GF.frame.contentWindow&&GF.sk){try{const j=JSON.stringify(d.data||{});if(j.length<300000&&typeof d.data==='object'){D.gstore=D.gstore||{};D.gstore[GF.sk]=JSON.parse(j);save()}}catch(_){}return}
+  const d=e.data;if(d&&d.type==='fasl-live'&&GF.frame&&GF.frame.isConnected&&e.source===GF.frame.contentWindow){liveMark(d);return}if(d&&d.type==='fasl-storage'&&GF.frame&&GF.frame.isConnected&&e.source===GF.frame.contentWindow&&GF.sk){try{const j=JSON.stringify(d.data||{});if(j.length<300000&&typeof d.data==='object'){D.gstore=D.gstore||{};D.gstore[GF.sk]=JSON.parse(j);save()}}catch(_){}return}
   if(d&&d.type==='fasl-answer'&&GF.frame&&GF.frame.isConnected&&e.source===GF.frame.contentWindow&&GF.sheet){
     if(!d.auto)GF.explicit=true;else if(GF.explicit)return;if(GF.ans.length>=150)return;GF.ans.push(gfAnsClean(d));
     const m=$('#gfMsg');if(m&&!me())m.textContent=`وضع المعلم: ${d.ok?'✅':'❌'} «${String(d.a||'').slice(0,30)}» (لا تُحفظ)`;return}

@@ -1007,6 +1007,15 @@ MP.room=null;MP.rj=0;
 function showRooms(msg){hideAll();$('mp').hidden=false;$('mpWait').hidden=true;mpErr(msg||'');$('mpRooms').hidden=!!MP.room;$('mpRoom').hidden=!MP.room;
  if(!MP.lobby)joinLobby();else lobbySync()}
 function showMp(){showRooms()}
+// tell «فصل الأبطال» (the parent page) that this student is waiting for a friend, so the «أون لاين» ticker shows it
+const LB={w:false,r:'',t:0};function liveBeat(){if(window.parent===window)return;const w=!!(MODE==='online'&&!MP.on&&!$('mp').hidden),r=w?(MP.room||''):'';
+ if(w!==LB.w||r!==LB.r||(w&&Date.now()-LB.t>20000)){LB.w=w;LB.r=r;LB.t=Date.now();try{parent.postMessage({type:'fasl-live',waiting:w,room:r},'*')}catch(e){}}}
+setInterval(liveBeat,2000);
+// opened from the «مباشر» ticker in «فصل الأبطال» (?mp=1&room=lion): go online and enter the friend's room
+function autoJoin(){let q;try{q=new URLSearchParams(location.search)}catch(e){return}if(q.get('mp')!=='1'||!MP.name)return;
+ MODE='online';showRooms();const R=roomOf(q.get('room'));if(!R)return;const t0=Date.now();
+ const t=setInterval(()=>{if(!MP.lobby||MODE!=='online'||Date.now()-t0>15000){clearInterval(t);return}
+  if(MP.lobbyOn&&Date.now()-t0>700){clearInterval(t);if(!MP.room&&!$('mp').hidden)pickRoom(R.id)}},200)}
 $('mpX').onclick=()=>{MP.room=null;leaveLobby();leaveRoom();showMenu()};
 $('rmLeave').onclick=()=>{ac();SFX.click();MP.room=null;trackMe();showRooms()};
 $('rmGo').onclick=()=>{ac();const m=roomMembers(MP.room);if(m.length<2||m[0].pid!==MP.pid)return;SFX.click();doMatch(m.slice(0,MAXP))};
@@ -1018,8 +1027,11 @@ async function joinLobby(){
  try{await loadSB()}catch(e){$('rooms').innerHTML='';mpErr('تعذّر الاتصال بالإنترنت. تأكد من الشبكة وحاول مرة أخرى');return}
  if(MP.lobby)return;MP.joined=Date.now();MP.lobbyOn=false;const ch=client().channel(LOBBY,{config:{broadcast:{self:true},presence:{key:MP.pid}}});MP.lobby=ch;
  ch.on('presence',{event:'sync'},lobbySync);ch.on('broadcast',{event:'match'},({payload})=>onMatch(payload));
- ch.subscribe(async st=>{if(st==='SUBSCRIBED'){MP.lobbyOn=true;trackMe();lobbySync()}
-  else if((st==='CHANNEL_ERROR'||st==='TIMED_OUT')&&MP.lobby===ch){leaveLobby();mpErr('تعذّر الاتصال. ارجع وحاول مرة أخرى')}})}
+ ch.subscribe(async st=>{if(st==='SUBSCRIBED'){MP.lobbyOn=true;if(MP.retry){MP.retry=0;mpErr('')}trackMe();lobbySync()}
+  else if((st==='CHANNEL_ERROR'||st==='TIMED_OUT')&&MP.lobby===ch){leaveLobby();
+   // the network blinked: keep the room and reconnect by itself instead of giving up
+   if(MODE==='online'&&!MP.on&&!$('mp').hidden){MP.retry=(MP.retry||0)+1;mpErr('انقطع الاتصال… نعيد الاتصال تلقائياً ⏳');setTimeout(()=>{if(MODE==='online'&&!MP.on&&!MP.lobby&&!$('mp').hidden)joinLobby()},Math.min(10000,1500*MP.retry))}
+   else mpErr('تعذّر الاتصال. ارجع وحاول مرة أخرى')}})}
 function leaveLobby(){const ch=MP.lobby;MP.lobby=null;MP.lobbyOn=false;if(ch){try{ch.untrack();MP.sb.removeChannel(ch)}catch(e){}}}
 function presList(ch){const st=ch?ch.presenceState():{},list=[];for(const k in st){const m=st[k][st[k].length-1];if(m&&m.pid)list.push(m)}return list.sort((a,b)=>a.joined-b.joined||(a.pid<b.pid?-1:1))}
 function roomMembers(id){if(!id)return [];return presList(MP.lobby).filter(p=>p.room===id).sort((a,b)=>a.rj-b.rj||(a.pid<b.pid?-1:1))}
@@ -1086,7 +1098,7 @@ function onMsg(m){if(!m||m.from===MP.pid)return;
 (async()=>{try{await Promise.race([Promise.all([document.fonts.load(FNT(100)),document.fonts.load(FNT(40,800)),document.fonts.load('800 40px "Baloo Bhaijaan 2"')]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
  // show a calm island behind the menu
  MODE='solo';const defs=layout(MAKE[2](),true);addPlayer('demo','🙂',0,false,4.6,1.4);addPlayer('demo2','🙂',1,false,3.4,2.6);buildWorld(2,defs);W.on=true;updateCamera(0,true);
- $('load').remove();showMenu();requestAnimationFrame(frame)})();
+ $('load').remove();showMenu();autoJoin();requestAnimationFrame(frame)})();
 addEventListener('pointerdown',()=>ac(),{once:true});
 window.__island={W,P,T:()=>T};
 </script>
