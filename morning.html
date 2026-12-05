@@ -1001,9 +1001,10 @@ async function race3D(pick,pool){
   const t0=performance.now();let last=t0,lastTick=0;
   const frame=now=>{if(!RACE.on)return;const t=(now-t0)/1000,dt=Math.min(.05,(now-last)/1000);last=now;const u=Math.min(1,t/DUR);
     // سرعة المشهد: انطلاقة صاعقة ثم سرعة ثابتة هائلة
-    const speed=t<.25?60*(t/.25):60;tex.offset.y+=speed*dt/10;
-    stands.position.z=(stands.position.z+speed*dt)%9;lights.position.z=(lights.position.z+speed*dt)%30;
-    for(const s of streaks){s.position.z+=speed*2.4*dt;if(s.position.z>4)s.position.z-=160}
+    // الأبطال يجرون نحو الكاميرا، فالأرض والمدرجات وخطوط السرعة تتحرك بعيداً عنها (عكس اتجاه الجري)
+    const speed=t<.25?60*(t/.25):60;tex.offset.y-=speed*dt/10;
+    stands.position.z=(stands.position.z-speed*dt)%9;lights.position.z=(lights.position.z-speed*dt)%30;
+    for(const s of streaks){s.position.z-=speed*2.4*dt;if(s.position.z<-160)s.position.z+=164}
     cam.fov=55+23*Math.min(1,t/.3);cam.position.x=(Math.random()-.5)*.08;cam.position.y=2.0+(Math.random()-.5)*.08;cam.updateProjectionMatrix();cam.lookAt(0,1.3,-15);
     for(const r of R){
       // المختار يتأخر قليلاً ثم ينطلق في النهاية ليتقدّم على الجميع
