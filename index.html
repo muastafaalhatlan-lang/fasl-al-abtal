@@ -429,6 +429,7 @@ tr.st-blocked td{background:color-mix(in srgb,var(--coral) 10%,transparent)}tr.s
 .story p{font-size:27px;font-family:var(--f-display);max-width:30ch;margin:0;line-height:2.1}
 .st-t{line-height:1.9!important}
 .dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--sky)}
+.np-head{position:sticky;top:-12px;background:var(--surface);z-index:2;padding:4px 0}.np-x{width:40px;height:40px;font-size:18px}
 .notif-panel{position:fixed;top:calc(74px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));width:min(360px,calc(100vw - 32px));max-height:70vh;overflow:auto;z-index:60;padding:12px;display:grid;gap:8px}
 .notif{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:14px;background:var(--surface-2);border:0;text-align:start;width:100%}
 .notif.unread{background:color-mix(in srgb,var(--sky) 14%,var(--surface))}
@@ -769,7 +770,10 @@ function shell(){
 let afterRender=[];
 function go(id){S.view=id;S.ui={};render();scrollTo(0,0)}
 function toggleNotif(){S.ui.notif=!S.ui.notif;render()}
-function drawNotif(){const p=document.createElement('div');p.className='card notif-panel';p.innerHTML=`<div class="sec-head"><h3>🔔 الإشعارات</h3><button class="btn sm ghost" onclick="D.notifs.forEach(n=>n.read=true);save();render()">تعليم الكل كمقروء</button></div>`+
+function closeNotif(){if(!S.ui.notif)return;S.ui.notif=false;render()}
+document.addEventListener('click',e=>{if(S.ui&&S.ui.notif&&!e.target.closest('.notif-panel')&&!e.target.closest('[onclick*="toggleNotif"]'))closeNotif()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeNotif()});
+function drawNotif(){const p=document.createElement('div');p.className='card notif-panel';p.innerHTML=`<div class="sec-head np-head"><h3>🔔 الإشعارات</h3><div class="row" style="gap:6px"><button class="btn sm ghost" onclick="D.notifs.forEach(n=>n.read=true);save();render()">تعليم الكل كمقروء</button><button class="icon-btn np-x" onclick="closeNotif()" aria-label="إغلاق الإشعارات">✖️</button></div></div>`+
   (D.notifs.length?D.notifs.slice(0,30).map(n=>`<button class="notif ${n.read?'':'unread'}" onclick="openNotif('${n.id}')"><div><div>${esc(n.text)}</div><small class="muted">${fmt(n.t)}</small></div></button>`).join(''):'<p class="muted">لا توجد إشعارات</p>');document.body.appendChild(p);p.dataset.n=1}
 function openNotif(id){const n=D.notifs.find(x=>x.id===id);n.read=true;save();S.view=n.anon?'home':(n.view||n.go||'home');S.ui={};render()}
 
