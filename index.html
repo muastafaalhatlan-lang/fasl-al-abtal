@@ -1679,8 +1679,16 @@ function vHeroes(){
 }
 /* صور الطلاب: تُرفع مرة واحدة وتُستخدم تلقائياً في كل أسبوع يُختار فيه الطالب بطلاً */
 const sPhoto=sid=>(D.custom||{})['_sphoto_'+sid]||'';
-function pickSPhoto(sid){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;
-  try{const u=await readImg(f,480);D.custom=Object.assign({},D.custom||{},{['_sphoto_'+sid]:u});D.heroes.forEach(h=>{if(h.sid===sid&&h.photo)h.photo=''});save();sfx('good');toast('📷 حُفظت صورة '+stu(sid).name);if(document.querySelector('.sp-grid'))sPhotosView();else render()}catch(e){toast('تعذّرت قراءة الصورة')}};i.click()}
+function pickSPhoto(sid){
+  // على آيفون: حقل الملف يجب أن يبقى داخل الصفحة حتى يصل اختيار الصورة (وإلا يضيع أحياناً من المحاولة الأولى)
+  let i=document.getElementById('spInput');if(!i){i=document.createElement('input');i.type='file';i.accept='image/*';i.id='spInput';i.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';document.body.appendChild(i)}
+  i.value='';i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;toast('⏳ جارٍ حفظ الصورة...');
+    try{const u=await photoURL(f);D.custom=Object.assign({},D.custom||{},{['_sphoto_'+sid]:u});D.heroes.forEach(h=>{if(h.sid===sid&&h.photo)h.photo=''});save();sfx('good');toast('📷 حُفظت صورة '+stu(sid).name);if(document.querySelector('.sp-grid'))sPhotosView();else render()}
+    catch(e){toast('تعذّرت قراءة الصورة، جرّب صورة أخرى')}finally{i.value=''}};
+  i.click()}
+// تصغير الصورة: createImageBitmap أسرع وأوثق على الجوال، ومع احتياط بالطريقة القديمة
+async function photoURL(f){try{if(window.createImageBitmap){const bm=await createImageBitmap(f);const k=Math.min(1,480/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);bm.close&&bm.close();return smallURL(c)}}catch(e){}
+  return await new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,480/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(smallURL(c))};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};im.src=u})}
 function delSPhoto(sid){D.custom=Object.assign({},D.custom||{});delete D.custom['_sphoto_'+sid];D.heroes.forEach(h=>{if(h.sid===sid)h.photo=''});save();toast('حُذفت الصورة');sPhotosView()}
 function sPhotosView(){const n=D.students.filter(s=>sPhoto(s.id)).length;
   modal(`<div class="modal-h"><h3>📷 صور الطلاب (${n} من ${D.students.length})</h3><button class="icon-btn" onclick="closeLayer();render()" aria-label="إغلاق">✖️</button></div>
