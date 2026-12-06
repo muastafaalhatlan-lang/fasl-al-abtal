@@ -345,6 +345,10 @@ td.c,th.c{text-align:center}
 .hcard .ph{aspect-ratio:1;max-width:100%;display:grid;place-items:center;font-size:80px;background:linear-gradient(160deg,color-mix(in srgb,var(--sun) 50%,var(--surface)),color-mix(in srgb,var(--orange) 40%,var(--surface)))}
 .hcard .ph img{width:100%;height:100%;object-fit:cover}
 .hcard .bd{padding:12px;display:grid;gap:4px}
+.hcard .ph{position:relative}.ph-cam{position:absolute;bottom:8px;left:8px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.9);box-shadow:0 2px 8px rgba(0,0,0,.2);font-size:18px;cursor:pointer}
+.sp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:10px;max-height:65vh;overflow:auto}
+.sp-it{display:grid;gap:4px;justify-items:center;text-align:center}.sp-ph{width:100%;aspect-ratio:1;border:0;border-radius:18px;overflow:hidden;background:linear-gradient(160deg,color-mix(in srgb,var(--sun) 50%,var(--surface)),color-mix(in srgb,var(--orange) 40%,var(--surface)));position:relative;cursor:pointer;padding:0}
+.sp-ph img{width:100%;height:100%;object-fit:cover}.sp-ph svg{width:70%;height:85%;opacity:.55}.sp-add{position:absolute;inset:auto 0 6px;font-weight:800;color:#7C2D12}
 .h-why{display:grid;gap:2px;background:color-mix(in srgb,var(--sun) 22%,var(--surface));border-radius:12px;padding:6px 8px}.h-why small{color:var(--muted);font-weight:700;font-size:12px}.h-why span{font-weight:800;line-height:1.5}
 .h-week{margin:14px 4px 8px;font-family:var(--f-display)}
 .h-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;max-height:260px;overflow:auto;padding:4px}
@@ -1666,13 +1670,22 @@ function addStory(){form('إضافة قصة مصوّرة',[{k:'title',label:'ع�
 /* Heroes */
 function vHeroes(){
   const groups=[];D.heroes.forEach(h=>{const k=h.week||'';let g=groups.find(x=>x.k===k);if(!g)groups.push(g={k,t:h.t||0,list:[]});g.list.push(h)});
-  let n=0;const card=(h,top)=>{const s=stu(h.sid);if(!s)return '';const i=n++;return `<div class="hcard">${top?'<span class="crown">👑</span>':''}<div class="ph">${h.photo?`<img src="${h.photo}" alt="${esc(s.name)}">`:heroSVG(s.name,true,POSES[i%POSES.length])}</div><div class="bd"><b style="font-family:var(--f-display);font-size:20px">${esc(s.name)}</b>
+  let n=0;const card=(h,top)=>{const s=stu(h.sid);if(!s)return '';const i=n++;return `<div class="hcard">${top?'<span class="crown">👑</span>':''}<div class="ph">${(p=>p?`<img src="${p}" alt="${esc(s.name)}">`:heroSVG(s.name,true,POSES[i%POSES.length]))(h.photo||sPhoto(s.id))}${isAdmin()?`<button class="ph-cam" onclick="pickSPhoto('${s.id}')" aria-label="صورة ${esc(s.name)}">📷</button>`:''}</div><div class="bd"><b style="font-family:var(--f-display);font-size:20px">${esc(s.name)}</b>
     <div class="h-why"><small>🏅 سبب اختياره</small><span>${esc(h.reason||'بطل الأسبوع')}</span></div>${h.t?`<small class="muted">📅 ${new Date(h.t).toLocaleDateString('ar-SA-u-ca-gregory',{weekday:'long',day:'numeric',month:'long'})}</small>`:''}
     ${isAdmin()?`<div class="row" style="justify-content:center;gap:6px"><button class="btn sm ghost" onclick="editHero('${h.id}')" aria-label="تعديل">✏️</button>${delBtn(`confirmBox('إزالة من اللوحة؟',()=>{D.heroes=D.heroes.filter(x=>x.id!=='${h.id}');save();render()})`)}</div>`:''}</div></div>`};
-  return `<div class="sec-head"><p class="muted" style="margin:0">أبطال فصلنا المميزون 🏅</p>${adminBar('اختيار أبطال الأسبوع','addHero()')}</div>
+  return `<div class="sec-head"><p class="muted" style="margin:0">أبطال فصلنا المميزون 🏅</p><div class="row" style="gap:6px">${isAdmin()?`<button class="btn ghost sm" onclick="sPhotosView()">📷 صور الطلاب</button>`:''}${adminBar('اختيار أبطال الأسبوع','addHero()')}</div></div>
   ${isAdmin()?'<div class="hint">🔒 الصور تظهر فقط للمسجّلين في الفصل (طلاب وأولياء أمور)، ولا تظهر لأي زائر خارجي.</div>':''}
   ${groups.map((g,gi)=>`${g.k||groups.length>1?`<h3 class="h-week">${gi===0?'🌟 ':''}${esc(g.k||'أبطال سابقون')} <small class="muted">(${g.list.length} ${g.list.length===1?'بطل':'أبطال'})</small></h3>`:''}<div class="heroes">${g.list.map(h=>card(h,gi===0)).join('')}</div>`).join('')||'<p class="muted">لم يُضف أبطال بعد</p>'}`;
 }
+/* صور الطلاب: تُرفع مرة واحدة وتُستخدم تلقائياً في كل أسبوع يُختار فيه الطالب بطلاً */
+const sPhoto=sid=>(D.custom||{})['_sphoto_'+sid]||'';
+function pickSPhoto(sid){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;
+  try{const u=await readImg(f,480);D.custom=Object.assign({},D.custom||{},{['_sphoto_'+sid]:u});D.heroes.forEach(h=>{if(h.sid===sid&&h.photo)h.photo=''});save();sfx('good');toast('📷 حُفظت صورة '+stu(sid).name);if(document.querySelector('.sp-grid'))sPhotosView();else render()}catch(e){toast('تعذّرت قراءة الصورة')}};i.click()}
+function delSPhoto(sid){D.custom=Object.assign({},D.custom||{});delete D.custom['_sphoto_'+sid];D.heroes.forEach(h=>{if(h.sid===sid)h.photo=''});save();toast('حُذفت الصورة');sPhotosView()}
+function sPhotosView(){const n=D.students.filter(s=>sPhoto(s.id)).length;
+  modal(`<div class="modal-h"><h3>📷 صور الطلاب (${n} من ${D.students.length})</h3><button class="icon-btn" onclick="closeLayer();render()" aria-label="إغلاق">✖️</button></div>
+  <p class="muted" style="margin:0">اضغط على الطالب لإضافة صورته أو تغييرها. تُحفظ في المنصة وتظهر تلقائياً في لوحة الأبطال كلما اخترته بطلاً، ويراها المسجّلون في الفصل فقط.</p>
+  <div class="sp-grid">${D.students.map(s=>{const p=sPhoto(s.id);return `<div class="sp-it"><button class="sp-ph" onclick="pickSPhoto('${s.id}')">${p?`<img src="${p}" alt="">`:`${heroSVG(s.name,true)}<span class="sp-add">＋ صورة</span>`}</button><b>${esc(s.name)}</b>${p?`<button class="btn sm ghost" onclick="delSPhoto('${s.id}')">🗑️ حذف</button>`:''}</div>`}).join('')}</div>`,true)}
 const HERO_WHY=['الانضباط والهدوء في الصف','التميّز في القراءة','حفظ القرآن وإتقان التسميع','مساعدة زملائه','النظافة والترتيب','التفوق في الرياضيات','الأخلاق الحسنة والاحترام','المشاركة الفعّالة','إنجاز الواجبات بإتقان','التحسّن الملحوظ'];
 function heroWeekLabel(){const d=new Date();return 'أبطال أسبوع '+d.toLocaleDateString('ar-SA-u-ca-gregory',{day:'numeric',month:'long'})}
 function addHero(){const lastWeek=(D.heroes[0]&&D.heroes[0].week)||'';
@@ -1682,9 +1695,9 @@ function addHero(){const lastWeek=(D.heroes[0]&&D.heroes[0].week)||'';
     {k:'reason',label:'🏅 سبب الاختيار (يظهر تحت اسم كل بطل)',type:'textarea',rows:2,ph:'اكتب السبب أو اختر من الأسفل'},
     {k:'chips',type:'html',html:`<div class="h-chips">${HERO_WHY.map(w=>`<button type="button" class="chip" onclick="const t=document.getElementById('fm_reason');t.value=t.value.trim()?t.value.trim()+'، ${w}':'${w}'">${w}</button>`).join('')}</div>`},
     {k:'week',label:'📅 عنوان المجموعة',value:heroWeekLabel(),ph:'مثال: أبطال الأسبوع الخامس'},
-    {k:'photo',label:'صورة (اختياري، عند اختيار بطل واحد فقط)',type:'file',accept:'image/*'}],async v=>{
+    {k:'h2',type:'html',html:'<small class="muted">📷 صور الطلاب تُضاف من زر «صور الطلاب» وتظهر تلقائياً.</small>'}],async v=>{
     const ids=[...document.querySelectorAll('.hsel:checked')].map(c=>c.value);if(!ids.length)return 'اختر بطلاً واحداً على الأقل';
-    const reason=String(v.reason||'').trim()||'بطل الأسبوع',week=String(v.week||'').trim(),photo=ids.length===1?await readImg(v.photo):'',t=Date.now();
+    const reason=String(v.reason||'').trim()||'بطل الأسبوع',week=String(v.week||'').trim(),photo='',t=Date.now();
     ids.slice().reverse().forEach(sid=>D.heroes.unshift({id:uid(),sid,reason,week,photo,t}));save();sfx('ex');confetti(80);toast(`🏅 أُضيف ${ids.length} ${ids.length===1?'بطل':'أبطال'} للوحة`)})}
 function editHero(id){const h=D.heroes.find(x=>x.id===id);if(!h)return;
   form('✏️ تعديل '+(stu(h.sid)||{}).name,[{k:'reason',label:'🏅 سبب الاختيار',type:'textarea',rows:2,value:h.reason||''},{k:'chips',type:'html',html:`<div class="h-chips">${HERO_WHY.map(w=>`<button type="button" class="chip" onclick="document.getElementById('fm_reason').value='${w}'">${w}</button>`).join('')}</div>`},{k:'week',label:'📅 عنوان المجموعة',value:h.week||''}],
