@@ -28,10 +28,21 @@
   .msg{color:#c0392b;font-weight:700;min-height:1.4em;margin-top:8px}
   .preview{text-align:center}
   .preview canvas{width:100%;max-width:560px;border:1px solid #d5dce8;border-radius:6px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+  .back{display:inline-block;margin-bottom:6px;color:#2f7de1;font-weight:800;text-decoration:none}
+  #printImg{display:none}
+  /* Print exactly one A4 page: only the worksheet image, a little inside the page
+     so printers (and iPhone print) that add their own margins never spill to a 2nd page */
+  @page{size:A4 portrait;margin:0}
+  @media print{
+    html,body{margin:0!important;padding:0!important;background:#fff!important;height:auto}
+    .wrap{display:none!important}
+    #printImg{display:block;width:186mm;height:263mm;margin:8mm auto 0;page-break-after:avoid;page-break-inside:avoid;break-inside:avoid}
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
+  <a class="back" href="index.html">→ العودة إلى المنصة</a>
   <h1>✏️ ورقة عمل: أكتب اسمي</h1>
   <p class="sub">اكتب اسم الطالب الثلاثي واسم المدرسة، ثم حمّل الورقة بصيغة PDF جاهزة للطباعة.</p>
 
@@ -61,6 +72,7 @@
     <canvas id="page" width="1240" height="1754"></canvas>
   </div>
 </div>
+<img id="printImg" alt="">
 
 <script>
 // A4 at 150 dpi
@@ -197,7 +209,7 @@ function drawNew(){
   if (bw){
     ctx.fillStyle = '#fff'; roundRect(80, 76, 1080, 176, 36); ctx.fill();
     ctx.lineWidth = 4; ctx.strokeStyle = '#000'; ctx.stroke();
-    star(185, 140, 26, null, '#000'); star(245, 195, 15, null, '#000'); star(1060, 200, 18, null, '#000');
+    star(185, 140, 26, null, '#000'); star(140, 205, 15, null, '#000'); star(1060, 200, 18, null, '#000');
   } else {
     const g = ctx.createLinearGradient(80, 0, 1160, 0);
     g.addColorStop(0, BLUE); g.addColorStop(1, TEAL);
@@ -207,12 +219,12 @@ function drawNew(){
     ctx.beginPath(); ctx.arc(160, 250, 110, 0, Math.PI*2); ctx.fill();
     ctx.beginPath(); ctx.arc(1110, 70, 90, 0, Math.PI*2); ctx.fill();
     ctx.restore();
-    star(185, 140, 26, SUN); star(245, 195, 15, '#fff'); star(1060, 200, 18, SUN);
+    star(185, 140, 26, SUN); star(140, 205, 15, '#fff'); star(1060, 200, 18, SUN);
   }
   ctx.fillStyle = bw ? '#000' : '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.font = `900 74px ${UI}`; ctx.fillText('أكتبُ اسمي ومدرستي', 620, 152);
   ctx.font = `500 30px ${UI}`; ctx.fillStyle = bw ? '#222' : 'rgba(255,255,255,.92)';
-  ctx.fillText('أمرّر قلمي على النقاط ثم أكتب وحدي', 620, 218);
+  ctx.fillText('أمرّر قلمي على النقاط، ثم أكتب وحدي بدايةً من السطر الأخير', 620, 218);
 
   // Section: my name
   pill('اسمي', xR, 320, SUN);
@@ -242,7 +254,7 @@ function drawNew(){
   // Footer: rating stars
   ctx.font = `800 30px ${UI}`; ctx.fillStyle = MUTED;
   ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-  ctx.fillText('تقييم المعلم/ة:', 520, 1686);
+  ctx.fillText('تقييم أمي وأبي:', 520, 1686);
   [130, 175, 220].forEach(x => star(x, 1684, 18, null, SUN));
   ctx.textAlign = 'right'; ctx.fillStyle = BLUE;
   ctx.fillText('أحسنت يا بطل!', xR, 1686);
@@ -282,6 +294,8 @@ function drawClassic(){
   // "اسمي"
   ctx.font = `900 84px ${UI}`; ctx.fillStyle = TITLE;
   ctx.fillText('اسمي', 631, 365);
+  ctx.font = `500 30px ${UI}`; ctx.fillStyle = bw ? '#222' : '#555';
+  ctx.fillText('أمرّر قلمي على النقاط، ثم أكتب وحدي بدايةً من السطر الأخير', 631, 440);
 
   // Name lines: name appears twice, the rest are empty
   const first = 523, gap = 76, nameLines = 11;
@@ -312,6 +326,7 @@ function drawClassic(){
 
 
 function draw(){
+  schedulePrint();
   const t = document.querySelector('input[name=tpl]:checked').value;
   (t === 'classic' ? drawClassic : drawNew)();
 }
@@ -338,13 +353,17 @@ document.getElementById('pdf').onclick = () => {
   pdf.save(fileName());
 };
 
+const $printImg = document.getElementById('printImg');
+let printTimer = 0;
+function syncPrint(){ $printImg.src = cv.toDataURL('image/png'); }
+function schedulePrint(){ clearTimeout(printTimer); printTimer = setTimeout(syncPrint, 400); }
+
 document.getElementById('print').onclick = () => {
   if (!validate()) return;
-  draw();
-  const w = window.open('');
-  w.document.write(`<html><head><title>${fileName()}</title><style>@page{size:A4;margin:0}body{margin:0}img{width:210mm;height:297mm;display:block}</style></head><body><img src="${cv.toDataURL('image/png')}" onload="setTimeout(()=>print(),200)"></body></html>`);
-  w.document.close();
+  draw(); syncPrint();
+  if ($printImg.complete) window.print(); else $printImg.onload = () => { $printImg.onload = null; window.print(); };
 };
+window.addEventListener('beforeprint', () => { draw(); syncPrint(); });
 
 $name.oninput = $school.oninput = draw;
 document.querySelectorAll('input[name=mode], input[name=tpl]').forEach(r => r.onchange = draw);
