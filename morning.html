@@ -796,13 +796,13 @@ fetch('voice/names/list.json?v=josh').then(r=>r.ok?r.json():[]).then(a=>{NV.list
 function nameIntro(prime){ // داخل ضغطة المستخدم يُفتح الصوت صامتاً (prime) على الجوال، وبعد ظهور الاسم يقول «البطل المختار هو…»
   if(!S.pickVoice)return;
   // الجوال (خاصة آيباد/آيفون) لا يسمح بتشغيل الصوت لاحقاً إلا إذا شُغّل نفس العنصر بصوت مسموع داخل الضغطة، لذا نشغّل مقطع صمت قصير غير مكتوم
-  try{if(!NV.audio)NV.audio=new Audio();const a=NV.audio;a.onended=null;a.pause();a.muted=false;a.src=prime?'voice/silence.mp3':'voice/names/_intro.mp3?v=j';NV.introAt=performance.now();const pr=a.play();if(pr)pr.catch(()=>{})}catch(e){}
+  try{if(!NV.audio)NV.audio=new Audio();const a=NV.audio;a.onended=null;a.pause();a.muted=false;a.src=prime?'voice/silence.mp3':'voice/names/_intro.mp3?v=j2';NV.introAt=performance.now();const pr=a.play();if(pr)pr.catch(()=>{})}catch(e){}
   try{if(window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}
 }
 function announceName(n){
   if(!S.pickVoice)return;const a=NV.audio,h=nameHash(n);
   const first=String(n).trim().split(/\s+/)[0],hf=nameHash(first),pk=(typeof VP!=='undefined'&&VP.urls)?(VP.urls.get(nameHash((S.full&&S.full[n])||n))||VP.urls.get(h)):null;
-  const src=pk||(NV.list&&NV.list.has(h)?'voice/names/'+h+'.mp3?v=j':NV.list&&NV.list.has(hf)?'voice/names/'+hf+'.mp3?v=j':'');
+  const src=pk||(NV.list&&NV.list.has(h)?'voice/names/'+h+'.mp3?v=j2':NV.list&&NV.list.has(hf)?'voice/names/'+hf+'.mp3?v=j2':'');
   const go=()=>{if(!src)return deviceSay(n,true);try{const b=a||(NV.audio=new Audio());b.onended=null;b.src=src;b.play().catch(()=>deviceSay(n,true))}catch(e){deviceSay(n,true)}};
   if(a&&!a.paused&&!a.ended&&a.src.includes('_intro')){a.onended=go}else go();
 }
@@ -810,7 +810,7 @@ function announceName(n){
 const ABUF=new Map();
 function nameSrc(n){const h=nameHash(n),first=String(n).trim().split(/\s+/)[0],hf=nameHash(first);
   const pk=(typeof VP!=='undefined'&&VP.urls)?(VP.urls.get(nameHash((S.full&&S.full[n])||n))||VP.urls.get(h)):null;
-  return pk||(NV.list&&NV.list.has(h)?'voice/names/'+h+'.mp3?v=j':NV.list&&NV.list.has(hf)?'voice/names/'+hf+'.mp3?v=j':'')}
+  return pk||(NV.list&&NV.list.has(h)?'voice/names/'+h+'.mp3?v=j2':NV.list&&NV.list.has(hf)?'voice/names/'+hf+'.mp3?v=j2':'')}
 function abuf(url){if(ABUF.has(url))return ABUF.get(url);const ac=pkAC();if(!ac)return Promise.reject();
   const p=fetch(url).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(b=>new Promise((res,rej)=>{try{const q=ac.decodeAudioData(b,res,rej);if(q&&q.then)q.then(res,rej)}catch(e){rej(e)}}));
   ABUF.set(url,p);p.catch(()=>ABUF.delete(url));return p}
@@ -825,7 +825,7 @@ async function sayPick(n){if(!S.pickVoice)return;const ac=pkAC(),src=nameSrc(n);
     if(src){const nb=await abuf(src);await playBuf(nb,1.08,1.7);cheerPop()}else deviceSay(n,true)}
   catch(e){deviceSay(n,true)}}
 function sayText(n){const s=S.say||{};const full=(S.full&&S.full[n])||n;return s[n]||s[full]||n}
-function joshSrc(n){const h=nameHash(n),hf=nameHash(String(n).trim().split(/\s+/)[0]);return NV.list&&NV.list.has(h)?'voice/names/'+h+'.mp3?v=j':NV.list&&NV.list.has(hf)?'voice/names/'+hf+'.mp3?v=j':null}
+function joshSrc(n){const h=nameHash(n),hf=nameHash(String(n).trim().split(/\s+/)[0]);return NV.list&&NV.list.has(h)?'voice/names/'+h+'.mp3?v=j2':NV.list&&NV.list.has(hf)?'voice/names/'+hf+'.mp3?v=j2':null}
 // صوت الجهاز احتياطي فقط، وبشرط وجود صوت عربي فيه؛ بدونه تقرأ بعض الأجهزة العربية بلكنة إنجليزية فلا نستخدمه
 function deviceSay(n,force){try{const ss=window.speechSynthesis;if(!ss)return;const vs=ss.getVoices(),v=vs.find(v=>/^ar/i.test(v.lang));if(vs.length&&!v&&!force)return;
   ss.cancel();const u=new SpeechSynthesisUtterance(sayText(n));u.lang='ar-SA';u.rate=.85;if(v)u.voice=v;ss.speak(u)}catch(e){}}
@@ -1407,7 +1407,7 @@ function rollSay(){
   // التحضير بالاسم الثلاثي ودون ترحيب: من أصوات التحضير المحفوظة على الجهاز، ثم الاسم الأول المسجّل، ثم صوت الجهاز
   const full=S.full[n]||n,pk=VP.urls.get(nameHash(full))||(S.rollFirst?joshSrc(n):null);
   if(pk){a.onended=wait;a.pause();a.src=pk;a.play().catch(()=>{deviceSay(full);setTimeout(wait,1400)})}
-  else if(full===n&&NV.list&&NV.list.has(h)){a.onended=wait;a.pause();a.src='voice/names/'+h+'.mp3?v=j';a.play().catch(()=>{deviceSay(n);setTimeout(wait,900)})}
+  else if(full===n&&NV.list&&NV.list.has(h)){a.onended=wait;a.pause();a.src='voice/names/'+h+'.mp3?v=j2';a.play().catch(()=>{deviceSay(n);setTimeout(wait,900)})}
   else{deviceSay(full);setTimeout(wait,full===n?1100:1800)}
 }
 function rollMark(present,auto){
@@ -1437,8 +1437,8 @@ let attAudio=null;
 function attGreet(n,all){if(!S.attSound)return;try{if(!attAudio)attAudio=new Audio();const a=attAudio,h=nameHash(n),my=(typeof VP!=='undefined'&&VP.urls&&VP.urls.get(nameHash((S.full&&S.full[n])||n)))||joshSrc(n),has=!!my;
   const end=()=>{a.onended=null;if(all){a.src='voice/mb-hero-all.mp3';a.play().catch(()=>{})}};
   a.onended=null;a.pause();
-  if(has){a.src='voice/names/_hello.mp3?v=j';a.onended=()=>{a.onended=end;a.src=my||'voice/names/'+h+'.mp3?v=j';a.play().catch(end)};a.play().catch(()=>{deviceSay('أهلاً يا '+n);end()})}
-  else{deviceSay('أهلاً يا '+n);if(all){a.src='voice/mb-hero-all.mp3';setTimeout(()=>a.play().catch(()=>{}),1600)}else{a.src='voice/names/_hello.mp3?v=j';a.muted=true;a.play().then(()=>{a.pause();a.muted=false}).catch(()=>{a.muted=false})}}
+  if(has){a.src='voice/names/_hello.mp3?v=j2';a.onended=()=>{a.onended=end;a.src=my||'voice/names/'+h+'.mp3?v=j2';a.play().catch(end)};a.play().catch(()=>{deviceSay('أهلاً يا '+n);end()})}
+  else{deviceSay('أهلاً يا '+n);if(all){a.src='voice/mb-hero-all.mp3';setTimeout(()=>a.play().catch(()=>{}),1600)}else{a.src='voice/names/_hello.mp3?v=j2';a.muted=true;a.play().then(()=>{a.pause();a.muted=false}).catch(()=>{a.muted=false})}}
 }catch(e){}}
 function attVoice(f){if(!S.attSound)return;try{if(!attAudio)attAudio=new Audio();attAudio.pause();attAudio.src='voice/'+f+'.mp3';const pr=attAudio.play();if(pr)pr.catch(()=>{})}catch(e){}}
 function whoosh(){if(!S.attSound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.setValueAtTime(300,AC.currentTime);o.frequency.exponentialRampToValueAtTime(1400,AC.currentTime+.35);g.gain.setValueAtTime(.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.4);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.42)}catch(e){}}
