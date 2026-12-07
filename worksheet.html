@@ -92,11 +92,19 @@ function writingRow(xL, xR, base, h){
   ctx.restore();
 }
 
+// Dotted (not hollow) text: glyphs filled with a fine dot pattern
+let dotPat = null;
+function dotPattern(color){
+  const c = document.createElement('canvas'); c.width = c.height = 5;
+  const g = c.getContext('2d'); g.fillStyle = color;
+  g.beginPath(); g.arc(2.5, 2.5, 1.6, 0, Math.PI*2); g.fill();
+  return ctx.createPattern(c, 'repeat');
+}
 function hollow(text, x, y, font, color){
   ctx.save();
   ctx.font = font; ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
-  ctx.setLineDash([2,4]); ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.strokeStyle = color;
-  ctx.strokeText(text, x, y);
+  ctx.fillStyle = dotPattern(color);
+  ctx.fillText(text, x, y);
   ctx.restore();
 }
 
@@ -149,14 +157,14 @@ function draw(){
 
   // Name lines: name appears twice, the rest are empty
   const first = 523, gap = 76, nameLines = 11;
-  const nFont = fitFont(name, 900, 46, 700, NASKH);
+  const nFont = fitFont(name, 900, 54, 700, NASKH);
   for (let i = 0; i < nameLines; i++){
     const y = first + i*gap;
     dotted(y);
-    if (i < 2){
+    if (i >= nameLines - 2){   // the name sits on the last two lines
       ctx.font = nFont;
       const w = ctx.measureText(name).width;
-      hollow(name, 1140, y - 10, nFont, '#555');
+      hollow(name, 1140, y - 10, nFont, '#333');
       ctx.strokeStyle = '#555'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(1150 - w - 20, y - 4); ctx.lineTo(1150, y - 4); ctx.stroke();
     }
@@ -169,7 +177,7 @@ function draw(){
   ctx.fillText('مدرستي', 1140, y);
   const sy = y + 80;
   dotted(sy);
-  hollow(school, 1140, sy - 10, fitFont(school, 980, 50, 700, NASKH), '#888');
+  hollow(school, 1140, sy - 10, fitFont(school, 980, 50, 700, NASKH), '#333');
   dotted(sy + gap);
   dotted(sy + gap*2);
 }
