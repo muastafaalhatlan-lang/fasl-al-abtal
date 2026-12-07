@@ -28,10 +28,21 @@
   .msg{color:#c0392b;font-weight:700;min-height:1.4em;margin-top:8px}
   .preview{text-align:center}
   .preview canvas{width:100%;max-width:560px;border:1px solid #d5dce8;border-radius:6px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+  .back{display:inline-block;margin-bottom:6px;color:#2f7de1;font-weight:800;text-decoration:none}
+  #printImg{display:none}
+  /* Print exactly one A4 page: only the worksheet image, a little inside the page
+     so printers (and iPhone print) that add their own margins never spill to a 2nd page */
+  @page{size:A4 portrait;margin:0}
+  @media print{
+    html,body{margin:0!important;padding:0!important;background:#fff!important;height:auto}
+    .wrap{display:none!important}
+    #printImg{display:block;width:186mm;height:263mm;margin:8mm auto 0;page-break-after:avoid;page-break-inside:avoid;break-inside:avoid}
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
+  <a class="back" href="index.html">→ العودة إلى المنصة</a>
   <h1>✏️ ورقة عمل: أكتب اسمي</h1>
   <p class="sub">اكتب اسم الطالب الثلاثي واسم المدرسة، ثم حمّل الورقة بصيغة PDF جاهزة للطباعة.</p>
 
@@ -61,6 +72,7 @@
     <canvas id="page" width="1240" height="1754"></canvas>
   </div>
 </div>
+<img id="printImg" alt="">
 
 <script>
 // A4 at 150 dpi
@@ -312,6 +324,7 @@ function drawClassic(){
 
 
 function draw(){
+  schedulePrint();
   const t = document.querySelector('input[name=tpl]:checked').value;
   (t === 'classic' ? drawClassic : drawNew)();
 }
@@ -338,13 +351,17 @@ document.getElementById('pdf').onclick = () => {
   pdf.save(fileName());
 };
 
+const $printImg = document.getElementById('printImg');
+let printTimer = 0;
+function syncPrint(){ $printImg.src = cv.toDataURL('image/png'); }
+function schedulePrint(){ clearTimeout(printTimer); printTimer = setTimeout(syncPrint, 400); }
+
 document.getElementById('print').onclick = () => {
   if (!validate()) return;
-  draw();
-  const w = window.open('');
-  w.document.write(`<html><head><title>${fileName()}</title><style>@page{size:A4;margin:0}body{margin:0}img{width:210mm;height:297mm;display:block}</style></head><body><img src="${cv.toDataURL('image/png')}" onload="setTimeout(()=>print(),200)"></body></html>`);
-  w.document.close();
+  draw(); syncPrint();
+  if ($printImg.complete) window.print(); else $printImg.onload = () => { $printImg.onload = null; window.print(); };
 };
+window.addEventListener('beforeprint', () => { draw(); syncPrint(); });
 
 $name.oninput = $school.oninput = draw;
 document.querySelectorAll('input[name=mode], input[name=tpl]').forEach(r => r.onchange = draw);
