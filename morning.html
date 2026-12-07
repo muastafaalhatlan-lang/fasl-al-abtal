@@ -284,6 +284,10 @@ body:not(.teacher) .teach{display:none!important}
 /* شريط التحديث */
 .upd-bar{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:80;display:flex;gap:12px;align-items:center;background:#111827;color:#fff;border-radius:999px;padding:8px 10px 8px 18px;font-weight:800;box-shadow:0 0 0 3px #FDE047,0 8px 24px rgba(0,0,0,.35);max-width:calc(100% - 24px)}
 .upd-bar button{border:0;border-radius:999px;background:#FDE047;color:#1F1300;font-weight:800;padding:8px 16px;cursor:pointer;font-family:inherit}
+/* فحص المزامنة */
+.sy-row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed #CBD5E1;padding:5px 0;font-weight:700}
+.sy-row b.ok{color:#15803D}.sy-row b.bad{color:#B91C1C}
+.sy-log{font-size:13px;color:#334155;max-height:160px;overflow:auto;background:#F8FAFC;border-radius:10px;padding:8px}
 /* حضور الأبطال */
 .hero-card{flex-direction:row!important;flex-wrap:wrap;align-items:center}
 .hero-card .hc-side{flex:1 1 260px;display:grid;gap:12px}
@@ -538,7 +542,7 @@ body:not(.teacher) .teach{display:none!important}
   <nav class="tabs" id="tabs" role="tablist"></nav>
   <main id="board" class="grid"></main>
 
-  <p class="foot">اللوحة الصباحية التفاعلية · إعداد وتصميم <b>أ. مصطفى الهتلان</b> · <span id="syncDot" class="sync-dot">💾 محفوظة على هذا الجهاز (ادخل المنصة بحساب المعلم لتُحفظ في حسابك)</span></p>
+  <p class="foot">اللوحة الصباحية التفاعلية · إعداد وتصميم <b>أ. مصطفى الهتلان</b> · <span id="syncDot" class="sync-dot" role="button" tabindex="0" style="cursor:pointer;text-decoration:underline dotted" onclick="syncPanel()" title="فحص المزامنة">💾 محفوظة على هذا الجهاز (ادخل المنصة بحساب المعلم لتُحفظ في حسابك)</span></p>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -1345,7 +1349,7 @@ async function vpImport(file,opts={}){
     const ta=document.getElementById('sNames');if(ta&&!opts.cloud)ta.value=data.roster.join('\n');else{applyRoster(data.roster);render()}
     VP.rosterSet=!!ta&&!opts.cloud}
   // حفظ نسخة في حساب المعلم على المنصة حتى تعمل على أي جهاز يسجّل فيه دخوله
-  if(!opts.cloud)voiceCloudPut(text||JSON.stringify(data)).catch(()=>{});
+  if(!opts.cloud)voiceCloudPut(text||JSON.stringify(data)).then(ok=>syncLog(ok?'رُفع ملف الأسماء الثلاثية إلى الحساب':'لم يُرفع ملف الأسماء الثلاثية: الجهاز غير متصل بحساب المعلم')).catch(e=>{syncLog('فشل رفع ملف الأسماء الثلاثية: '+(e&&e.message||e));toast('⚠️ تعذر حفظ الأسماء الثلاثية في حسابك')});
   return vpLoad();
 }
 async function vpClear(){try{const db=await vpOpen();await new Promise(res=>{const tx=db.transaction('roll','readwrite');tx.objectStore('roll').clear();tx.oncomplete=res})}catch(e){}return vpLoad()}
@@ -1724,7 +1728,7 @@ function openSettings(focus){
     <h3 id="h-levels">مستويات الصوت</h3>
     <div id="sLv">${S.levels.map((l,i)=>`<div class="lv-edit"><input class="input" value="${esc(l.e)}" data-e="${i}" style="text-align:center;padding:6px"><input class="input" value="${esc(l.t)}" data-t="${i}"><label class="chk"><input type="checkbox" data-o="${i}" ${l.on?'checked':''}> ظاهر</label></div>`).join('')}</div>
     <div class="row" style="margin-top:18px;justify-content:space-between">
-      <button class="btn coral sm" onclick="wipe()">🗑️ مسح جميع البيانات</button>
+      <span class="row" style="gap:6px"><button class="btn coral sm" onclick="wipe()">🗑️ مسح جميع البيانات</button><button class="btn ghost sm" onclick="this.closest('.sheet').remove();syncPanel()">🩺 فحص المزامنة</button></span>
       <button class="btn green" onclick="saveSettings(this)">💾 حفظ</button>
     </div>
     <p class="note">لا تُرسل أي بيانات إلى الإنترنت؛ كل شيء محفوظ على هذا الجهاز.</p>
@@ -1774,7 +1778,7 @@ async function cloudInit(){try{if(!window.supabase||!window.supabase.createClien
   const {data,error}=await CL.sb.from('docs').select('data').eq('col','mboard').eq('id','state').maybeSingle();if(error)throw error;CL.ok=true;
   if(data&&data.data&&(data.data._t||0)>(S._t||0)){const photos=S.photos,psig=S._photoSig;S=Object.assign(structuredClone(DEF),data.data,{photos:photos||{},_photoSig:psig||{}});try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}attDaily();weekCheck();applyLook();render()}
   else if(!data||!data.data||(data.data._t||0)<(S._t||0))cloudSave();
-  const sd=document.getElementById('syncDot');if(sd)sd.textContent='☁️ محفوظة في حسابك'}catch(e){console.warn('mboard cloud',e)}finally{BOOTING=false}}
+  const sd=document.getElementById('syncDot');if(sd)sd.textContent='☁️ محفوظة في حسابك';syncLog('اتصلت بحساب المعلم')}catch(e){console.warn('mboard cloud',e);syncLog('خطأ في الاتصال بالحساب: '+(e&&e.message||e))}finally{BOOTING=false}}
 // جهازان مفتوحان (الجوال وشاشة الفصل): نجلب آخر نسخة من الحساب عند العودة للصفحة وكل دقيقة
 async function cloudPull(){if(!CL.ok||picking||document.querySelector('.sheet,.att-panel,#attOv,#tidyOv'))return;try{const {data}=await CL.sb.from('docs').select('data').eq('col','mboard').eq('id','state').maybeSingle();
   if(data&&data.data&&(data.data._t||0)>(S._t||0)){const photos=S.photos,psig=S._photoSig;S=Object.assign(structuredClone(DEF),data.data,{photos:photos||{},_photoSig:psig||{}});try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}attDaily();weekCheck();applyLook();render()}}catch(e){}}
@@ -1785,17 +1789,22 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)cloudPull(
 function photoSig(u){let h=0x811c9dc5;for(let i=0;i<u.length;i+=7){h^=u.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(36)+u.length.toString(36)}
 function photoPath(n){return 'morning/photos/'+nameHash(n)+'.jpg'}
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-async function photoPut(n,url){if(!S.photoRef)S.photoRef={};const sig=photoSig(url);S.photoRef[n]=sig;S._photoSig=S._photoSig||{};S._photoSig[n]=sig;
-  if(!CL.ok)return;try{const blob=await (await fetch(url)).blob();const {error}=await CL.sb.storage.from('audio').upload(photoPath(n),blob,{contentType:'image/jpeg',upsert:true});if(error)throw error}catch(e){console.warn('photo upload',e)}}
+const SYNC_LOG=[];function syncLog(m){SYNC_LOG.push(new Date().toLocaleTimeString('ar-SA')+' — '+m);if(SYNC_LOG.length>30)SYNC_LOG.shift()}
+// المرجع لا يُحفظ إلا بعد نجاح الرفع، فإن فشل يُعاد المحاولة لاحقاً ويظهر الخطأ
+async function photoPut(n,url){if(!S.photoRef)S.photoRef={};S._photoSig=S._photoSig||{};const sig=photoSig(url);
+  if(!CL.ok){syncLog('لم تُرفع صورة '+n+': الجهاز غير متصل بحساب المعلم');return false}
+  try{const blob=await (await fetch(url)).blob();const {error}=await CL.sb.storage.from('audio').upload(photoPath(n),blob,{contentType:'image/jpeg',upsert:true});if(error)throw error;
+    S.photoRef[n]=sig;S._photoSig[n]=sig;syncLog('رُفعت صورة '+n);return true}
+  catch(e){syncLog('فشل رفع صورة '+n+': '+(e&&e.message||e));toast('⚠️ تعذر رفع صورة '+n+' إلى حسابك');return false}}
 async function photoDrop(n){if(S.photoRef)delete S.photoRef[n];if(S._photoSig)delete S._photoSig[n];if(!CL.ok)return;try{await CL.sb.storage.from('audio').remove([photoPath(n)])}catch(e){}}
 let photoBusy=false;
 async function photoSync(){if(!CL.ok||photoBusy)return;photoBusy=true;let changed=false,pushed=false;
   try{S.photoRef=S.photoRef||{};S._photoSig=S._photoSig||{};
     // ١) صور موجودة على هذا الجهاز ولم تُرفع بعد (مثل صور الجوال القديمة) ← ترفع مرة واحدة
-    for(const [n,u] of Object.entries(S.photos||{})){if(u&&!S.photoRef[n]&&!S._photoSig[n]){await photoPut(n,u);pushed=true}}
+    for(const [n,u] of Object.entries(S.photos||{})){if(u&&(!S.photoRef[n]||S.photoRef[n]!==photoSig(u))&&!(S._photoSig[n]&&!S.photoRef[n])){if(await photoPut(n,u))pushed=true}}
     // ٢) صور في الحساب وليست على هذا الجهاز أو تغيّرت ← تُجلب
     for(const [n,sig] of Object.entries(S.photoRef)){if(S.photos[n]&&S._photoSig[n]===sig)continue;if(S.photos[n]&&photoSig(S.photos[n])===sig){S._photoSig[n]=sig;continue}
-      const {data:blob,error}=await CL.sb.storage.from('audio').download(photoPath(n));if(error||!blob)continue;
+      const {data:blob,error}=await CL.sb.storage.from('audio').download(photoPath(n));if(error||!blob){syncLog('تعذر جلب صورة '+n+': '+(error&&error.message||'غير موجودة'));continue}syncLog('جُلبت صورة '+n);
       const url=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=()=>r(null);fr.readAsDataURL(blob)});
       if(url){S.photos[n]=url;S._photoSig[n]=sig;changed=true}}
     // صور حُذفت من جهاز آخر (كانت متزامنة ثم اختفى مرجعها)
@@ -1803,6 +1812,37 @@ async function photoSync(){if(!CL.ok||photoBusy)return;photoBusy=true;let change
   }catch(e){console.warn('photo sync',e)}finally{photoBusy=false}
   if(pushed)save();else if(changed)saveLocal();
   if(changed||pushed)render()}
+/* ---------- فحص المزامنة: يبيّن للمعلم حالة هذا الجهاز مع حسابه ---------- */
+async function syncPanel(){
+  let session=null,teacher=null,cloud=null;
+  try{const sb=sbClient();if(sb){session=(await sb.auth.getSession()).data.session;if(session&&!session.user.is_anonymous){teacher=(await sb.rpc('is_teacher')).data;
+    if(teacher){const {data}=await sb.from('docs').select('data').eq('col','mboard').eq('id','state').maybeSingle();cloud=data&&data.data}}}}catch(e){syncLog('فحص: '+(e&&e.message||e))}
+  const fmt=t=>t?new Date(t).toLocaleString('ar-SA',{dateStyle:'short',timeStyle:'short'}):'—';
+  const loc=Object.keys(S.photos||{}),refs=Object.keys(S.photoRef||{}),missing=refs.filter(n=>!S.photos[n]),notUp=loc.filter(n=>!(S.photoRef||{})[n]);
+  const row=(k,v,ok)=>`<div class="sy-row"><span>${k}</span><b class="${ok===true?'ok':ok===false?'bad':''}">${v}</b></div>`;
+  document.querySelector('.att-panel')?.remove();
+  const el=document.createElement('div');el.className='att-panel';el.onclick=e=>{if(e.target===el)el.remove()};
+  el.innerHTML=`<div class="box" role="dialog" aria-label="فحص المزامنة">
+    <div class="row" style="justify-content:space-between"><h2 style="font-size:24px">🩺 فحص المزامنة لهذا الجهاز</h2><button class="icon-btn" onclick="this.closest('.att-panel').remove()" aria-label="إغلاق">✕</button></div>
+    <div class="sum" style="margin-top:10px">
+      ${row('الإصدار',BUILD)}
+      ${row('تسجيل الدخول في المنصة',session&&!session.user.is_anonymous?'مسجّل ✅':'غير مسجّل ❌',!!(session&&!session.user.is_anonymous))}
+      ${row('حساب المعلم',teacher?'نعم ✅':teacher===false?'ليس حساب المعلم ❌':'—',teacher===true?true:teacher===false?false:undefined)}
+      ${row('آخر حفظ على هذا الجهاز',fmt(S._t))}
+      ${row('آخر حفظ في الحساب',cloud?fmt(cloud._t):'—')}
+      ${row('عدد الطلاب هنا / في الحساب',S.names.length+' / '+(cloud&&cloud.names?cloud.names.length:'—'))}
+      ${row('صور على هذا الجهاز',loc.length)}
+      ${row('صور مرفوعة في الحساب',refs.length+(cloud&&cloud.photoRef?' (في الحساب: '+Object.keys(cloud.photoRef).length+')':''))}
+      ${notUp.length?row('صور لم تُرفع بعد',notUp.join('، '),false):''}
+      ${missing.length?row('صور لم تُجلب بعد',missing.join('، '),false):''}
+      ${row('أصوات الأسماء الثلاثية',(typeof VP!=='undefined'?VP.count:0)+' اسماً')}
+    </div>
+    <div class="row" style="margin-top:12px;gap:8px"><button class="btn green sm" id="syNow">🔄 مزامنة الآن (رفع وجلب)</button><a class="btn ghost sm" style="color:#0F172A" href="index.html" target="_blank" rel="noopener">🔑 فتح المنصة لتسجيل الدخول</a></div>
+    <h3>السجل</h3><div class="sy-log">${SYNC_LOG.slice().reverse().map(esc).join('<br>')||'لا شيء بعد'}</div>
+  </div>`;
+  document.body.appendChild(el);
+  el.querySelector('#syNow').onclick=async b=>{b.target.disabled=true;b.target.textContent='⏳ جارٍ...';try{await cloudInit();await photoSync();if(typeof voiceCloudInit==='function')await voiceCloudInit();if(CL.ok)cloudSave()}catch(e){syncLog('مزامنة: '+(e&&e.message||e))}setTimeout(syncPanel,1200)};
+}
 async function platformStar(name,k){if(!CL.ok)return;try{
   if(!CL.students){const {data,error}=await CL.sb.from('students').select('id,name');if(error)throw error;CL.students=data||[]}
   const first=x=>String(x||'').trim().split(/\s+/)[0];const m=CL.students.filter(s=>String(s.name).trim()===name);const hit=m.length===1?m:CL.students.filter(s=>first(s.name)===first(name));
@@ -1828,7 +1868,7 @@ attDaily();weekCheck();
 render();cloudInit().then(()=>photoSync());dhikrAuto();
 /* ---------- رقم الإصدار والتحقق من وجود تحديث (حتى لا يبقى متصفح على نسخة قديمة محفوظة) ---------- */
 // غيّر BUILD مع كل تعديل على الصفحة: الأجهزة التي فتحت نسخة قديمة يظهر لها زر «تحديث الآن»
-const BUILD='2026-12-07c';
+const BUILD='2026-12-07d';
 (function(){const f=document.querySelector('.foot');if(f){const v=document.createElement('span');v.className='sync-dot';v.textContent=' · الإصدار '+BUILD;f.appendChild(v)}})();
 async function checkUpdate(){try{const r=await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=/const BUILD='([^']+)'/.exec(await r.text());
   if(m&&m[1]!==BUILD&&!document.getElementById('updBar')){const b=document.createElement('div');b.id='updBar';b.className='upd-bar';
