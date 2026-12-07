@@ -22,6 +22,9 @@
   button{font:inherit;font-weight:800;font-size:18px;border:0;border-radius:12px;padding:13px 20px;cursor:pointer}
   .primary{background:#2f7de1;color:#fff;flex:1}
   .ghost{background:#e8eef7;color:#1e2a3a}
+  .mode{display:flex;gap:10px;flex-wrap:wrap}
+  .mode label{margin:0;font-weight:700;display:flex;align-items:center;gap:8px;background:#f3f6fb;border:2px solid #cfd8e6;border-radius:12px;padding:10px 14px;cursor:pointer}
+  .mode input{width:auto;margin:0}
   .msg{color:#c0392b;font-weight:700;min-height:1.4em;margin-top:8px}
   .preview{text-align:center}
   .preview canvas{width:100%;max-width:560px;border:1px solid #d5dce8;border-radius:6px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.08)}
@@ -37,6 +40,11 @@
     <input id="name" placeholder="مثال: محمد أحمد علي" autocomplete="off">
     <label for="school">اسم المدرسة</label>
     <input id="school" placeholder="مثال: مدرسة الأبطال الابتدائية" autocomplete="off">
+    <label>نوع الطباعة</label>
+    <div class="mode">
+      <label><input type="radio" name="mode" value="bw" checked> 🖤 أبيض وأسود (لكل الطابعات)</label>
+      <label><input type="radio" name="mode" value="color"> 🎨 ملوّنة</label>
+    </div>
     <div class="row">
       <button class="primary" id="pdf">⬇️ تحميل ورقة العمل PDF</button>
       <button class="ghost" id="print">🖨️ طباعة</button>
@@ -57,6 +65,7 @@ const ctx = cv.getContext('2d');
 const $name = document.getElementById('name');
 const $school = document.getElementById('school');
 const $msg = document.getElementById('msg');
+const isBW = () => document.querySelector('input[name=mode]:checked').value === 'bw';
 
 const NASKH = '"Noto Naskh Arabic", "Amiri", serif';
 const UI = 'Tajawal, sans-serif';
@@ -135,10 +144,11 @@ function star(cx, cy, r, fill, stroke){
 // Writing row: soft band, dashed top guide, solid baseline
 function guideRow(xL, xR, base, h, color){
   ctx.save();
-  ctx.fillStyle = 'rgba(61,123,230,0.05)'; ctx.fillRect(xL, base-h, xR-xL, h);
-  ctx.lineWidth = 2; ctx.strokeStyle = '#c3d5ef'; ctx.setLineDash([12,8]);
+  const bw = isBW();
+  if (!bw){ ctx.fillStyle = 'rgba(61,123,230,0.05)'; ctx.fillRect(xL, base-h, xR-xL, h); }
+  ctx.lineWidth = 2; ctx.strokeStyle = bw ? '#9a9a9a' : '#c3d5ef'; ctx.setLineDash([12,8]);
   ctx.beginPath(); ctx.moveTo(xL, base-h); ctx.lineTo(xR, base-h); ctx.stroke();
-  ctx.setLineDash([]); ctx.lineWidth = 3; ctx.strokeStyle = color;
+  ctx.setLineDash([]); ctx.lineWidth = 3; ctx.strokeStyle = bw ? '#000' : color;
   ctx.beginPath(); ctx.moveTo(xL, base); ctx.lineTo(xR, base); ctx.stroke();
   ctx.restore();
 }
@@ -146,15 +156,23 @@ function guideRow(xL, xR, base, h, color){
 function pill(text, xRight, cy, color){
   ctx.font = `800 40px ${UI}`;
   const w = ctx.measureText(text).width + 70;
-  ctx.fillStyle = color; roundRect(xRight - w, cy - 32, w, 64, 32); ctx.fill();
-  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  if (isBW()){
+    ctx.fillStyle = '#fff'; roundRect(xRight - w, cy - 32, w, 64, 32); ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.stroke();
+    ctx.fillStyle = '#000';
+  } else {
+    ctx.fillStyle = color; roundRect(xRight - w, cy - 32, w, 64, 32); ctx.fill();
+    ctx.fillStyle = '#fff';
+  } ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(text, xRight - w/2, cy + 2);
 }
 
 function draw(){
   const name = clean($name.value) || 'اسم الطالب الثلاثي';
   const school = clean($school.value) || 'اسم المدرسة';
-  const BLUE = '#3d7be6', TEAL = '#1fb5c4', SUN = '#ffb547', PURPLE = '#8a63d2';
+  const bw = isBW();
+  const BLUE = bw ? '#000' : '#3d7be6', TEAL = '#1fb5c4', SUN = bw ? '#000' : '#ffb547', PURPLE = bw ? '#000' : '#8a63d2';
+  const MUTED = bw ? '#333' : '#7a8799';
   const xL = 110, xR = 1130;
 
   ctx.setTransform(1,0,0,1,0,0);
@@ -162,32 +180,38 @@ function draw(){
   ctx.direction = 'rtl';
 
   // Soft confetti dots in the background
-  [[70,330,TEAL],[1180,420,SUN],[60,900,PURPLE],[1185,1050,TEAL],[56,1500,SUN],[1180,1620,BLUE]]
+  if (!bw) [[70,330,TEAL],[1180,420,SUN],[60,900,PURPLE],[1185,1050,TEAL],[56,1500,SUN],[1180,1620,BLUE]]
     .forEach(([x,y,c]) => { ctx.globalAlpha = .35; ctx.beginPath(); ctx.arc(x,y,12,0,Math.PI*2); ctx.fillStyle=c; ctx.fill(); });
   ctx.globalAlpha = 1;
 
   // Page border
-  ctx.lineWidth = 3; ctx.strokeStyle = '#d6e4f5';
+  ctx.lineWidth = 3; ctx.strokeStyle = bw ? '#555' : '#d6e4f5';
   roundRect(36, 36, W-72, H-72, 40); ctx.stroke();
 
   // Header
-  const g = ctx.createLinearGradient(80, 0, 1160, 0);
-  g.addColorStop(0, BLUE); g.addColorStop(1, TEAL);
-  ctx.fillStyle = g; roundRect(80, 76, 1080, 176, 36); ctx.fill();
-  ctx.save(); roundRect(80, 76, 1080, 176, 36); ctx.clip();
-  ctx.fillStyle = 'rgba(255,255,255,.12)';
-  ctx.beginPath(); ctx.arc(160, 250, 110, 0, Math.PI*2); ctx.fill();
-  ctx.beginPath(); ctx.arc(1110, 70, 90, 0, Math.PI*2); ctx.fill();
-  ctx.restore();
-  star(185, 140, 26, SUN); star(245, 195, 15, '#fff'); star(1060, 200, 18, SUN);
-  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  if (bw){
+    ctx.fillStyle = '#fff'; roundRect(80, 76, 1080, 176, 36); ctx.fill();
+    ctx.lineWidth = 4; ctx.strokeStyle = '#000'; ctx.stroke();
+    star(185, 140, 26, null, '#000'); star(245, 195, 15, null, '#000'); star(1060, 200, 18, null, '#000');
+  } else {
+    const g = ctx.createLinearGradient(80, 0, 1160, 0);
+    g.addColorStop(0, BLUE); g.addColorStop(1, TEAL);
+    ctx.fillStyle = g; roundRect(80, 76, 1080, 176, 36); ctx.fill();
+    ctx.save(); roundRect(80, 76, 1080, 176, 36); ctx.clip();
+    ctx.fillStyle = 'rgba(255,255,255,.12)';
+    ctx.beginPath(); ctx.arc(160, 250, 110, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(1110, 70, 90, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+    star(185, 140, 26, SUN); star(245, 195, 15, '#fff'); star(1060, 200, 18, SUN);
+  }
+  ctx.fillStyle = bw ? '#000' : '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.font = `900 74px ${UI}`; ctx.fillText('أكتبُ اسمي ومدرستي', 620, 152);
-  ctx.font = `500 30px ${UI}`; ctx.fillStyle = 'rgba(255,255,255,.92)';
+  ctx.font = `500 30px ${UI}`; ctx.fillStyle = bw ? '#222' : 'rgba(255,255,255,.92)';
   ctx.fillText('أمرّر قلمي على النقاط ثم أكتب وحدي', 620, 218);
 
   // Section: my name
   pill('اسمي', xR, 320, SUN);
-  ctx.font = `500 28px ${UI}`; ctx.fillStyle = '#7a8799';
+  ctx.font = `500 28px ${UI}`; ctx.fillStyle = MUTED;
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   ctx.fillText('التاريخ:  ....... / ....... / ...........', xL, 322);
 
@@ -197,21 +221,21 @@ function draw(){
     const y = first + i*gap;
     const isName = i >= rows - 2;          // the name sits on the last two lines
     guideRow(xL, xR, y, zone, isName ? SUN : BLUE);
-    if (isName) hollow(name, xR - 20, y - 10, nFont, '#2b3445');
+    if (isName) hollow(name, xR - 20, y - 10, nFont, bw ? '#000' : '#2b3445');
   }
 
   // Section: my school
-  const bx = 80, by = 1360, bw = 1080, bh = 290;
-  ctx.fillStyle = '#f6f2ff'; roundRect(bx, by, bw, bh, 32); ctx.fill();
-  ctx.lineWidth = 2; ctx.strokeStyle = '#d9ccf3'; roundRect(bx, by, bw, bh, 32); ctx.stroke();
+  const bx = 80, by = 1360, bW = 1080, bh = 290;
+  if (!bw){ ctx.fillStyle = '#f6f2ff'; roundRect(bx, by, bW, bh, 32); ctx.fill(); }
+  ctx.lineWidth = bw ? 2.5 : 2; ctx.strokeStyle = bw ? '#000' : '#d9ccf3'; roundRect(bx, by, bW, bh, 32); ctx.stroke();
   pill('مدرستي', xR, by + 60, PURPLE);
   const sy = by + 175;
   guideRow(xL + 20, xR - 10, sy, zone, PURPLE);
-  hollow(school, xR - 30, sy - 10, fitFont(school, 900, 54, 700, NASKH), '#2b3445');
+  hollow(school, xR - 30, sy - 10, fitFont(school, 900, 54, 700, NASKH), bw ? '#000' : '#2b3445');
   guideRow(xL + 20, xR - 10, sy + 90, zone, PURPLE);
 
   // Footer: rating stars
-  ctx.font = `800 30px ${UI}`; ctx.fillStyle = '#7a8799';
+  ctx.font = `800 30px ${UI}`; ctx.fillStyle = MUTED;
   ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
   ctx.fillText('تقييم المعلم/ة:', 520, 1686);
   [130, 175, 220].forEach(x => star(x, 1684, 18, null, SUN));
@@ -250,6 +274,7 @@ document.getElementById('print').onclick = () => {
 };
 
 $name.oninput = $school.oninput = draw;
+document.querySelectorAll('input[name=mode]').forEach(r => r.onchange = draw);
 document.fonts.ready.then(draw);
 Promise.all([document.fonts.load(`700 80px "Noto Naskh Arabic"`), document.fonts.load(`800 40px Tajawal`)]).then(draw);
 draw();
