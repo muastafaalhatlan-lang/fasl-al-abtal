@@ -276,6 +276,11 @@ body:not(.teacher) .teach{display:none!important}
 .race-win small{font-weight:800;color:#C4B5FD;font-size:18px}
 .race-win b{font-family:"Lalezar",var(--f-display);font-weight:400;font-size:clamp(44px,8vw,84px);line-height:1.1;color:#FDE047;text-shadow:0 0 24px rgba(253,224,71,.8);animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
 .race-result .btn.ghost{color:#fff}
+
+.hb .late-x{position:absolute;top:-6px;z-index:1;left:50%;transform:translateX(-50%) rotate(-6deg);background:#F59E0B;color:#1F1300;font-weight:800;border-radius:10px;padding:2px 10px;box-shadow:0 3px 0 #0F172A;white-space:nowrap;font-size:14px}
+.att-choice{flex-wrap:wrap;justify-content:center;max-width:calc(100% - 24px)}
+.att-choice button{padding:10px 16px!important;font-size:17px}
+.att-choice button.red{background:#EF4444}.att-choice button.green{background:#22C55E}.att-choice button.amber{background:#F59E0B;color:#1F1300}.att-choice button.ghost{background:rgba(255,255,255,.15)}
 /* حضور الأبطال */
 .hero-card{flex-direction:row!important;flex-wrap:wrap;align-items:center}
 .hero-card .hc-side{flex:1 1 260px;display:grid;gap:12px}
@@ -547,7 +552,7 @@ const DEF={
   groupMode:'pairs', groups:[],
   tasks:[], full:{}, rollGap:2, pickVoice:true, starVoice:true, starMode:'kids', weekStars:{}, weekKey:'', lastWeek:null, featured:null, photos:{},
   stars:0, goal:10, starLog:[],
-  light:'green', tidyMin:1, att:{}, attDate:'', gender:{}, attOnly:true, attSound:true, attNight:false, micSens:5, strikes:0, strikeMax:3,
+  light:'green', tidyMin:1, att:{}, attAbs:{}, late:{}, attDate:'', gender:{}, attOnly:true, attSound:true, attNight:false, micSens:5, strikes:0, strikeMax:3,
   voice:0,
   levels:[{e:'🤫',t:'صمت',on:true},{e:'🤐',t:'همس',on:true},{e:'🗣️',t:'حديث مع شريك',on:true},{e:'👥',t:'عمل مجموعات',on:true},{e:'📣',t:'عرض أمام الصف',on:true}],
   timerMin:3,
@@ -791,13 +796,13 @@ fetch('voice/names/list.json?v=josh').then(r=>r.ok?r.json():[]).then(a=>{NV.list
 function nameIntro(prime){ // داخل ضغطة المستخدم يُفتح الصوت صامتاً (prime) على الجوال، وبعد ظهور الاسم يقول «البطل المختار هو…»
   if(!S.pickVoice)return;
   // الجوال (خاصة آيباد/آيفون) لا يسمح بتشغيل الصوت لاحقاً إلا إذا شُغّل نفس العنصر بصوت مسموع داخل الضغطة، لذا نشغّل مقطع صمت قصير غير مكتوم
-  try{if(!NV.audio)NV.audio=new Audio();const a=NV.audio;a.onended=null;a.pause();a.muted=false;a.src=prime?'voice/silence.mp3':'voice/names/_intro.mp3?v=j';NV.introAt=performance.now();const pr=a.play();if(pr)pr.catch(()=>{})}catch(e){}
+  try{if(!NV.audio)NV.audio=new Audio();const a=NV.audio;a.onended=null;a.pause();a.muted=false;a.src=prime?'voice/silence.mp3':'voice/names/_intro.mp3?v=j2';NV.introAt=performance.now();const pr=a.play();if(pr)pr.catch(()=>{})}catch(e){}
   try{if(window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}
 }
 function announceName(n){
   if(!S.pickVoice)return;const a=NV.audio,h=nameHash(n);
   const first=String(n).trim().split(/\s+/)[0],hf=nameHash(first),pk=(typeof VP!=='undefined'&&VP.urls)?(VP.urls.get(nameHash((S.full&&S.full[n])||n))||VP.urls.get(h)):null;
-  const src=pk||(NV.list&&NV.list.has(h)?'voice/names/'+h+'.mp3?v=j':NV.list&&NV.list.has(hf)?'voice/names/'+hf+'.mp3?v=j':'');
+  const src=pk||(NV.list&&NV.list.has(h)?'voice/names/'+h+'.mp3?v=j2':NV.list&&NV.list.has(hf)?'voice/names/'+hf+'.mp3?v=j2':'');
   const go=()=>{if(!src)return deviceSay(n,true);try{const b=a||(NV.audio=new Audio());b.onended=null;b.src=src;b.play().catch(()=>deviceSay(n,true))}catch(e){deviceSay(n,true)}};
   if(a&&!a.paused&&!a.ended&&a.src.includes('_intro')){a.onended=go}else go();
 }
@@ -805,7 +810,7 @@ function announceName(n){
 const ABUF=new Map();
 function nameSrc(n){const h=nameHash(n),first=String(n).trim().split(/\s+/)[0],hf=nameHash(first);
   const pk=(typeof VP!=='undefined'&&VP.urls)?(VP.urls.get(nameHash((S.full&&S.full[n])||n))||VP.urls.get(h)):null;
-  return pk||(NV.list&&NV.list.has(h)?'voice/names/'+h+'.mp3?v=j':NV.list&&NV.list.has(hf)?'voice/names/'+hf+'.mp3?v=j':'')}
+  return pk||(NV.list&&NV.list.has(h)?'voice/names/'+h+'.mp3?v=j2':NV.list&&NV.list.has(hf)?'voice/names/'+hf+'.mp3?v=j2':'')}
 function abuf(url){if(ABUF.has(url))return ABUF.get(url);const ac=pkAC();if(!ac)return Promise.reject();
   const p=fetch(url).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(b=>new Promise((res,rej)=>{try{const q=ac.decodeAudioData(b,res,rej);if(q&&q.then)q.then(res,rej)}catch(e){rej(e)}}));
   ABUF.set(url,p);p.catch(()=>ABUF.delete(url));return p}
@@ -820,7 +825,7 @@ async function sayPick(n){if(!S.pickVoice)return;const ac=pkAC(),src=nameSrc(n);
     if(src){const nb=await abuf(src);await playBuf(nb,1.08,1.7);cheerPop()}else deviceSay(n,true)}
   catch(e){deviceSay(n,true)}}
 function sayText(n){const s=S.say||{};const full=(S.full&&S.full[n])||n;return s[n]||s[full]||n}
-function joshSrc(n){const h=nameHash(n),hf=nameHash(String(n).trim().split(/\s+/)[0]);return NV.list&&NV.list.has(h)?'voice/names/'+h+'.mp3?v=j':NV.list&&NV.list.has(hf)?'voice/names/'+hf+'.mp3?v=j':null}
+function joshSrc(n){const h=nameHash(n),hf=nameHash(String(n).trim().split(/\s+/)[0]);return NV.list&&NV.list.has(h)?'voice/names/'+h+'.mp3?v=j2':NV.list&&NV.list.has(hf)?'voice/names/'+hf+'.mp3?v=j2':null}
 // صوت الجهاز احتياطي فقط، وبشرط وجود صوت عربي فيه؛ بدونه تقرأ بعض الأجهزة العربية بلكنة إنجليزية فلا نستخدمه
 function deviceSay(n,force){try{const ss=window.speechSynthesis;if(!ss)return;const vs=ss.getVoices(),v=vs.find(v=>/^ar/i.test(v.lang));if(vs.length&&!v&&!force)return;
   ss.cancel();const u=new SpeechSynthesisUtterance(sayText(n));u.lang='ar-SA';u.rate=.85;if(v)u.voice=v;ss.speak(u)}catch(e){}}
@@ -1240,7 +1245,7 @@ function shrinkPhoto(f){return new Promise((res,rej)=>{const r=new FileReader();
 
 /* ---------- حضور الأبطال ---------- */
 function todayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
-function attDaily(){if(S.attDate!==todayKey()){S.att={};S.attDate=todayKey();save()}}
+function attDaily(){if(!S.attAbs)S.attAbs={};if(!S.late)S.late={};if(S.attDate!==todayKey()){S.att={};S.attAbs={};S.late={};S.attDate=todayKey();save()}}
 function hsh(s){let h=7;for(const c of s)h=(h*31+c.codePointAt(0))>>>0;return h}
 const HP={cape:['#EF4444','#8B5CF6','#F59E0B','#10B981','#3B82F6','#EC4899','#14B8A6','#F97316'],
   suit:['#2563EB','#16A34A','#7C3AED','#DC2626','#0EA5E9','#DB2777','#CA8A04','#4F46E5'],
@@ -1299,7 +1304,7 @@ function attImport(inp){const f=inp.files&&inp.files[0];if(!f)return;
 function attClose(){rollStop(true);document.getElementById('attOv')?.remove();document.querySelector('.att-toast')?.remove();render()}
 function attPaint(){
   const g=document.getElementById('attGrid');if(!g)return;
-  g.innerHTML=S.names.length?S.names.map((n,i)=>`<button class="hb ${S.att[n]?'pr':'ab'}" data-i="${i}" onclick="attTap(${i},this)" aria-pressed="${!!S.att[n]}">${heroSVG(n)}<span class="tag">${esc(n)}</span></button>`).join('')
+  g.innerHTML=S.names.length?S.names.map((n,i)=>`<button class="hb ${S.att[n]?'pr':'ab'}" data-i="${i}" onclick="attTap(${i},this)" aria-pressed="${!!S.att[n]}">${heroSVG(n)}<span class="tag">${esc(n)}</span>${attBadge(n)}</button>`).join('')
     :`<p class="empty" style="grid-column:1/-1;background:#fff">أضف أسماء الطلاب من ⚙️ الإعدادات (وضع المعلم)</p>`;
   attCount();
 }
@@ -1402,14 +1407,14 @@ function rollSay(){
   // التحضير بالاسم الثلاثي ودون ترحيب: من أصوات التحضير المحفوظة على الجهاز، ثم الاسم الأول المسجّل، ثم صوت الجهاز
   const full=S.full[n]||n,pk=VP.urls.get(nameHash(full))||(S.rollFirst?joshSrc(n):null);
   if(pk){a.onended=wait;a.pause();a.src=pk;a.play().catch(()=>{deviceSay(full);setTimeout(wait,1400)})}
-  else if(full===n&&NV.list&&NV.list.has(h)){a.onended=wait;a.pause();a.src='voice/names/'+h+'.mp3?v=j';a.play().catch(()=>{deviceSay(n);setTimeout(wait,900)})}
+  else if(full===n&&NV.list&&NV.list.has(h)){a.onended=wait;a.pause();a.src='voice/names/'+h+'.mp3?v=j2';a.play().catch(()=>{deviceSay(n);setTimeout(wait,900)})}
   else{deviceSay(full);setTimeout(wait,full===n?1100:1800)}
 }
 function rollMark(present,auto){
   if(!RC.on)return;clearTimeout(RC.t);const n=rollCur();if(n==null)return;
   const btn=document.querySelector(`.hb[data-i="${RC.i}"]`);
-  if(present){S.att[n]=S.att[n]||Date.now();if(btn){btn.className='hb pr zap spot';btn.innerHTML=heroSVG(n)+`<span class="tag">${esc(n)}</span>`;setTimeout(()=>btn.classList.remove('zap'),900)}whoosh()}
-  else{delete S.att[n];RC.absent.push(n);if(btn){btn.className='hb ab spot';btn.innerHTML=heroSVG(n)+`<span class="tag">${esc(n)}</span><span class="ab-x">غائب</span>`}}
+  if(present){S.att[n]=S.att[n]||Date.now();delete S.attAbs[n];if(btn){btn.className='hb pr zap spot';btn.innerHTML=heroSVG(n)+`<span class="tag">${esc(n)}</span>`;setTimeout(()=>btn.classList.remove('zap'),900)}whoosh()}
+  else{delete S.att[n];delete S.late[n];S.attAbs[n]=Date.now();RC.absent.push(n);if(btn){btn.className='hb ab spot';btn.innerHTML=heroSVG(n)+`<span class="tag">${esc(n)}</span><span class="ab-x">غائب</span>`}}
   S.attDate=todayKey();save();attCount();
   // الشاشة تنتقل فوراً للطالب التالي حتى لا يُطبَّق زر «غائب» على اسم غير الظاهر
   RC.i++;if(!rollShow())return rollEnd();if(RC.paused)return;
@@ -1432,14 +1437,32 @@ let attAudio=null;
 function attGreet(n,all){if(!S.attSound)return;try{if(!attAudio)attAudio=new Audio();const a=attAudio,h=nameHash(n),my=(typeof VP!=='undefined'&&VP.urls&&VP.urls.get(nameHash((S.full&&S.full[n])||n)))||joshSrc(n),has=!!my;
   const end=()=>{a.onended=null;if(all){a.src='voice/mb-hero-all.mp3';a.play().catch(()=>{})}};
   a.onended=null;a.pause();
-  if(has){a.src='voice/names/_hello.mp3?v=j';a.onended=()=>{a.onended=end;a.src=my||'voice/names/'+h+'.mp3?v=j';a.play().catch(end)};a.play().catch(()=>{deviceSay('أهلاً يا '+n);end()})}
-  else{deviceSay('أهلاً يا '+n);if(all){a.src='voice/mb-hero-all.mp3';setTimeout(()=>a.play().catch(()=>{}),1600)}else{a.src='voice/names/_hello.mp3?v=j';a.muted=true;a.play().then(()=>{a.pause();a.muted=false}).catch(()=>{a.muted=false})}}
+  if(has){a.src='voice/names/_hello.mp3?v=j2';a.onended=()=>{a.onended=end;a.src=my||'voice/names/'+h+'.mp3?v=j2';a.play().catch(end)};a.play().catch(()=>{deviceSay('أهلاً يا '+n);end()})}
+  else{deviceSay('أهلاً يا '+n);if(all){a.src='voice/mb-hero-all.mp3';setTimeout(()=>a.play().catch(()=>{}),1600)}else{a.src='voice/names/_hello.mp3?v=j2';a.muted=true;a.play().then(()=>{a.pause();a.muted=false}).catch(()=>{a.muted=false})}}
 }catch(e){}}
 function attVoice(f){if(!S.attSound)return;try{if(!attAudio)attAudio=new Audio();attAudio.pause();attAudio.src='voice/'+f+'.mp3';const pr=attAudio.play();if(pr)pr.catch(()=>{})}catch(e){}}
 function whoosh(){if(!S.attSound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.setValueAtTime(300,AC.currentTime);o.frequency.exponentialRampToValueAtTime(1400,AC.currentTime+.35);g.gain.setValueAtTime(.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.4);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.42)}catch(e){}}
+/* حالات الحضور: حاضر (att) — متأخر (late) — غائب مسجَّل (attAbs، من التحضير التلقائي أو المعلم) */
+function attBadge(n){return S.late&&S.late[n]&&S.att[n]?`<span class="late-x">⏰ متأخر ${new Date(S.late[n]).toLocaleTimeString('ar-SA',{hour:'numeric',minute:'2-digit'})}</span>`:(!S.att[n]&&S.attAbs&&S.attAbs[n]?'<span class="ab-x">غائب</span>':'')}
+function attSet(i,mode){const n=S.names[i];if(!n)return;attDaily();
+  if(mode==='absent'){delete S.att[n];delete S.late[n];S.attAbs[n]=Date.now()}
+  else{S.att[n]=Date.now();delete S.attAbs[n];if(mode==='late')S.late[n]=Date.now();else delete S.late[n]}
+  S.attDate=todayKey();save();document.querySelector('.att-toast')?.remove();
+  const btn=document.querySelector(`.hb[data-i="${i}"]`);
+  if(mode==='absent'){attPaint();attToast(`سُجّل ${n} غائباً`,i)}
+  else{attPaint();const b2=document.querySelector(`.hb[data-i="${i}"]`);if(b2){b2.classList.add('zap');setTimeout(()=>b2.classList.remove('zap'),950)}whoosh();
+    attGreet(n,S.names.every(x=>S.att[x]));attToast(mode==='late'?`⏰ سُجّل ${n} حاضراً متأخراً`:`✓ صُحّح: ${n} حاضر`,i)}}
+// خيارات تظهر في الشريط السفلي عند الضغط على طالب سبق تسجيله
+function attChoice(i,msg,opts){document.querySelector('.att-toast')?.remove();clearTimeout(attT);
+  const t=document.createElement('div');t.className='att-toast att-choice'+(RC.on?' top':'');
+  t.innerHTML=`<span>${esc(msg)}</span>`+opts.map(([m,l,c])=>`<button class="${c||''}" onclick="attSet(${i},'${m}')">${l}</button>`).join('')+`<button class="ghost" onclick="this.closest('.att-toast').remove()">✕</button>`;
+  document.body.appendChild(t);attT=setTimeout(()=>t.remove(),8000)}
 function attTap(i,btn){
-  const n=S.names[i];if(!n)return;
-  if(S.att[n]){attToast(`${n} حاضر بالفعل ✅`,i);return}
+  const n=S.names[i];if(!n)return;attDaily();
+  if(RC.on)return; // أثناء التحضير التلقائي تُستخدم أزرار الشريط
+  if(S.att[n]){attChoice(i,S.late[n]?`${n} حاضر متأخراً ⏰`:`${n} حاضر ✅`,[['absent','✗ سجّله غائباً','red'],...(S.late[n]?[['present','✓ ليس متأخراً','green']]:[['late','⏰ متأخر','amber']])]);return}
+  // غائب مسجَّل (من التحضير أو بالخطأ): حضر متأخراً أو كان الغياب خطأ
+  if(S.attAbs[n]){attChoice(i,`${n} مسجَّل غائباً`,[['late','⏰ حضر متأخراً','amber'],['present','✓ كان حاضراً (خطأ)','green']]);return}
   S.att[n]=Date.now();S.attDate=todayKey();save();
   btn.className='hb pr zap';btn.innerHTML=heroSVG(n)+`<span class="tag">${esc(n)}</span>`;btn.setAttribute('aria-pressed','true');
   const b=document.createElement('span');b.className='burst';b.textContent=['زاااب!','بوووم!','وااو!','بطل!'][hsh(n+Date.now())%4];btn.appendChild(b);setTimeout(()=>b.remove(),1300);
@@ -1456,23 +1479,25 @@ function attToast(msg,i,undo){
   const t=document.createElement('div');t.className='att-toast'+(RC.on?' top':'');t.innerHTML=`<span>${esc(msg)}</span>${undo?`<button onclick="attUndo(${i})">تراجع ↶</button>`:''}`;
   document.body.appendChild(t);attT=setTimeout(()=>t.remove(),3500);
 }
-function attUndo(i){const n=S.names[i];delete S.att[n];save();document.querySelector('.att-toast')?.remove();attPaint()}
+function attUndo(i){const n=S.names[i];delete S.att[n];delete S.late[n];save();document.querySelector('.att-toast')?.remove();attPaint()}
 function attPanel(){
-  const pres=S.names.filter(n=>S.att[n]),abs=S.names.filter(n=>!S.att[n]);
+  attDaily();const pres=S.names.filter(n=>S.att[n]),abs=S.names.filter(n=>!S.att[n]),late=pres.filter(n=>S.late[n]);
   document.querySelector('.att-panel')?.remove();
   const el=document.createElement('div');el.className='att-panel';el.onclick=e=>{if(e.target===el)el.remove()};
   el.innerHTML=`<div class="box" role="dialog" aria-label="لوحة المعلم">
     <div class="row" style="justify-content:space-between"><h2 style="font-size:26px">⚙️ لوحة المعلم</h2><button class="icon-btn" onclick="this.closest('.att-panel').remove()" aria-label="إغلاق">✕</button></div>
     <div class="sum" style="margin-top:12px">
-      <div class="row" style="justify-content:space-between"><b style="font-size:18px">ملخص الحضور</b><span class="chip" style="background:#DBEAFE;color:#1E3A8A">${pres.length.toLocaleString('ar-SA')} حاضر / ${abs.length.toLocaleString('ar-SA')} غائب</span></div>
+      <div class="row" style="justify-content:space-between"><b style="font-size:18px">ملخص الحضور</b><span class="chip" style="background:#DBEAFE;color:#1E3A8A">${pres.length.toLocaleString('ar-SA')} حاضر${late.length?` (منهم ${late.length.toLocaleString('ar-SA')} متأخر)`:''} / ${abs.length.toLocaleString('ar-SA')} غائب</span></div>
       ${abs.length?`<div><b>الغائبون:</b> ${abs.map(esc).join('، ')}</div>`:'<div>🎉 الجميع حاضر</div>'}
+      ${late.length?`<div><b>⏰ المتأخرون:</b> ${late.map(n=>esc(n)+' ('+new Date(S.late[n]).toLocaleTimeString('ar-SA',{hour:'numeric',minute:'2-digit'})+')').join('، ')}</div>`:''}
+      <p class="note" style="margin:0;color:#475569">لتعديل حالة طالب: اضغط على بطله في شاشة الحضور (حاضر ↔ غائب ↔ متأخر).</p>
       <div class="row"><button class="btn ghost sm" style="color:#0F172A" onclick="attCopy()">📋 نسخ قائمة الغياب</button><button class="btn green sm" onclick="S.names.forEach(n=>S.att[n]=S.att[n]||Date.now());S.attDate=todayKey();save();attPaint();attPanel()">✓ تسجيل الجميع حاضرين</button></div>
       <label class="chk"><input type="checkbox" ${S.attOnly?'checked':''} onchange="S.attOnly=this.checked;save()"> اختيار الطالب والمجموعات من الحاضرين فقط</label>
     </div>
     <h3>شكل البطل (اضغط للتبديل: ولد 👦 / بنت 👧)</h3>
     <div class="gchips">${S.names.map((n,i)=>{const g=S.gender[n]==='g';return `<button class="gchip ${g?'g':'b'} ${S.att[n]?'':'ab'}" onclick="attGender(${i})">${g?'👧':'👦'} ${esc(n)}</button>`}).join('')}</div>
     <p class="note">لإضافة الأسماء أو تعديلها: ⚙️ إعدادات اللوحة ← أسماء الطلاب. يبدأ الحضور من جديد تلقائياً كل يوم.</p>
-    <div class="row" style="margin-top:12px"><button class="btn coral" style="flex:1" onclick="if(confirm('إعادة ضبط حضور اليوم؟')){S.att={};save();attPaint();attPanel()}">🔄 إعادة ضبط الحضور</button></div>
+    <div class="row" style="margin-top:12px"><button class="btn coral" style="flex:1" onclick="if(confirm('إعادة ضبط حضور اليوم؟')){S.att={};S.attAbs={};S.late={};save();attPaint();attPanel()}">🔄 إعادة ضبط الحضور</button></div>
   </div>`;
   document.body.appendChild(el);
 }
@@ -1489,7 +1514,7 @@ function absCopy(){const t=absText();(navigator.clipboard?navigator.clipboard.wr
 function absShare(){const t=absText();if(navigator.share)navigator.share({title:'كشف الغياب',text:t}).catch(()=>{});else absCopy()}
 function absPrint(){const w=window.open('','_blank');if(!w)return absCopy();w.document.write(`<html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>كشف الغياب</title><style>body{font-family:Tajawal,Arial,sans-serif;padding:30px;font-size:20px;line-height:2}pre{font-family:inherit;white-space:pre-wrap}</style></head><body><pre>${esc(absText())}</pre></body></html>`);w.document.close();w.focus();setTimeout(()=>w.print(),300)}
 function attGender(i){const n=S.names[i];S.gender[n]=S.gender[n]==='g'?'b':'g';save();attPaint();attPanel()}
-function attCopy(){const abs=S.names.filter(n=>!S.att[n]);const txt=`الغائبون (${new Date().toLocaleDateString('ar-SA-u-ca-gregory')}): `+(abs.join('، ')||'لا أحد');
+function attCopy(){const abs=S.names.filter(n=>!S.att[n]),late=S.names.filter(n=>S.att[n]&&S.late[n]);const txt=`الغائبون (${new Date().toLocaleDateString('ar-SA-u-ca-gregory')}): `+(abs.join('، ')||'لا أحد')+(late.length?`\nالمتأخرون: `+late.map(n=>n+' ('+new Date(S.late[n]).toLocaleTimeString('ar-SA',{hour:'numeric',minute:'2-digit'})+')').join('، '):'');
   (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('📋 نُسخت قائمة الغياب')).catch(()=>prompt('انسخ القائمة:',txt))}
 
 /* ---------- رتّبوا فصلكم ---------- */
