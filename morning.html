@@ -281,6 +281,9 @@ body:not(.teacher) .teach{display:none!important}
 .att-choice{flex-wrap:wrap;justify-content:center;max-width:calc(100% - 24px)}
 .att-choice button{padding:10px 16px!important;font-size:17px}
 .att-choice button.red{background:#EF4444}.att-choice button.green{background:#22C55E}.att-choice button.amber{background:#F59E0B;color:#1F1300}.att-choice button.ghost{background:rgba(255,255,255,.15)}
+/* شريط التحديث */
+.upd-bar{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:80;display:flex;gap:12px;align-items:center;background:#111827;color:#fff;border-radius:999px;padding:8px 10px 8px 18px;font-weight:800;box-shadow:0 0 0 3px #FDE047,0 8px 24px rgba(0,0,0,.35);max-width:calc(100% - 24px)}
+.upd-bar button{border:0;border-radius:999px;background:#FDE047;color:#1F1300;font-weight:800;padding:8px 16px;cursor:pointer;font-family:inherit}
 /* حضور الأبطال */
 .hero-card{flex-direction:row!important;flex-wrap:wrap;align-items:center}
 .hero-card .hc-side{flex:1 1 260px;display:grid;gap:12px}
@@ -1799,6 +1802,14 @@ function dhikrAuto(){dhikrPaint();if(S.dhikrDay===todayKey())return;
   dhikrPlay().catch(()=>{S.dhikrDay='';save();later()})}
 attDaily();weekCheck();
 render();cloudInit();dhikrAuto();
+/* ---------- رقم الإصدار والتحقق من وجود تحديث (حتى لا يبقى متصفح على نسخة قديمة محفوظة) ---------- */
+// غيّر BUILD مع كل تعديل على الصفحة: الأجهزة التي فتحت نسخة قديمة يظهر لها زر «تحديث الآن»
+const BUILD='2026-12-07b';
+(function(){const f=document.querySelector('.foot');if(f){const v=document.createElement('span');v.className='sync-dot';v.textContent=' · الإصدار '+BUILD;f.appendChild(v)}})();
+async function checkUpdate(){try{const r=await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=/const BUILD='([^']+)'/.exec(await r.text());
+  if(m&&m[1]!==BUILD&&!document.getElementById('updBar')){const b=document.createElement('div');b.id='updBar';b.className='upd-bar';
+    b.innerHTML='<span>🆕 يوجد إصدار أحدث من اللوحة</span><button onclick="location.replace(location.pathname+\'?v=\'+Date.now())">🔄 تحديث الآن</button>';document.body.appendChild(b)}}catch(e){}}
+checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setInterval(checkUpdate,10*60000);
 
 /* ---------- تحديث تلقائي: إذا نُشرت نسخة أحدث من الصفحة، تُحدَّث تلقائياً (مرة في الدقيقة على الأكثر) ---------- */
 (function(){const BUSY=()=>{const a=document.activeElement;return (typeof picking!=='undefined'&&picking)||!!document.querySelector('.sheet,.att-panel,#attOv,#tidyOv')||!!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))};const H=t=>{let x=0x811c9dc5;for(let i=0;i<t.length;i++){x^=t.charCodeAt(i);x=Math.imul(x,16777619)>>>0}return x};
