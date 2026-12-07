@@ -209,7 +209,7 @@ function drawNew(){
   if (bw){
     ctx.fillStyle = '#fff'; roundRect(80, 76, 1080, 176, 36); ctx.fill();
     ctx.lineWidth = 4; ctx.strokeStyle = '#000'; ctx.stroke();
-    star(185, 140, 26, null, '#000'); star(245, 195, 15, null, '#000'); star(1060, 200, 18, null, '#000');
+    star(185, 140, 26, null, '#000'); star(140, 205, 15, null, '#000'); star(1060, 200, 18, null, '#000');
   } else {
     const g = ctx.createLinearGradient(80, 0, 1160, 0);
     g.addColorStop(0, BLUE); g.addColorStop(1, TEAL);
@@ -219,12 +219,12 @@ function drawNew(){
     ctx.beginPath(); ctx.arc(160, 250, 110, 0, Math.PI*2); ctx.fill();
     ctx.beginPath(); ctx.arc(1110, 70, 90, 0, Math.PI*2); ctx.fill();
     ctx.restore();
-    star(185, 140, 26, SUN); star(245, 195, 15, '#fff'); star(1060, 200, 18, SUN);
+    star(185, 140, 26, SUN); star(140, 205, 15, '#fff'); star(1060, 200, 18, SUN);
   }
   ctx.fillStyle = bw ? '#000' : '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.font = `900 74px ${UI}`; ctx.fillText('أكتبُ اسمي ومدرستي', 620, 152);
   ctx.font = `500 30px ${UI}`; ctx.fillStyle = bw ? '#222' : 'rgba(255,255,255,.92)';
-  ctx.fillText('أمرّر قلمي على النقاط ثم أكتب وحدي', 620, 218);
+  ctx.fillText('أمرّر قلمي على النقاط، ثم أكتب وحدي بدايةً من السطر الأخير', 620, 218);
 
   // Section: my name
   pill('اسمي', xR, 320, SUN);
@@ -294,6 +294,8 @@ function drawClassic(){
   // "اسمي"
   ctx.font = `900 84px ${UI}`; ctx.fillStyle = TITLE;
   ctx.fillText('اسمي', 631, 365);
+  ctx.font = `500 30px ${UI}`; ctx.fillStyle = bw ? '#222' : '#555';
+  ctx.fillText('أمرّر قلمي على النقاط، ثم أكتب وحدي بدايةً من السطر الأخير', 631, 440);
 
   // Name lines: name appears twice, the rest are empty
   const first = 523, gap = 76, nameLines = 11;
