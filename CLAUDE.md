@@ -1,0 +1,44 @@
+# منصة فصل الأبطال — دليل المشروع (لأي جلسة Claude جديدة)
+
+منصة تعليمية للصف الأول — مدرسة طارق بن زياد بالدمام — إعداد **أ. مصطفى الهتلان**.
+المعلم يتحدث **بالعربية فقط**: اكتب له بالعربية وبخطوات بسيطة (يعمل غالباً من الجوال/آيباد).
+
+## الروابط
+- الموقع (GitHub Pages من فرع main): https://muastafaalhatlan-lang.github.io/fasl-al-abtal/
+- اللوحة الصباحية: `morning.html` على نفس الموقع.
+- قاعدة البيانات: Supabase — المشروع `ivqxjswamlqwmrkirmqo` (المفتاح المنشور publishable موجود داخل الكود وهذا طبيعي).
+  محرر SQL: https://supabase.com/dashboard/project/ivqxjswamlqwmrkirmqo/sql/new
+- لا تطلب أبداً كلمة سر المعلم أو مفتاح service_role أو كلمة سر قاعدة البيانات في المحادثة.
+
+## الملفات
+- `index.html` — المنصة كاملة (ملف واحد، JavaScript بدون أدوات بناء). كل جديد يُضاف إليه.
+- `morning.html` — اللوحة الصباحية (حضور، قرص اختيار طالب، نجوم، إشارة المرور، أذكار الصباح…). حالتها تُحفظ في localStorage وفي Supabase (`docs` col=`mboard`).
+- `supabase/setup.sql` — إعداد قاعدة البيانات كاملاً (آمن لإعادة التشغيل). تحديثات لاحقة: `block-students.sql` وغيرها.
+- `voice/` — مقاطع صوتية (ElevenLabs): `voice/names` (أسماء بصوت Josh)، `voice/adhkar` (أذكار بصوت George)، `voice/cheer`، إلخ.
+- `tools/` — سكربتات Node لتسجيل الأصوات (`voice-names.js`، `voice-roll.js` لحزمة الأسماء الثلاثية الخاصة — تُحفظ **خارج** المستودع لأنها تحوي أسماء الطلاب).
+- `demo.html` — نسخة تجريبية قديمة (لا تُعدَّل).
+
+## البنية في index.html
+- `D` كائن البيانات: مصفوفات (students, menus, games, scores, recs, notifs, sheets, videos, stories, heroes, assign, subs, threads) وخرائط (custom, gstore).
+- المزامنة: `flush()` يقارن ويرفع الفروق إلى جدول `docs` (col,id,data)؛ الطلاب في جدول `students`. `poll()` كل 30 ثانية.
+- صلاحيات الطالب: يقرأ menus,games,sheets,videos,stories,heroes,assign,custom,scores وسجلاته (sid)، ويكتب scores/subs/threads/gstore/notifs فقط.
+- `CX(k)`/`setCX(k,v)` إعدادات داخل `D.custom` (يقرؤها الطلاب). صور الطلاب: `D.custom['_sphoto_'+sid]`.
+- `gstore[sid+':...']` بيانات خاصة بالطالب (المشاعر اليومية `:feel:YYYY-MM-DD`، تصنيف التسميع `:grp`…).
+- `form(title, fields, onSubmit)` نموذج عام. في `onclick` داخل HTML استخدم `window.form(` وليس `form(`.
+- الدوال المعرّفة لاحقاً في الملف تستبدل السابقة بنفس الاسم.
+- `heroSVG(name, up, pose)` شخصية البطل (أوضاع POSES متحركة).
+- تحديث تلقائي: الصفحة تقارن نصوصها بالنسخة المنشورة وتعيد التحميل عند نشر نسخة أحدث.
+
+## طريقة العمل المعتادة
+1. اعمل على فرع جديد، اختبر محلياً: `python3 -m http.server 8765` + Playwright (مثبّت مسبقاً).
+2. تحقق من صحة JavaScript: `node -e "...new Function(script)..."` لكل `<script>` داخلي.
+3. ارفع الفرع وافتح Pull Request بعنوان ووصف بالعربية، ثم اشرح للمعلم بالعربية ماذا تغيّر وكيف يجربه.
+4. المعلم يعمل Merge بنفسه من GitHub. أي تعديل على قاعدة البيانات: جهّز ملف SQL آمناً لإعادة التشغيل وأعطه رابط محرر SQL أعلاه.
+
+## الأصوات
+- ElevenLabs: صوت المنصة الافتراضي في `voice/voice.json`؛ الأسماء بصوت Josh `TxGEqnHWrfWFTfGW9XjX`؛ الأذكار بصوت George `JBFqnCBsd6RMkjVDRZzb`.
+- مفتاح ElevenLabs لا يُكتب في الكود؛ يُضاف كبيانات اعتماد لبيئة الجلسة (يحقنه الوسيط في الطلبات إلى api.elevenlabs.io).
+
+## خصوصية
+- أسماء الطلاب الكاملة وأصواتها الخاصة لا تُرفع إلى المستودع العام.
+- التصنيفات والملاحظات الخاصة بالمعلم تُحفظ بحيث لا يقرؤها الطلاب الآخرون.
