@@ -362,6 +362,8 @@ td.c,th.c{text-align:center}
 .ava.ava-h svg{width:100%;height:100%}
 .hcard .ph svg{width:70%;height:90%}
 .act-row{cursor:pointer}
+.fg-box{display:grid;gap:10px;justify-items:center;text-align:center}.fg-box h2{margin:0;font-family:var(--f-display)}.fg-box p{margin:0;font-size:22px;font-weight:800}
+.fg-hero{width:110px;height:138px}.fg-hero svg{width:100%;height:100%}.fg-opts{width:100%}.fg-opts .fl-opt span{font-size:44px}
 .blocked-v{display:grid;place-items:center;min-height:100vh;padding:16px}
 .bl-card{max-width:520px;width:100%;background:var(--surface);border-radius:28px;padding:24px 20px;box-shadow:var(--shadow);display:grid;gap:12px;justify-items:center;text-align:center;border:4px solid var(--coral)}
 .bl-lock{font-size:64px;animation:hWave 1.2s ease-in-out infinite alternate}.bl-hero{width:110px;height:138px;filter:grayscale(.85);opacity:.85}.bl-hero svg{width:100%;height:100%}
@@ -799,12 +801,12 @@ function vHome(){
     <div class="sec-list" style="margin-top:10px">${D.notifs.slice(0,4).map(n=>`<div class="sec-li"><span class="k">🔔</span><div>${esc(n.text)}<br><small class="muted">${fmt(n.t)}</small></div></div>`).join('')||'<p class="muted">لا شيء جديد</p>'}</div></div>`;
   }
   const s=me();const done=SL().filter(x=>status(s.id,x)==='ok').length;
-  return `<div class="hero" style="background:linear-gradient(135deg,var(--grass),var(--teal))"><span class="big hero-ava">${heroSVG(s.name,true,POSES[hsh(String(s.name))%POSES.length])}</span><div><h1>أهلاً يا بطل ${esc(s.name)}!</h1><p style="margin:4px 0 0;opacity:.95">جمعت ⭐ ${totalScore(s.id)} نقطة وسمّعت ${done} سورة</p></div></div>
+  if(!OFF('feel')&&!feelOf(s.id))afterRender.push(feelGate);
+  return `${OFF('feel')?'':feelCard()}<div class="hero" style="background:linear-gradient(135deg,var(--grass),var(--teal))"><span class="big hero-ava">${heroSVG(s.name,true,POSES[hsh(String(s.name))%POSES.length])}</span><div><h1>أهلاً يا بطل ${esc(s.name)}!</h1><p style="margin:4px 0 0;opacity:.95">جمعت ⭐ ${totalScore(s.id)} نقطة وسمّعت ${done} سورة</p></div></div>
   <div class="card"><b>رحلتي في التسميع</b><div class="progress" style="margin-top:8px"><i style="width:${done/SL().length*100}%"></i></div><small class="muted">${done} من ${SL().length} سورة</small></div>
   ${OFF('ann')?'':annCard()}
   ${OFF('dayletter')?'':dayLetterCard()}
   ${OFF('qday')?'':qdayCard()}
-  ${OFF('feel')?'':feelCard()}
   <div class="grid tiles">${tiles()}<button class="tile" onclick="go('report')"><span class="nav-ic" style="background:var(--orange)">👨‍👩‍👦</span>تقرير ولي الأمر</button></div>`;
 }
 function tiles(){return visibleMenus().filter(m=>m.type!=='home').map(m=>`<button class="tile" ${isAdmin()?`data-ds="${m.id}"`:''} onclick="go('${m.id}')"><span class="nav-ic" style="background:${m.color}">${esc(m.icon)}</span>${esc(m.title)}</button>`).join('')}
@@ -1248,6 +1250,12 @@ const FEELS=[{k:'happy',e:'😊',t:'سعيد',c:'var(--grass)',m:'يومك جم�
 const NEG=new Set(['sad','angry','worried']);
 const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const feelOf=(sid,day)=>{const v=(D.gstore||{})[sid+':feel:'+(day||todayKey())];return v&&FEELS.find(f=>f.k===v.f)||null};
+// أول ما يفتح البطل المنصة كل يوم: «كيف تشعر اليوم؟» قبل أي شيء آخر
+function feelGate(){const s=me();if(!s||feelOf(s.id)||OFF('feel'))return;let k='';try{k='fasl_feelask_'+s.id+'_'+todayKey();if(sessionStorage.getItem(k))return}catch(e){}
+  const l=document.getElementById('layer');if(l&&l.innerHTML)return;
+  modal(`<div class="fg-box"><span class="fg-hero">${heroSVG(s.name,true,'wave')}</span><h2>صباح الخير يا بطل ${esc(s.name.split(' ')[0])}! ☀️</h2><p>كيف تشعر اليوم؟</p>
+    <div class="fl-opts fg-opts">${FEELS.map(f=>`<button class="fl-opt" style="--fc:${f.c}" data-sfx onclick="closeLayer();setFeel('${f.k}')"><span>${f.e}</span><small>${f.t}</small></button>`).join('')}</div>
+    <button class="btn ghost sm" onclick="try{sessionStorage.setItem('${k}','1')}catch(e){};closeLayer()">لاحقاً</button></div>`);try{sfx('open')}catch(e){}}
 function setFeel(k){const s=me();if(!s)return;D.gstore=Object.assign({},D.gstore||{},{[s.id+':feel:'+todayKey()]:{f:k,t:Date.now()}});save();const f=FEELS.find(x=>x.k===k);sfx(NEG.has(k)?'msg':'good');render();toast(f.e+' '+f.m)}
 function feelCard(){const s=me();if(!s)return '';const cur=feelOf(s.id);
   return `<div class="fl-card pop"><h3>💛 كيف تشعر اليوم؟</h3>
