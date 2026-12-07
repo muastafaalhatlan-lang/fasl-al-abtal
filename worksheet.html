@@ -121,65 +121,102 @@ function fitFont(text, maxW, size, weight, fam){
   return `${weight} ${s}px ${fam}`;
 }
 
+function star(cx, cy, r, fill, stroke){
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++){
+    const a = -Math.PI/2 + i*Math.PI/5, rr = i % 2 ? r*0.45 : r;
+    ctx.lineTo(cx + rr*Math.cos(a), cy + rr*Math.sin(a));
+  }
+  ctx.closePath();
+  if (fill){ ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke){ ctx.lineWidth = 3; ctx.strokeStyle = stroke; ctx.stroke(); }
+}
+
+// Writing row: soft band, dashed top guide, solid baseline
+function guideRow(xL, xR, base, h, color){
+  ctx.save();
+  ctx.fillStyle = 'rgba(61,123,230,0.05)'; ctx.fillRect(xL, base-h, xR-xL, h);
+  ctx.lineWidth = 2; ctx.strokeStyle = '#c3d5ef'; ctx.setLineDash([12,8]);
+  ctx.beginPath(); ctx.moveTo(xL, base-h); ctx.lineTo(xR, base-h); ctx.stroke();
+  ctx.setLineDash([]); ctx.lineWidth = 3; ctx.strokeStyle = color;
+  ctx.beginPath(); ctx.moveTo(xL, base); ctx.lineTo(xR, base); ctx.stroke();
+  ctx.restore();
+}
+
+function pill(text, xRight, cy, color){
+  ctx.font = `800 40px ${UI}`;
+  const w = ctx.measureText(text).width + 70;
+  ctx.fillStyle = color; roundRect(xRight - w, cy - 32, w, 64, 32); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, xRight - w/2, cy + 2);
+}
+
 function draw(){
   const name = clean($name.value) || 'اسم الطالب الثلاثي';
   const school = clean($school.value) || 'اسم المدرسة';
-  const ORANGE = '#ed7d31', BLUE = '#5b9bd5', TITLE = '#0070c0', PURPLE = '#7a4fa0';
+  const BLUE = '#3d7be6', TEAL = '#1fb5c4', SUN = '#ffb547', PURPLE = '#8a63d2';
+  const xL = 110, xR = 1130;
 
   ctx.setTransform(1,0,0,1,0,0);
   ctx.fillStyle = '#fff'; ctx.fillRect(0,0,W,H);
   ctx.direction = 'rtl';
 
-  // Orange frame (top + right)
-  ctx.fillStyle = ORANGE;
-  ctx.fillRect(637, 78, 567, 36);
-  ctx.fillRect(1168, 78, 36, 697);
-  [807, 862, 917].forEach(y => { ctx.beginPath(); ctx.arc(1188, y, 15, 0, Math.PI*2); ctx.fill(); });
+  // Soft confetti dots in the background
+  [[70,330,TEAL],[1180,420,SUN],[60,900,PURPLE],[1185,1050,TEAL],[56,1500,SUN],[1180,1620,BLUE]]
+    .forEach(([x,y,c]) => { ctx.globalAlpha = .35; ctx.beginPath(); ctx.arc(x,y,12,0,Math.PI*2); ctx.fillStyle=c; ctx.fill(); });
+  ctx.globalAlpha = 1;
 
-  // Blue frame (left + bottom)
-  ctx.fillStyle = BLUE;
-  [829, 884, 940].forEach(y => ctx.fillRect(65, y, 37, 37));
-  ctx.fillRect(65, 993, 37, 696);
-  ctx.fillRect(65, 1652, 572, 37);
+  // Page border
+  ctx.lineWidth = 3; ctx.strokeStyle = '#d6e4f5';
+  roundRect(36, 36, W-72, H-72, 40); ctx.stroke();
 
-  // Title box
-  ctx.fillStyle = '#fff'; roundRect(102, 118, 1058, 157, 30); ctx.fill();
-  ctx.lineWidth = 5; ctx.strokeStyle = ORANGE; roundRect(102, 118, 1058, 157, 30); ctx.stroke();
-  ctx.lineWidth = 2; roundRect(114, 130, 1034, 133, 22); ctx.stroke();
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.font = `900 92px ${UI}`;
-  ctx.fillStyle = '#1f3f78'; ctx.fillText('اكتب اسمك ومدرستك', 631 + 4, 200 + 5);
-  ctx.fillStyle = TITLE;     ctx.fillText('اكتب اسمك ومدرستك', 631, 200);
+  // Header
+  const g = ctx.createLinearGradient(80, 0, 1160, 0);
+  g.addColorStop(0, BLUE); g.addColorStop(1, TEAL);
+  ctx.fillStyle = g; roundRect(80, 76, 1080, 176, 36); ctx.fill();
+  ctx.save(); roundRect(80, 76, 1080, 176, 36); ctx.clip();
+  ctx.fillStyle = 'rgba(255,255,255,.12)';
+  ctx.beginPath(); ctx.arc(160, 250, 110, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(1110, 70, 90, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+  star(185, 140, 26, SUN); star(245, 195, 15, '#fff'); star(1060, 200, 18, SUN);
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `900 74px ${UI}`; ctx.fillText('أكتبُ اسمي ومدرستي', 620, 152);
+  ctx.font = `500 30px ${UI}`; ctx.fillStyle = 'rgba(255,255,255,.92)';
+  ctx.fillText('أمرّر قلمي على النقاط ثم أكتب وحدي', 620, 218);
 
-  // "اسمي"
-  ctx.font = `900 84px ${UI}`; ctx.fillStyle = TITLE;
-  ctx.fillText('اسمي', 631, 365);
+  // Section: my name
+  pill('اسمي', xR, 320, SUN);
+  ctx.font = `500 28px ${UI}`; ctx.fillStyle = '#7a8799';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText('التاريخ:  ....... / ....... / ...........', xL, 322);
 
-  // Name lines: name appears twice, the rest are empty
-  const first = 523, gap = 76, nameLines = 11;
-  const nFont = fitFont(name, 900, 54, 700, NASKH);
-  for (let i = 0; i < nameLines; i++){
+  const first = 460, gap = 92, rows = 10, zone = 60;
+  const nFont = fitFont(name, 940, 58, 700, NASKH);
+  for (let i = 0; i < rows; i++){
     const y = first + i*gap;
-    dotted(y);
-    if (i >= nameLines - 2){   // the name sits on the last two lines
-      ctx.font = nFont;
-      const w = ctx.measureText(name).width;
-      hollow(name, 1140, y - 10, nFont, '#333');
-      ctx.strokeStyle = '#555'; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(1150 - w - 20, y - 4); ctx.lineTo(1150, y - 4); ctx.stroke();
-    }
+    const isName = i >= rows - 2;          // the name sits on the last two lines
+    guideRow(xL, xR, y, zone, isName ? SUN : BLUE);
+    if (isName) hollow(name, xR - 20, y - 10, nFont, '#2b3445');
   }
 
-  // "مدرستي" + school name traced once, then empty lines
-  let y = first + nameLines*gap + 50;
-  ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
-  ctx.font = `900 70px ${UI}`; ctx.fillStyle = PURPLE;
-  ctx.fillText('مدرستي', 1140, y);
-  const sy = y + 80;
-  dotted(sy);
-  hollow(school, 1140, sy - 10, fitFont(school, 980, 50, 700, NASKH), '#333');
-  dotted(sy + gap);
-  dotted(sy + gap*2);
+  // Section: my school
+  const bx = 80, by = 1360, bw = 1080, bh = 290;
+  ctx.fillStyle = '#f6f2ff'; roundRect(bx, by, bw, bh, 32); ctx.fill();
+  ctx.lineWidth = 2; ctx.strokeStyle = '#d9ccf3'; roundRect(bx, by, bw, bh, 32); ctx.stroke();
+  pill('مدرستي', xR, by + 60, PURPLE);
+  const sy = by + 175;
+  guideRow(xL + 20, xR - 10, sy, zone, PURPLE);
+  hollow(school, xR - 30, sy - 10, fitFont(school, 900, 54, 700, NASKH), '#2b3445');
+  guideRow(xL + 20, xR - 10, sy + 90, zone, PURPLE);
+
+  // Footer: rating stars
+  ctx.font = `800 30px ${UI}`; ctx.fillStyle = '#7a8799';
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  ctx.fillText('تقييم المعلم/ة:', 520, 1686);
+  [130, 175, 220].forEach(x => star(x, 1684, 18, null, SUN));
+  ctx.textAlign = 'right'; ctx.fillStyle = BLUE;
+  ctx.fillText('أحسنت يا بطل!', xR, 1686);
 }
 
 function fileName(){
