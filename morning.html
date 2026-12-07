@@ -553,7 +553,7 @@ const DEF={
   names:['أحمد','محمد','عبدالله','فيصل','خالد','سلمان','يوسف','عمر','سعود','ناصر','تركي','حمد'],
   noRepeat:true, used:[], lastPick:'', lastPickAt:0, lastReward:null, pickLog:[], _t:0,
   groupMode:'pairs', groups:[],
-  tasks:[], full:{}, rollGap:2, pickVoice:true, starVoice:true, starMode:'kids', weekStars:{}, weekKey:'', lastWeek:null, featured:null, photos:{},
+  tasks:[], full:{}, rollGap:2, pickVoice:true, starVoice:true, starMode:'kids', weekStars:{}, weekKey:'', lastWeek:null, featured:null, photos:{}, photoRef:{},
   stars:0, goal:10, starLog:[],
   light:'green', tidyMin:1, att:{}, attAbs:{}, late:{}, attDate:'', gender:{}, attOnly:true, attSound:true, attNight:false, micSens:5, strikes:0, strikeMax:3,
   voice:0,
@@ -1232,8 +1232,8 @@ function openChamps(){
   el.querySelectorAll('[data-top]').forEach(b=>b.onclick=()=>{const k=+b.dataset.top;boxes().forEach((c,i)=>c.checked=i<k&&rank[i][1]>0)});
   let who=null;const file=el.querySelector('#champFile');
   el.querySelectorAll('[data-photo]').forEach(b=>b.onclick=e=>{e.preventDefault();who=rank[+b.dataset.photo][0];file.click()});
-  el.querySelectorAll('[data-nophoto]').forEach(b=>b.onclick=e=>{e.preventDefault();delete S.photos[rank[+b.dataset.nophoto][0]];save();openChamps()});
-  file.onchange=()=>{const f=file.files[0];if(!f||!who)return;const sel=new Set(boxes().filter(c=>c.checked).map(c=>c.value));shrinkPhoto(f).then(url=>{S.photos[who]=url;try{save()}catch(e){}
+  el.querySelectorAll('[data-nophoto]').forEach(b=>b.onclick=e=>{e.preventDefault();const nm=rank[+b.dataset.nophoto][0];delete S.photos[nm];photoDrop(nm);save();openChamps()});
+  file.onchange=()=>{const f=file.files[0];if(!f||!who)return;const sel=new Set(boxes().filter(c=>c.checked).map(c=>c.value));shrinkPhoto(f).then(url=>{S.photos[who]=url;photoPut(who,url);try{save()}catch(e){}
     openChamps();document.querySelectorAll('.champ-li input').forEach(c=>c.checked=sel.has(c.value))}).catch(()=>toast('تعذر قراءة الصورة'))};
   el.querySelector('#champGo').onclick=()=>{const names=boxes().filter(c=>c.checked).map(c=>c.value);
     if(!names.length){S.featured=null;save();el.remove();render();return}
@@ -1766,19 +1766,43 @@ function rewardPick(k){const n=S.lastPick;if(!n||!S.names.includes(n))return;wee
 /* ---------- الحفظ السحابي (حساب المعلم في المنصة) ---------- */
 const SB_URL='https://ivqxjswamlqwmrkirmqo.supabase.co',SB_KEY='sb_publishable_94PDmT9UTFbuUNigLrnV2A_0ztOFaVj';
 const CL={sb:null,ok:false,timer:null,students:null};
-function cloudData(){const o=JSON.parse(JSON.stringify(S));delete o.photos;return o}
+function cloudData(){const o=JSON.parse(JSON.stringify(S));delete o.photos;delete o._photoSig;return o}
 function cloudSave(){if(!CL.ok)return;clearTimeout(CL.timer);CL.timer=setTimeout(async()=>{try{const {error}=await CL.sb.from('docs').upsert({col:'mboard',id:'state',data:cloudData()},{onConflict:'col,id'});if(error)throw error}catch(e){console.warn('mboard save',e)}},600)}
 async function cloudInit(){try{if(!window.supabase||!window.supabase.createClient)return;CL.sb=sbClient();if(!CL.sb)return;
   const {data:{session}}=await CL.sb.auth.getSession();if(!session)return;
   const {data:isT}=await CL.sb.rpc('is_teacher');if(isT===false)return;
   const {data,error}=await CL.sb.from('docs').select('data').eq('col','mboard').eq('id','state').maybeSingle();if(error)throw error;CL.ok=true;
-  if(data&&data.data&&(data.data._t||0)>(S._t||0)){const photos=S.photos;S=Object.assign(structuredClone(DEF),data.data,{photos:photos||{}});try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}attDaily();weekCheck();applyLook();render()}
+  if(data&&data.data&&(data.data._t||0)>(S._t||0)){const photos=S.photos,psig=S._photoSig;S=Object.assign(structuredClone(DEF),data.data,{photos:photos||{},_photoSig:psig||{}});try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}attDaily();weekCheck();applyLook();render()}
   else if(!data||!data.data||(data.data._t||0)<(S._t||0))cloudSave();
   const sd=document.getElementById('syncDot');if(sd)sd.textContent='☁️ محفوظة في حسابك'}catch(e){console.warn('mboard cloud',e)}finally{BOOTING=false}}
 // جهازان مفتوحان (الجوال وشاشة الفصل): نجلب آخر نسخة من الحساب عند العودة للصفحة وكل دقيقة
 async function cloudPull(){if(!CL.ok||picking||document.querySelector('.sheet,.att-panel,#attOv,#tidyOv'))return;try{const {data}=await CL.sb.from('docs').select('data').eq('col','mboard').eq('id','state').maybeSingle();
-  if(data&&data.data&&(data.data._t||0)>(S._t||0)){const photos=S.photos;S=Object.assign(structuredClone(DEF),data.data,{photos:photos||{}});try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}attDaily();weekCheck();applyLook();render()}}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)cloudPull()});setInterval(cloudPull,60000);
+  if(data&&data.data&&(data.data._t||0)>(S._t||0)){const photos=S.photos,psig=S._photoSig;S=Object.assign(structuredClone(DEF),data.data,{photos:photos||{},_photoSig:psig||{}});try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}attDaily();weekCheck();applyLook();render()}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)cloudPull().then(()=>photoSync())});setInterval(()=>cloudPull().then(()=>photoSync()),60000);
+
+/* ---------- صور الطلاب في حساب المعلم: تُرفع إلى المخزن الخاص بالمعلم وتُجلب على بقية الأجهزة ---------- */
+// الصورة نفسها لا تدخل في حالة اللوحة المتزامنة (حجمها كبير)؛ يتزامن «مرجعها» photoRef، وكل جهاز يجلب الصورة الناقصة
+function photoSig(u){let h=0x811c9dc5;for(let i=0;i<u.length;i+=7){h^=u.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(36)+u.length.toString(36)}
+function photoPath(n){return 'morning/photos/'+nameHash(n)+'.jpg'}
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+async function photoPut(n,url){if(!S.photoRef)S.photoRef={};const sig=photoSig(url);S.photoRef[n]=sig;S._photoSig=S._photoSig||{};S._photoSig[n]=sig;
+  if(!CL.ok)return;try{const blob=await (await fetch(url)).blob();const {error}=await CL.sb.storage.from('audio').upload(photoPath(n),blob,{contentType:'image/jpeg',upsert:true});if(error)throw error}catch(e){console.warn('photo upload',e)}}
+async function photoDrop(n){if(S.photoRef)delete S.photoRef[n];if(S._photoSig)delete S._photoSig[n];if(!CL.ok)return;try{await CL.sb.storage.from('audio').remove([photoPath(n)])}catch(e){}}
+let photoBusy=false;
+async function photoSync(){if(!CL.ok||photoBusy)return;photoBusy=true;let changed=false,pushed=false;
+  try{S.photoRef=S.photoRef||{};S._photoSig=S._photoSig||{};
+    // ١) صور موجودة على هذا الجهاز ولم تُرفع بعد (مثل صور الجوال القديمة) ← ترفع مرة واحدة
+    for(const [n,u] of Object.entries(S.photos||{})){if(u&&!S.photoRef[n]&&!S._photoSig[n]){await photoPut(n,u);pushed=true}}
+    // ٢) صور في الحساب وليست على هذا الجهاز أو تغيّرت ← تُجلب
+    for(const [n,sig] of Object.entries(S.photoRef)){if(S.photos[n]&&S._photoSig[n]===sig)continue;if(S.photos[n]&&photoSig(S.photos[n])===sig){S._photoSig[n]=sig;continue}
+      const {data:blob,error}=await CL.sb.storage.from('audio').download(photoPath(n));if(error||!blob)continue;
+      const url=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=()=>r(null);fr.readAsDataURL(blob)});
+      if(url){S.photos[n]=url;S._photoSig[n]=sig;changed=true}}
+    // صور حُذفت من جهاز آخر (كانت متزامنة ثم اختفى مرجعها)
+    for(const n of Object.keys(S.photos||{}))if(!S.photoRef[n]&&S._photoSig[n]){delete S.photos[n];delete S._photoSig[n];changed=true}
+  }catch(e){console.warn('photo sync',e)}finally{photoBusy=false}
+  if(pushed)save();else if(changed)saveLocal();
+  if(changed||pushed)render()}
 async function platformStar(name,k){if(!CL.ok)return;try{
   if(!CL.students){const {data,error}=await CL.sb.from('students').select('id,name');if(error)throw error;CL.students=data||[]}
   const first=x=>String(x||'').trim().split(/\s+/)[0];const m=CL.students.filter(s=>String(s.name).trim()===name);const hit=m.length===1?m:CL.students.filter(s=>first(s.name)===first(name));
@@ -1801,10 +1825,10 @@ function dhikrAuto(){dhikrPaint();if(S.dhikrDay===todayKey())return;
   const later=()=>{if(DK.wait)return;DK.wait=true;const go=()=>{removeEventListener('pointerdown',go,true);removeEventListener('keydown',go,true);if(S.dhikrDay!==todayKey())dhikrPlay().catch(()=>{})};addEventListener('pointerdown',go,true);addEventListener('keydown',go,true)};
   dhikrPlay().catch(()=>{S.dhikrDay='';save();later()})}
 attDaily();weekCheck();
-render();cloudInit();dhikrAuto();
+render();cloudInit().then(()=>photoSync());dhikrAuto();
 /* ---------- رقم الإصدار والتحقق من وجود تحديث (حتى لا يبقى متصفح على نسخة قديمة محفوظة) ---------- */
 // غيّر BUILD مع كل تعديل على الصفحة: الأجهزة التي فتحت نسخة قديمة يظهر لها زر «تحديث الآن»
-const BUILD='2026-12-07b';
+const BUILD='2026-12-07c';
 (function(){const f=document.querySelector('.foot');if(f){const v=document.createElement('span');v.className='sync-dot';v.textContent=' · الإصدار '+BUILD;f.appendChild(v)}})();
 async function checkUpdate(){try{const r=await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=/const BUILD='([^']+)'/.exec(await r.text());
   if(m&&m[1]!==BUILD&&!document.getElementById('updBar')){const b=document.createElement('div');b.id='updBar';b.className='upd-bar';
