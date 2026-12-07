@@ -40,6 +40,11 @@
     <input id="name" placeholder="مثال: محمد أحمد علي" autocomplete="off">
     <label for="school">اسم المدرسة</label>
     <input id="school" placeholder="مثال: مدرسة الأبطال الابتدائية" autocomplete="off">
+    <label>التصميم</label>
+    <div class="mode">
+      <label><input type="radio" name="tpl" value="new" checked> ✨ التصميم الجديد</label>
+      <label><input type="radio" name="tpl" value="classic"> 📄 التصميم الأصلي</label>
+    </div>
     <label>نوع الطباعة</label>
     <div class="mode">
       <label><input type="radio" name="mode" value="bw" checked> 🖤 أبيض وأسود (لكل الطابعات)</label>
@@ -167,7 +172,7 @@ function pill(text, xRight, cy, color){
   ctx.fillText(text, xRight - w/2, cy + 2);
 }
 
-function draw(){
+function drawNew(){
   const name = clean($name.value) || 'اسم الطالب الثلاثي';
   const school = clean($school.value) || 'اسم المدرسة';
   const bw = isBW();
@@ -243,6 +248,74 @@ function draw(){
   ctx.fillText('أحسنت يا بطل!', xR, 1686);
 }
 
+function drawClassic(){
+  const name = clean($name.value) || 'اسم الطالب الثلاثي';
+  const school = clean($school.value) || 'اسم المدرسة';
+  const bw = isBW();
+  const ORANGE = bw ? '#000' : '#ed7d31', BLUE = bw ? '#9a9a9a' : '#5b9bd5', TITLE = bw ? '#000' : '#0070c0', PURPLE = bw ? '#000' : '#7a4fa0';
+
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.fillStyle = '#fff'; ctx.fillRect(0,0,W,H);
+  ctx.direction = 'rtl';
+
+  // Orange frame (top + right)
+  ctx.fillStyle = ORANGE;
+  ctx.fillRect(637, 78, 567, 36);
+  ctx.fillRect(1168, 78, 36, 697);
+  [807, 862, 917].forEach(y => { ctx.beginPath(); ctx.arc(1188, y, 15, 0, Math.PI*2); ctx.fill(); });
+
+  // Blue frame (left + bottom)
+  ctx.fillStyle = BLUE;
+  [829, 884, 940].forEach(y => ctx.fillRect(65, y, 37, 37));
+  ctx.fillRect(65, 993, 37, 696);
+  ctx.fillRect(65, 1652, 572, 37);
+
+  // Title box
+  ctx.fillStyle = '#fff'; roundRect(102, 118, 1058, 157, 30); ctx.fill();
+  ctx.lineWidth = 5; ctx.strokeStyle = ORANGE; roundRect(102, 118, 1058, 157, 30); ctx.stroke();
+  ctx.lineWidth = 2; roundRect(114, 130, 1034, 133, 22); ctx.stroke();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `900 92px ${UI}`;
+  if (!bw){ ctx.fillStyle = '#1f3f78'; ctx.fillText('اكتب اسمك ومدرستك', 631 + 4, 200 + 5); }
+  ctx.fillStyle = TITLE;     ctx.fillText('اكتب اسمك ومدرستك', 631, 200);
+
+  // "اسمي"
+  ctx.font = `900 84px ${UI}`; ctx.fillStyle = TITLE;
+  ctx.fillText('اسمي', 631, 365);
+
+  // Name lines: name appears twice, the rest are empty
+  const first = 523, gap = 76, nameLines = 11;
+  const nFont = fitFont(name, 900, 54, 700, NASKH);
+  for (let i = 0; i < nameLines; i++){
+    const y = first + i*gap;
+    dotted(y);
+    if (i >= nameLines - 2){   // the name sits on the last two lines
+      ctx.font = nFont;
+      const w = ctx.measureText(name).width;
+      hollow(name, 1140, y - 10, nFont, bw ? '#000' : '#333');
+      ctx.strokeStyle = '#555'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(1150 - w - 20, y - 4); ctx.lineTo(1150, y - 4); ctx.stroke();
+    }
+  }
+
+  // "مدرستي" + school name traced once, then empty lines
+  let y = first + nameLines*gap + 50;
+  ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
+  ctx.font = `900 70px ${UI}`; ctx.fillStyle = PURPLE;
+  ctx.fillText('مدرستي', 1140, y);
+  const sy = y + 80;
+  dotted(sy);
+  hollow(school, 1140, sy - 10, fitFont(school, 980, 50, 700, NASKH), bw ? '#000' : '#333');
+  dotted(sy + gap);
+  dotted(sy + gap*2);
+}
+
+
+function draw(){
+  const t = document.querySelector('input[name=tpl]:checked').value;
+  (t === 'classic' ? drawClassic : drawNew)();
+}
+
 function fileName(){
   const n = clean($name.value).replace(/[\\/:*?"<>|]/g,'') || 'ورقة-عمل';
   return `ورقة عمل - ${n}.pdf`;
@@ -274,7 +347,7 @@ document.getElementById('print').onclick = () => {
 };
 
 $name.oninput = $school.oninput = draw;
-document.querySelectorAll('input[name=mode]').forEach(r => r.onchange = draw);
+document.querySelectorAll('input[name=mode], input[name=tpl]').forEach(r => r.onchange = draw);
 document.fonts.ready.then(draw);
 Promise.all([document.fonts.load(`700 80px "Noto Naskh Arabic"`), document.fonts.load(`800 40px Tajawal`)]).then(draw);
 draw();
