@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ورقة عمل: أكتب اسمي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@500;700&family=Tajawal:wght@500;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Tajawal,sans-serif;background:#f3f6fb;color:#1e2a3a}
+  .wrap{max-width:900px;margin:0 auto;padding:20px}
+  h1{font-size:26px;margin:6px 0 4px;text-align:center}
+  .sub{text-align:center;color:#5b6b80;margin:0 0 18px}
+  .card{background:#fff;border-radius:16px;box-shadow:0 2px 12px rgba(0,0,0,.07);padding:18px;margin-bottom:18px}
+  label{display:block;font-weight:800;margin:10px 0 6px}
+  input{width:100%;font:inherit;font-size:20px;padding:12px 14px;border:2px solid #cfd8e6;border-radius:12px;outline:none}
+  input:focus{border-color:#2f7de1}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  button{font:inherit;font-weight:800;font-size:18px;border:0;border-radius:12px;padding:13px 20px;cursor:pointer}
+  .primary{background:#2f7de1;color:#fff;flex:1}
+  .ghost{background:#e8eef7;color:#1e2a3a}
+  .mode{display:flex;gap:10px;flex-wrap:wrap}
+  .mode label{margin:0;font-weight:700;display:flex;align-items:center;gap:8px;background:#f3f6fb;border:2px solid #cfd8e6;border-radius:12px;padding:10px 14px;cursor:pointer}
+  .mode input{width:auto;margin:0}
+  .msg{color:#c0392b;font-weight:700;min-height:1.4em;margin-top:8px}
+  .preview{text-align:center}
+  .preview canvas{width:100%;max-width:560px;border:1px solid #d5dce8;border-radius:6px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>✏️ ورقة عمل: أكتب اسمي</h1>
+  <p class="sub">اكتب اسم الطالب الثلاثي واسم المدرسة، ثم حمّل الورقة بصيغة PDF جاهزة للطباعة.</p>
+
+  <div class="card">
+    <label for="name">اسم الطالب الثلاثي</label>
+    <input id="name" placeholder="مثال: محمد أحمد علي" autocomplete="off">
+    <label for="school">اسم المدرسة</label>
+    <input id="school" placeholder="مثال: مدرسة الأبطال الابتدائية" autocomplete="off">
+    <label>التصميم</label>
+    <div class="mode">
+      <label><input type="radio" name="tpl" value="new" checked> ✨ التصميم الجديد</label>
+      <label><input type="radio" name="tpl" value="classic"> 📄 التصميم الأصلي</label>
+    </div>
+    <label>نوع الطباعة</label>
+    <div class="mode">
+      <label><input type="radio" name="mode" value="bw" checked> 🖤 أبيض وأسود (لكل الطابعات)</label>
+      <label><input type="radio" name="mode" value="color"> 🎨 ملوّنة</label>
+    </div>
+    <div class="row">
+      <button class="primary" id="pdf">⬇️ تحميل ورقة العمل PDF</button>
+      <button class="ghost" id="print">🖨️ طباعة</button>
+    </div>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <div class="card preview">
+    <canvas id="page" width="1240" height="1754"></canvas>
+  </div>
+</div>
+
+<script>
+// A4 at 150 dpi
+const W = 1240, H = 1754;
+const cv = document.getElementById('page');
+const ctx = cv.getContext('2d');
+const $name = document.getElementById('name');
+const $school = document.getElementById('school');
+const $msg = document.getElementById('msg');
+const isBW = () => document.querySelector('input[name=mode]:checked').value === 'bw';
+
+const NASKH = '"Noto Naskh Arabic", "Amiri", serif';
+const UI = 'Tajawal, sans-serif';
+
+function clean(s){ return s.replace(/\s+/g,' ').trim(); }
+
+function roundRect(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+}
+
+// Fit the name into the line width
+function nameFont(text, maxW, size){
+  let s = size;
+  while (s > 40){
+    ctx.font = `700 ${s}px ${NASKH}`;
+    if (ctx.measureText(text).width <= maxW) break;
+    s -= 4;
+  }
+  return `700 ${s}px ${NASKH}`;
+}
+
+// One writing row: dashed top guide, dotted middle, solid baseline
+function writingRow(xL, xR, base, h){
+  ctx.save();
+  ctx.lineWidth = 2; ctx.strokeStyle = '#9fb4d3'; ctx.setLineDash([10,8]);
+  ctx.beginPath(); ctx.moveTo(xL, base-h); ctx.lineTo(xR, base-h); ctx.stroke();
+  ctx.strokeStyle = '#c9d6e8'; ctx.setLineDash([3,7]);
+  ctx.beginPath(); ctx.moveTo(xL, base-h/2); ctx.lineTo(xR, base-h/2); ctx.stroke();
+  ctx.setLineDash([]); ctx.lineWidth = 3; ctx.strokeStyle = '#d94b4b';
+  ctx.beginPath(); ctx.moveTo(xL, base); ctx.lineTo(xR, base); ctx.stroke();
+  ctx.restore();
+}
+
+// Dotted (not hollow) text: glyphs filled with a fine dot pattern
+let dotPat = null;
+function dotPattern(color){
+  const c = document.createElement('canvas'); c.width = c.height = 5;
+  const g = c.getContext('2d'); g.fillStyle = color;
+  g.beginPath(); g.arc(2.5, 2.5, 1.6, 0, Math.PI*2); g.fill();
+  return ctx.createPattern(c, 'repeat');
+}
+function hollow(text, x, y, font, color){
+  ctx.save();
+  ctx.font = font; ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = dotPattern(color);
+  ctx.fillText(text, x, y);
+  ctx.restore();
+}
+
+function dotted(y){
+  ctx.save();
+  ctx.fillStyle = '#222';
+  for (let x = 122; x <= 1156; x += 7){ ctx.beginPath(); ctx.arc(x, y, 1.5, 0, Math.PI*2); ctx.fill(); }
+  ctx.restore();
+}
+
+function fitFont(text, maxW, size, weight, fam){
+  let s = size;
+  for (; s > 26; s -= 2){ ctx.font = `${weight} ${s}px ${fam}`; if (ctx.measureText(text).width <= maxW) break; }
+  return `${weight} ${s}px ${fam}`;
+}
+
+function star(cx, cy, r, fill, stroke){
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++){
+    const a = -Math.PI/2 + i*Math.PI/5, rr = i % 2 ? r*0.45 : r;
+    ctx.lineTo(cx + rr*Math.cos(a), cy + rr*Math.sin(a));
+  }
+  ctx.closePath();
+  if (fill){ ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke){ ctx.lineWidth = 3; ctx.strokeStyle = stroke; ctx.stroke(); }
+}
+
+// Writing row: soft band, dashed top guide, solid baseline
+function guideRow(xL, xR, base, h, color){
+  ctx.save();
+  const bw = isBW();
+  if (!bw){ ctx.fillStyle = 'rgba(61,123,230,0.05)'; ctx.fillRect(xL, base-h, xR-xL, h); }
+  ctx.lineWidth = 2; ctx.strokeStyle = bw ? '#9a9a9a' : '#c3d5ef'; ctx.setLineDash([12,8]);
+  ctx.beginPath(); ctx.moveTo(xL, base-h); ctx.lineTo(xR, base-h); ctx.stroke();
+  ctx.setLineDash([]); ctx.lineWidth = 3; ctx.strokeStyle = bw ? '#000' : color;
+  ctx.beginPath(); ctx.moveTo(xL, base); ctx.lineTo(xR, base); ctx.stroke();
+  ctx.restore();
+}
+
+function pill(text, xRight, cy, color){
+  ctx.font = `800 40px ${UI}`;
+  const w = ctx.measureText(text).width + 70;
+  if (isBW()){
+    ctx.fillStyle = '#fff'; roundRect(xRight - w, cy - 32, w, 64, 32); ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.stroke();
+    ctx.fillStyle = '#000';
+  } else {
+    ctx.fillStyle = color; roundRect(xRight - w, cy - 32, w, 64, 32); ctx.fill();
+    ctx.fillStyle = '#fff';
+  } ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, xRight - w/2, cy + 2);
+}
+
+function drawNew(){
+  const name = clean($name.value) || 'اسم الطالب الثلاثي';
+  const school = clean($school.value) || 'اسم المدرسة';
+  const bw = isBW();
+  const BLUE = bw ? '#000' : '#3d7be6', TEAL = '#1fb5c4', SUN = bw ? '#000' : '#ffb547', PURPLE = bw ? '#000' : '#8a63d2';
+  const MUTED = bw ? '#333' : '#7a8799';
+  const xL = 110, xR = 1130;
+
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.fillStyle = '#fff'; ctx.fillRect(0,0,W,H);
+  ctx.direction = 'rtl';
+
+  // Soft confetti dots in the background
+  if (!bw) [[70,330,TEAL],[1180,420,SUN],[60,900,PURPLE],[1185,1050,TEAL],[56,1500,SUN],[1180,1620,BLUE]]
+    .forEach(([x,y,c]) => { ctx.globalAlpha = .35; ctx.beginPath(); ctx.arc(x,y,12,0,Math.PI*2); ctx.fillStyle=c; ctx.fill(); });
+  ctx.globalAlpha = 1;
+
+  // Page border
+  ctx.lineWidth = 3; ctx.strokeStyle = bw ? '#555' : '#d6e4f5';
+  roundRect(36, 36, W-72, H-72, 40); ctx.stroke();
+
+  // Header
+  if (bw){
+    ctx.fillStyle = '#fff'; roundRect(80, 76, 1080, 176, 36); ctx.fill();
+    ctx.lineWidth = 4; ctx.strokeStyle = '#000'; ctx.stroke();
+    star(185, 140, 26, null, '#000'); star(245, 195, 15, null, '#000'); star(1060, 200, 18, null, '#000');
+  } else {
+    const g = ctx.createLinearGradient(80, 0, 1160, 0);
+    g.addColorStop(0, BLUE); g.addColorStop(1, TEAL);
+    ctx.fillStyle = g; roundRect(80, 76, 1080, 176, 36); ctx.fill();
+    ctx.save(); roundRect(80, 76, 1080, 176, 36); ctx.clip();
+    ctx.fillStyle = 'rgba(255,255,255,.12)';
+    ctx.beginPath(); ctx.arc(160, 250, 110, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(1110, 70, 90, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+    star(185, 140, 26, SUN); star(245, 195, 15, '#fff'); star(1060, 200, 18, SUN);
+  }
+  ctx.fillStyle = bw ? '#000' : '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `900 74px ${UI}`; ctx.fillText('أكتبُ اسمي ومدرستي', 620, 152);
+  ctx.font = `500 30px ${UI}`; ctx.fillStyle = bw ? '#222' : 'rgba(255,255,255,.92)';
+  ctx.fillText('أمرّر قلمي على النقاط ثم أكتب وحدي', 620, 218);
+
+  // Section: my name
+  pill('اسمي', xR, 320, SUN);
+  ctx.font = `500 28px ${UI}`; ctx.fillStyle = MUTED;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText('التاريخ:  ....... / ....... / ...........', xL, 322);
+
+  const first = 460, gap = 92, rows = 10, zone = 60;
+  const nFont = fitFont(name, 940, 58, 700, NASKH);
+  for (let i = 0; i < rows; i++){
+    const y = first + i*gap;
+    const isName = i >= rows - 2;          // the name sits on the last two lines
+    guideRow(xL, xR, y, zone, isName ? SUN : BLUE);
+    if (isName) hollow(name, xR - 20, y - 10, nFont, bw ? '#000' : '#2b3445');
+  }
+
+  // Section: my school
+  const bx = 80, by = 1360, bW = 1080, bh = 290;
+  if (!bw){ ctx.fillStyle = '#f6f2ff'; roundRect(bx, by, bW, bh, 32); ctx.fill(); }
+  ctx.lineWidth = bw ? 2.5 : 2; ctx.strokeStyle = bw ? '#000' : '#d9ccf3'; roundRect(bx, by, bW, bh, 32); ctx.stroke();
+  pill('مدرستي', xR, by + 60, PURPLE);
+  const sy = by + 175;
+  guideRow(xL + 20, xR - 10, sy, zone, PURPLE);
+  hollow(school, xR - 30, sy - 10, fitFont(school, 900, 54, 700, NASKH), bw ? '#000' : '#2b3445');
+  guideRow(xL + 20, xR - 10, sy + 90, zone, PURPLE);
+
+  // Footer: rating stars
+  ctx.font = `800 30px ${UI}`; ctx.fillStyle = MUTED;
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  ctx.fillText('تقييم المعلم/ة:', 520, 1686);
+  [130, 175, 220].forEach(x => star(x, 1684, 18, null, SUN));
+  ctx.textAlign = 'right'; ctx.fillStyle = BLUE;
+  ctx.fillText('أحسنت يا بطل!', xR, 1686);
+}
+
+function drawClassic(){
+  const name = clean($name.value) || 'اسم الطالب الثلاثي';
+  const school = clean($school.value) || 'اسم المدرسة';
+  const bw = isBW();
+  const ORANGE = bw ? '#000' : '#ed7d31', BLUE = bw ? '#9a9a9a' : '#5b9bd5', TITLE = bw ? '#000' : '#0070c0', PURPLE = bw ? '#000' : '#7a4fa0';
+
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.fillStyle = '#fff'; ctx.fillRect(0,0,W,H);
+  ctx.direction = 'rtl';
+
+  // Orange frame (top + right)
+  ctx.fillStyle = ORANGE;
+  ctx.fillRect(637, 78, 567, 36);
+  ctx.fillRect(1168, 78, 36, 697);
+  [807, 862, 917].forEach(y => { ctx.beginPath(); ctx.arc(1188, y, 15, 0, Math.PI*2); ctx.fill(); });
+
+  // Blue frame (left + bottom)
+  ctx.fillStyle = BLUE;
+  [829, 884, 940].forEach(y => ctx.fillRect(65, y, 37, 37));
+  ctx.fillRect(65, 993, 37, 696);
+  ctx.fillRect(65, 1652, 572, 37);
+
+  // Title box
+  ctx.fillStyle = '#fff'; roundRect(102, 118, 1058, 157, 30); ctx.fill();
+  ctx.lineWidth = 5; ctx.strokeStyle = ORANGE; roundRect(102, 118, 1058, 157, 30); ctx.stroke();
+  ctx.lineWidth = 2; roundRect(114, 130, 1034, 133, 22); ctx.stroke();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `900 92px ${UI}`;
+  if (!bw){ ctx.fillStyle = '#1f3f78'; ctx.fillText('اكتب اسمك ومدرستك', 631 + 4, 200 + 5); }
+  ctx.fillStyle = TITLE;     ctx.fillText('اكتب اسمك ومدرستك', 631, 200);
+
+  // "اسمي"
+  ctx.font = `900 84px ${UI}`; ctx.fillStyle = TITLE;
+  ctx.fillText('اسمي', 631, 365);
+
+  // Name lines: name appears twice, the rest are empty
+  const first = 523, gap = 76, nameLines = 11;
+  const nFont = fitFont(name, 900, 54, 700, NASKH);
+  for (let i = 0; i < nameLines; i++){
+    const y = first + i*gap;
+    dotted(y);
+    if (i >= nameLines - 2){   // the name sits on the last two lines
+      ctx.font = nFont;
+      const w = ctx.measureText(name).width;
+      hollow(name, 1140, y - 10, nFont, bw ? '#000' : '#333');
+      ctx.strokeStyle = '#555'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(1150 - w - 20, y - 4); ctx.lineTo(1150, y - 4); ctx.stroke();
+    }
+  }
+
+  // "مدرستي" + school name traced once, then empty lines
+  let y = first + nameLines*gap + 50;
+  ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
+  ctx.font = `900 70px ${UI}`; ctx.fillStyle = PURPLE;
+  ctx.fillText('مدرستي', 1140, y);
+  const sy = y + 80;
+  dotted(sy);
+  hollow(school, 1140, sy - 10, fitFont(school, 980, 50, 700, NASKH), bw ? '#000' : '#333');
+  dotted(sy + gap);
+  dotted(sy + gap*2);
+}
+
+
+function draw(){
+  const t = document.querySelector('input[name=tpl]:checked').value;
+  (t === 'classic' ? drawClassic : drawNew)();
+}
+
+function fileName(){
+  const n = clean($name.value).replace(/[\\/:*?"<>|]/g,'') || 'ورقة-عمل';
+  return `ورقة عمل - ${n}.pdf`;
+}
+
+function validate(){
+  if (!clean($name.value)){ $msg.textContent = 'اكتب اسم الطالب الثلاثي أولاً.'; $name.focus(); return false; }
+  if (clean($name.value).split(' ').length < 3){ $msg.textContent = 'الرجاء كتابة الاسم الثلاثي (ثلاثة أسماء).'; $name.focus(); return false; }
+  if (!clean($school.value)){ $msg.textContent = 'اكتب اسم المدرسة.'; $school.focus(); return false; }
+  $msg.textContent = ''; return true;
+}
+
+document.getElementById('pdf').onclick = () => {
+  if (!validate()) return;
+  draw();
+  const { jsPDF } = window.jspdf || {};
+  if (!jsPDF){ $msg.textContent = 'تعذّر تحميل أداة PDF. استخدم زر الطباعة واختر "حفظ كـ PDF".'; return; }
+  const pdf = new jsPDF({ unit:'mm', format:'a4', orientation:'portrait' });
+  pdf.addImage(cv.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, 210, 297);
+  pdf.save(fileName());
+};
+
+document.getElementById('print').onclick = () => {
+  if (!validate()) return;
+  draw();
+  const w = window.open('');
+  w.document.write(`<html><head><title>${fileName()}</title><style>@page{size:A4;margin:0}body{margin:0}img{width:210mm;height:297mm;display:block}</style></head><body><img src="${cv.toDataURL('image/png')}" onload="setTimeout(()=>print(),200)"></body></html>`);
+  w.document.close();
+};
+
+$name.oninput = $school.oninput = draw;
+document.querySelectorAll('input[name=mode], input[name=tpl]').forEach(r => r.onchange = draw);
+document.fonts.ready.then(draw);
+Promise.all([document.fonts.load(`700 80px "Noto Naskh Arabic"`), document.fonts.load(`800 40px Tajawal`)]).then(draw);
+draw();
+</script>
+</body>
+</html>
