@@ -288,6 +288,35 @@ body:not(.teacher) .teach{display:none!important}
 .sy-row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed #CBD5E1;padding:5px 0;font-weight:700}
 .sy-row b.ok{color:#15803D}.sy-row b.bad{color:#B91C1C}
 .sy-log{font-size:13px;color:#334155;max-height:160px;overflow:auto;background:#F8FAFC;border-radius:10px;padding:8px}
+
+/* مؤقت الحصص */
+.per-card{gap:10px}
+.per-main{display:grid;gap:12px}
+.per-big{display:grid;justify-items:center;text-align:center;gap:2px;padding:10px;border-radius:22px;background:color-mix(in srgb,var(--teal) 12%,transparent);transition:background .4s}
+.per-name{font-family:var(--f-display);font-size:clamp(24px,3.4vw,36px);font-weight:800}
+.per-name small{display:block;font-family:var(--f-body);font-size:15px;color:var(--muted);font-weight:700}
+.per-t{font-family:var(--f-display);font-size:clamp(64px,10vw,120px);line-height:1;font-variant-numeric:tabular-nums;color:var(--teal);text-shadow:0 0 22px color-mix(in srgb,var(--teal) 60%,transparent)}
+.per-sub{color:var(--muted);font-weight:700}
+.per-big.warm{background:color-mix(in srgb,var(--sun) 16%,transparent)}.per-big.warm .per-t{color:var(--sun);text-shadow:0 0 22px color-mix(in srgb,var(--sun) 60%,transparent)}
+.per-big.hot{background:color-mix(in srgb,var(--coral) 18%,transparent)}.per-big.hot .per-t{color:var(--coral);animation:blink 1s infinite}
+.per-brk .per-t{color:var(--grass)}
+.per-rest{font-family:var(--f-display);font-size:clamp(28px,4vw,44px);font-weight:800;padding:20px}.per-rest small{font-family:var(--f-body);font-size:18px;color:var(--muted)}
+.per-track{position:relative;height:46px;border-radius:999px;background:var(--surface-2);box-shadow:inset 0 0 0 2px var(--line);overflow:visible;margin:4px 22px}
+.per-fill{position:absolute;inset-block:0;inset-inline-start:0;border-radius:999px;background:linear-gradient(90deg,var(--grass),var(--teal),var(--sky));transition:width 1s linear}
+:root[dir="rtl"] .per-fill,html[dir="rtl"] .per-fill{background:linear-gradient(270deg,var(--grass),var(--teal),var(--sky))}
+.per-runner{position:absolute;top:50%;transform:translateY(-50%) scaleX(-1);font-size:40px;transition:inset-inline-start 1s linear;filter:drop-shadow(0 0 8px rgba(255,255,255,.6));animation:perbob .5s ease-in-out infinite alternate}
+@keyframes perbob{to{transform:translateY(-62%) scaleX(-1)}}
+.per-flag{position:absolute;inset-inline-end:-26px;top:50%;transform:translateY(-50%);font-size:34px}
+.per-line{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.per-chip{display:grid;justify-items:center;border-radius:14px;padding:4px 10px;background:var(--surface-2);box-shadow:inset 0 0 0 1.5px var(--line);font-weight:800;font-size:15px;color:var(--muted)}
+.per-chip small{font-size:12px;font-weight:700}
+.per-chip.done{opacity:.55}.per-chip.brk{color:var(--grass)}
+.per-chip.now{background:var(--teal);color:#05202a;box-shadow:0 0 16px color-mix(in srgb,var(--teal) 70%,transparent);transform:scale(1.08)}
+.per-full{position:fixed;inset:0;z-index:58;background:radial-gradient(circle at 50% 30%,#0E3B4A,#061520 70%);color:#fff;display:grid;place-items:center;padding:20px}
+.per-full .race-x{position:absolute;top:16px;inset-inline-end:16px}
+.per-full-in{width:min(1100px,100%);display:grid;gap:22px}
+.per-full .per-t{font-size:clamp(110px,22vw,260px)}.per-full .per-name{font-size:clamp(36px,6vw,70px)}.per-full .per-track{height:70px}.per-full .per-runner{font-size:60px}
+.per-ed{display:grid;gap:6px;max-height:60vh;overflow:auto}.per-er{display:grid;grid-template-columns:1fr 120px 120px;gap:6px}
 /* حضور الأبطال */
 .hero-card{flex-direction:row!important;flex-wrap:wrap;align-items:center}
 .hero-card .hc-side{flex:1 1 260px;display:grid;gap:12px}
@@ -557,7 +586,7 @@ const DEF={
   names:['أحمد','محمد','عبدالله','فيصل','خالد','سلمان','يوسف','عمر','سعود','ناصر','تركي','حمد'],
   noRepeat:true, used:[], lastPick:'', lastPickAt:0, lastReward:null, pickLog:[], _t:0,
   groupMode:'pairs', groups:[],
-  tasks:[], full:{}, rollGap:2, pickVoice:true, starVoice:true, starMode:'kids', weekStars:{}, weekKey:'', lastWeek:null, featured:null, photos:{}, photoRef:{},
+  tasks:[], sched:null, perSound:true, full:{}, rollGap:2, pickVoice:true, starVoice:true, starMode:'kids', weekStars:{}, weekKey:'', lastWeek:null, featured:null, photos:{}, photoRef:{},
   stars:0, goal:10, starLog:[],
   light:'green', tidyMin:1, att:{}, attAbs:{}, late:{}, attDate:'', gender:{}, attOnly:true, attSound:true, attNight:false, micSens:5, strikes:0, strikeMax:3,
   voice:0,
@@ -607,11 +636,11 @@ function toggleFull(){try{document.fullscreenElement?document.exitFullscreen():d
 
 /* ---------- التبويبات ---------- */
 const TABS=[
-  {id:'home',t:'اللوحة',i:'🏠',cards:['champs','heroes','pick','tasks','stars','traffic','voice','groups','tidy']},
+  {id:'home',t:'اللوحة',i:'🏠',cards:['periods','champs','heroes','pick','tasks','stars','traffic','voice','groups','tidy']},
   {id:'class',t:'الصف',i:'👥',cards:['heroes','pick','groups']},
-  {id:'calm',t:'الهدوء',i:'🚦',cards:['traffic','voice','timer']},
+  {id:'calm',t:'الهدوء',i:'🚦',cards:['periods','traffic','voice','timer']},
   {id:'act',t:'أنشطة',i:'🧠',cards:['tidy','question','feel','breath','timer']},
-  {id:'all',t:'كل الأدوات',i:'🧰',cards:['champs','heroes','pick','groups','tasks','stars','traffic','voice','tidy','timer','question','feel','breath']}
+  {id:'all',t:'كل الأدوات',i:'🧰',cards:['periods','champs','heroes','pick','groups','tasks','stars','traffic','voice','tidy','timer','question','feel','breath']}
 ];
 function renderTabs(){$('#tabs').innerHTML=TABS.map(t=>`<button class="tab ${S.tab===t.id?'on':''}" role="tab" aria-selected="${S.tab===t.id}" onclick="S.tab='${t.id}';save();render()"><span>${t.i}</span>${t.t}</button>`).join('')}
 
@@ -755,6 +784,15 @@ heroes(){
     <button class="hc-row tidy-btn" onclick="attOpen()" aria-label="افتح شاشة الحضور">${S.names.slice(0,12).map(n=>`<span class="${S.att[n]?'':'ab'}">${heroSVG(n)}</span>`).join('')}</button>
   </section>`
 },
+periods(){
+  const P=perNow();
+  return `<section class="card wide per-card" style="--c:var(--teal)" data-card="periods">
+    <div class="card-h"><span class="ic">⏳</span><h2>مؤقت الحصص</h2><span class="note" id="perDay" style="margin-inline-start:8px"></span>
+      <div class="act"><button class="btn ghost sm" onclick="S.perSound=!S.perSound;save();render()">${S.perSound?'🔊 التنبيهات':'🔇 التنبيهات'}</button><button class="btn ghost sm" onclick="perFull()">⛶ شاشة كاملة</button>${teacher?`<button class="btn ghost sm" onclick="perEdit()">✏️ الجدول</button>`:''}</div></div>
+    <div class="per-main" id="perMain">${perView(P)}</div>
+    <div class="per-line" id="perLine">${perTimeline(P)}</div>
+  </section>`
+},
 tidy(){
   return `<section class="card wide tidy-card" style="--c:var(--sun)" data-card="tidy">
     <div class="tidy-scene"><button class="tidy-btn" onclick="tidyStart()" aria-label="ابدأ: رتّبوا فصلكم">${tidySVG()}</button></div>
@@ -783,7 +821,7 @@ function render(){
   $('#chipStars').textContent='⭐ '+S.stars.toLocaleString('ar-SA')+' / '+S.goal.toLocaleString('ar-SA');
   const tab=TABS.find(t=>t.id===S.tab)||TABS[0];
   $('#board').innerHTML=tab.cards.map(k=>CARDS[k]()).join('');
-  mountScenes($('#board'));wheelDraw();
+  mountScenes($('#board'));wheelDraw();{const d=document.getElementById('perDay');if(d)d.textContent=perClock().toLocaleDateString('ar-SA-u-ca-gregory-nu-arab',{weekday:'long'})}
   if(S.pickMode!=='wheel'&&document.querySelector('[data-card=pick]'))loadThree().catch(()=>{});
   if(UI.focusTask){UI.focusTask=0;const t=document.getElementById('newTask');if(t)t.focus()}
   if(B.on)paintBreath();
@@ -1249,6 +1287,78 @@ function openChamps(){
 function shrinkPhoto(f){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{
   const S2=220,c=document.createElement('canvas');c.width=c.height=S2;const x=c.getContext('2d');const k=Math.max(S2/im.width,S2/im.height);const w=im.width*k,h=im.height*k;
   x.drawImage(im,(S2-w)/2,(S2-h)/2,w,h);res(c.toDataURL('image/jpeg',.82))};im.src=r.result};r.readAsDataURL(f)})}
+
+/* ---------- مؤقت الحصص: يتبع جدول المدرسة تلقائياً (الدوام الشتوي) ---------- */
+const PER_DEF=[{n:'بداية الدوام',s:'07:00',e:'07:15',k:'q'},{n:'الحصة الأولى',s:'07:15',e:'08:00'},{n:'الحصة الثانية',s:'08:00',e:'08:45'},{n:'الحصة الثالثة',s:'08:45',e:'09:30'},
+  {n:'الفسحة',s:'09:30',e:'09:50',k:'b'},{n:'الحصة الرابعة',s:'09:50',e:'10:35'},{n:'الحصة الخامسة',s:'10:35',e:'11:20'},{n:'الحصة السادسة',s:'11:20',e:'12:05'}];
+function perSched(){return (Array.isArray(S.sched)&&S.sched.length?S.sched:PER_DEF)}
+const hm=t=>{const [h,m]=String(t).split(':').map(Number);return h*60+m};
+const ar=n=>Number(n).toLocaleString('ar-SA',{minimumIntegerDigits:2});
+const clockTxt=t=>{const m=hm(t);let h=Math.floor(m/60),mm=m%60;const pm=h>=12;if(h>12)h-=12;return `${Number(h).toLocaleString('ar-SA')}:${ar(mm)} ${pm?'م':'ص'}`};
+// الحالة الآن: قبل الدوام / فترة من الجدول / بعد الدوام / عطلة نهاية الأسبوع (الجمعة والسبت)
+function perNow(d=perClock()){const sch=perSched(),wd=d.getDay(),sec=d.getHours()*3600+d.getMinutes()*60+d.getSeconds();
+  if(wd===5||wd===6)return {kind:'weekend',sch};
+  const first=hm(sch[0].s)*60,last=hm(sch[sch.length-1].e)*60;
+  if(sec<first)return {kind:'before',left:first-sec,sch};
+  if(sec>=last)return {kind:'after',sch};
+  const i=sch.findIndex(p=>sec>=hm(p.s)*60&&sec<hm(p.e)*60);
+  if(i<0){const nx=sch.findIndex(p=>hm(p.s)*60>sec);return {kind:'gap',i:nx,left:hm(sch[nx].s)*60-sec,sch}}
+  const p=sch[i],st=hm(p.s)*60,en=hm(p.e)*60;return {kind:'in',i,p,left:en-sec,total:en-st,done:sec-st,sch}}
+function perClock(){return PER.fake?new Date(PER.fake+ (performance.now()-PER.fakeAt)*(PER.speed||1)):new Date()}
+const PER={last:null,five:{},fake:0,fakeAt:0,speed:1,audio:null};
+function mmss(s){s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h.toLocaleString('ar-SA')}:${ar(m)}:${ar(x)}`:`${ar(m)}:${ar(x)}`}
+function perView(P){
+  if(P.kind==='weekend')return `<div class="per-big per-rest">🌴 عطلة نهاية الأسبوع<small>نراكم يوم الأحد يا أبطال!</small></div>`;
+  if(P.kind==='after')return `<div class="per-big per-rest">🎉 انتهى اليوم الدراسي<small>أحسنتم يا أبطال، نراكم غداً</small></div>`;
+  if(P.kind==='before'||P.kind==='gap'){const nx=P.sch[P.kind==='before'?0:P.i];return `<div class="per-big"><span class="per-name">⏰ ${nx.k==='q'?'يبدأ الدوام':'تبدأ '+esc(nx.n)} بعد</span><b class="per-t" id="perT">${mmss(P.left)}</b></div>`}
+  const p=P.p,brk=p.k==='b',pct=Math.min(100,P.done/P.total*100),lvl=P.left<=180?'hot':P.left<=600?'warm':'';
+  const nx=P.sch[P.i+1];
+  return `<div class="per-big ${brk?'per-brk':''} ${lvl}">
+      <span class="per-name">${brk?'🥪⚽ ':''}${esc(p.n)} <small>${clockTxt(p.s)} – ${clockTxt(p.e)}</small></span>
+      <b class="per-t" id="perT">${mmss(P.left)}</b><small class="per-sub">${brk?'متبقٍ على نهاية الفسحة':'متبقٍ على نهاية الحصة'}${nx?` · التالي: ${esc(nx.n)}`:' · آخر حصة اليوم'}</small></div>
+    <div class="per-track" aria-hidden="true"><div class="per-fill" id="perFill" style="width:${pct}%"></div>
+      <span class="per-runner" id="perRun" style="inset-inline-start:calc(${pct}% - 34px)">${brk?'⚽':'🦸'}</span><span class="per-flag">🏁</span></div>`}
+function perTimeline(P){const sch=P.sch;return sch.map((p,i)=>{const st=P.kind==='after'||(P.kind==='in'&&i<P.i)||(P.kind==='gap'&&i<P.i)?'done':P.kind==='in'&&i===P.i?'now':'';
+  return `<span class="per-chip ${st} ${p.k==='b'?'brk':''}">${st==='done'?'✓ ':''}${esc(p.n.replace('الحصة ',''))}<small>${clockTxt(p.s)}</small></span>`}).join('')}
+function perVoice(f){if(!S.perSound)return Promise.resolve();const ac=pkAC();
+  if(ac&&ac.state==='running')return abuf('voice/per/'+f+'.mp3').then(b=>playBuf(b,1,1.5)).catch(()=>{});
+  try{if(!PER.audio)PER.audio=new Audio();PER.audio.src='voice/per/'+f+'.mp3';return PER.audio.play().catch(()=>{})}catch(e){return Promise.resolve()}}
+function perBell(){if(!S.perSound)return;const ac=pkAC();if(!ac)return;try{const t0=ac.currentTime;[0,.32,.64].forEach((d,k)=>{[880,1320,1760].forEach((f,j)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f*(k===2?1.25:1);
+  g.gain.setValueAtTime(.0001,t0+d);g.gain.exponentialRampToValueAtTime(.22/(j+1),t0+d+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+d+1.1);o.connect(g).connect(ac.destination);o.start(t0+d);o.stop(t0+d+1.2)})})}catch(e){}}
+// كل ثانية: تحديث العدّ والشريط، وعند تغيّر الفترة جرس وصوت واحتفال
+function perTick(){
+  const P=perNow(),key=P.kind==='in'?'in'+P.i:P.kind;
+  const t=document.getElementById('perT');
+  if(PER.last!==null&&PER.last!==key){perChange(PER.last,key,P);PER.last=key;perPaint(P);return}
+  PER.last=key;
+  if(P.kind==='in'&&P.p.k!=='b'&&P.left<=300&&P.left>295&&!PER.five[key]){PER.five[key]=1;perVoice('five');attToastSafe('⏳ بقيت ٥ دقائق على نهاية '+P.p.n)}
+  if(!t)return;t.textContent=mmss(P.left);
+  if(P.kind==='in'){const pct=Math.min(100,P.done/P.total*100),f=document.getElementById('perFill'),r=document.getElementById('perRun');if(f)f.style.width=pct+'%';if(r)r.style.insetInlineStart=`calc(${pct}% - 34px)`;
+    const big=t.closest('.per-big');if(big){big.classList.toggle('hot',P.left<=180);big.classList.toggle('warm',P.left>180&&P.left<=600)}}
+  const fo=document.getElementById('perFullT');if(fo)fo.textContent=mmss(P.left);
+}
+function perPaint(P){const m=document.getElementById('perMain'),l=document.getElementById('perLine');if(m)m.innerHTML=perView(P);if(l)l.innerHTML=perTimeline(P);
+  const fo=document.getElementById('perFullBox');if(fo)fo.innerHTML=perView(P)+`<div class="per-line">${perTimeline(P)}</div>`;
+  const d=document.getElementById('perDay');if(d)d.textContent=perClock().toLocaleDateString('ar-SA-u-ca-gregory-nu-arab',{weekday:'long'})}
+function perChange(prev,now,P){
+  const wasBreak=prev.startsWith('in')&&perSched()[+prev.slice(2)]?.k==='b';
+  if(now==='after'){perBell();celebrate('🎓');perVoice('day');attToastSafe('🎉 انتهى اليوم الدراسي — أحسنتم يا أبطال');return}
+  if(P.kind!=='in')return;
+  const p=P.p;perBell();
+  if(p.k==='b'){celebrate('🥪');perVoice('brk');attToastSafe('🥪⚽ حان وقت الفسحة!');return}
+  if(wasBreak){perVoice('brkend');attToastSafe('🔔 انتهت الفسحة — هيا إلى '+p.n);return}
+  if(prev.startsWith('in')&&perSched()[+prev.slice(2)]?.k!=='q'){celebrate('⭐');perVoice('end').then(()=>perVoice('start'));attToastSafe('🎉 انتهت '+perSched()[+prev.slice(2)].n+' — بدأت '+p.n);return}
+  perVoice('start');attToastSafe('🔔 بدأت '+p.n)}
+function perFull(){document.getElementById('perFull')?.remove();const ov=document.createElement('div');ov.className='per-full';ov.id='perFull';
+  ov.innerHTML=`<button class="race-x" onclick="this.parentNode.remove()" aria-label="إغلاق">✕</button><div class="per-full-in" id="perFullBox"></div>`;document.body.appendChild(ov);perPaint(perNow());
+  try{ov.requestFullscreen&&ov.requestFullscreen().catch(()=>{})}catch(e){}}
+function perEdit(){const sch=perSched();document.querySelector('.att-panel')?.remove();const el=document.createElement('div');el.className='att-panel';el.onclick=e=>{if(e.target===el)el.remove()};
+  el.innerHTML=`<div class="box" role="dialog" aria-label="جدول الحصص"><div class="row" style="justify-content:space-between"><h2 style="font-size:24px">✏️ جدول الحصص</h2><button class="icon-btn" onclick="this.closest('.att-panel').remove()" aria-label="إغلاق">✕</button></div>
+    <div class="per-ed">${sch.map((p,i)=>`<div class="per-er"><input class="input" data-n="${i}" value="${esc(p.n)}"><input class="input" type="time" data-s="${i}" value="${p.s}"><input class="input" type="time" data-e="${i}" value="${p.e}"></div>`).join('')}</div>
+    <div class="row" style="margin-top:10px;justify-content:space-between"><button class="btn ghost sm" style="color:#0F172A" onclick="S.sched=null;save();this.closest('.att-panel').remove();render()">↺ جدول المدرسة (الدوام الشتوي)</button><button class="btn green" id="perSave">💾 حفظ</button></div></div>`;
+  document.body.appendChild(el);
+  el.querySelector('#perSave').onclick=()=>{S.sched=sch.map((p,i)=>({...p,n:el.querySelector(`[data-n="${i}"]`).value.trim()||p.n,s:el.querySelector(`[data-s="${i}"]`).value||p.s,e:el.querySelector(`[data-e="${i}"]`).value||p.e}));save();el.remove();PER.last=null;render()}}
+setInterval(perTick,1000);
 
 /* ---------- حضور الأبطال ---------- */
 function todayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
@@ -1868,7 +1978,7 @@ attDaily();weekCheck();
 render();cloudInit().then(()=>photoSync());dhikrAuto();
 /* ---------- رقم الإصدار والتحقق من وجود تحديث (حتى لا يبقى متصفح على نسخة قديمة محفوظة) ---------- */
 // غيّر BUILD مع كل تعديل على الصفحة: الأجهزة التي فتحت نسخة قديمة يظهر لها زر «تحديث الآن»
-const BUILD='2026-12-07d';
+const BUILD='2026-12-08a';
 (function(){const f=document.querySelector('.foot');if(f){const v=document.createElement('span');v.className='sync-dot';v.textContent=' · الإصدار '+BUILD;f.appendChild(v)}})();
 async function checkUpdate(){try{const r=await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=/const BUILD='([^']+)'/.exec(await r.text());
   if(m&&m[1]!==BUILD&&!document.getElementById('updBar')){const b=document.createElement('div');b.id='updBar';b.className='upd-bar';
