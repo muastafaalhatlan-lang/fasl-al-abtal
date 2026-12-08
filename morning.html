@@ -331,6 +331,10 @@ body:not(.teacher) .teach{display:none!important}
 .bird-meter{position:relative;height:16px;border-radius:999px;background:var(--surface-2);box-shadow:inset 0 0 0 2px var(--line);overflow:hidden}
 .bird-meter i{position:absolute;inset-block:0;inset-inline-start:0;width:0;background:linear-gradient(90deg,var(--grass),var(--sun) 70%,var(--coral));transition:width .1s linear}
 .bird-th{position:absolute;top:-2px;bottom:-2px;width:4px;background:var(--ink);border-radius:2px}
+/* عناوين الأقسام داخل اللوحة */
+.sec-h{grid-column:1/-1;display:flex;align-items:center;gap:12px;margin:14px 4px 0;font-size:clamp(24px,3vw,32px);color:var(--grass)}
+.sec-h::after{content:"";flex:1;height:3px;border-radius:3px;background:linear-gradient(90deg,color-mix(in srgb,var(--grass) 70%,transparent),transparent)}
+:root[dir="rtl"] .sec-h::after,html[dir="rtl"] .sec-h::after{background:linear-gradient(270deg,color-mix(in srgb,var(--grass) 70%,transparent),transparent)}
 /* حضور الأبطال */
 .hero-card{flex-direction:row!important;flex-wrap:wrap;align-items:center}
 .hero-card .hc-side{flex:1 1 260px;display:grid;gap:12px}
@@ -650,11 +654,12 @@ function toggleFull(){try{document.fullscreenElement?document.exitFullscreen():d
 
 /* ---------- التبويبات ---------- */
 const TABS=[
-  {id:'home',t:'اللوحة',i:'🏠',cards:['periods','champs','heroes','pick','tasks','stars','traffic','voice','groups','tidy']},
+  // «#عنوان» يرسم عنوان قسم بعرض اللوحة يجمع البطاقات التي بعده
+  {id:'home',t:'اللوحة',i:'🏠',cards:['periods','champs','heroes','pick','tasks','stars','groups','tidy','#🤫 الهدوء','birds','traffic','voice']},
   {id:'class',t:'الصف',i:'👥',cards:['heroes','pick','groups']},
-  {id:'calm',t:'الهدوء',i:'🚦',cards:['birds','periods','traffic','voice','timer']},
+  {id:'calm',t:'الهدوء',i:'🤫',cards:['#🤫 الهدوء','birds','traffic','voice']},
   {id:'act',t:'أنشطة',i:'🧠',cards:['tidy','question','feel','breath','timer']},
-  {id:'all',t:'كل الأدوات',i:'🧰',cards:['periods','birds','champs','heroes','pick','groups','tasks','stars','traffic','voice','tidy','timer','question','feel','breath']}
+  {id:'all',t:'كل الأدوات',i:'🧰',cards:['periods','champs','heroes','pick','groups','tasks','stars','tidy','timer','question','feel','breath','#🤫 الهدوء','birds','traffic','voice']}
 ];
 function renderTabs(){$('#tabs').innerHTML=TABS.map(t=>`<button class="tab ${S.tab===t.id?'on':''}" role="tab" aria-selected="${S.tab===t.id}" onclick="S.tab='${t.id}';save();render()"><span>${t.i}</span>${t.t}</button>`).join('')}
 
@@ -847,7 +852,7 @@ function render(){
   $('#chipVoice').textContent=lv.e+' '+lv.t;
   $('#chipStars').textContent='⭐ '+S.stars.toLocaleString('ar-SA')+' / '+S.goal.toLocaleString('ar-SA');
   const tab=TABS.find(t=>t.id===S.tab)||TABS[0];
-  $('#board').innerHTML=tab.cards.map(k=>CARDS[k]()).join('');
+  $('#board').innerHTML=tab.cards.map(k=>k[0]==='#'?`<h2 class="sec-h">${k.slice(1)}</h2>`:CARDS[k]()).join('');
   mountScenes($('#board'));wheelDraw();{const d=document.getElementById('perDay');if(d)d.textContent=perClock().toLocaleDateString('ar-SA-u-ca-gregory-nu-arab',{weekday:'long'})}
   if(S.pickMode!=='wheel'&&document.querySelector('[data-card=pick]'))loadThree().catch(()=>{});
   if(UI.focusTask){UI.focusTask=0;const t=document.getElementById('newTask');if(t)t.focus()}
@@ -2048,7 +2053,7 @@ attDaily();weekCheck();
 render();cloudInit().then(()=>photoSync());dhikrAuto();
 /* ---------- رقم الإصدار والتحقق من وجود تحديث (حتى لا يبقى متصفح على نسخة قديمة محفوظة) ---------- */
 // غيّر BUILD مع كل تعديل على الصفحة: الأجهزة التي فتحت نسخة قديمة يظهر لها زر «تحديث الآن»
-const BUILD='2026-12-08c';
+const BUILD='2026-12-09a';
 (function(){const f=document.querySelector('.foot');if(f){const v=document.createElement('span');v.className='sync-dot';v.textContent=' · الإصدار '+BUILD;f.appendChild(v)}})();
 async function checkUpdate(){try{const r=await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=/const BUILD='([^']+)'/.exec(await r.text());
   if(m&&m[1]!==BUILD&&!document.getElementById('updBar')){const b=document.createElement('div');b.id='updBar';b.className='upd-bar';
