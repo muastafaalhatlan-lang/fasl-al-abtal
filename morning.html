@@ -1331,12 +1331,21 @@ function perTick(){
   const t=document.getElementById('perT');
   if(PER.last!==null&&PER.last!==key){perChange(PER.last,key,P);PER.last=key;perPaint(P);return}
   PER.last=key;
-  if(P.kind==='in'&&P.p.k!=='b'&&P.left<=300&&P.left>295&&!PER.five[key]){PER.five[key]=1;perVoice('five');attToastSafe('⏳ بقيت ٥ دقائق على نهاية '+P.p.n)}
+  if(P.kind==='in')for(const [j,a] of perAlerts(P).entries()){const k=key+':'+j;if(P.left<=a.left&&P.left>a.left-6&&!PER.five[k]){PER.five[k]=1;perBell();perVoice(a.v);attToastSafe(a.t)}}
   if(!t)return;t.textContent=mmss(P.left);
   if(P.kind==='in'){const pct=Math.min(100,P.done/P.total*100),f=document.getElementById('perFill'),r=document.getElementById('perRun');if(f)f.style.width=pct+'%';if(r)r.style.insetInlineStart=`calc(${pct}% - 34px)`;
     const big=t.closest('.per-big');if(big){big.classList.toggle('hot',P.left<=180);big.classList.toggle('warm',P.left>180&&P.left<=600)}}
   const fo=document.getElementById('perFullT');if(fo)fo.textContent=mmss(P.left);
 }
+// تنبيهات كل حصة حسب موقعها في الجدول:
+// - الحصة التي قبل الفسحة: بعد مضي ٣٥ دقيقة «بقي على الفسحة عشر دقائق»، ثم قبل نهايتها بخمس دقائق «بقي على الفسحة خمس دقائق»
+// - آخر حصة في اليوم: قبل نهايتها بخمس دقائق «انتهت الحصة، إلى اللقاء يا أصدقائي»
+// - بقية الحصص: قبل نهايتها بخمس دقائق «بقيت خمس دقائق على نهاية الحصة»
+function perAlerts(P){const p=P.p,sch=P.sch,i=P.i;if(!p||p.k==='b'||p.k==='q')return [];
+  const nx=sch[i+1],last=!sch.slice(i+1).some(x=>!x.k);
+  if(nx&&nx.k==='b'){const a=[];if(P.total>35*60+300)a.push({left:P.total-35*60,v:'brk10',t:'⏳ بقي على الفسحة '+Math.round((P.total-35*60)/60).toLocaleString('ar-SA')+' دقائق'});a.push({left:300,v:'brk5',t:'🥪 بقي على الفسحة ٥ دقائق فقط — استعدوا'});return a}
+  if(last)return [{left:300,v:'bye',t:'👋 انتهت الحصة — إلى اللقاء يا أصدقائي'}];
+  return [{left:300,v:'five',t:'⏳ بقيت ٥ دقائق على نهاية '+p.n}]}
 function perPaint(P){const m=document.getElementById('perMain'),l=document.getElementById('perLine');if(m)m.innerHTML=perView(P);if(l)l.innerHTML=perTimeline(P);
   const fo=document.getElementById('perFullBox');if(fo)fo.innerHTML=perView(P)+`<div class="per-line">${perTimeline(P)}</div>`;
   const d=document.getElementById('perDay');if(d)d.textContent=perClock().toLocaleDateString('ar-SA-u-ca-gregory-nu-arab',{weekday:'long'})}
@@ -1978,7 +1987,7 @@ attDaily();weekCheck();
 render();cloudInit().then(()=>photoSync());dhikrAuto();
 /* ---------- رقم الإصدار والتحقق من وجود تحديث (حتى لا يبقى متصفح على نسخة قديمة محفوظة) ---------- */
 // غيّر BUILD مع كل تعديل على الصفحة: الأجهزة التي فتحت نسخة قديمة يظهر لها زر «تحديث الآن»
-const BUILD='2026-12-08a';
+const BUILD='2026-12-08b';
 (function(){const f=document.querySelector('.foot');if(f){const v=document.createElement('span');v.className='sync-dot';v.textContent=' · الإصدار '+BUILD;f.appendChild(v)}})();
 async function checkUpdate(){try{const r=await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=/const BUILD='([^']+)'/.exec(await r.text());
   if(m&&m[1]!==BUILD&&!document.getElementById('updBar')){const b=document.createElement('div');b.id='updBar';b.className='upd-bar';
