@@ -317,6 +317,20 @@ body:not(.teacher) .teach{display:none!important}
 .per-full-in{width:min(1100px,100%);display:grid;gap:22px}
 .per-full .per-t{font-size:clamp(110px,22vw,260px)}.per-full .per-name{font-size:clamp(36px,6vw,70px)}.per-full .per-track{height:70px}.per-full .per-runner{font-size:60px}
 .per-ed{display:grid;gap:6px;max-height:60vh;overflow:auto}.per-er{display:grid;grid-template-columns:1fr 120px 120px;gap:6px}
+
+/* عصافير الهدوء */
+.bird-scene{position:relative;width:100%;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:url(img/birds/branch.webp) center/cover;box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--grass) 60%,transparent)}
+.bird{position:absolute;width:13%;transform:translate(-50%,-92%);filter:hue-rotate(var(--hue)) drop-shadow(0 6px 6px rgba(0,0,0,.25));animation:birdidle 2.6s ease-in-out var(--d) infinite;transform-origin:50% 100%;pointer-events:none}
+@keyframes birdidle{0%,100%{transform:translate(-50%,-92%) rotate(0)}30%{transform:translate(-50%,-96%) rotate(-4deg)}60%{transform:translate(-50%,-92%) rotate(3deg)}}
+.bird.gone{opacity:0;animation:none}
+.bird.flyaway{animation:birdaway 1.7s cubic-bezier(.4,0,.8,.6) forwards}
+@keyframes birdaway{0%{transform:translate(-50%,-92%) scale(1)}20%{transform:translate(-60%,-150%) scale(1.05) rotate(-8deg)}100%{transform:translate(-520%,-900%) scale(.6) rotate(-18deg);opacity:0}}
+.bird.flyin{animation:birdin 1.8s cubic-bezier(.2,.6,.3,1) forwards}
+@keyframes birdin{0%{transform:translate(-520%,-900%) scale(.6) rotate(-18deg);opacity:0}15%{opacity:1}85%{transform:translate(-55%,-120%) scale(1.05)}100%{transform:translate(-50%,-92%) scale(1)}}
+.bird-banner{position:absolute;inset:auto 0 8% 0;margin:auto;width:fit-content;max-width:92%;background:rgba(185,28,28,.92);color:#fff;font-family:var(--f-display);font-size:clamp(20px,3.4vw,34px);padding:8px 22px;border-radius:999px;box-shadow:0 6px 0 rgba(0,0,0,.25);animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+.bird-meter{position:relative;height:16px;border-radius:999px;background:var(--surface-2);box-shadow:inset 0 0 0 2px var(--line);overflow:hidden}
+.bird-meter i{position:absolute;inset-block:0;inset-inline-start:0;width:0;background:linear-gradient(90deg,var(--grass),var(--sun) 70%,var(--coral));transition:width .1s linear}
+.bird-th{position:absolute;top:-2px;bottom:-2px;width:4px;background:var(--ink);border-radius:2px}
 /* حضور الأبطال */
 .hero-card{flex-direction:row!important;flex-wrap:wrap;align-items:center}
 .hero-card .hc-side{flex:1 1 260px;display:grid;gap:12px}
@@ -586,7 +600,7 @@ const DEF={
   names:['أحمد','محمد','عبدالله','فيصل','خالد','سلمان','يوسف','عمر','سعود','ناصر','تركي','حمد'],
   noRepeat:true, used:[], lastPick:'', lastPickAt:0, lastReward:null, pickLog:[], _t:0,
   groupMode:'pairs', groups:[],
-  tasks:[], sched:null, perSound:true, full:{}, rollGap:2, pickVoice:true, starVoice:true, starMode:'kids', weekStars:{}, weekKey:'', lastWeek:null, featured:null, photos:{}, photoRef:{},
+  tasks:[], birdsOn:5, birdsDate:'', sched:null, perSound:true, full:{}, rollGap:2, pickVoice:true, starVoice:true, starMode:'kids', weekStars:{}, weekKey:'', lastWeek:null, featured:null, photos:{}, photoRef:{},
   stars:0, goal:10, starLog:[],
   light:'green', tidyMin:1, att:{}, attAbs:{}, late:{}, attDate:'', gender:{}, attOnly:true, attSound:true, attNight:false, micSens:5, strikes:0, strikeMax:3,
   voice:0,
@@ -638,9 +652,9 @@ function toggleFull(){try{document.fullscreenElement?document.exitFullscreen():d
 const TABS=[
   {id:'home',t:'اللوحة',i:'🏠',cards:['periods','champs','heroes','pick','tasks','stars','traffic','voice','groups','tidy']},
   {id:'class',t:'الصف',i:'👥',cards:['heroes','pick','groups']},
-  {id:'calm',t:'الهدوء',i:'🚦',cards:['periods','traffic','voice','timer']},
+  {id:'calm',t:'الهدوء',i:'🚦',cards:['birds','periods','traffic','voice','timer']},
   {id:'act',t:'أنشطة',i:'🧠',cards:['tidy','question','feel','breath','timer']},
-  {id:'all',t:'كل الأدوات',i:'🧰',cards:['periods','champs','heroes','pick','groups','tasks','stars','traffic','voice','tidy','timer','question','feel','breath']}
+  {id:'all',t:'كل الأدوات',i:'🧰',cards:['periods','birds','champs','heroes','pick','groups','tasks','stars','traffic','voice','tidy','timer','question','feel','breath']}
 ];
 function renderTabs(){$('#tabs').innerHTML=TABS.map(t=>`<button class="tab ${S.tab===t.id?'on':''}" role="tab" aria-selected="${S.tab===t.id}" onclick="S.tab='${t.id}';save();render()"><span>${t.i}</span>${t.t}</button>`).join('')}
 
@@ -782,6 +796,19 @@ heroes(){
       <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn ghost sm" onclick="attRedo()">🔄 إعادة التحضير</button><button class="btn ghost sm" onclick="absSheet()">📋 الغائبون (${(tot-pres).toLocaleString('ar-SA')})</button></div>
     </div>
     <button class="hc-row tidy-btn" onclick="attOpen()" aria-label="افتح شاشة الحضور">${S.names.slice(0,12).map(n=>`<span class="${S.att[n]?'':'ab'}">${heroSVG(n)}</span>`).join('')}</button>
+  </section>`
+},
+birds(){
+  return `<section class="card wide bird-card" style="--c:var(--grass)" data-card="birds">
+    <div class="card-h"><span class="ic">🐦</span><h2>عصافير الهدوء</h2>
+      <div class="act"><button class="btn ${BD.on&&M.on?'ghost':'green'} sm" onclick="birdsListen()">${BD.on&&M.on?'⏹ إيقاف الاستماع':'🎤 ابدأ الاستماع'}</button></div></div>
+    ${birdsScene()}
+    <div class="bird-meter" aria-hidden="true"><i id="birdMeter"></i><span class="bird-th" style="inset-inline-start:${micTh()}%"></span></div>
+    <p class="note" id="birdSt" style="margin:0;text-align:center;font-size:16px">${birdsStatus()}</p>
+    <div class="teach"><div class="row" style="justify-content:center;gap:6px">
+      <button class="btn ghost sm" onclick="birdFly(true)">🕊️ طيّر عصفوراً</button><button class="btn ghost sm" onclick="birdBack()">↩️ أرجع عصفوراً</button>
+      <button class="btn ghost sm" onclick="S.birdsOn=5;save();render()">↺ أعد العصافير الخمسة</button>
+      <label class="chk">الحساسية <input type="range" min="1" max="10" value="${S.micSens}" oninput="S.micSens=+this.value;save();const t=document.querySelector('.bird-th');if(t)t.style.insetInlineStart=micTh()+'%'"></label></div></div>
   </section>`
 },
 periods(){
@@ -1181,7 +1208,7 @@ async function micStart(){
   const src=M.ctx.createMediaStreamSource(M.stream);M.an=M.ctx.createAnalyser();M.an.fftSize=1024;src.connect(M.an);
   M.buf=new Float32Array(M.an.fftSize);M.on=true;M.lvl=0;M.loudSince=0;M.quietSince=performance.now();render();micLoop();
 }
-function micStop(){M.on=false;cancelAnimationFrame(M.raf);try{M.stream.getTracks().forEach(t=>t.stop())}catch(e){}try{M.ctx.close()}catch(e){}render()}
+function micStop(){M.on=false;if(typeof BD!=='undefined')BD.on=false;cancelAnimationFrame(M.raf);try{M.stream.getTracks().forEach(t=>t.stop())}catch(e){}try{M.ctx.close()}catch(e){}render()}
 function micLoop(){
   if(!M.on)return;
   M.an.getFloatTimeDomainData(M.buf);let sum=0;for(const v of M.buf)sum+=v*v;
@@ -1190,6 +1217,7 @@ function micLoop(){
   M.lvl=raw>M.lvl?M.lvl*.6+raw*.4:M.lvl*.93+raw*.07; // صعود سريع، هبوط هادئ
   const c=document.getElementById('micCover');if(c)c.style.width=(100-M.lvl)+'%';
   const now=performance.now(),th=micTh();
+  if(BD.on){birdsMic(now,th);M.raf=requestAnimationFrame(micLoop);return}
   if(now>M.mute){
     if(M.lvl>=th){M.quietSince=0;if(!M.loudSince)M.loudSince=now;
       if(now-M.loudSince>900){M.loudSince=0;violation()}
@@ -1368,6 +1396,39 @@ function perEdit(){const sch=perSched();document.querySelector('.att-panel')?.re
   document.body.appendChild(el);
   el.querySelector('#perSave').onclick=()=>{S.sched=sch.map((p,i)=>({...p,n:el.querySelector(`[data-n="${i}"]`).value.trim()||p.n,s:el.querySelector(`[data-s="${i}"]`).value||p.s,e:el.querySelector(`[data-e="${i}"]`).value||p.e}));save();el.remove();PER.last=null;render()}}
 setInterval(perTick,1000);
+
+/* ---------- عصافير الهدوء: خمسة عصافير على غصن، تطير مع الضجيج وتعود مع الهدوء ---------- */
+// المشهد مرسوم بـ ElevenLabs (img/birds). يستخدم نفس ميكروفون الإشارة الذكية (M) لكن بمنطقه الخاص
+const BIRD_POS=[[36.7,41.9],[47.7,45.4],[58.6,46.2],[69.5,45.6],[80.5,43.6]]; // موضع قدمي كل عصفور على الغصن (% من عرض/ارتفاع الصورة)
+const BIRD_HUE=[0,130,275,330,55];
+const BIRD_BACK_MS=5*60*1000; // يعود عصفور بعد ٥ دقائق متواصلة من الهدوء
+const BD={on:false,lastFly:0,quietStart:0,loudSince:0,audio:null};
+function birdsDaily(){if(S.birdsDate!==todayKey()){S.birdsDate=todayKey();S.birdsOn=5;save()}if(typeof S.birdsOn!=='number')S.birdsOn=5}
+function birdsScene(){birdsDaily();return `<div class="bird-scene" id="birdScene">${BIRD_POS.map(([x,y],i)=>`<img class="bird ${i<S.birdsOn?'':'gone'}" data-b="${i}" src="img/birds/${i<S.birdsOn?'sit':'fly'}.webp" alt="" style="left:${x}%;top:${y}%;--hue:${BIRD_HUE[i]}deg;--d:${(i*.37).toFixed(2)}s">`).join('')}
+  ${S.birdsOn===0?'<div class="bird-banner">🚫 طارت كل العصافير — لا حصة رياضة!</div>':''}</div>`}
+function birdsStatus(){const n=S.birdsOn;let t=`🐦 على الغصن: ${n.toLocaleString('ar-SA')} من ٥`;
+  if(BD.on&&n<5){const left=Math.max(0,BIRD_BACK_MS-(performance.now()-BD.quietStart));t+=` — يعود عصفور بعد ${mmss(left/1000)} من الهدوء`}else if(!BD.on)t+=' — الاستماع متوقف';return t}
+function birdVoice(f){const ac=pkAC();if(ac&&ac.state==='running')return abuf('voice/birds/'+f+'.mp3').then(b=>playBuf(b,1,1.5)).catch(()=>{});
+  try{if(!BD.audio)BD.audio=new Audio();BD.audio.src='voice/birds/'+f+'.mp3';return BD.audio.play().catch(()=>{})}catch(e){return Promise.resolve()}}
+function birdFly(manual){birdsDaily();if(S.birdsOn<=0)return;const i=S.birdsOn-1;S.birdsOn--;save();
+  const img=document.querySelector(`.bird[data-b="${i}"]`);if(img){img.src='img/birds/fly.webp';img.classList.add('flyaway');setTimeout(()=>{img.classList.remove('flyaway');img.classList.add('gone')},1700)}
+  BD.lastFly=performance.now();BD.quietStart=BD.lastFly;M.mute=performance.now()+6000;
+  birdVoice(S.birdsOn===0?'gone':'shh');if(S.birdsOn===0)setTimeout(()=>birdsPaint(true),1800);birdsPaint()}
+function birdBack(){birdsDaily();if(S.birdsOn>=5)return;const i=S.birdsOn;S.birdsOn++;save();
+  const img=document.querySelector(`.bird[data-b="${i}"]`);if(img){img.src='img/birds/fly.webp';img.classList.remove('gone');img.classList.add('flyin');
+    setTimeout(()=>{img.classList.remove('flyin');img.src='img/birds/sit.webp'},1800)}
+  document.querySelector('.bird-banner')?.remove();BD.quietStart=performance.now();M.mute=performance.now()+5000;birdVoice('back');celebrate('🐦');birdsPaint()}
+function birdsPaint(full){if(full){const sc=document.getElementById('birdScene');if(sc)sc.outerHTML=birdsScene()}const st=document.getElementById('birdSt');if(st)st.textContent=birdsStatus()}
+// يُستدعى من micLoop كل إطار عندما يكون وضع العصافير مفعّلاً
+function birdsMic(now,th){
+  const m=document.getElementById('birdMeter');if(m)m.style.width=Math.min(100,M.lvl)+'%';
+  // أثناء صوت المشهد نفسه لا نحسب ضجيجاً، لكن عودة العصفور بعد ٥ دقائق هدوء تبقى تعمل
+  if(now<M.mute){BD.loudSince=0;if(S.birdsOn<5&&now-BD.quietStart>=BIRD_BACK_MS)birdBack();if(!BD.t||now-BD.t>1000){BD.t=now;birdsPaint()}return}
+  if(M.lvl>=th){if(!BD.loudSince)BD.loudSince=now;BD.quietStart=now;
+    if(now-BD.loudSince>800&&now-BD.lastFly>6000){BD.loudSince=0;birdFly()}}
+  else{BD.loudSince=0;if(S.birdsOn<5&&now-BD.quietStart>=BIRD_BACK_MS)birdBack()}
+  if(!BD.t||now-BD.t>1000){BD.t=now;birdsPaint()}}
+async function birdsListen(){if(BD.on&&M.on){BD.on=false;micStop();return}BD.on=true;BD.quietStart=performance.now();BD.lastFly=0;if(!M.on)await micStart();if(!M.on)BD.on=false;render()}
 
 /* ---------- حضور الأبطال ---------- */
 function todayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
@@ -1987,7 +2048,7 @@ attDaily();weekCheck();
 render();cloudInit().then(()=>photoSync());dhikrAuto();
 /* ---------- رقم الإصدار والتحقق من وجود تحديث (حتى لا يبقى متصفح على نسخة قديمة محفوظة) ---------- */
 // غيّر BUILD مع كل تعديل على الصفحة: الأجهزة التي فتحت نسخة قديمة يظهر لها زر «تحديث الآن»
-const BUILD='2026-12-08b';
+const BUILD='2026-12-08c';
 (function(){const f=document.querySelector('.foot');if(f){const v=document.createElement('span');v.className='sync-dot';v.textContent=' · الإصدار '+BUILD;f.appendChild(v)}})();
 async function checkUpdate(){try{const r=await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=/const BUILD='([^']+)'/.exec(await r.text());
   if(m&&m[1]!==BUILD&&!document.getElementById('updBar')){const b=document.createElement('div');b.id='updBar';b.className='upd-bar';
