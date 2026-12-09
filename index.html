@@ -2222,13 +2222,25 @@ function ingestKey(k,rows){
   return true;
 }
 const emptyD=()=>({students:[],menus:[],games:[],scores:[],recs:[],notifs:[],sheets:[],videos:[],stories:[],heroes:[],assign:[],subs:[],threads:[],custom:{},gstore:{},admin:{},_v2:1,_v3:1});
-async function fetchAll(){
-  const all=[];for(let from=0;;from+=1000){const {data,error}=await sb.from('docs').select('col,id,data').range(from,from+999);if(error)throw error;all.push(...data);if(data.length<1000)break}
-  const by={};[...DOCK,...MAPK].forEach(k=>by[k]=[]);all.forEach(r=>{if(by[r.col])by[r.col].push(r)});
-  let changed=false;for(const k in by)if(ingestKey(k,by[k]))changed=true;
-  if(SYNC.role==='admin'){const {data,error}=await sb.from('students').select('*');if(error)throw error;
-    {const col=!!(data[0]&&'blocked' in data[0]),m=new Map(data.filter(r=>r.blocked).map(r=>[r.id,r.block_note||'']));const j=JSON.stringify([col,[...m]]);if(j!==SYNC.blkJ){SYNC.blkJ=j;SYNC.blkCol=col||(!data.length&&SYNC.blkCol);SYNC.blk=m;changed=true}}if(ingestKey('students',data.map(r=>({id:r.id,data:stuRow(r,r.sort)}))))changed=true}
-  else{const {data,error}=await sb.rpc('class_roster');if(error)throw error;const j=canon(data);if(j!==SYNC.rosterJ){SYNC.rosterJ=j;D.students=(data||[]).map(r=>({...r}));changed=true}}
+// المزامنة الموفّرة: أول مرة (وكل ~10 دقائق) تحميل كامل، وبينها يُجلب فقط ما تغيّر منذ آخر مرة (عمود updated_at)،
+// مع فحص خفيف للمحذوفات (المعرّفات فقط) كل دقيقتين — لتقليل البيانات الخارجة من Supabase
+async function docsPage(build){const out=[];for(let from=0;;from+=1000){const {data,error}=await build().range(from,from+999);if(error)throw error;out.push(...data);if(data.length<1000)break}return out}
+async function fetchAll(full){
+  SYNC.n=(SYNC.n||0)+1;const C=SYNC.cache;const doFull=full||!C||!SYNC.since||SYNC.n%60===0;const cols=[...DOCK,...MAPK];const touched=new Set(SYNC.pend||[]);
+  const bump=t=>{if(t&&(!SYNC.since||t>SYNC.since))SYNC.since=t};
+  if(doFull){const all=await docsPage(()=>sb.from('docs').select('col,id,data,updated_at'));const nc={};cols.forEach(k=>nc[k]=new Map());SYNC.since=null;
+    all.forEach(r=>{if(nc[r.col]){nc[r.col].set(String(r.id),{id:r.id,data:r.data});bump(r.updated_at)}});SYNC.cache=nc;cols.forEach(k=>touched.add(k))}
+  else{const from=new Date(Date.parse(SYNC.since)-3000).toISOString();
+    const rows=await docsPage(()=>sb.from('docs').select('col,id,data,updated_at').gt('updated_at',from).order('updated_at'));
+    rows.forEach(r=>{if(C[r.col]){const old=C[r.col].get(String(r.id));if(!old||canon(old.data)!==canon(r.data)){C[r.col].set(String(r.id),{id:r.id,data:r.data});touched.add(r.col)}bump(r.updated_at)}});
+    if(SYNC.n%4===0){const ids=await docsPage(()=>sb.from('docs').select('col,id'));const live={};cols.forEach(k=>live[k]=new Set());ids.forEach(r=>{if(live[r.col])live[r.col].add(String(r.id))});
+      cols.forEach(k=>{for(const id of [...C[k].keys()])if(!live[k].has(id)){C[k].delete(id);touched.add(k)}})}}
+  let changed=false;const pend=new Set();
+  for(const k of touched){if(!SYNC.cache[k])continue;if(SYNC.ready&&isDirty(k)){pend.add(k);continue}if(ingestKey(k,[...SYNC.cache[k].values()]))changed=true}SYNC.pend=pend;
+  if(doFull||SYNC.n%4===0){
+    if(SYNC.role==='admin'){const {data,error}=await sb.from('students').select('*');if(error)throw error;
+      {const col=!!(data[0]&&'blocked' in data[0]),m=new Map(data.filter(r=>r.blocked).map(r=>[r.id,r.block_note||'']));const j=JSON.stringify([col,[...m]]);if(j!==SYNC.blkJ){SYNC.blkJ=j;SYNC.blkCol=col||(!data.length&&SYNC.blkCol);SYNC.blk=m;changed=true}}if(ingestKey('students',data.map(r=>({id:r.id,data:stuRow(r,r.sort)}))))changed=true}
+    else{const {data,error}=await sb.rpc('class_roster');if(error)throw error;const j=canon(data);if(j!==SYNC.rosterJ){SYNC.rosterJ=j;D.students=(data||[]).map(r=>({...r}));changed=true}}}
   return changed;
 }
 function warn(e){if(SYNC.warned)return;SYNC.warned=true;setTimeout(()=>{SYNC.warned=false},8000);const m=String((e&&(e.message||e.code))||'');
@@ -2243,22 +2255,22 @@ async function flush(){
       for(const id of old.keys())if(!cur.has(id))del.push(id);
       const T=k==='students'?sb.from('students'):sb.from('docs');
       if(ins.length&&perm.includes('i')){const rows=ins.map(([id,o])=>k==='students'?o:{col:k,id,data:o});
-        const {error}=await (k==='students'?sb.from('students'):sb.from('docs')).insert(rows);if(error){warn(error);if(!/duplicate/i.test(error.message||''))return}ins.forEach(([id,,j])=>old.set(id,j))}
+        const {error}=await (k==='students'?sb.from('students'):sb.from('docs')).insert(rows);if(error){warn(error);if(!/duplicate/i.test(error.message||''))return}ins.forEach(([id,o,j])=>{old.set(id,j);if(SYNC.cache&&SYNC.cache[k])SYNC.cache[k].set(id,{id,data:JSON.parse(j)})})}
       for(const [id,o,j] of upd){if(!perm.includes('u')){old.set(id,j);continue}
         const q=k==='students'?sb.from('students').update(o).eq('id',id):sb.from('docs').update({data:o}).eq('col',k).eq('id',id);
-        const {error}=await q;if(error){warn(error);return}old.set(id,j)}
-      if(del.length){if(perm.includes('d')){const q=k==='students'?sb.from('students').delete().in('id',del):sb.from('docs').delete().eq('col',k).in('id',del);const {error}=await q;if(error){warn(error);return}}del.forEach(id=>old.delete(id))}
+        const {error}=await q;if(error){warn(error);return}old.set(id,j);if(SYNC.cache&&SYNC.cache[k])SYNC.cache[k].set(id,{id,data:JSON.parse(j)})}
+      if(del.length){if(perm.includes('d')){const q=k==='students'?sb.from('students').delete().in('id',del):sb.from('docs').delete().eq('col',k).in('id',del);const {error}=await q;if(error){warn(error);return}}del.forEach(id=>{old.delete(id);if(SYNC.cache&&SYNC.cache[k])SYNC.cache[k].delete(id)})}
     }
   }while(SYNC.again)}catch(e){warn(e)}finally{SYNC.busy=false}
 }
 function save(){if(!SYNC.ready)return;clearTimeout(SYNC.ft);SYNC.ft=setTimeout(flush,150)}
 async function poll(){
-  if(!SYNC.ready||SYNC.polling||SYNC.busy||!S.session)return;
+  if(!SYNC.ready||SYNC.polling||SYNC.busy||!S.session||document.hidden)return;
   if(SYNC.role==='student'&&sb){try{const {data:sid,error}=await sb.rpc('my_student_id');if(!error&&!sid){const {data:b}=await sb.rpc('my_block');if(b&&b.blocked){S.session=null;saveSess();SYNC.ready=false;S.blocked=b;render();return}await logout();return}}catch(e){}}
   SYNC.polling=true;
   try{const ch=await fetchAll();if(ch){const a=document.activeElement;if($('#layer').innerHTML||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&$('#app').contains(a)))SYNC.dirtyRender=true;else{const y=scrollY;render();scrollTo(0,y)}}}catch(e){}finally{SYNC.polling=false}
 }
-setInterval(poll,30000);
+setInterval(poll,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(poll,500)});
 function go(id){S.view=id;S.ui={};render();scrollTo(0,0);setTimeout(poll,60)}
 function notify(text,go,view){D.notifs.unshift(Object.assign({id:uid(),t:Date.now(),read:false,text,go},view?{view}:{}));if(SYNC.role==='admin'&&D.notifs.length>150)D.notifs.length=150}
 async function prodSeed(){
@@ -2267,8 +2279,8 @@ async function prodSeed(){
   return migrate(d);
 }
 async function startData(role){
-  SYNC.role=role;SYNC.ready=false;SYNC.synced={};SYNC.rosterJ=null;D=emptyD();
-  await fetchAll();
+  SYNC.role=role;SYNC.ready=false;SYNC.synced={};SYNC.rosterJ=null;SYNC.cache=null;SYNC.since=null;SYNC.pend=null;SYNC.n=0;D=emptyD();
+  await fetchAll(true);
   if(role==='admin'&&!D.menus.length){const s=await prodSeed();D.menus=s.menus;D.games=s.games;D.stories=s.stories}
   D=ensureMenusV3(migrate(D));SYNC.ready=true;if(role==='admin'){fixStories();fixStoryQs();ensureGamesV2();await flush()}
 }

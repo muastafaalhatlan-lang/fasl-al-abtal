@@ -1960,7 +1960,10 @@ async function cloudInit(){try{if(!window.supabase||!window.supabase.createClien
   else if(!data||!data.data||(data.data._t||0)<(S._t||0))cloudSave();
   const sd=document.getElementById('syncDot');if(sd)sd.textContent='☁️ محفوظة في حسابك';syncLog('اتصلت بحساب المعلم')}catch(e){console.warn('mboard cloud',e);syncLog('خطأ في الاتصال بالحساب: '+(e&&e.message||e))}finally{BOOTING=false}}
 // جهازان مفتوحان (الجوال وشاشة الفصل): نجلب آخر نسخة من الحساب عند العودة للصفحة وكل دقيقة
-async function cloudPull(){if(!CL.ok||picking||document.querySelector('.sheet,.att-panel,#attOv,#tidyOv'))return;try{const {data}=await CL.sb.from('docs').select('data').eq('col','mboard').eq('id','state').maybeSingle();
+async function cloudPull(){if(!CL.ok||document.hidden||picking||document.querySelector('.sheet,.att-panel,#attOv,#tidyOv'))return;try{
+  // توفير: نسأل أولاً عن وقت آخر تعديل فقط، ونجلب الحالة كاملة إذا تغيّرت
+  const {data:meta}=await CL.sb.from('docs').select('updated_at').eq('col','mboard').eq('id','state').maybeSingle();if(!meta||meta.updated_at===CL.lastAt)return;
+  const {data}=await CL.sb.from('docs').select('data,updated_at').eq('col','mboard').eq('id','state').maybeSingle();if(data)CL.lastAt=data.updated_at;
   if(data&&data.data&&(data.data._t||0)>(S._t||0)){const photos=S.photos,psig=S._photoSig;S=Object.assign(structuredClone(DEF),data.data,{photos:photos||{},_photoSig:psig||{}});try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}attDaily();weekCheck();applyLook();render()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)cloudPull().then(()=>photoSync())});setInterval(()=>cloudPull().then(()=>photoSync()),60000);
 
