@@ -317,7 +317,7 @@ h2.t{margin:0 0 10px;text-align:center;color:var(--navy);font-size:clamp(24px,4v
   <h2 class="t">إعدادات الصوت</h2>
   <div class="setrow">🗣️ صوت الراوي<span class="seg" data-set="voice"><button data-v="1">تشغيل</button><button data-v="0">إيقاف</button></span></div>
   <div class="setrow">🎵 المؤثرات<span class="seg" data-set="sfx"><button data-v="1">تشغيل</button><button data-v="0">إيقاف</button></span></div>
-  <div class="setrow">🐢 سرعة القراءة<span class="seg" data-set="rate"><button data-v="0.85">بطيئة</button><button data-v="1">عادية</button><button data-v="1.15">سريعة</button></span></div>
+  <div class="setrow">🐢 سرعة القراءة<span class="seg" data-set="rate"><button data-v="0.75">بطيئة</button><button data-v="1">عادية</button><button data-v="1.25">سريعة</button></span></div>
   <div class="setrow">🔉 مستوى الصوت<input type="range" id="vol" min="0" max="1" step="0.1" style="width:50%"></div>
   <div class="setrow">📖 نص القصة<span class="seg" data-set="text"><button data-v="1">ظاهر</button><button data-v="0">مخفي (للاستماع)</button></span></div>
 </div></div>
@@ -339,6 +339,7 @@ let S;try{S=Object.assign(blank(),JSON.parse(localStorage.getItem(SKEY)||'{}'))}
 if(pname)S.name=pname;
 const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}};
 let SET;try{SET=Object.assign({voice:'1',sfx:'1',rate:'1',vol:1,text:'1'},JSON.parse(localStorage.getItem('adv_set')||'{}'))}catch(e){SET={voice:'1',sfx:'1',rate:'1',vol:1,text:'1'}}
+if(SET.rate==='0.85')SET.rate='0.75';if(SET.rate==='1.15')SET.rate='1.25';
 const saveSet=()=>{try{localStorage.setItem('adv_set',JSON.stringify(SET))}catch(e){}};
 const IMG=k=>'img/adventure/'+k+'.webp';
 const heroOf=id=>A.heroes.find(h=>h.id===id)||A.heroes[0];
@@ -347,11 +348,16 @@ const unlocked=i=>i===0||(S.w[W[i-1].id]&&S.w[W[i-1].id].done);
 
 /* ---------- الصوت ---------- */
 const au=new Audio();au.preload='auto';let token=0,onTick=null;
+/* السرعة: المتصفح يعيد playbackRate إلى الافتراضي عند تحميل مقطع جديد، لذا نضبط الاثنين ونعيد الضبط بعد التحميل */
+const applyRate=()=>{const r=+SET.rate||1;try{au.defaultPlaybackRate=r;au.playbackRate=r;au.preservesPitch=au.webkitPreservesPitch=true}catch(e){}};
+['loadedmetadata','canplay','play'].forEach(ev=>au.addEventListener(ev,applyRate));
+/* توقيت كل كلمة في القصص (من tools/voice-align.js) لتظليلها مع الصوت تماماً */
+let AL={};fetch('voice/adventure/align.json').then(r=>r.ok?r.json():{}).then(j=>AL=j||{}).catch(()=>{});
 function stop(){token++;au.pause();onTick=null;try{speechSynthesis.cancel()}catch(e){}}
 function say(key,text,tick){ // يعيد Promise تنتهي بانتهاء المقطع (أو يرفض إذا قوطع)
   stop();const my=token;onTick=tick||null;
   return new Promise((res,rej)=>{
-    if(SET.voice!=='1'){const ms=Math.max(1200,(text||'').length*70);let t0=Date.now();const iv=setInterval(()=>{if(my!==token){clearInterval(iv);return rej('x')}const p=(Date.now()-t0)/ms;if(onTick)onTick(Math.min(1,p));if(p>=1){clearInterval(iv);res()}},100);return}
+    if(SET.voice!=='1'){const ms=Math.max(1200,(text||'').length*70/(+SET.rate||1));let t0=Date.now();const iv=setInterval(()=>{if(my!==token){clearInterval(iv);return rej('x')}const p=(Date.now()-t0)/ms;if(onTick)onTick(Math.min(1,p));if(p>=1){clearInterval(iv);res()}},100);return}
     let settled=false,last=-1,still=0;
     const end=ok=>{if(settled)return;settled=true;clearInterval(wd);if(ok&&my===token){onTick&&onTick(1);res()}else rej('x')};
     const fallback=()=>{if(settled)return;clearInterval(wd);au.pause();if(my!==token)return end(false);tts(text,my).then(()=>end(true),()=>end(false))};
@@ -359,12 +365,12 @@ function say(key,text,tick){ // يعيد Promise تنتهي بانتهاء ال�
     const wd=setInterval(()=>{if(my!==token)return end(false);const t=au.currentTime;if(t===last&&!au.ended){if(++still>=(t>0?6:4))fallback()}else{still=0;last=t}},1000);
     au.onended=()=>end(true);
     au.onerror=fallback;
-    au.src='voice/adventure/'+key+'.mp3';au.volume=+SET.vol;au.playbackRate=+SET.rate;
+    applyRate();au.src='voice/adventure/'+key+'.mp3';au.volume=+SET.vol;applyRate();
     const pp=au.play();if(pp&&pp.catch)pp.catch(fallback);
   })}
-au.ontimeupdate=()=>{if(onTick&&au.duration)onTick(au.currentTime/au.duration)};
+const tickAu=()=>{if(onTick&&au.duration&&!au.paused)onTick(au.currentTime/au.duration,au.currentTime)};au.ontimeupdate=tickAu;setInterval(tickAu,90);
 function tts(text,my){return new Promise((res0,rej0)=>{let done=false;const res=()=>{if(!done){done=true;clearTimeout(tm);res0()}},rej=e=>{if(!done){done=true;clearTimeout(tm);rej0(e)}};
-  const t0=Date.now(),ms=Math.max(2500,(text||'').length*110),tm=setTimeout(()=>{try{speechSynthesis.cancel()}catch(e){}my===token?res():rej('x')},ms);
+  const t0=Date.now(),ms=Math.max(2500,(text||'').length*110/(+SET.rate||1)),tm=setTimeout(()=>{try{speechSynthesis.cancel()}catch(e){}my===token?res():rej('x')},ms);
   const iv=setInterval(()=>{if(done||my!==token)return clearInterval(iv);if(onTick)onTick(Math.min(1,(Date.now()-t0)/ms))},150);try{const u=new SpeechSynthesisUtterance(text||'');u.lang='ar-SA';u.rate=.9*(+SET.rate);u.volume=+SET.vol;
   const v=speechSynthesis.getVoices().find(v=>/^ar/i.test(v.lang));if(v)u.voice=v;u.onend=()=>my===token?res():rej('x');u.onerror=()=>my===token?res():rej('x');speechSynthesis.speak(u)}catch(e){res()}})}
 const sayL=k=>say(k,A.lines[k]).catch(()=>{});
@@ -437,7 +443,10 @@ async function playFrom(p){const my=++storyRun;const w=W[CW];playing=true;$('bPl
   for(SP=p;SP<w.story.length;SP++){if(my!==storyRun)return;renderPara();
     const ws=[...$('stext').querySelectorAll('.w')],lens=ws.map(x=>x.textContent.length+1),tot=lens.reduce((a,b)=>a+b,0);
     const seg=$('segs').children[SP].firstChild;
-    try{await say(`w${CW+1}-p${SP+1}`,w.story[SP],pr=>{seg.style.width=(pr*100)+'%';let acc=0,k=pr*tot;ws.forEach((x,j)=>{x.classList.toggle('past',acc+lens[j]<=k);x.classList.toggle('on',acc<=k&&k<acc+lens[j]);acc+=lens[j]})})}catch(e){return}
+    const key=`w${CW+1}-p${SP+1}`,tm=AL[key]&&AL[key].t&&AL[key].t.length===ws.length?AL[key].t:null;
+    try{await say(key,w.story[SP],(pr,sec)=>{seg.style.width=(pr*100)+'%';
+      if(tm&&sec!=null&&pr<1){let i=0;while(i+1<tm.length&&tm[i+1]<=sec+.06)i++;if(sec+.06<tm[0])i=-1;ws.forEach((x,j)=>{x.classList.toggle('past',j<i);x.classList.toggle('on',j===i)});return}
+      let acc=0,k=pr*tot;ws.forEach((x,j)=>{x.classList.toggle('past',acc+lens[j]<=k);x.classList.toggle('on',acc<=k&&k<acc+lens[j]);acc+=lens[j]})})}catch(e){return}
     if(my!==storyRun)return;await wait(450)}
   if(my!==storyRun)return;playing=false;$('bPlay').textContent='▶';SP=w.story.length-1;
   storyDone=true;$('bToQ').disabled=false;sfx.good();
@@ -545,7 +554,7 @@ document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if
   if(e.target.closest('[data-close]')||e.target.classList.contains('modal')){document.querySelectorAll('.modal').forEach(m=>m.classList.remove('on'));return}
   if(e.target.closest('[data-ach]')){openAch();return}
   if(e.target.closest('[data-home]')){storyRun++;qRun++;introRun++;stop();show('title');return}
-  const sb=e.target.closest('.seg button');if(sb){SET[sb.parentNode.dataset.set]=sb.dataset.v;saveSet();syncSet();if(sb.parentNode.dataset.set==='rate')au.playbackRate=+SET.rate;if(sb.parentNode.dataset.set==='text'&&$('stext'))$('stext').style.visibility=SET.text==='1'?'visible':'hidden';sfx.tap()}});
+  const sb=e.target.closest('.seg button');if(sb){SET[sb.parentNode.dataset.set]=sb.dataset.v;saveSet();syncSet();if(sb.parentNode.dataset.set==='rate')applyRate();if(sb.parentNode.dataset.set==='text'&&$('stext'))$('stext').style.visibility=SET.text==='1'?'visible':'hidden';sfx.tap()}});
 function syncSet(){document.querySelectorAll('.seg').forEach(s=>s.querySelectorAll('button').forEach(b=>b.classList.toggle('on',SET[s.dataset.set]===b.dataset.v)));$('vol').value=SET.vol}
 $('vol').oninput=e=>{SET.vol=+e.target.value;au.volume=SET.vol;saveSet()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal').forEach(m=>m.classList.remove('on'))});
