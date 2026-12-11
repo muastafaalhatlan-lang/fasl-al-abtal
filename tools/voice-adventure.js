@@ -14,7 +14,7 @@ const h=t=>crypto.createHash('md5').update(ADV.voice+'|'+bare(t)).digest('hex').
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function speak(text,out){
   for(let a=0;a<6;a++){const raw=path.join(TMP,'raw.mp3');fs.writeFileSync(path.join(TMP,'req.json'),JSON.stringify({text,model_id:'eleven_multilingual_v2',
-      voice_settings:{stability:0.5,similarity_boost:0.85,style:0.3,use_speaker_boost:true,speed:0.88}}));
+      voice_settings:{stability:0.72,similarity_boost:0.85,style:0.12,use_speaker_boost:true,speed:0.9}}));
     const code=+execFileSync('curl',['-sS','--max-time','120','-X','POST','-H','xi-api-key: '+KEY,'-H','Content-Type: application/json','--data-binary','@'+path.join(TMP,'req.json'),'-o',raw,'-w','%{http_code}',
       `https://api.elevenlabs.io/v1/text-to-speech/${ADV.voice}?output_format=mp3_44100_128`]).toString();
     if(code===200){execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-y','-i',raw,'-af','silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,loudnorm=I=-16:TP=-1.5','-ac','1','-ar','24000','-b:a','48k',out]);return}
