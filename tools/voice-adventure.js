@@ -7,7 +7,9 @@ global.window={};require('../adventure-data.js');const ADV=window.ADV;
 const OUT=path.join(__dirname,'..','voice','adventure');fs.mkdirSync(OUT,{recursive:true});
 const MAN=path.join(OUT,'manifest.json');const man=fs.existsSync(MAN)?JSON.parse(fs.readFileSync(MAN,'utf8')):{};
 const KEY=process.env.ELEVEN_API_KEY||'proxy-injected',TMP=fs.mkdtempSync(path.join(os.tmpdir(),'adv-'));
-const h=t=>crypto.createHash('md5').update(ADV.voice+'|'+t).digest('hex').slice(0,10);
+// البصمة تتجاهل الحركات وعلامات الترقيم: تعديل التشكيل وحده لا يستدعي إعادة التسجيل
+const bare=t=>t.replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[^\u0621-\u064A ]/g,'').replace(/\s+/g,' ').trim();
+const h=t=>crypto.createHash('md5').update(ADV.voice+'|'+bare(t)).digest('hex').slice(0,10);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function speak(text,out){
   for(let a=0;a<6;a++){const raw=path.join(TMP,'raw.mp3');fs.writeFileSync(path.join(TMP,'req.json'),JSON.stringify({text,model_id:'eleven_multilingual_v2',
