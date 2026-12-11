@@ -1,6 +1,7 @@
 // يسجّل أصوات «المهمة الأسطورية – أبطال القراءة» بصوت «ريان» (ElevenLabs) في voice/adventure/<key>.mp3
 //   node tools/voice-adventure.js            (يسجّل الناقص أو ما تغيّر نصّه فقط)
 //   node tools/voice-adventure.js --dry      (يعرض عدد الأحرف دون تسجيل)
+//   node tools/voice-adventure.js --redo 'w\d-p\d'   (يعيد تسجيل المفاتيح المطابقة حتى لو لم تتغيّر حروفها، مثلاً بعد تعديل التشكيل)
 // المفتاح يحقنه وسيط الجلسة؛ يحتاج curl و ffmpeg.
 const fs=require('fs'),path=require('path'),os=require('os'),crypto=require('crypto'),{execFileSync}=require('child_process');
 global.window={};require('../adventure-data.js');const ADV=window.ADV;
@@ -22,7 +23,8 @@ async function speak(text,out){
     throw new Error(`HTTP ${code}: ${msg}`)}
   throw new Error('too many retries')}
 (async()=>{
-  const todo=ADV.clips().filter(([k,t])=>man[k]!==h(t)||!fs.existsSync(path.join(OUT,k+'.mp3')));
+  const ri=process.argv.indexOf('--redo'),redo=ri>0?new RegExp('^(?:'+process.argv[ri+1]+')$'):null;
+  const todo=ADV.clips().filter(([k,t])=>(redo&&redo.test(k))||man[k]!==h(t)||!fs.existsSync(path.join(OUT,k+'.mp3')));
   console.log(`${todo.length} clips, ${todo.reduce((a,x)=>a+x[1].length,0)} characters`);if(process.argv.includes('--dry'))return;
   let n=0;try{for(const [k,t] of todo){await speak(t,path.join(OUT,k+'.mp3'));man[k]=h(t);if(++n%10===0){console.log(`  ${n}/${todo.length}`);fs.writeFileSync(MAN,JSON.stringify(man,null,0))}}}
   catch(e){console.log('Stopped: '+e.message)}

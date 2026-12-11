@@ -17,7 +17,7 @@
 - `voice/` — مقاطع صوتية (ElevenLabs): `voice/names` (أسماء بصوت Josh)، `voice/adhkar` (أذكار بصوت George)، `voice/cheer`، إلخ.
 - `tools/` — سكربتات Node لتسجيل الأصوات (`voice-names.js`، `voice-roll.js` لحزمة الأسماء الثلاثية الخاصة — تُحفظ **خارج** المستودع لأنها تحوي أسماء الطلاب).
 - `demo.html` — نسخة تجريبية قديمة (لا تُعدَّل).
-- `adventure.html` + `adventure-data.js` — لعبة «المهمة الأسطورية – أبطال القراءة» (5 عوالم، قصص وأسئلة فهم). النصوص في `adventure-data.js`، الأصوات بصوت «ريان» `P9Rp4muJO7V4qnTENr43` في `voice/adventure/` (سجّل الناقص بـ `node tools/voice-adventure.js`)، الصور في `img/adventure/` (مرسومة بـ ElevenLabs).
+- `adventure.html` + `adventure-data.js` — لعبة «المهمة الأسطورية – أبطال القراءة» (5 عوالم، قصص وأسئلة فهم). النصوص في `adventure-data.js`، الأصوات بصوت «ريان» `P9Rp4muJO7V4qnTENr43` في `voice/adventure/` (سجّل الناقص بـ `node tools/voice-adventure.js`)، الصور في `img/adventure/` (مرسومة بـ ElevenLabs). البطل واحد: «المحقق ريّان» (`hero-rayan.webp`، كرتون مأخوذ من صورة؛ الصورة الأصلية لا تُرفع للمستودع). القصص مشكولة كاملاً؛ بعد تعديل التشكيل أعد التسجيل بـ `--redo`.
 
 ## البنية في index.html
 - `D` كائن البيانات: مصفوفات (students, menus, games, scores, recs, notifs, sheets, videos, stories, heroes, assign, subs, threads) وخرائط (custom, gstore).
