@@ -33,6 +33,10 @@ img{display:block;max-width:100%}
 .slogan{margin:12px auto 0;display:inline-block;background:rgba(255,248,225,.95);color:#5a3a06;font-weight:800;padding:6px 18px;border-radius:999px;font-size:clamp(15px,2.2vw,20px)}
 .tmenu{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:clamp(16px,5vh,44px)}
 .tmenu .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.meet{display:flex;align-items:center;gap:16px;max-width:760px;margin:6px auto 0}
+.meet img{width:clamp(130px,26vw,230px);border-radius:24px;box-shadow:0 0 0 5px #ffc93c,var(--shadow);flex:none;animation:bob 3s ease-in-out infinite}
+.rayan-t{position:absolute;bottom:60px;left:2vw;width:clamp(110px,18vw,210px);border-radius:50%;box-shadow:0 0 0 5px #ffc93c,var(--shadow);animation:bob 3.4s ease-in-out infinite}
+@media (max-width:760px){.rayan-t{bottom:64px;width:96px}.meet{flex-direction:column}.meet .bubble:after{display:none}}
 .zero-t{position:absolute;bottom:60px;right:2vw;width:clamp(110px,18vw,210px);border-radius:50%;box-shadow:0 0 0 5px #fff,var(--shadow);animation:bob 3s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-12px)}}
 /* cards */
@@ -99,7 +103,8 @@ h2.t{margin:0 0 10px;text-align:center;color:var(--navy);font-size:clamp(24px,4v
 .segs{display:flex;gap:5px;flex:1;min-width:140px}
 .segs i{flex:1;height:10px;border-radius:6px;background:rgba(255,255,255,.5);overflow:hidden;position:relative}
 .segs i b{position:absolute;inset:0 auto 0 0;width:0;background:var(--gold);right:0;left:auto}
-.cameo{position:absolute;top:120px;left:3vw;width:clamp(110px,20vw,220px);border-radius:50%;box-shadow:0 0 0 5px #d9b8ff,0 0 40px #8a4be0;z-index:3;display:none;animation:bob 3s ease-in-out infinite}
+.rayan-s{position:absolute;top:66px;left:14px;width:clamp(84px,13vw,150px);border-radius:50%;box-shadow:0 0 0 4px #ffc93c,var(--shadow);z-index:3;animation:bob 3.2s ease-in-out infinite}
+.cameo{position:absolute;top:calc(80px + clamp(84px,13vw,150px));left:14px;width:clamp(110px,20vw,220px);border-radius:50%;box-shadow:0 0 0 5px #d9b8ff,0 0 40px #8a4be0;z-index:3;display:none;animation:bob 3s ease-in-out infinite}
 .cameo.on{display:block;animation:fadeIn .8s,bob 3s ease-in-out infinite}
 .wtitle{position:absolute;top:66px;right:14px;z-index:4;background:rgba(16,41,79,.85);color:#fff;font-weight:900;padding:8px 16px;border-radius:14px;font-size:clamp(17px,2.4vw,22px)}
 .goal{display:block;font-size:13px;font-weight:700;color:#ffe7a8}
@@ -182,6 +187,7 @@ h2.t{margin:0 0 10px;text-align:center;color:var(--navy);font-size:clamp(24px,4v
     </div>
   </div>
   <img class="zero-t" src="img/adventure/zero.webp" alt="زيرو">
+  <img class="rayan-t" src="img/adventure/hero-rayan.webp" alt="المحقق ريان">
   <div class="credit">إعداد وتطوير: مصطفى الهتلان</div>
 </section>
 
@@ -189,11 +195,11 @@ h2.t{margin:0 0 10px;text-align:center;color:var(--navy);font-size:clamp(24px,4v
 <section class="scr" id="pick">
   <div class="bg" style="background-image:url(img/adventure/cover.webp);filter:blur(4px) brightness(.7)"></div>
   <div class="wrap"><div class="panel" style="margin-top:3vh">
-    <h2 class="t">اختر بطلك!</h2>
-    <div class="heroes" id="heroes"></div>
+    <h2 class="t">بطل المهمّة: المحقّق ريّان</h2>
+    <div class="meet"><img src="img/adventure/hero-rayan.webp" alt="المحقق ريان"><div class="bubble">أنا <b>المحقّق ريّان</b>! معي عدسةٌ سحريّة وعقلٌ يقظ. سنسافرُ معاً مع صديقي زيرو إلى خمسةِ عوالم لنجمعَ بلّوراتِ كتابِ المعرفة. 🔍</div></div>
     <div class="nameline"><label for="pname" style="font-weight:900">اسمك:</label><input id="pname" maxlength="30" placeholder="اكتب اسمك هنا" autocomplete="off"></div>
     <div class="msg" id="pickMsg"></div>
-    <div style="text-align:center"><button class="btn green" id="bReady" disabled>نعم، أنا مستعد! 🚀</button></div>
+    <div style="text-align:center"><button class="btn green" id="bReady">نعم، أنا مستعد! 🚀</button></div>
   </div></div>
 </section>
 
@@ -223,6 +229,7 @@ h2.t{margin:0 0 10px;text-align:center;color:var(--navy);font-size:clamp(24px,4v
   <div class="bg kb" id="sbg"></div>
   <div class="bar" id="sbar"></div>
   <div class="wtitle" id="stitle"></div>
+  <img class="rayan-s" src="img/adventure/hero-rayan.webp" alt="المحقق ريان">
   <img class="cameo" id="cameo" src="img/adventure/guardian.webp" alt="حارس العوالم">
   <div class="sbox">
     <div class="stext" id="stext"></div>
@@ -297,7 +304,7 @@ h2.t{margin:0 0 10px;text-align:center;color:var(--navy);font-size:clamp(24px,4v
   <button class="ibtn x" data-close>✖</button>
   <h2 class="t">طريقة اللعب</h2>
   <ol class="steps">
-    <li>شاهد المقدمة واستمع إلى زيرو.</li>
+    <li>تعرّف على المحقّق ريّان، واستمع إلى صديقه زيرو.</li>
     <li>اختر عالماً من الخريطة، واستمع إلى القصة جيداً مع متابعة النص.</li>
     <li>أجب عن أسئلة الفهم. إن أخطأت يساعدك زيرو بتلميح، فحاول مرة أخرى.</li>
     <li>اجمع النجوم والعملات الذهبية والبلورة الخاصة بكل عالم.</li>
@@ -327,7 +334,7 @@ const A=window.ADV,W=A.worlds,$=id=>document.getElementById(id);
 const P=new URLSearchParams(location.search);
 const pname=(P.get('n')||'').trim().slice(0,30);
 const SKEY='adv_v1'+(pname?':'+pname:'');
-const blank=()=>({hero:null,name:pname,intro:false,w:{},coins:0,stars:0,correct:0,badges:[],relisten:0});
+const blank=()=>({hero:'rayan',name:pname,intro:false,w:{},coins:0,stars:0,correct:0,badges:[],relisten:0});
 let S;try{S=Object.assign(blank(),JSON.parse(localStorage.getItem(SKEY)||'{}'))}catch(e){S=blank()}
 if(pname)S.name=pname;
 const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}};
@@ -380,15 +387,12 @@ document.addEventListener('pointerdown',()=>{if(!titleSaid&&$('title').classList
 $('bStart').onclick=()=>{sfx.tap();if(S.hero&&S.intro)return goMap();goPick()};
 $('bAch0').onclick=()=>openAch();
 
-function goPick(){show('pick');stop();
-  $('heroes').innerHTML=A.heroes.map(h=>`<button class="hcard${S.hero===h.id?' sel':''}" data-h="${h.id}" style="background:${h.c}"><img src="${IMG('hero-'+h.id)}" alt="${h.name}"><b>${h.name}</b></button>`).join('');
-  $('pname').value=S.name||'';$('pname').disabled=!!pname;
-  $('bReady').disabled=!S.hero;$('pickMsg').textContent='';
-  setTimeout(()=>{if($('pick').classList.contains('on')&&!S.hero)sayL('choose')},300)}
-$('heroes').onclick=e=>{const b=e.target.closest('.hcard');if(!b)return;S.hero=b.dataset.h;save();sfx.good();
-  document.querySelectorAll('.hcard').forEach(x=>x.classList.toggle('sel',x===b));
-  $('pickMsg').textContent='رائع! أصبحت قائد المهمة. هل أنت مستعد؟';$('bReady').disabled=false;sayL('chosen')};
-$('bReady').onclick=()=>{S.name=($('pname').value||'').trim().slice(0,30)||S.name;save();if(S.intro)goMap();else goIntro()};
+function goPick(){show('pick');stop();S.hero='rayan';save();
+  $('pname').value=S.name||'';$('pname').disabled=!!pname;$('pickMsg').textContent='';
+  const my=++pickRun;setTimeout(async()=>{if(my!==pickRun||!$('pick').classList.contains('on'))return;
+    try{await say('choose',A.lines.choose);if(my!==pickRun)return;$('pickMsg').textContent='هيّا يا ريّان، أنت قائد المهمّة! هل أنت مستعد؟';await say('chosen',A.lines.chosen)}catch(e){}},300)}
+let pickRun=0;
+$('bReady').onclick=()=>{pickRun++;S.name=($('pname').value||'').trim().slice(0,30)||S.name;save();if(S.intro)goMap();else goIntro()};
 
 /* ---------- المقدمة ---------- */
 async function goIntro(){show('intro');const my=++introRun;$('bGo').style.visibility='hidden';
@@ -516,7 +520,7 @@ $('bAgain').onclick=()=>goStory(CW);
 
 /* ---------- النهاية والشهادة ---------- */
 async function goEnding(){S.endSeen=true;save();show('ending');confetti(160);sfx.gem();const h=heroOf(S.hero);
-  $('cHero').src=IMG('hero-'+h.id);$('cName').textContent=S.name||('البطل '+h.name);
+  $('cHero').src=IMG('hero-'+h.id);$('cName').textContent=S.name||'بطل القراءة';
   const tot=W.reduce((a,w)=>a+(S.w[w.id]?S.w[w.id].stars:0),0);
   $('cStats').innerHTML=`<span class="stat">🗺️ المراحل: ${doneCount()} / 5</span><span class="stat">✅ إجابات صحيحة: ${tot} / 25</span><span class="stat">⭐ النجوم: ${S.stars}</span><span class="stat">🪙 العملات: ${S.coins}</span>`;
   $('cGems').innerHTML=W.map(w=>`<span class="slot" style="width:30px;height:39px;background:${w.col}"></span>`).join('');
@@ -546,7 +550,7 @@ function syncSet(){document.querySelectorAll('.seg').forEach(s=>s.querySelectorA
 $('vol').oninput=e=>{SET.vol=+e.target.value;au.volume=SET.vol;saveSet()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal').forEach(m=>m.classList.remove('on'))});
 // تحميل مسبق للصور
-['cover','zero','hero-explorer','hero-detective','hero-astro','w1','w2','w3','w4','w5','end','guardian'].forEach(k=>{const i=new Image();i.src=IMG(k)});
+['cover','zero','hero-rayan','w1','w2','w3','w4','w5','end','guardian'].forEach(k=>{const i=new Image();i.src=IMG(k)});
 syncSet();
 })();
 </script>
