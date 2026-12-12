@@ -844,6 +844,11 @@ function leaderboard(){
   <div class="card tbl-wrap"><table><thead><tr><th>الترتيب</th><th>البطل</th><th class="c">النقاط</th><th class="c">مرات اللعب</th></tr></thead><tbody>
   ${rows.map((r,i)=>`<tr ${me()&&r.s.id===me().id?'style="background:color-mix(in srgb,var(--sun) 20%,transparent)"':''}><td>${i+1}</td><td><div class="row">${ava(r.s)}${esc(r.s.name)}</div></td><td class="c"><b>${r.p}</b></td><td class="c">${r.n}</td></tr>`).join('')}</tbody></table></div>`;
 }
+/* لوحة أبطال «المهمة الأسطورية»: لكل طالب أفضل نتيجة في كل عالم (التفصيل «… (n/5)») ووقت إكمال العوالم الخمسة */
+function advBoard(gid){const by={},meId=me()?me().id:null;
+  D.scores.filter(x=>x.gid===gid&&x.sid).sort((a,b)=>a.t-b.t).forEach(x=>{const m=/\((\d)\/5\)/.exec(x.detail||'');if(!m)return;const w=+m[1];if(w<1||w>5)return;
+    const r=by[x.sid]||(by[x.sid]={best:{},t:0});r.best[w]=Math.max(r.best[w]||0,Math.min(5,x.score));if(!r.t&&Object.keys(r.best).length===5)r.t=x.t});
+  return D.students.filter(s=>by[s.id]).map(s=>{const r=by[s.id],ws=Object.values(r.best);return {name:s.name,w:ws.length,sc:ws.reduce((a,b)=>a+b,0),t:r.t,me:s.id===meId}})}
 /* ---------- الألعاب: أقسام يرتبها المعلم وأغلفة ---------- */
 const DEF_GCATS=[{id:'easy',name:'ألعاب سهلة',icon:'🌟',color:'var(--grass)'},{id:'smart',name:'ألعاب الذكاء',icon:'🧠',color:'var(--grape)'},{id:'math',name:'رياضيات',icon:'🔢',color:'var(--orange)'},{id:'lang',name:'حروف ولغة',icon:'🔤',color:'var(--sky)'},{id:'action',name:'ألعاب الأكشن',icon:'⚡',color:'var(--coral)'},{id:'other',name:'ألعاب أخرى',icon:'🎲',color:'var(--teal)'}];
 const CNAMES=[['var(--sky)','أزرق'],['var(--grass)','أخضر'],['var(--sun)','أصفر'],['var(--coral)','أحمر'],['var(--grape)','بنفسجي'],['var(--orange)','برتقالي'],['var(--pink)','وردي'],['var(--teal)','فيروزي']];
@@ -1041,6 +1046,7 @@ window.addEventListener('message',e=>{
   if(d&&d.type==='fasl-answer'&&GF.frame&&GF.frame.isConnected&&e.source===GF.frame.contentWindow&&GF.sheet){
     if(!d.auto)GF.explicit=true;else if(GF.explicit)return;if(GF.ans.length>=150)return;GF.ans.push(gfAnsClean(d));
     const m=$('#gfMsg');if(m&&!me())m.textContent=`وضع المعلم: ${d.ok?'✅':'❌'} «${String(d.a||'').slice(0,30)}» (لا تُحفظ)`;return}
+  if(d&&d.type==='fasl-board-req'&&GF.frame&&GF.frame.isConnected&&e.source===GF.frame.contentWindow){try{GF.frame.contentWindow.postMessage({type:'fasl-board',rows:advBoard(GF.gid)},'*')}catch(_){}return}
   if(!d||d.type!=='fasl-score'||!GF.frame||!GF.frame.isConnected||e.source!==GF.frame.contentWindow)return;
   const sc=Math.round(+d.score),mx=Math.round(+d.max);if(!isFinite(sc)||!isFinite(mx)||mx<1||mx>1000||sc<0||sc>mx)return;
   if(Date.now()-GF.last<1500)return;GF.last=Date.now();

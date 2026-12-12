@@ -28,7 +28,7 @@ img{display:block;max-width:100%}
 .credit{position:absolute;bottom:max(8px,env(safe-area-inset-bottom));left:12px;background:rgba(255,245,215,.95);color:#5a3a06;border:2px solid #e0b25a;border-radius:14px;padding:6px 12px;font-weight:800;font-size:14px;box-shadow:var(--shadow)}
 /* title */
 .logo{text-align:center;margin:clamp(10px,4vh,40px) auto 0;max-width:780px}
-.logo h1{margin:0;font-family:"Baloo Bhaijaan 2",Tajawal;font-size:clamp(40px,8vw,86px);line-height:1.05;color:#ffd75a;-webkit-text-stroke:2px #7a3c00;text-shadow:0 5px 0 #7a3c00,0 10px 30px rgba(0,0,0,.6)}
+.logo h1{margin:0;font-family:"Baloo Bhaijaan 2",Tajawal;font-size:clamp(40px,8vw,86px);line-height:1.05;color:#ffd75a;-webkit-text-stroke:8px #7a3c00;paint-order:stroke fill;text-shadow:0 5px 0 #7a3c00,0 10px 30px rgba(0,0,0,.6)}
 .ribbon{display:inline-block;margin-top:6px;padding:6px 34px;background:linear-gradient(180deg,#2f7cf0,#1749a8);color:#fff;font-weight:900;font-size:clamp(20px,3.6vw,34px);border-radius:12px;border:3px solid #ffd75a;box-shadow:var(--shadow)}
 .slogan{margin:12px auto 0;display:inline-block;background:rgba(255,248,225,.95);color:#5a3a06;font-weight:800;padding:6px 18px;border-radius:999px;font-size:clamp(15px,2.2vw,20px)}
 .tmenu{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:clamp(16px,5vh,44px)}
@@ -167,6 +167,19 @@ h2.t{margin:0 0 10px;text-align:center;color:var(--navy);font-size:clamp(24px,4v
 .seg button{padding:6px 14px;border-radius:999px;font-weight:800;background:none}
 .seg button.on{background:var(--blue);color:#fff}
 .x{position:absolute;top:10px;left:10px}
+/* لوحة الأبطال */
+.btn.goldb{background:linear-gradient(180deg,#ffe07a,#f0a81c);color:#5a3200;box-shadow:0 6px 0 #b9770c,0 12px 24px rgba(0,0,0,.3)}
+.lb-pod{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin:8px 0 14px}
+.lb-pod div{flex:1;max-width:150px;text-align:center;border-radius:18px 18px 8px 8px;padding:10px 6px;color:#fff;font-weight:900;box-shadow:var(--shadow)}
+.lb-pod .m{font-size:40px;display:block;line-height:1}.lb-pod b{display:block;font-size:18px;margin:4px 0;word-break:break-word}.lb-pod small{font-size:14px;opacity:.95}
+.lb-pod .p1{background:linear-gradient(180deg,#ffcf3a,#e09b00);min-height:150px}.lb-pod .p2{background:linear-gradient(180deg,#b9c6d6,#7f91a8);min-height:122px}.lb-pod .p3{background:linear-gradient(180deg,#e5a46b,#b46a2c);min-height:104px}
+.lb-list{list-style:none;padding:0;margin:0}
+.lb-list li{display:flex;align-items:center;gap:10px;background:#f4f7fc;border-radius:14px;padding:8px 12px;margin:6px 0;font-weight:800;font-size:18px}
+.lb-list li.me{background:#fff2c4;box-shadow:0 0 0 3px #f0a81c inset}
+.lb-list .n{width:34px;height:34px;flex:none;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900}
+.lb-list .nm{flex:1}.lb-list .sc{color:#6b4300;white-space:nowrap}
+.lb-h{margin:14px 0 4px;font-weight:900;color:var(--navy);font-size:19px}
+.lb-note{text-align:center;color:#4d6a86;font-weight:800;margin:14px 0}
 .ach{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
 .ach div{background:#f2f6fd;border-radius:14px;padding:10px;font-weight:800;display:flex;justify-content:space-between}
 @media print{body{background:#fff;overflow:visible}.scr{display:none!important}#ending.on{display:block!important;position:static}#ending .bg,#ending .shade,.noprint,.confetti{display:none!important}.cert{box-shadow:none;margin:0 auto}}
@@ -183,6 +196,7 @@ h2.t{margin:0 0 10px;text-align:center;color:var(--navy);font-size:clamp(24px,4v
     </div>
     <div class="tmenu">
       <button class="btn" id="bStart">▶ ابدأ المغامرة</button>
+      <button class="btn goldb" data-board>🏆 لوحة الأبطال</button>
       <div class="row"><button class="btn ghost sm" data-open="howto">🎮 طريقة اللعب</button><button class="btn ghost sm" data-open="settings">🔊 إعدادات الصوت</button><button class="btn ghost sm" id="bAch0">🏆 إنجازاتي</button></div>
     </div>
   </div>
@@ -292,7 +306,7 @@ h2.t{margin:0 0 10px;text-align:center;color:var(--navy);font-size:clamp(24px,4v
       <div class="sig"><span id="cDate"></span><span>إعداد وتطوير: مصطفى الهتلان</span></div>
     </div>
     <div class="noprint" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0 40px">
-      <button class="btn blue" id="bPrint">🖨️ طباعة الشهادة</button>
+      <button class="btn blue" id="bPrint">🖨️ طباعة الشهادة</button><button class="btn goldb" data-board>🏆 لوحة الأبطال</button>
       <button class="btn ghost" id="bMap2">🗺️ الخريطة</button>
       <button class="btn" id="bReset">🔄 إعادة اللعب</button>
     </div>
@@ -320,6 +334,11 @@ h2.t{margin:0 0 10px;text-align:center;color:var(--navy);font-size:clamp(24px,4v
   <div class="setrow">🐢 سرعة القراءة<span class="seg" data-set="rate"><button data-v="0.75">بطيئة</button><button data-v="1">عادية</button><button data-v="1.25">سريعة</button></span></div>
   <div class="setrow">🔉 مستوى الصوت<input type="range" id="vol" min="0" max="1" step="0.1" style="width:50%"></div>
   <div class="setrow">📖 نص القصة<span class="seg" data-set="text"><button data-v="1">ظاهر</button><button data-v="0">مخفي (للاستماع)</button></span></div>
+</div></div>
+<div class="modal" id="board"><div class="panel">
+  <button class="ibtn x" data-close>✖</button>
+  <h2 class="t">🏆 لوحة الأبطال</h2>
+  <div id="boardBody"></div>
 </div></div>
 <div class="modal" id="achm"><div class="panel">
   <button class="ibtn x" data-close>✖</button>
@@ -384,7 +403,7 @@ function fx(txt,el){const r=el?el.getBoundingClientRect():{left:innerWidth/2,top
 function confetti(n=80){const cs=['#ffc93c','#2fae5a','#1d5fd1','#e9534a','#8a4be0','#f08a24'];for(let i=0;i<n;i++){const c=document.createElement('div');c.className='confetti';c.style.left=Math.random()*100+'vw';c.style.background=cs[i%cs.length];c.style.animationDuration=(2+Math.random()*2.5)+'s';c.style.animationDelay=Math.random()*1.2+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),5200)}}
 function gemsHTML(){return '<span class="slots">'+W.map(w=>`<span class="slot" title="${w.crystal}" style="${S.w[w.id]&&S.w[w.id].done?'background:'+w.col+';filter:drop-shadow(0 0 4px '+w.col+')':''}"></span>`).join('')+'</span>'}
 function bar(id,extra){const h=heroOf(S.hero);const pct=Math.round(doneCount()/W.length*100);
-  $(id).innerHTML=`<button class="ibtn" data-home aria-label="الرئيسية">🏠</button><span class="chip"><img src="${IMG('hero-'+h.id)}" alt="">${esc(S.name||h.name)}</span><span class="chip">⭐ ${S.stars}</span><span class="chip">🪙 ${S.coins}</span><span class="chip">${gemsHTML()}</span><span class="chip grow" style="min-width:120px">${pct}%<span class="pbar grow"><i style="width:${pct}%"></i></span></span>${extra||''}<button class="ibtn" data-open="settings" aria-label="الإعدادات">⚙️</button><button class="ibtn" data-ach aria-label="الإنجازات">🏆</button>`}
+  $(id).innerHTML=`<button class="ibtn" data-home aria-label="الرئيسية">🏠</button><span class="chip"><img src="${IMG('hero-'+h.id)}" alt="">${esc(S.name||h.name)}</span><span class="chip">⭐ ${S.stars}</span><span class="chip">🪙 ${S.coins}</span><span class="chip">${gemsHTML()}</span><span class="chip grow" style="min-width:120px">${pct}%<span class="pbar grow"><i style="width:${pct}%"></i></span></span>${extra||''}<button class="ibtn" data-open="settings" aria-label="الإعدادات">⚙️</button><button class="ibtn" data-ach aria-label="إنجازاتي">🏆</button><button class="ibtn" data-board aria-label="لوحة الأبطال">🥇</button>`}
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ---------- البداية ---------- */
@@ -548,11 +567,30 @@ function openAch(){const h=heroOf(S.hero),pct=Math.round(doneCount()/W.length*10
    <div style="text-align:center;margin-top:10px">${gemsHTML()}</div>
    <div style="margin-top:10px;text-align:center">${S.badges.length?S.badges.map(b=>`<span class="badge">${esc(badgeName(b))}</span>`).join(''):'<span style="color:#4d6a86;font-weight:700">الشارات تظهر هنا عندما تكسبها 🏅</span>'}</div>`;
   $('achm').classList.add('on')}
+/* لوحة الأبطال: المنصة (الصفحة الأم) ترسل نتائج كل طلاب الصف لهذه اللعبة */
+let boardWait=0;
+function openBoard(){$('boardBody').innerHTML='<div class="lb-note">⏳ جارٍ تحميل الأبطال…</div>';$('board').classList.add('on');sfx.tap();
+  const inside=window.parent!==window;if(inside)try{parent.postMessage({type:'fasl-board-req'},'*')}catch(e){}
+  const my=++boardWait;setTimeout(()=>{if(my===boardWait&&$('board').classList.contains('on')&&/⏳/.test($('boardBody').textContent))
+    $('boardBody').innerHTML='<div class="lb-note">🔗 لوحة الأبطال تظهر عندما تفتح اللعبة من منصة فصل الأبطال بحسابك.</div>'},inside?4000:300)}
+window.addEventListener('message',e=>{const d=e.data;if(!d||d.type!=='fasl-board'||e.source!==window.parent||!Array.isArray(d.rows))return;boardWait++;renderBoard(d.rows)});
+function renderBoard(rows){rows=rows.slice(0,200).map(r=>({name:String(r.name||'').slice(0,40),w:Math.max(0,Math.min(5,+r.w||0)),sc:Math.max(0,Math.min(25,+r.sc||0)),t:+r.t||0,me:!!r.me}));
+  const done=rows.filter(r=>r.w>=5).sort((a,b)=>b.sc-a.sc||a.t-b.t),go=rows.filter(r=>r.w>0&&r.w<5).sort((a,b)=>b.w-a.w||b.sc-a.sc);
+  const pod=(r,c,m)=>r?`<div class="${c}"${r.me?' style="outline:4px solid #1d5fd1;outline-offset:3px"':''}><span class="m">${m}</span><b>${esc(r.name)}${r.me?' (أنت)':''}</b><small>✅ ${r.sc}/25</small></div>`:'<div style="visibility:hidden"></div>';
+  const li=(r,i,extra)=>`<li class="${r.me?'me':''}"><span class="n">${i}</span><span class="nm">${esc(r.name)}${r.me?' (أنت)':''}</span><span class="sc">${extra}</span></li>`;
+  let h='';
+  if(done.length){h+=`<div class="lb-h">👑 أبطال أنجزوا المهمة (${done.length})</div><div class="lb-pod">${pod(done[1],'p2','🥈')}${pod(done[0],'p1','🥇')}${pod(done[2],'p3','🥉')}</div>`;
+    if(done.length>3)h+='<ol class="lb-list">'+done.slice(3).map((r,i)=>li(r,i+4,`💎×5 · ✅ ${r.sc}/25`)).join('')+'</ol>'}
+  else h+='<div class="lb-note">لم يُنجز أحد المهمة بعد… كن أوّل بطل! 💪</div>';
+  if(go.length)h+=`<div class="lb-h">🚀 أبطال في الطريق</div><ul class="lb-list">`+go.map(r=>li(r,'🗺️',`💎 ${r.w}/5`)).join('')+'</ul>';
+  h+='<div class="lb-note" style="font-size:15px">الترتيب حسب الإجابات الصحيحة من أول محاولة، ثم الأسبق في الإنجاز</div>';
+  $('boardBody').innerHTML=h}
 function badgeName(b){if(b==='first')return '💎 أول بلّورة';if(b==='coins100')return '🪙 جامع الكنوز';if(b==='listener')return '🎧 المستمع الذكي';if(b==='legend')return '👑 بطل أسطوري';
   if(b.startsWith('perfect_')){const w=W.find(x=>'perfect_'+x.id===b);return '🌟 قارئ ماهر: '+(w?w.name:'')}return b}
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){$(o.dataset.open).classList.add('on');syncSet();return}
   if(e.target.closest('[data-close]')||e.target.classList.contains('modal')){document.querySelectorAll('.modal').forEach(m=>m.classList.remove('on'));return}
   if(e.target.closest('[data-ach]')){openAch();return}
+  if(e.target.closest('[data-board]')){openBoard();return}
   if(e.target.closest('[data-home]')){storyRun++;qRun++;introRun++;stop();show('title');return}
   const sb=e.target.closest('.seg button');if(sb){SET[sb.parentNode.dataset.set]=sb.dataset.v;saveSet();syncSet();if(sb.parentNode.dataset.set==='rate')applyRate();if(sb.parentNode.dataset.set==='text'&&$('stext'))$('stext').style.visibility=SET.text==='1'?'visible':'hidden';sfx.tap()}});
 function syncSet(){document.querySelectorAll('.seg').forEach(s=>s.querySelectorAll('button').forEach(b=>b.classList.toggle('on',SET[s.dataset.set]===b.dataset.v)));$('vol').value=SET.vol}
