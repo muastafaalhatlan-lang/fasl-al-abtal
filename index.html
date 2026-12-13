@@ -1264,24 +1264,32 @@ const DLW_IX=(()=>{const m=new Map();Object.values(DLW).forEach(v=>v.split(' ').
 function dwVowel(w){const k=dwKey(w);if(DLW_IX.has(k))return DLW_IX.get(k);if(k.startsWith('ال')&&DLW_IX.has(k.slice(2)))return 'ال'+DLW_IX.get(k.slice(2));return String(w).trim()}
 const dwT=l=>l==='أ'?'ا':l==='هـ'?'ه':l;
 function dwStarts(w,l){const k=dwKey(w),t=dwT(l);return k.length>1&&(k[0]===t||(k.startsWith('ال')&&k[2]===t))}
+// الحرف الملوّن يبقى متصلاً بجيرانه: نضع رابط الاتصال (ZWJ) فقط حيث يتصل الحرفان فعلاً، وإلا ظهر ذيل زائد (مثل «ـشمس»)
+const NOLEFT='اأإآٱدذرزوؤةء',ZWJ='‍';const isAr=c=>/[ء-ي]/.test(c||'');
 function dwMark(v,l){const t=dwT(l),H=/[ً-ٰٟ]/,chars=[...v];let out='';
-  for(let i=0;i<chars.length;i++){const c=chars[i];const n=dwKey(c);if(n&&n===t){let seg=c;while(i+1<chars.length&&H.test(chars[i+1]))seg+=chars[++i];out+='‍<span class="dw-red">‍'+esc(seg)+'‍</span>‍'}else out+=esc(c)}
+  const prevBase=i=>{for(let j=i-1;j>=0;j--)if(!H.test(chars[j]))return chars[j];return ''},nextBase=i=>{for(let j=i+1;j<chars.length;j++)if(!H.test(chars[j]))return chars[j];return ''};
+  for(let i=0;i<chars.length;i++){const c=chars[i];const n=dwKey(c);
+    if(n&&n===t){const p=prevBase(i);let seg=c;while(i+1<chars.length&&H.test(chars[i+1]))seg+=chars[++i];const nx=nextBase(i);
+      const joinR=isAr(p)&&!NOLEFT.includes(p),joinL=isAr(nx)&&!NOLEFT.includes(c);
+      out+=(joinR?ZWJ:'')+'<span class="dw-red">'+(joinR?ZWJ:'')+esc(seg)+(joinL?ZWJ:'')+'</span>'+(joinL?ZWJ:'')}
+    else out+=esc(c)}
   return out}
 const dwOf=(sid,day)=>((D.gstore||{})[sid+':dw:'+(day||todayKey())]||{}).w||[];
 function dwAdd(){const s=me(),d=dayLetter();if(!s||!d)return;const el=$('#dwIn');const raw=(el&&el.value||'').replace(/[^؀-ۿ\s]/g,'').replace(/\s+/g,' ').trim();if(!raw)return;
   if(raw.includes(' ')){toast('اكتب كلمة واحدة فقط ✏️');return}
   if(!dwStarts(raw,d.l)){toast(`«${raw}» لا تبدأ بحرف ${d.l}. جرّب كلمة أخرى 💪`);try{sfx('weak')}catch(e){}return}
   const list=dwOf(s.id);if(list.some(x=>dwKey(x)===dwKey(raw))){toast('كتبت هذه الكلمة من قبل 😊');return}if(list.length>=30){toast('سحابتك ممتلئة اليوم ☁️ أحسنت!');return}
-  const v=dwVowel(raw),k=s.id+':dw:'+todayKey();D.gstore=Object.assign({},D.gstore||{},{[k]:{l:d.l,w:[...list,v],t:Date.now()}});save();el.value='';
+  const v=dwVowel(raw),k=s.id+':dw:'+todayKey();D.gstore=Object.assign({},D.gstore||{},{[k]:{l:d.l,w:[...list,v],t:Date.now()}});save();el.value='';setTimeout(()=>{if(me()&&S.view==='home'&&!$('#layer').innerHTML){const a=document.activeElement;render();if(a&&a.id==='dwIn'){const n=$('#dwIn');if(n)n.focus()}}},2500);
   try{sfx('good')}catch(e){}if(list.length+1===5)confetti(50);render();setTimeout(()=>{const n=$('#dwIn');if(n)n.focus();const last=document.querySelector('.dw-cloud .dw-w:last-child');if(last)last.classList.add('dw-new')},30)}
 function dwSay(w){try{sayAr(w)}catch(e){}}
 function dwCloud(d){const s=me();if(!s)return '';const list=dwOf(s.id);
   return `<div class="dw-wrap"><div class="dw-cloud"><div class="dw-title">☁️ سحابة كلماتي <small>كلمات تبدأ بحرف <b class="dw-red">${d.l}</b></small></div>
     <div class="dw-words">${list.map(w=>`<button class="dw-w" onclick="dwSay('${esc(w).replace(/'/g,'')}')">${dwMark(w,d.l)}</button>`).join('')||'<span class="dw-empty">اكتب أول كلمة تعرفها ✏️</span>'}</div>
     <form class="dw-form" onsubmit="event.preventDefault();dwAdd()"><input id="dwIn" class="input" maxlength="20" autocomplete="off" placeholder="اكتب كلمة تبدأ بـ ${d.l}..."><button class="btn sun" type="submit">＋ أضف</button></form>
-    ${list.length?`<small class="dw-count">⭐ كتبت ${list.length} ${list.length===1?'كلمة':'كلمات'} اليوم</small>`:''}</div></div>`}
+    ${list.length?`<small class="dw-count">⭐ كتبت ${list.length} ${list.length===1?'كلمة':'كلمات'} اليوم ${dwSynced(s.id)?'· ✅ وصلت لمعلمك':'· ⏳ جارٍ الإرسال'}</small>`:''}</div></div>`}
+function dwSynced(sid){try{const k=sid+':dw:'+todayKey(),m=SYNC.synced&&SYNC.synced.gstore;const it=itemsOf('gstore').find(x=>x[0]===k);return !!(m&&it&&m.get(k)===canon(it[1]))}catch(e){return false}}
 function dwAdmin(d){const day=todayKey(),rows=D.students.map(s=>({s,w:dwOf(s.id,day)})).filter(x=>x.w.length);if(!rows.length)return '<div class="muted">☁️ لم يكتب أحد كلمات بعد</div>';
-  return `<details class="dw-adm"><summary>☁️ كلمات الطلاب اليوم (${rows.reduce((a,x)=>a+x.w.length,0)} · من ${rows.length} ${rows.length===1?'طالب':'طلاب'})</summary>${rows.map(x=>`<div class="dw-row"><b>${esc(x.s.name)}:</b> ${x.w.map(w=>`<span class="dw-w sm">${dwMark(w,d.l)}</span>`).join(' ')}</div>`).join('')}</details>`}
+  return `<details class="dw-adm" open><summary>☁️ كلمات الطلاب اليوم (${rows.reduce((a,x)=>a+x.w.length,0)} · من ${rows.length} ${rows.length===1?'طالب':'طلاب'})</summary>${rows.map(x=>`<div class="dw-row"><b>${esc(x.s.name)}:</b> ${x.w.map(w=>`<span class="dw-w sm">${dwMark(w,d.l)}</span>`).join(' ')}</div>`).join('')}</details>`}
 function dayLetterCard(){const d=dayLetter(),s=me();
   if(isAdmin())return `<div class="dl-card dl-admin pop">${d?`<span class="dl-big">${d.l}</span>`:'<span class="dl-big">🔤</span>'}<div style="flex:1;min-width:0"><small>حرف اليوم</small><b>${d?'حرف '+LNAME[d.l]:'لم تختر حرف اليوم بعد'}</b>${d&&d.msg?`<div class="muted">💬 ${esc(d.msg)}</div>`:''}
     ${d?`<div class="muted">أنهى التحدي: ${D.students.filter(x=>dlDone(x.id,d.l)).length} من ${D.students.length}</div>${dwAdmin(d)}`:''}</div><button class="btn sun" data-sfx onclick="sfx('open');pickDayLetter()">${d?'✏️ تغيير':'🔤 اختر الحرف'}</button></div>`;
@@ -2304,11 +2312,11 @@ async function flush(){
       for(const id of old.keys())if(!cur.has(id))del.push(id);
       const T=k==='students'?sb.from('students'):sb.from('docs');
       if(ins.length&&perm.includes('i')){const rows=ins.map(([id,o])=>k==='students'?o:{col:k,id,data:o});
-        const {error}=await (k==='students'?sb.from('students'):sb.from('docs')).insert(rows);if(error){warn(error);if(!/duplicate/i.test(error.message||''))return}ins.forEach(([id,o,j])=>{old.set(id,j);if(SYNC.cache&&SYNC.cache[k])SYNC.cache[k].set(id,{id,data:JSON.parse(j)})})}
+        const {error}=await (k==='students'?sb.from('students'):sb.from('docs')).insert(rows);if(error){warn(error);if(!/duplicate/i.test(error.message||''))continue}ins.forEach(([id,o,j])=>{old.set(id,j);if(SYNC.cache&&SYNC.cache[k])SYNC.cache[k].set(id,{id,data:JSON.parse(j)})})}
       for(const [id,o,j] of upd){if(!perm.includes('u')){old.set(id,j);continue}
         const q=k==='students'?sb.from('students').update(o).eq('id',id):sb.from('docs').update({data:o}).eq('col',k).eq('id',id);
-        const {error}=await q;if(error){warn(error);return}old.set(id,j);if(SYNC.cache&&SYNC.cache[k])SYNC.cache[k].set(id,{id,data:JSON.parse(j)})}
-      if(del.length){if(perm.includes('d')){const q=k==='students'?sb.from('students').delete().in('id',del):sb.from('docs').delete().eq('col',k).in('id',del);const {error}=await q;if(error){warn(error);return}}del.forEach(id=>{old.delete(id);if(SYNC.cache&&SYNC.cache[k])SYNC.cache[k].delete(id)})}
+        const {error}=await q;if(error){warn(error);continue}old.set(id,j);if(SYNC.cache&&SYNC.cache[k])SYNC.cache[k].set(id,{id,data:JSON.parse(j)})}
+      if(del.length){if(perm.includes('d')){const q=k==='students'?sb.from('students').delete().in('id',del):sb.from('docs').delete().eq('col',k).in('id',del);const {error}=await q;if(error){warn(error);continue}}del.forEach(id=>{old.delete(id);if(SYNC.cache&&SYNC.cache[k])SYNC.cache[k].delete(id)})}
     }
   }while(SYNC.again)}catch(e){warn(e)}finally{SYNC.busy=false}
 }
