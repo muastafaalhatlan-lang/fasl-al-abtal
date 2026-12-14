@@ -384,6 +384,10 @@ td.c,th.c{text-align:center}
 .ava.ava-h svg{width:100%;height:100%}
 .hcard .ph svg{width:70%;height:90%}
 .act-row{cursor:pointer}
+.fl-help{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.fl-cheer{background:#fff;color:#9F1239;border:2px solid #FDA4AF}
+.fl-row .btn{margin-inline-start:auto}.tm-pre{display:flex;flex-wrap:wrap;gap:6px}.tm-pre .chip{font-size:14px;font-family:var(--f-body);text-align:start;line-height:1.5;white-space:normal}
+.tm-note{display:flex;align-items:center;gap:12px;width:100%;border:0;cursor:pointer;text-align:start;padding:14px 16px;border-radius:22px;color:#fff;background:linear-gradient(135deg,#EC4899,#8B5CF6);box-shadow:0 8px 22px rgba(236,72,153,.35);font:inherit}
+.tm-note .tm-ic{font-size:40px;animation:hWave 1s ease-in-out infinite alternate}.tm-note div{flex:1;min-width:0;display:grid;gap:2px}.tm-note b{font-family:var(--f-display);font-size:22px}.tm-note .tm-go{font-weight:800;background:rgba(255,255,255,.25);border-radius:999px;padding:4px 12px;white-space:nowrap}
 /* ---- تحسين الصفحة الرئيسية ---- */
 .hero-st{background:linear-gradient(135deg,#10B981,#0EA5E9);padding:16px 18px;gap:14px;flex-wrap:nowrap;position:relative;overflow:hidden}
 .hero-st::after{content:'';position:absolute;inset:auto -40px -60px auto;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.12)}
@@ -862,7 +866,7 @@ function vHome(){
   const s=me();const done=SL().filter(x=>status(s.id,x)==='ok').length;
   if(!OFF('feel')&&!feelOf(s.id))afterRender.push(feelGate);
   const nS=SL().length,pc=nS?Math.round(done/nS*100):0;
-  return `${OFF('feel')?'':feelCard()}<div class="hero hero-st"><span class="big hero-ava">${heroSVG(s.name,true,POSES[hsh(String(s.name))%POSES.length])}</span><div class="hs-b"><h1>أهلاً يا بطل ${esc(s.name.split(' ')[0])}! 👋</h1>
+  return `${teacherNote()}${OFF('feel')?'':feelCard()}<div class="hero hero-st"><span class="big hero-ava">${heroSVG(s.name,true,POSES[hsh(String(s.name))%POSES.length])}</span><div class="hs-b"><h1>أهلاً يا بطل ${esc(s.name.split(' ')[0])}! 👋</h1>
     <div class="hs-chips"><span>⭐ ${totalScore(s.id)} نقطة</span><span>📖 ${done} من ${nS} سورة</span></div>
     ${nS?`<div class="hs-prog" title="رحلتي في التسميع"><i style="width:${pc}%"></i></div>`:''}</div></div>
   <h3 class="home-h">🧭 أقسامي</h3>
@@ -1376,8 +1380,8 @@ function feelAdmin(){const day=todayKey(),st=D.students.map(s=>({s,f:feelOf(s.id
   const neg=ans.filter(x=>NEG.has(x.f.k));const anon=(D.notifs||[]).filter(n=>n.anon).slice(0,20);const unread=anon.filter(n=>!n.read).length;
   return `<div class="fl-card fl-admin pop"><div class="row" style="justify-content:space-between"><h3>💛 مشاعر الفصل اليوم</h3><small class="muted">أجاب ${ans.length} من ${D.students.length}</small></div>
     <div class="fl-sum">${FEELS.map(f=>{const n=ans.filter(x=>x.f.k===f.k).length;return `<span class="fl-chip" style="--fc:${f.c}">${f.e} ${f.t} <b>${n}</b></span>`}).join('')}</div>
-    ${neg.length?`<div class="fl-alert">🔔 يحتاجون اهتمامك اليوم: ${neg.map(x=>`<b>${esc(x.s.name)}</b> ${x.f.e}`).join('، ')}</div>`:''}
-    <details><summary style="cursor:pointer;font-weight:800">👀 شعور كل طالب</summary><div class="fl-list">${st.sort((a,b)=>(b.f&&NEG.has(b.f.k)?2:b.f?1:0)-(a.f&&NEG.has(a.f.k)?2:a.f?1:0)).map(x=>`<div class="fl-row">${ava(x.s)}<b>${esc(x.s.name)}</b><span>${x.f?x.f.e+' '+x.f.t:'<span class="muted">لم يُجب</span>'}</span></div>`).join('')}</div></details>
+    ${neg.length?`<div class="fl-alert">🔔 يحتاجون اهتمامك اليوم:<div class="fl-help">${neg.map(x=>`<button class="btn sm fl-cheer" data-sfx onclick="teacherMsg('${x.s.id}','${x.f.k}')">${x.f.e} ${esc(x.s.name)} · 💬 طيّب خاطره</button>`).join('')}</div></div>`:''}
+    <details><summary style="cursor:pointer;font-weight:800">👀 شعور كل طالب</summary><div class="fl-list">${st.sort((a,b)=>(b.f&&NEG.has(b.f.k)?2:b.f?1:0)-(a.f&&NEG.has(a.f.k)?2:a.f?1:0)).map(x=>`<div class="fl-row">${ava(x.s)}<b>${esc(x.s.name)}</b><span>${x.f?x.f.e+' '+x.f.t:'<span class="muted">لم يُجب</span>'}</span><button class="btn sm ghost" onclick="teacherMsg('${x.s.id}','${x.f?x.f.k:''}')" aria-label="راسل ${esc(x.s.name)}">💬</button></div>`).join('')}</div></details>
     ${feelArchive(day)}
     <details ${unread?'open':''}><summary style="cursor:pointer;font-weight:800">💌 صندوق المشاعر (بدون أسماء) ${unread?`<span class="pill bad">${unread} جديدة</span>`:''}</summary>
       <p class="muted" style="margin:6px 0">هنا الرسائل اللي اختار أصحابها «بدون اسمي»، ولا يُحفظ معها اسم الطالب أبداً. والرسائل بالاسم تصلك في «💌 الاقتراحات والرسائل» وتقدر ترد عليها.</p>
@@ -2254,17 +2258,35 @@ function vSuggest(){
   const list=(isAdmin()?D.threads:D.threads.filter(t=>t.sid===s.id)).filter(t=>t.kind!=='thx').slice().sort((a,b)=>lastT(b)-lastT(a));
   if(tid){const t=D.threads.find(x=>x.id===tid&&(isAdmin()||x.sid===s.id));if(t)return threadView(t)}
   const unreadOf=t=>isAdmin()?!t.readT:!t.readS;
-  return `<div class="door-gate pop" style="background:linear-gradient(135deg,var(--pink),var(--grape))"><span class="gate" style="animation:none">💌</span><div style="flex:1;min-width:200px"><h1>${isAdmin()?'رسائل الطلاب وأولياء الأمور':'اكتب للمعلم'}</h1><p style="margin:4px 0 0;opacity:.95">${isAdmin()?'كل رسالة خاصة بين المعلم ومُرسلها فقط.':'اقتراح أو سؤال؟ اكتبه هنا، ولا يراه إلا المعلم.'}</p></div>${isAdmin()?'':`<button class="btn sun" data-sfx onclick="sfx('open');newThread()">✍️ رسالة جديدة</button>`}</div>
+  return `<div class="door-gate pop" style="background:linear-gradient(135deg,var(--pink),var(--grape))"><span class="gate" style="animation:none">💌</span><div style="flex:1;min-width:200px"><h1>${isAdmin()?'رسائل الطلاب وأولياء الأمور':'اكتب للمعلم'}</h1><p style="margin:4px 0 0;opacity:.95">${isAdmin()?'كل رسالة خاصة بين المعلم ومُرسلها فقط.':'اقتراح أو سؤال؟ اكتبه هنا، ولا يراه إلا المعلم.'}</p></div>${isAdmin()?`<button class="btn sun" data-sfx onclick="sfx('open');teacherMsg()">✍️ رسالة لطالب</button>`:`<button class="btn sun" data-sfx onclick="sfx('open');newThread()">✍️ رسالة جديدة</button>`}</div>
   <div class="privacy">🔒 ${isAdmin()?'الطالب لا يرى رسائل غيره، وأنت فقط من يرى كل الرسائل.':'رسائلك سرّية: لا يراها أحد غيرك وغير المعلم.'}</div>
-  <div class="sec-list">${list.map(t=>{const st=stu(t.sid);const last=t.msgs[t.msgs.length-1];return `<button class="thread-li ${unreadOf(t)?'unread':''} pop" data-sfx onclick="sfx('open');openThread('${t.id}')">${ava(st)}<div style="flex:1;min-width:0"><b>${esc(t.subject)}</b> ${unreadOf(t)?'<span class="pill bad">جديد</span>':''}<br><small class="muted">${isAdmin()?esc(st.name)+' · '+(t.from==='parent'?'👨‍👩‍👦 ولي الأمر':'🎒 الطالب')+' · ':''}${esc((last.by==='t'?'المعلم: ':'')+last.text.slice(0,60))}</small></div><small class="muted">${fmt(lastT(t))}</small></button>`}).join('')||`<div class="card lock"><div class="emoji">📭</div><p class="muted">${isAdmin()?'لا توجد رسائل بعد.':'لم ترسل أي رسالة بعد.'}</p></div>`}</div>`}
+  <div class="sec-list">${list.map(t=>{const st=stu(t.sid);const last=t.msgs[t.msgs.length-1];return `<button class="thread-li ${unreadOf(t)?'unread':''} pop" data-sfx onclick="sfx('open');openThread('${t.id}')">${ava(st)}<div style="flex:1;min-width:0"><b>${esc(t.subject)}</b> ${unreadOf(t)?'<span class="pill bad">جديد</span>':''}<br><small class="muted">${isAdmin()?esc(st.name)+' · '+(t.from==='teacher'?'🧑‍🏫 منك':t.from==='parent'?'👨‍👩‍👦 ولي الأمر':'🎒 الطالب')+' · ':''}${esc((last.by==='t'?'المعلم: ':'')+last.text.slice(0,60))}</small></div><small class="muted">${fmt(lastT(t))}</small></button>`}).join('')||`<div class="card lock"><div class="emoji">📭</div><p class="muted">${isAdmin()?'لا توجد رسائل بعد.':'لم ترسل أي رسالة بعد.'}</p></div>`}</div>`}
 const lastT=t=>t.msgs.length?t.msgs[t.msgs.length-1].t:t.t;
 function openThread(id){const t=D.threads.find(x=>x.id===id);if(!t)return;if(isAdmin())t.readT=true;else t.readS=true;save();S.ui.th=id;render();const c=document.querySelector('.chat');if(c)c.scrollTop=c.scrollHeight}
 function threadView(t){const st=stu(t.sid);const mine=m=>isAdmin()?m.by==='t':m.by==='s';
   return `<div class="row"><button class="btn ghost sm" onclick="S.ui.th=null;render()">→ كل الرسائل</button>${isAdmin()?`<button class="btn ghost sm" onclick="confirmBox('حذف المحادثة؟',()=>{D.threads=D.threads.filter(x=>x.id!=='${t.id}');S.ui.th=null;save();sfx('del');render()})">🗑️ حذف المحادثة</button>`:''}</div>
-  <div class="card" style="display:grid;gap:12px"><div class="row">${ava(st)}<div><b>${esc(t.subject)}</b><br><small class="muted">${esc(st.name)} · ${t.from==='parent'?'👨‍👩‍👦 من ولي الأمر':'🎒 من الطالب'}</small></div></div>
+  <div class="card" style="display:grid;gap:12px"><div class="row">${ava(st)}<div><b>${esc(t.subject)}</b><br><small class="muted">${esc(st.name)} · ${t.from==='teacher'?'🧑‍🏫 بدأها المعلم':t.from==='parent'?'👨‍👩‍👦 من ولي الأمر':'🎒 من الطالب'}</small></div></div>
   <div class="chat">${t.msgs.map(m=>`<div class="bub ${mine(m)?'me':'them'} pop">${esc(m.text)}<small>${m.by==='t'?'🧑‍🏫 المعلم':(t.from==='parent'?'👨‍👩‍👦 ولي الأمر':'🎒 '+esc(st.name))} · ${fmt(m.t)}</small></div>`).join('')}</div>
   <form id="rf" class="row" style="align-items:flex-end"><label class="f" style="flex:1;min-width:200px">${isAdmin()?'ردّك':'رسالة'}<textarea class="input" id="rt" rows="2" maxlength="1000" required></textarea></label><button class="btn" data-sfx style="background:var(--pink)">إرسال 📨</button></form>
   <div class="privacy">🔒 لا يرى هذه المحادثة إلا المعلم و${esc(st.name)}.</div></div>`}
+/* رسالة من المعلم لطالب: تبدأ محادثة خاصة (أو تكمل المحادثة الموجودة)، مع عبارات جاهزة لتطييب الخاطر */
+const CHEER_MSGS={sad:['💛 لاحظت أنك حزين اليوم يا بطل. أنا معك، هل تحب أن تخبرني ما الذي يضايقك؟','🤗 لا تحزن يا بطل، معلمك يحبك كثيراً، وغداً يوم أجمل إن شاء الله.'],
+  angry:['🌬️ خذ نفساً عميقاً يا بطل وعدّ إلى عشرة. أنا أفهم شعورك، تعال نتكلم بعد الحصة.','💪 الأبطال يغضبون أحياناً، لكنهم يهدؤون بسرعة. أنا فخور بك.'],
+  worried:['🤝 لا تقلق يا بطل، أنا معك دائماً. أخبرني بما يقلقك وسنحلّه معاً.','🌟 أنت بطل شجاع، وكل شيء سيكون بخير بإذن الله.'],
+  tired:['🌙 يبدو أنك متعب اليوم. خذ قسطاً من الراحة ونم مبكراً الليلة يا بطل.'],
+  any:['😊 شكراً لأنك أخبرتني بشعورك، هذا تصرّف الأبطال.','⭐ أحسنت اليوم يا بطل، استمر!','📚 أنا فخور بتقدّمك يا بطل.']};
+function teacherMsg(sid,feel){const pre=[...(CHEER_MSGS[feel]||[]),...CHEER_MSGS.any];
+  form('💬 رسالة خاصة لطالب',[...(sid?[]:[{k:'sid',label:'الطالب',type:'select',options:D.students.map(s=>[s.id,s.name])}]),
+    {k:'h',type:'html',html:sid?`<div class="row" style="gap:8px">${ava(stu(sid))}<b>إلى: ${esc(stu(sid).name)}</b></div>`:''},
+    {k:'text',label:'رسالتك',type:'textarea',rows:3,ph:'اكتب رسالتك أو اختر من العبارات بالأسفل'},
+    {k:'p',type:'html',html:`<div class="tm-pre">${pre.map(t=>`<button type="button" class="chip" onclick="document.getElementById('fm_text').value=this.textContent">${esc(t)}</button>`).join('')}</div><small class="muted">🔒 تصل للطالب وحده، ويظهر له تنبيه «رسالة من معلمك» في صفحته الرئيسية، ويستطيع الرد عليك.</small>`}],v=>{
+    const id=sid||v.sid,st=stu(id),txt=String(v.text||'').trim();if(!st)return 'اختر الطالب';if(!txt)return 'اكتب رسالتك';const now=Date.now();
+    let t=D.threads.filter(x=>x.sid===id&&x.from==='teacher').sort((a,b)=>lastT(b)-lastT(a))[0];
+    if(t&&now-lastT(t)<7*864e5){t.msgs.push({by:'t',text:txt.slice(0,1000),t:now});t.readS=false;t.readT=true}
+    else{t={id:uid(),sid:id,from:'teacher',subject:'💌 رسالة من معلمك',t:now,readT:true,readS:false,msgs:[{by:'t',text:txt.slice(0,1000),t:now}]};D.threads.push(t)}
+    save();sfx('send');toast('📨 وصلت رسالتك إلى '+st.name)})}
+function teacherNote(){const s=me();if(!s)return '';const t=(D.threads||[]).filter(x=>x.sid===s.id&&!x.readS&&x.msgs.length&&x.msgs[x.msgs.length-1].by==='t').sort((a,b)=>lastT(b)-lastT(a))[0];if(!t)return '';const m=t.msgs[t.msgs.length-1];
+  return `<button class="tm-note pop" data-sfx onclick="sfx('open');go('suggest');setTimeout(()=>openThread('${t.id}'),30)"><span class="tm-ic">💌</span><div><b>رسالة من معلمك!</b><span>${esc(m.text.slice(0,90))}${m.text.length>90?'…':''}</span></div><span class="tm-go">اقرأ ←</span></button>`}
 function newThread(){form('✍️ رسالة جديدة للمعلم',[{k:'from',label:'من يكتب؟',type:'select',options:[['student','🎒 أنا الطالب'],['parent','👨‍👩‍👦 ولي الأمر']]},{k:'subject',label:'الموضوع',ph:'اقتراح، سؤال، ملاحظة...'},{k:'text',label:'الرسالة',type:'textarea',rows:5}],v=>{
   if(!v.subject||!v.text)return 'اكتب الموضوع والرسالة';if(v.text.length>1000)return 'الرسالة طويلة (الحد 1000 حرف)';const s=me();const now=Date.now();
   D.threads.push({id:uid(),sid:s.id,from:v.from==='parent'?'parent':'student',subject:v.subject.slice(0,80),t:now,readT:false,readS:true,msgs:[{by:'s',text:v.text,t:now}]});
