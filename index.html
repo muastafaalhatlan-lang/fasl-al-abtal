@@ -384,6 +384,8 @@ td.c,th.c{text-align:center}
 .ava.ava-h svg{width:100%;height:100%}
 .hcard .ph svg{width:70%;height:90%}
 .act-row{cursor:pointer}
+.act-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-radius:14px;background:color-mix(in srgb,var(--grass) 12%,var(--surface));font-weight:800}.act-bar.off{background:color-mix(in srgb,var(--coral) 14%,var(--surface))}
+.vt-val{position:relative}.vt-spk{position:absolute;top:10px;left:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.3);font-size:20px;cursor:pointer}
 .vt-hero{background:linear-gradient(135deg,#10B981,#14B8A6 50%,#0EA5E9)}.vt-tabs{flex-wrap:wrap}
 .vt-val{display:grid;justify-items:center;text-align:center;gap:4px;padding:20px 16px;border-radius:26px;color:#fff;background:radial-gradient(120% 90% at 50% 0%,#FBBF24,#F59E0B 45%,#EA580C);box-shadow:0 10px 26px rgba(234,88,12,.3)}
 .vt-e{font-size:64px;animation:hBob 2.6s ease-in-out infinite}.vt-val small{font-weight:800;opacity:.9}.vt-val h2{margin:0;font-family:var(--f-display);font-size:34px}.vt-val p{margin:0;font-weight:700;font-size:18px}
@@ -1559,10 +1561,15 @@ function myBadges(sid){const out=[];const g=D.gstore||{};const vals={};Object.ke
   const pf=Object.keys(g).filter(k=>k.startsWith(sid+':salah:')&&g[k].p&&g[k].p.every(Boolean)).length;if(pf>=1)out.push({e:'🕌',t:'محافظ على صلاته',n:pf});
   const tk=Object.keys(g).filter(k=>k.startsWith(sid+':task:')).length;if(tk>=1)out.push({e:'🏠',t:'بطل البيت',n:tk});
   const th=Object.keys(g).filter(k=>k.startsWith(sid+':thx:')).length;if(th>=1)out.push({e:'💐',t:'محبوب من أصدقائه',n:th});return out}
-function vValues(){const VT=[['val','🌟 خُلق الأسبوع'],['habit','✅ عاداتي'],['badge','🏅 أوسمتي'],['task','🏠 مهمة البيت'],['pray','🕌 صلاتي'],['thx','💐 بطاقات الشكر']].filter(t=>t[0]==='badge'||!OFF(t[0]));
+/* صوت «عبودي» لأخلاقي وعاداتي: voice/values/<key>.mp3 */
+let VA=null;function valSay(k,fallback){try{if(!VA)VA=new Audio();VA.pause();VA.src='voice/values/'+k+'.mp3';VA.play().catch(()=>{if(fallback)try{sayAr(fallback)}catch(e){}})}catch(e){}}
+function valIntro(tab){const v=curVal();if(tab==='val'&&v){if(v.custom)try{sayAr(v.t+'. '+(v.d||'')+'. تحدي اليوم: '+(v.c||''))}catch(e){}else valSay('v_'+v.k)}else if(tab==='habit')valSay('h_intro');else if(tab==='badge')valSay('b_intro');else if(tab==='thx')valSay('t_intro')}
+function actBar(k){if(!isAdmin()||k==='badge')return '';const off=OFF(k);return `<div class="act-bar ${off?'off':''}"><span>${off?'🙈 مخفي عن الطلاب':'👁️ ظاهر للطلاب'}</span><button class="btn sm ${off?'green':'ghost'}" onclick="toggleAct('${k}')">${off?'إظهاره':'إخفاؤه'}</button></div>`}
+function vValues(){const VT=[['val','🌟 خُلق الأسبوع'],['habit','✅ عاداتي'],['badge','🏅 أوسمتي'],['task','🏠 مهمة البيت'],['pray','🕌 صلاتي'],['thx','💐 بطاقات الشكر']].filter(t=>t[0]==='badge'||isAdmin()||!OFF(t[0]));
   if(VT.length<2&&VT[0][0]==='badge')return `<div class="card"><p class="muted">كل أنشطة هذه القائمة موقوفة حالياً.</p></div>`;const tab=VT.some(t=>t[0]===S.ui.vt)?S.ui.vt:VT[0][0];
-  const tabs=`<div class="tabs vt-tabs">${VT.map(t=>`<button class="${tab===t[0]?'on':''}" onclick="S.ui.vt='${t[0]}';render()">${t[1]}</button>`).join('')}</div>`;
-  return `<div class="gm-hero pop vt-hero"><span class="gm-joy">🤝</span><div><h1>أخلاقي وعاداتي</h1><p>كل يوم خُلق جميل وعادة طيبة… وتجمع الأوسمة 🏅</p></div></div>`+tabs+
+  const tabs=`<div class="tabs vt-tabs">${VT.map(t=>`<button class="${tab===t[0]?'on':''}" onclick="S.ui.vt='${t[0]}';render()">${t[1]}${isAdmin()&&OFF(t[0])?' 🙈':''}</button>`).join('')}</div>`;
+  if(me()&&S.ui.vtSaid!==tab){S.ui.vtSaid=tab;afterRender.push(()=>valIntro(tab))}
+  return `<div class="gm-hero pop vt-hero"><span class="gm-joy">🤝</span><div><h1>أخلاقي وعاداتي</h1><p>كل يوم خُلق جميل وعادة طيبة… وتجمع الأوسمة 🏅</p></div></div>`+tabs+actBar(tab)+
     (tab==='val'?valView():tab==='habit'?habitView():tab==='badge'?badgeView():tab==='thx'?thxView():tab==='task'?taskView():prayView())}
 function valView(){const v=curVal(),s=me();
   if(isAdmin()){const opts=VALUES.map(x=>`<button class="chip ${v&&v.k===x.k?'on':''}" onclick="setValue('${x.k}')">${x.e} ${x.t}</button>`).join('');
@@ -1574,21 +1581,21 @@ function valView(){const v=curVal(),s=me();
     <div class="vt-week">${weekKeys().map((k,i)=>`<span class="${days.includes(k)?'on':''} ${k===todayKey()?'today':''}"><i>${days.includes(k)?'⭐':'○'}</i>${WD[i]}</span>`).join('')}</div>
     ${today?`<div class="vt-done">✅ طبّقته اليوم! ${today.note?`«${esc(today.note)}»`:''} أحسنت يا بطل</div>`:`<input class="input" id="valNote" maxlength="80" placeholder="ماذا فعلت؟ (اختياري) مثال: ساعدت أمي"><button class="btn green big" data-sfx onclick="valDone()">✅ طبّقته اليوم</button>`}
     <small class="muted">${days.length>=3?'🏅 حصلت على وسام «'+esc(v.t)+'» هذا الأسبوع!':`طبّقه ${3-days.length>0?3-days.length:0} ${3-days.length===1?'يوم':'أيام'} أخرى لتحصل على وسام «${esc(v.t)}» 🏅`}</small></div>`}
-function valCard(v){return `<div class="vt-val pop"><span class="vt-e">${v.e}</span><small>خُلق الأسبوع</small><h2>${esc(v.t)}</h2><p>${esc(v.d)}</p>${v.q?`<div class="vt-q">${esc(v.q)}</div>`:''}</div>`}
+function valCard(v){return `<div class="vt-val pop"><button class="vt-spk" onclick="valIntro('val')" aria-label="استمع">🔊</button><span class="vt-e">${v.e}</span><small>خُلق الأسبوع</small><h2>${esc(v.t)}</h2><p>${esc(v.d)}</p>${v.q?`<div class="vt-q">${esc(v.q)}</div>`:''}</div>`}
 function setValue(k){const b=VALUES.find(x=>x.k===k);if(!b)return;const id=uid();setCX('_value',{k,id,t0:Date.now()});setCX('_valHist',Object.assign({},CX('_valHist')||{},{[id]:{e:b.e,t:b.t}}));sfx('ex');toast('🌟 خُلق الأسبوع: '+b.t);render()}
 function customValue(){window.form('✏️ خُلق من اختياري',[{k:'e',label:'رمز',value:'🌟'},{k:'t',label:'اسم الخُلق',ph:'مثال: الإيثار'},{k:'d',label:'وصف قصير للطلاب',ph:'أقدّم غيري على نفسي'},{k:'c',label:'تحدي اليوم',ph:'شارك زميلك في أغراضك'}],v=>{if(!v.t)return 'اكتب اسم الخُلق';const id=uid();
   setCX('_value',{k:'custom',custom:true,id,t0:Date.now(),e:v.e||'🌟',t:v.t,d:v.d,c:v.c||('طبّق '+v.t+' اليوم')});setCX('_valHist',Object.assign({},CX('_valHist')||{},{[id]:{e:v.e||'🌟',t:v.t}}));render()})}
 function valDone(){const s=me(),v=curVal();if(!s||!v)return;const note=(($('#valNote')||{}).value||'').trim().slice(0,80);
-  D.gstore=Object.assign({},D.gstore||{},{[s.id+':val:'+v.id+':'+todayKey()]:{note,t:Date.now()}});save();sfx('ex');confetti(valDays(s.id,v).length>=3?90:40);render()}
+  D.gstore=Object.assign({},D.gstore||{},{[s.id+':val:'+v.id+':'+todayKey()]:{note,t:Date.now()}});save();const n=valDays(s.id,v).length;confetti(n>=3?90:40);valSay(n===3?'p_badge':'p_val');render()}
 function habitView(){const s=me();
   if(isAdmin()){const wk=weekKeys();return `<div class="card"><h3>✅ عادات الطلاب هذا الأسبوع</h3><p class="muted" style="margin:4px 0 8px">عدد العادات التي سجّلها كل طالب كل يوم (من ${HABITS.length})</p><div class="fl-list">${D.students.map(x=>`<div class="fl-row">${ava(x)}<b>${esc(x.name)}</b><span class="vt-mini">${wk.map(d=>{const n=habitOf(x.id,d).length;return `<i style="--h:${n/HABITS.length}">${n||''}</i>`}).join('')}</span></div>`).join('')}</div></div>`}
   if(!s)return '';const h=habitOf(s.id),wk=weekKeys();
-  return `<div class="card vt-hab"><h3>✅ عاداتي اليوم <small class="muted">${h.length} من ${HABITS.length}</small></h3><div class="progress"><i style="width:${h.length/HABITS.length*100}%"></i></div>
+  return `<div class="card vt-hab"><h3>✅ عاداتي اليوم <small class="muted">${h.length} من ${HABITS.length}</small> <button class="btn sm ghost" onclick="valSay('h_intro')" aria-label="استمع">🔊</button></h3><div class="progress"><i style="width:${h.length/HABITS.length*100}%"></i></div>
     <div class="hab-grid">${HABITS.map(([k,e,t])=>`<button class="hab ${h.includes(k)?'on':''}" data-sfx onclick="habitToggle('${k}')"><span>${h.includes(k)?'✅':e}</span>${t}</button>`).join('')}</div>
     <div class="vt-week">${wk.map((d,i)=>{const n=habitOf(s.id,d).length;return `<span class="${n===HABITS.length?'on':''} ${d===todayKey()?'today':''}"><i>${n===HABITS.length?'🌟':n?n:'○'}</i>${WD[i]}</span>`}).join('')}</div>
     <small class="muted">👨‍👩‍👦 سجّلها مع أهلك في البيت كل مساء</small></div>`}
 function habitToggle(k){const s=me();if(!s)return;const key=s.id+':habit:'+todayKey();const h=habitOf(s.id).slice();const i=h.indexOf(k);if(i>=0)h.splice(i,1);else h.push(k);
-  D.gstore=Object.assign({},D.gstore||{},{[key]:{h,t:Date.now()}});save();if(h.length===HABITS.length){confetti(70);sfx('ex')}else sfx('good');render()}
+  D.gstore=Object.assign({},D.gstore||{},{[key]:{h,t:Date.now()}});save();if(h.length===HABITS.length){confetti(70);valSay('p_hab_all')}else if(i<0)valSay('h_'+k);else sfx('tap');render()}
 function badgeView(){const s=me();
   if(isAdmin())return `<div class="card"><h3>🏅 أوسمة الطلاب</h3><div class="fl-list">${D.students.map(x=>({x,b:myBadges(x.id)})).sort((a,b)=>b.b.length-a.b.length).map(o=>`<div class="fl-row">${ava(o.x)}<b>${esc(o.x.name)}</b><span>${o.b.map(b=>b.e).join(' ')||'<span class="muted">—</span>'}</span></div>`).join('')}</div></div>`;
   if(!s)return '';const b=myBadges(s.id);
@@ -1602,14 +1609,16 @@ function thxView(){const s=me();
     <div class="thx-to">${[['friend','👫 لصديقي'],['teacher','🧑‍🏫 لمعلمي'],['family','👨‍👩‍👦 لعائلتي']].map(([k,t])=>`<button class="chip ${to===k?'on':''}" onclick="S.ui.thxTo='${k}';S.ui.thxC=0;render()">${t}</button>`).join('')}</div>
     ${to==='friend'?`<label class="f">صديقي<select class="input" id="thxTo">${D.students.filter(x=>x.id!==s.id).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></label>`:''}
     <div class="thx-pick">${list.map((c,k)=>`<button class="thx-p ${k===ci?'on':''}" onclick="S.ui.thxC=${k};render()">${esc(c)}</button>`).join('')}</div>
-    <div class="thx-card big t${ci%4}"><span>${esc(list[ci])}</span><small>من ${esc(s.name)}</small></div>
+    <label class="f">✍️ أو اكتب بطاقتك بنفسك<input class="input" id="thxOwn" maxlength="80" placeholder="اكتب كلمات الشكر هنا..." value="${esc(S.ui.thxOwn||'')}" oninput="thxPrevUpd(this)"></label>
+    <div class="thx-card big t${ci%4}"><span id="thxPrev" data-def="${esc(list[ci])}">${esc((S.ui.thxOwn||'').trim()||list[ci])}</span><small>من ${esc(s.name)}</small></div>
     <button class="btn green big" data-sfx onclick="thxSend()">${to==='family'?'🖼️ اعرضها على أهلي':'💌 أرسل البطاقة'}</button>
     <small class="muted">${to==='friend'?'يراها المعلم أولاً ثم تصل لصديقك.':to==='teacher'?'تصل لمعلمك مباشرة 💛':'تظهر كبيرة على الشاشة لتريها لأمك وأبيك.'}</small></div>
     <div class="card"><h3>💝 بطاقات وصلتني (${got.length})</h3><div class="thx-got">${got.map((v,k)=>`<div class="thx-card t${k%4}"><span>${esc(v.card)}</span><small>من ${esc(v.from)}</small></div>`).join('')||'<p class="muted">لم تصلك بطاقات بعد</p>'}</div></div>
     ${sent.length?`<div class="card"><h3>📤 بطاقاتي المرسلة</h3>${sent.map(t=>`<div class="row" style="justify-content:space-between"><span>${esc(t.card)} ← ${t.to==='teacher'?'🧑‍🏫 المعلم':esc((stu(t.to)||{}).name||'')}</span>${t.status==='ok'?'<span class="pill ok">وصلت</span>':t.status==='no'?'<span class="pill bad">لم تُرسل</span>':'<span class="pill warn">عند المعلم</span>'}</div>`).join('')}</div>`:''}`}
+function thxPrevUpd(el){S.ui.thxOwn=el.value;const c=document.getElementById('thxPrev');if(c)c.textContent=el.value.trim()||c.dataset.def}
 const THX_T=['🌹 شكراً يا معلمي لأنك تعلّمني','💛 أحبك يا معلمي','⭐ أنت أفضل معلم في الدنيا','🤲 جزاك الله خيراً يا معلمي'];
 const THX_F=['💐 شكراً يا أمي على كل شيء','💐 شكراً يا أبي لأنك تعتني بي','❤️ أحبكم يا عائلتي','🤲 جزاكم الله عني خيراً'];
-function thxSend(){const s=me();if(!s)return;const to=S.ui.thxTo||'friend',list=to==='teacher'?THX_T:to==='family'?THX_F:THX,c=list[Math.min(+(S.ui.thxC||0),list.length-1)],now=Date.now();
+function thxSend(){const s=me();if(!s)return;const to=S.ui.thxTo||'friend',list=to==='teacher'?THX_T:to==='family'?THX_F:THX,own=String(S.ui.thxOwn||'').replace(/[<>]/g,'').trim().slice(0,80),c=own||list[Math.min(+(S.ui.thxC||0),list.length-1)],now=Date.now();S.ui.thxOwn='';
   if(to==='family'){sfx('ex');confetti(60);modal(`<div class="thx-show"><div class="thx-card huge t${(+(S.ui.thxC||0))%4}"><span>${esc(c)}</span><small>من ${esc(s.name)} 💛</small></div><p>اعرض الشاشة على أمك وأبيك 🥰</p><button class="btn ghost" onclick="closeLayer()">تم</button></div>`);return}
   if(to==='teacher'){D.threads.push({id:uid(),sid:s.id,kind:'thx',to:'teacher',card:c,status:'ok',from:'student',subject:'💐 بطاقة شكر للمعلم',t:now,readT:false,readS:true,msgs:[{by:'s',text:c,t:now}]});notify(`💐 ${s.name} أرسل لك بطاقة شكر: ${c}`,'suggest');save();sfx('send');confetti(40);render();toast('💌 وصلت بطاقتك لمعلمك');return}
   const fr=$('#thxTo')&&$('#thxTo').value;if(!fr)return;
