@@ -384,6 +384,28 @@ td.c,th.c{text-align:center}
 .ava.ava-h svg{width:100%;height:100%}
 .hcard .ph svg{width:70%;height:90%}
 .act-row{cursor:pointer}
+/* ---- تحسين الصفحة الرئيسية ---- */
+.hero-st{background:linear-gradient(135deg,#10B981,#0EA5E9);padding:16px 18px;gap:14px;flex-wrap:nowrap;position:relative;overflow:hidden}
+.hero-st::after{content:'';position:absolute;inset:auto -40px -60px auto;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.12)}
+.hero-st .big.hero-ava svg{width:64px;height:80px}.hs-b{flex:1;min-width:0;display:grid;gap:8px;position:relative;z-index:1}.hero-st h1{font-size:clamp(21px,5.4vw,30px);margin:0}
+.hs-chips{display:flex;gap:6px;flex-wrap:wrap}.hs-chips span{background:rgba(255,255,255,.22);border-radius:999px;padding:3px 11px;font-weight:800;font-size:14px;backdrop-filter:blur(4px)}
+.hs-prog{height:8px;border-radius:9px;background:rgba(255,255,255,.28);overflow:hidden}.hs-prog i{display:block;height:100%;background:#FDE047;border-radius:9px;transition:width .6s}
+.home-h{margin:6px 4px -4px;font-family:var(--f-display);font-size:20px}
+.fl-secret-d{background:var(--surface);border-radius:16px;border:2px dashed color-mix(in srgb,var(--grape) 40%,transparent)}
+.fl-secret-d>summary{cursor:pointer;list-style:none;padding:10px 14px;font-weight:800;display:flex;align-items:center;gap:8px}.fl-secret-d>summary::-webkit-details-marker{display:none}
+.fl-secret-d>summary small{color:var(--muted);font-weight:700;margin-inline-start:auto}.fl-secret-d>summary::after{content:'▾';color:var(--muted)}.fl-secret-d[open]>summary::after{content:'▴'}
+.fl-secret-d .fl-secret{border:0;padding-top:0;background:transparent}
+@media (max-width:640px){
+  .grid.tiles{grid-template-columns:repeat(3,1fr);gap:10px}
+  .tile{padding:12px 6px;font-size:14px;gap:6px;border-radius:18px;line-height:1.3}
+  .tile .nav-ic{width:46px;height:46px;font-size:24px;border-radius:14px}
+  .stats{grid-template-columns:repeat(2,1fr);gap:10px}
+  .stat{flex-direction:column;align-items:center;text-align:center;gap:6px;padding:12px 8px}
+  .stat .n{font-size:28px}
+  .hero{padding:16px 18px;flex-wrap:nowrap;gap:14px}.hero .big{font-size:48px}.hero h1{font-size:24px;margin:0}
+}
+.tile:active{transform:scale(.96)}
+.tile{box-shadow:0 4px 0 color-mix(in srgb,var(--line) 90%,transparent),var(--shadow)}
 .dw-wrap{padding:22px 4px 6px}
 .dw-cloud{position:relative;background:#fff;color:#1B2A4A;border-radius:60px;padding:18px 16px 14px;box-shadow:0 8px 24px rgba(59,130,246,.18),inset 0 -6px 0 rgba(147,197,253,.35);display:grid;gap:10px}
 .dw-cloud::before,.dw-cloud::after{content:'';position:absolute;background:#fff;border-radius:50%;z-index:0}
@@ -839,12 +861,15 @@ function vHome(){
   }
   const s=me();const done=SL().filter(x=>status(s.id,x)==='ok').length;
   if(!OFF('feel')&&!feelOf(s.id))afterRender.push(feelGate);
-  return `${OFF('feel')?'':feelCard()}<div class="hero" style="background:linear-gradient(135deg,var(--grass),var(--teal))"><span class="big hero-ava">${heroSVG(s.name,true,POSES[hsh(String(s.name))%POSES.length])}</span><div><h1>أهلاً يا بطل ${esc(s.name)}!</h1><p style="margin:4px 0 0;opacity:.95">جمعت ⭐ ${totalScore(s.id)} نقطة وسمّعت ${done} سورة</p></div></div>
-  <div class="card"><b>رحلتي في التسميع</b><div class="progress" style="margin-top:8px"><i style="width:${done/SL().length*100}%"></i></div><small class="muted">${done} من ${SL().length} سورة</small></div>
+  const nS=SL().length,pc=nS?Math.round(done/nS*100):0;
+  return `${OFF('feel')?'':feelCard()}<div class="hero hero-st"><span class="big hero-ava">${heroSVG(s.name,true,POSES[hsh(String(s.name))%POSES.length])}</span><div class="hs-b"><h1>أهلاً يا بطل ${esc(s.name.split(' ')[0])}! 👋</h1>
+    <div class="hs-chips"><span>⭐ ${totalScore(s.id)} نقطة</span><span>📖 ${done} من ${nS} سورة</span></div>
+    ${nS?`<div class="hs-prog" title="رحلتي في التسميع"><i style="width:${pc}%"></i></div>`:''}</div></div>
+  <h3 class="home-h">🧭 أقسامي</h3>
+  <div class="grid tiles tiles-st">${tiles()}<button class="tile" onclick="go('report')"><span class="nav-ic" style="background:var(--orange)">👨‍👩‍👦</span>تقرير ولي الأمر</button></div>
   ${OFF('ann')?'':annCard()}
   ${OFF('dayletter')?'':dayLetterCard()}
-  ${OFF('qday')?'':qdayCard()}
-  <div class="grid tiles">${tiles()}<button class="tile" onclick="go('report')"><span class="nav-ic" style="background:var(--orange)">👨‍👩‍👦</span>تقرير ولي الأمر</button></div>`;
+  ${OFF('qday')?'':qdayCard()}`;
 }
 function tiles(){return visibleMenus().filter(m=>m.type!=='home').map(m=>`<button class="tile" ${isAdmin()?`data-ds="${m.id}"`:''} onclick="go('${m.id}')"><span class="nav-ic" style="background:${m.color}">${esc(m.icon)}</span>${esc(m.title)}</button>`).join('')}
 const adminBar=(label,fn)=>isAdmin()?`<button class="btn green sm" onclick="${fn}">＋ ${label}</button>`:'';
@@ -1338,11 +1363,11 @@ function feelCard(){const s=me();if(!s)return '';const cur=feelOf(s.id);
   return `<div class="fl-card pop"><h3>💛 كيف تشعر اليوم؟</h3>
     <div class="fl-opts">${FEELS.map(f=>`<button class="fl-opt ${cur&&cur.k===f.k?'on':''}" style="--fc:${f.c}" data-sfx onclick="setFeel('${f.k}')"><span>${f.e}</span><small>${f.t}</small></button>`).join('')}</div>
     ${cur?`<div class="fl-msg">${cur.e} ${cur.m}</div>`:''}
-    <div class="fl-secret"><b>💌 صندوق المشاعر</b><small class="muted">اكتب لمعلمك أي شيء ضايقك اليوم.</small>
+    <details class="fl-secret-d"><summary>💌 صندوق المشاعر <small>اكتب لمعلمك</small></summary><div class="fl-secret"><small class="muted">اكتب لمعلمك أي شيء ضايقك اليوم.</small>
       <div class="fl-love">💛 معلمك يحبك ويسعد بسماعك. اكتب بأدب واحترام 🌸</div>
       <textarea class="input" id="secretTxt" rows="3" maxlength="500" placeholder="اكتب هنا..."></textarea>
       <label class="fl-anon"><input type="checkbox" id="secretAnon"> 🤫 أرسل بدون اسمي</label>
-      <button class="btn grape" data-sfx onclick="sendSecret()">✉️ أرسل لمعلمي</button></div></div>`}
+      <button class="btn grape" data-sfx onclick="sendSecret()">✉️ أرسل لمعلمي</button></div></details></div>`}
 function sendSecret(){const el=$('#secretTxt');const t=(el&&el.value||'').trim();if(!t)return toast('اكتب رسالتك أولاً');const anon=$('#secretAnon')&&$('#secretAnon').checked;const s=me();if(!s)return;
   if(anon){D.notifs.unshift({id:uid(),t:Date.now(),read:false,text:t.slice(0,500),go:'suggest',anon:true});save();el.value='';$('#secretAnon').checked=false;sfx('send');toast('✉️ وصلت رسالتك لمعلمك بدون اسمك 🤫');return}
   const now=Date.now();D.threads.push({id:uid(),sid:s.id,from:'student',subject:'💌 من صندوق المشاعر',t:now,readT:false,readS:true,msgs:[{by:'s',text:t.slice(0,500),t:now}]});
