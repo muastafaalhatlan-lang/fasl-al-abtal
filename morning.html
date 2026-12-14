@@ -1382,15 +1382,18 @@ function perAlerts(P){const p=P.p,sch=P.sch,i=P.i;if(!p||p.k==='b'||p.k==='q')re
 function perPaint(P){const m=document.getElementById('perMain'),l=document.getElementById('perLine');if(m)m.innerHTML=perView(P);if(l)l.innerHTML=perTimeline(P);
   const fo=document.getElementById('perFullBox');if(fo)fo.innerHTML=perView(P)+`<div class="per-line">${perTimeline(P)}</div>`;
   const d=document.getElementById('perDay');if(d)d.textContent=perClock().toLocaleDateString('ar-SA-u-ca-gregory-nu-arab',{weekday:'long'})}
+// نهاية الحصة: نغمة فقط بلا تعليق. بداية الحصة (أو الفسحة): التعليق الصوتي بعد ١٠ ثوانٍ من نغمة النهاية
+const PER_GAP=10000;let perStartT=0;
+function perStartVoice(v,key){clearTimeout(perStartT);perStartT=setTimeout(()=>{if(PER.last===key)perVoice(v)},PER_GAP)}
 function perChange(prev,now,P){
-  const wasBreak=prev.startsWith('in')&&perSched()[+prev.slice(2)]?.k==='b';
-  if(now==='after'){perBell();celebrate('🎓');perVoice('day');attToastSafe('🎉 انتهى اليوم الدراسي — أحسنتم يا أبطال');return}
+  const prevP=prev.startsWith('in')?perSched()[+prev.slice(2)]:null;
+  if(now==='after'){perBell();celebrate('🎓');attToastSafe('🔔 انتهى اليوم الدراسي — أحسنتم يا أبطال');return}
   if(P.kind!=='in')return;
   const p=P.p;perBell();
-  if(p.k==='b'){celebrate('🥪');perVoice('brk');attToastSafe('🥪⚽ حان وقت الفسحة!');return}
-  if(wasBreak){perVoice('brkend');attToastSafe('🔔 انتهت الفسحة — هيا إلى '+p.n);return}
-  if(prev.startsWith('in')&&perSched()[+prev.slice(2)]?.k!=='q'){celebrate('⭐');perVoice('end').then(()=>perVoice('start'));attToastSafe('🎉 انتهت '+perSched()[+prev.slice(2)].n+' — بدأت '+p.n);return}
-  perVoice('start');attToastSafe('🔔 بدأت '+p.n)}
+  if(p.k==='q'){attToastSafe('🔔 '+p.n);return} // بداية الدوام: نغمة فقط
+  if(prevP&&prevP.k!=='q'){celebrate(p.k==='b'?'🥪':'⭐');attToastSafe('🔔 انتهت '+prevP.n+' — '+(p.k==='b'?'الفسحة':'بعدها '+p.n))}
+  else attToastSafe('🔔 '+(p.k==='b'?'الفسحة':'بدأت '+p.n));
+  perStartVoice(p.k==='b'?'brk':'start',now)}
 function perFull(){document.getElementById('perFull')?.remove();const ov=document.createElement('div');ov.className='per-full';ov.id='perFull';
   ov.innerHTML=`<button class="race-x" onclick="this.parentNode.remove()" aria-label="إغلاق">✕</button><div class="per-full-in" id="perFullBox"></div>`;document.body.appendChild(ov);perPaint(perNow());
   try{ov.requestFullscreen&&ov.requestFullscreen().catch(()=>{})}catch(e){}}
@@ -2056,7 +2059,7 @@ attDaily();weekCheck();
 render();cloudInit().then(()=>photoSync());dhikrAuto();
 /* ---------- رقم الإصدار والتحقق من وجود تحديث (حتى لا يبقى متصفح على نسخة قديمة محفوظة) ---------- */
 // غيّر BUILD مع كل تعديل على الصفحة: الأجهزة التي فتحت نسخة قديمة يظهر لها زر «تحديث الآن»
-const BUILD='2026-12-09a';
+const BUILD='2026-12-14a';
 (function(){const f=document.querySelector('.foot');if(f){const v=document.createElement('span');v.className='sync-dot';v.textContent=' · الإصدار '+BUILD;f.appendChild(v)}})();
 async function checkUpdate(){try{const r=await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=/const BUILD='([^']+)'/.exec(await r.text());
   if(m&&m[1]!==BUILD&&!document.getElementById('updBar')){const b=document.createElement('div');b.id='updBar';b.className='upd-bar';
