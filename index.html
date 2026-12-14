@@ -384,6 +384,26 @@ td.c,th.c{text-align:center}
 .ava.ava-h svg{width:100%;height:100%}
 .hcard .ph svg{width:70%;height:90%}
 .act-row{cursor:pointer}
+.vt-hero{background:linear-gradient(135deg,#10B981,#14B8A6 50%,#0EA5E9)}.vt-tabs{flex-wrap:wrap}
+.vt-val{display:grid;justify-items:center;text-align:center;gap:4px;padding:20px 16px;border-radius:26px;color:#fff;background:radial-gradient(120% 90% at 50% 0%,#FBBF24,#F59E0B 45%,#EA580C);box-shadow:0 10px 26px rgba(234,88,12,.3)}
+.vt-e{font-size:64px;animation:hBob 2.6s ease-in-out infinite}.vt-val small{font-weight:800;opacity:.9}.vt-val h2{margin:0;font-family:var(--f-display);font-size:34px}.vt-val p{margin:0;font-weight:700;font-size:18px}
+.vt-q{margin-top:6px;background:rgba(255,255,255,.22);border-radius:14px;padding:6px 14px;font-family:var(--f-display);font-size:20px}
+.vt-do{display:grid;gap:10px;text-align:center}.vt-done{font-weight:800;color:var(--grass);font-size:18px}
+.vt-week{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}.vt-week span{display:grid;justify-items:center;gap:2px;font-size:12px;font-weight:700;color:var(--muted);min-width:52px;padding:6px 4px;border-radius:14px;background:var(--surface-2)}
+.vt-week span i{font-style:normal;font-size:22px}.vt-week span.on{background:color-mix(in srgb,var(--sun) 30%,var(--surface));color:var(--ink)}.vt-week span.today{outline:2px solid var(--sky)}
+.vt-dots{display:flex;gap:3px}.vt-dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}.vt-dots i.on{background:var(--sun)}
+.vt-chips .chip{font-size:15px;font-family:var(--f-body)}
+.hab-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.hab{border:0;border-radius:18px;padding:12px 6px;background:var(--surface-2);display:grid;justify-items:center;gap:4px;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 3px 0 var(--line)}
+.hab span{font-size:34px}.hab.on{background:color-mix(in srgb,var(--grass) 22%,var(--surface));box-shadow:0 3px 0 color-mix(in srgb,var(--grass) 50%,transparent)}
+.vt-hab{display:grid;gap:12px}.vt-mini{display:flex;gap:3px}.vt-mini i{width:22px;height:22px;border-radius:6px;font-style:normal;font-size:11px;font-weight:800;display:grid;place-items:center;background:color-mix(in srgb,var(--grass) calc(var(--h)*80%),var(--surface-2))}
+.bd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:8px}.bd-it{display:grid;justify-items:center;gap:4px;text-align:center;padding:12px 6px;border-radius:20px;background:radial-gradient(circle at 50% 30%,#FFF7D6,#FDE68A);box-shadow:0 0 0 3px #F59E0B inset,0 4px 12px rgba(245,158,11,.25)}
+.bd-it span{font-size:40px}.bd-it b{font-size:14px;color:#78350F}.bd-it small{color:#92400E;font-weight:800}
+.thx-make{display:grid;gap:10px}.thx-to{display:flex;gap:6px;flex-wrap:wrap}.thx-to .chip{font-size:15px;font-family:var(--f-body)}
+.thx-pick{display:flex;flex-wrap:wrap;gap:6px}.thx-p{border:2px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer}.thx-p.on{border-color:var(--pink);background:color-mix(in srgb,var(--pink) 15%,var(--surface))}
+.thx-card{display:grid;gap:4px;justify-items:center;text-align:center;padding:14px;border-radius:20px;color:#fff;font-weight:800;box-shadow:0 6px 16px rgba(0,0,0,.12)}
+.thx-card.t0{background:linear-gradient(135deg,#F472B6,#EC4899)}.thx-card.t1{background:linear-gradient(135deg,#60A5FA,#6366F1)}.thx-card.t2{background:linear-gradient(135deg,#34D399,#10B981)}.thx-card.t3{background:linear-gradient(135deg,#FBBF24,#F97316)}
+.thx-card span{font-family:var(--f-display);font-size:20px}.thx-card small{opacity:.9}.thx-card.big{padding:22px}.thx-card.big span{font-size:26px}
+.thx-card.huge{padding:40px 20px;min-height:260px;place-content:center}.thx-card.huge span{font-size:clamp(30px,8vw,48px)}.thx-show{display:grid;gap:12px;text-align:center}
 .fl-help{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.fl-cheer{background:#fff;color:#9F1239;border:2px solid #FDA4AF}
 .fl-row .btn{margin-inline-start:auto}.tm-pre{display:flex;flex-wrap:wrap;gap:6px}.tm-pre .chip{font-size:14px;font-family:var(--f-body);text-align:start;line-height:1.5;white-space:normal}
 .tm-note{display:flex;align-items:center;gap:12px;width:100%;border:0;cursor:pointer;text-align:start;padding:14px 16px;border-radius:22px;color:#fff;background:linear-gradient(135deg,#EC4899,#8B5CF6);box-shadow:0 8px 22px rgba(236,72,153,.35);font:inherit}
@@ -1513,20 +1533,87 @@ function answerQday(k){const q=CX('_qday'),s=me();if(!q||!s)return;const gid='qd
 /* ---------- أخلاقي وعاداتي: بطاقات الشكر، مهمة البيت، عدّاد الصلاة ---------- */
 const THX=['🌸 شكراً لأنك ساعدتني','🤝 أنت صديق رائع','⭐ شكراً لأنك شاركتني','😊 شكراً لكلامك الجميل','🎒 شكراً لأنك لعبت معي','💛 أحبك في الله يا صديقي'];
 const PRAY=['الفجر','الظهر','العصر','المغرب','العشاء'];
-function vValues(){const VT=[['thx','🌸 بطاقات الشكر'],['task','🏠 مهمة البيت'],['pray','🕌 عدّاد الصلاة']].filter(t=>!OFF(t[0]));if(!VT.length)return `<div class="card"><p class="muted">كل أنشطة هذه القائمة موقوفة حالياً.</p></div>`;const tab=VT.some(t=>t[0]===S.ui.vt)?S.ui.vt:VT[0][0];const tabs=`<div class="tabs">${VT.map(t=>`<button class="${tab===t[0]?'on':''}" onclick="S.ui.vt='${t[0]}';render()">${t[1]}</button>`).join('')}</div>`;
-  return `<div class="gm-hero pop" style="background:linear-gradient(135deg,var(--grass),var(--teal))"><span class="gm-joy">🤝</span><div><h1>أخلاقي وعاداتي</h1><p>كن لطيفاً، وساعد أسرتك، وحافظ على صلاتك</p></div></div>`+tabs+(tab==='thx'?thxView():tab==='task'?taskView():prayView())}
+/* ================= أخلاقي وعاداتي ================= */
+const VALUES=[
+ {k:'sidq',e:'🤝',t:'الصدق',d:'أقول الحقيقة دائماً، حتى لو أخطأت.',q:'«عليكم بالصدق»',c:'قل الحقيقة في كل موقف اليوم'},
+ {k:'amana',e:'🔐',t:'الأمانة',d:'أحافظ على أغراض غيري وأردّها لأصحابها.',q:'«أدِّ الأمانة إلى من ائتمنك»',c:'أرجع شيئاً استعرته، وحافظ على أغراض زملائك'},
+ {k:'birr',e:'👨‍👩‍👦',t:'برّ الوالدين',d:'أطيع أمي وأبي وأساعدهما وأدعو لهما.',q:'﴿وَبِالْوَالِدَيْنِ إِحْسَانًا﴾',c:'ساعد أمك أو أباك في عمل اليوم'},
+ {k:'rahma',e:'💗',t:'الرحمة',d:'أرحم الصغير والضعيف والحيوان.',q:'«الراحمون يرحمهم الرحمن»',c:'ساعد من هو أصغر منك أو اعتنِ بحيوان'},
+ {k:'smile',e:'😊',t:'الابتسامة',d:'أبتسم في وجه الناس وألقي السلام.',q:'«تبسُّمك في وجه أخيك صدقة»',c:'ابتسم وسلّم على زملائك ومعلميك'},
+ {k:'kalima',e:'💬',t:'الكلمة الطيبة',d:'أتكلم بكلام جميل ولا أجرح أحداً.',q:'«الكلمة الطيبة صدقة»',c:'قل كلمة طيبة لثلاثة أشخاص'},
+ {k:'nadhafa',e:'🧼',t:'النظافة',d:'أحافظ على نظافة جسمي ومكاني.',q:'«إن الله جميل يحب الجمال»',c:'رتّب أغراضك ونظّف مكانك'},
+ {k:'ihtiram',e:'🙇',t:'احترام الكبير',d:'أقدّر الكبير وأتحدث معه بأدب.',q:'«ليس منا من لم يرحم صغيرنا ويعرف شرف كبيرنا»',c:'قدّم الكبير وتحدث معه بأدب'},
+ {k:'taawun',e:'🤲',t:'التعاون',d:'أساعد غيري ونعمل معاً كفريق.',q:'﴿وَتَعَاوَنُوا عَلَى الْبِرِّ وَالتَّقْوَى﴾',c:'ساعد زميلك في عمل أو لعبة'},
+ {k:'shukr',e:'🌸',t:'الشكر',d:'أشكر كل من يساعدني.',q:'«من لا يشكر الناس لا يشكر الله»',c:'قل «شكراً» لكل من ساعدك اليوم'},
+ {k:'sabr',e:'🌱',t:'الصبر',d:'أنتظر دوري بهدوء ولا أغضب بسرعة.',q:'﴿إِنَّ اللَّهَ مَعَ الصَّابِرِينَ﴾',c:'انتظر دورك بهدوء في كل مكان'},
+ {k:'nizam',e:'📏',t:'النظام',d:'ألتزم بالقوانين والدور والهدوء.',q:'',c:'التزم بالدور وقوانين الصف اليوم'}];
+const HABITS=[['teeth','🪥','نظّفت أسناني'],['bed','🛏️','رتّبت سريري'],['help','🤲','ساعدت أهلي'],['read','📖','قرأت قصة'],['water','💧','شربت الماء'],['sleep','🌙','نمت مبكراً']];
+const weekKeys=()=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-d.getDay());return [0,1,2,3,4].map(i=>{const x=new Date(d);x.setDate(d.getDate()+i);return dayStr(x)})};
+const WD=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس'];
+const curVal=()=>{const v=CX('_value');if(!v)return null;const b=VALUES.find(x=>x.k===v.k)||{};return Object.assign({},b,v.custom?{e:v.e||'🌟',t:v.t,d:v.d||'',q:'',c:v.c||''}:{},{id:v.id,since:v.t0})};
+const valDays=(sid,v)=>weekKeys().filter(d=>(D.gstore||{})[sid+':val:'+v.id+':'+d]);
+const habitOf=(sid,d)=>((D.gstore||{})[sid+':habit:'+(d||todayKey())]||{}).h||[];
+function myBadges(sid){const out=[];const g=D.gstore||{};const vals={};Object.keys(g).forEach(k=>{const m=k.match(new RegExp('^'+sid+':val:([^:]+):'));if(m)vals[m[1]]=(vals[m[1]]||0)+1});
+  Object.entries(vals).forEach(([id,n])=>{if(n>=3){const v=(CX('_valHist')||{})[id];if(v)out.push({e:v.e,t:'وسام '+v.t,n})}});
+  const hd=Object.keys(g).filter(k=>k.startsWith(sid+':habit:')&&(g[k].h||[]).length===HABITS.length).length;if(hd>=1)out.push({e:'🌟',t:'يوم العادات الكاملة',n:hd});
+  const pf=Object.keys(g).filter(k=>k.startsWith(sid+':salah:')&&g[k].p&&g[k].p.every(Boolean)).length;if(pf>=1)out.push({e:'🕌',t:'محافظ على صلاته',n:pf});
+  const tk=Object.keys(g).filter(k=>k.startsWith(sid+':task:')).length;if(tk>=1)out.push({e:'🏠',t:'بطل البيت',n:tk});
+  const th=Object.keys(g).filter(k=>k.startsWith(sid+':thx:')).length;if(th>=1)out.push({e:'💐',t:'محبوب من أصدقائه',n:th});return out}
+function vValues(){const VT=[['val','🌟 خُلق الأسبوع'],['habit','✅ عاداتي'],['badge','🏅 أوسمتي'],['task','🏠 مهمة البيت'],['pray','🕌 صلاتي'],['thx','💐 بطاقات الشكر']].filter(t=>t[0]==='badge'||!OFF(t[0]));
+  if(VT.length<2&&VT[0][0]==='badge')return `<div class="card"><p class="muted">كل أنشطة هذه القائمة موقوفة حالياً.</p></div>`;const tab=VT.some(t=>t[0]===S.ui.vt)?S.ui.vt:VT[0][0];
+  const tabs=`<div class="tabs vt-tabs">${VT.map(t=>`<button class="${tab===t[0]?'on':''}" onclick="S.ui.vt='${t[0]}';render()">${t[1]}</button>`).join('')}</div>`;
+  return `<div class="gm-hero pop vt-hero"><span class="gm-joy">🤝</span><div><h1>أخلاقي وعاداتي</h1><p>كل يوم خُلق جميل وعادة طيبة… وتجمع الأوسمة 🏅</p></div></div>`+tabs+
+    (tab==='val'?valView():tab==='habit'?habitView():tab==='badge'?badgeView():tab==='thx'?thxView():tab==='task'?taskView():prayView())}
+function valView(){const v=curVal(),s=me();
+  if(isAdmin()){const opts=VALUES.map(x=>`<button class="chip ${v&&v.k===x.k?'on':''}" onclick="setValue('${x.k}')">${x.e} ${x.t}</button>`).join('');
+    return `${v?valCard(v)+`<div class="card"><h3>📊 من طبّق «${esc(v.t)}» هذا الأسبوع</h3><div class="fl-list">${D.students.map(x=>{const d=valDays(x.id,v);const last=d.length?(D.gstore||{})[x.id+':val:'+v.id+':'+d[d.length-1]]:null;return `<div class="fl-row">${ava(x)}<b>${esc(x.name)}</b><span class="vt-dots">${weekKeys().map(k=>`<i class="${d.includes(k)?'on':''}"></i>`).join('')}</span>${last&&last.note?`<small class="muted">«${esc(last.note)}»</small>`:''}</div>`}).join('')}</div></div>`:'<div class="card lock"><div class="emoji">🌟</div><p class="muted">اختر خُلق هذا الأسبوع ليظهر للطلاب</p></div>'}
+      <div class="card"><h3>🌟 اختر خُلق الأسبوع</h3><div class="chips vt-chips">${opts}</div><button class="btn ghost sm" onclick="customValue()">✏️ خُلق من اختياري</button></div>`}
+  if(!s)return '';if(!v)return '<div class="card lock"><div class="emoji">🌟</div><p class="muted">ينتظرك خُلق جديد من معلمك قريباً</p></div>';
+  const days=valDays(s.id,v),today=(D.gstore||{})[s.id+':val:'+v.id+':'+todayKey()];
+  return valCard(v)+`<div class="card vt-do"><h3>🎯 تحدي اليوم</h3><div class="qd-q">${esc(v.c)}</div>
+    <div class="vt-week">${weekKeys().map((k,i)=>`<span class="${days.includes(k)?'on':''} ${k===todayKey()?'today':''}"><i>${days.includes(k)?'⭐':'○'}</i>${WD[i]}</span>`).join('')}</div>
+    ${today?`<div class="vt-done">✅ طبّقته اليوم! ${today.note?`«${esc(today.note)}»`:''} أحسنت يا بطل</div>`:`<input class="input" id="valNote" maxlength="80" placeholder="ماذا فعلت؟ (اختياري) مثال: ساعدت أمي"><button class="btn green big" data-sfx onclick="valDone()">✅ طبّقته اليوم</button>`}
+    <small class="muted">${days.length>=3?'🏅 حصلت على وسام «'+esc(v.t)+'» هذا الأسبوع!':`طبّقه ${3-days.length>0?3-days.length:0} ${3-days.length===1?'يوم':'أيام'} أخرى لتحصل على وسام «${esc(v.t)}» 🏅`}</small></div>`}
+function valCard(v){return `<div class="vt-val pop"><span class="vt-e">${v.e}</span><small>خُلق الأسبوع</small><h2>${esc(v.t)}</h2><p>${esc(v.d)}</p>${v.q?`<div class="vt-q">${esc(v.q)}</div>`:''}</div>`}
+function setValue(k){const b=VALUES.find(x=>x.k===k);if(!b)return;const id=uid();setCX('_value',{k,id,t0:Date.now()});setCX('_valHist',Object.assign({},CX('_valHist')||{},{[id]:{e:b.e,t:b.t}}));sfx('ex');toast('🌟 خُلق الأسبوع: '+b.t);render()}
+function customValue(){window.form('✏️ خُلق من اختياري',[{k:'e',label:'رمز',value:'🌟'},{k:'t',label:'اسم الخُلق',ph:'مثال: الإيثار'},{k:'d',label:'وصف قصير للطلاب',ph:'أقدّم غيري على نفسي'},{k:'c',label:'تحدي اليوم',ph:'شارك زميلك في أغراضك'}],v=>{if(!v.t)return 'اكتب اسم الخُلق';const id=uid();
+  setCX('_value',{k:'custom',custom:true,id,t0:Date.now(),e:v.e||'🌟',t:v.t,d:v.d,c:v.c||('طبّق '+v.t+' اليوم')});setCX('_valHist',Object.assign({},CX('_valHist')||{},{[id]:{e:v.e||'🌟',t:v.t}}));render()})}
+function valDone(){const s=me(),v=curVal();if(!s||!v)return;const note=(($('#valNote')||{}).value||'').trim().slice(0,80);
+  D.gstore=Object.assign({},D.gstore||{},{[s.id+':val:'+v.id+':'+todayKey()]:{note,t:Date.now()}});save();sfx('ex');confetti(valDays(s.id,v).length>=3?90:40);render()}
+function habitView(){const s=me();
+  if(isAdmin()){const wk=weekKeys();return `<div class="card"><h3>✅ عادات الطلاب هذا الأسبوع</h3><p class="muted" style="margin:4px 0 8px">عدد العادات التي سجّلها كل طالب كل يوم (من ${HABITS.length})</p><div class="fl-list">${D.students.map(x=>`<div class="fl-row">${ava(x)}<b>${esc(x.name)}</b><span class="vt-mini">${wk.map(d=>{const n=habitOf(x.id,d).length;return `<i style="--h:${n/HABITS.length}">${n||''}</i>`}).join('')}</span></div>`).join('')}</div></div>`}
+  if(!s)return '';const h=habitOf(s.id),wk=weekKeys();
+  return `<div class="card vt-hab"><h3>✅ عاداتي اليوم <small class="muted">${h.length} من ${HABITS.length}</small></h3><div class="progress"><i style="width:${h.length/HABITS.length*100}%"></i></div>
+    <div class="hab-grid">${HABITS.map(([k,e,t])=>`<button class="hab ${h.includes(k)?'on':''}" data-sfx onclick="habitToggle('${k}')"><span>${h.includes(k)?'✅':e}</span>${t}</button>`).join('')}</div>
+    <div class="vt-week">${wk.map((d,i)=>{const n=habitOf(s.id,d).length;return `<span class="${n===HABITS.length?'on':''} ${d===todayKey()?'today':''}"><i>${n===HABITS.length?'🌟':n?n:'○'}</i>${WD[i]}</span>`}).join('')}</div>
+    <small class="muted">👨‍👩‍👦 سجّلها مع أهلك في البيت كل مساء</small></div>`}
+function habitToggle(k){const s=me();if(!s)return;const key=s.id+':habit:'+todayKey();const h=habitOf(s.id).slice();const i=h.indexOf(k);if(i>=0)h.splice(i,1);else h.push(k);
+  D.gstore=Object.assign({},D.gstore||{},{[key]:{h,t:Date.now()}});save();if(h.length===HABITS.length){confetti(70);sfx('ex')}else sfx('good');render()}
+function badgeView(){const s=me();
+  if(isAdmin())return `<div class="card"><h3>🏅 أوسمة الطلاب</h3><div class="fl-list">${D.students.map(x=>({x,b:myBadges(x.id)})).sort((a,b)=>b.b.length-a.b.length).map(o=>`<div class="fl-row">${ava(o.x)}<b>${esc(o.x.name)}</b><span>${o.b.map(b=>b.e).join(' ')||'<span class="muted">—</span>'}</span></div>`).join('')}</div></div>`;
+  if(!s)return '';const b=myBadges(s.id);
+  return `<div class="card"><h3>🏅 أوسمتي (${b.length})</h3>${b.length?`<div class="bd-grid">${b.map(x=>`<div class="bd-it pop"><span>${x.e}</span><b>${esc(x.t)}</b>${x.n>1?`<small>× ${x.n}</small>`:''}</div>`).join('')}</div>`:'<p class="muted">طبّق خُلق الأسبوع 3 أيام، أو أكمل عاداتك اليومية، أو صلواتك الخمس… لتحصل على أول وسام! 🌟</p>'}</div>`}
 function thxView(){const s=me();
   if(isAdmin()){const all=(D.threads||[]).filter(t=>t.kind==='thx').sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1)||b.t-a.t);
-    return `<div class="card"><h3>🌸 بطاقات الشكر</h3><p class="muted" style="margin:4px 0 10px">تصل للطالب بعد موافقتك.</p><div class="sec-list">${all.map(t=>`<div class="subrow"><div><b>${esc(stu(t.sid).name)}</b> ← <b>${esc(stu(t.to).name)}</b><br><span>${esc(t.card)}</span></div><div class="row">${t.status==='pending'?`<button class="btn sm green" onclick="thxDecide('${t.id}',1)">✅ أرسلها</button><button class="btn sm ghost" onclick="thxDecide('${t.id}',0)">✖ لا</button>`:t.status==='ok'?'<span class="pill ok">وصلت</span>':'<span class="pill bad">لم تُرسل</span>'}</div></div>`).join('')||'<p class="muted">لا توجد بطاقات</p>'}</div></div>`}
+    return `<div class="card"><h3>💐 بطاقات الشكر</h3><p class="muted" style="margin:4px 0 10px">بطاقات الطلاب لزملائهم تصل بعد موافقتك، وبطاقاتهم لك تصلك مباشرة.</p><div class="sec-list">${all.map(t=>`<div class="subrow"><div><b>${esc((stu(t.sid)||{}).name||'')}</b> ← <b>${t.to==='teacher'?'🧑‍🏫 أنت':esc((stu(t.to)||{}).name||'')}</b><br><span>${esc(t.card)}</span></div><div class="row">${t.status==='pending'?`<button class="btn sm green" onclick="thxDecide('${t.id}',1)">✅ أرسلها</button><button class="btn sm ghost" onclick="thxDecide('${t.id}',0)">✖ لا</button>`:t.status==='ok'?'<span class="pill ok">وصلت</span>':'<span class="pill bad">لم تُرسل</span>'}</div></div>`).join('')||'<p class="muted">لا توجد بطاقات</p>'}</div></div>`}
   if(!s)return '';const got=Object.entries(D.gstore||{}).filter(([k])=>k.startsWith(s.id+':thx:')).map(([k,v])=>v).sort((a,b)=>b.t-a.t);const sent=(D.threads||[]).filter(t=>t.kind==='thx'&&t.sid===s.id).sort((a,b)=>b.t-a.t);
-  return `<div class="card" style="display:grid;gap:10px"><h3>✉️ أرسل بطاقة شكر لصديقك</h3>
-    <label class="f">صديقي<select class="input" id="thxTo">${D.students.filter(x=>x.id!==s.id).map(x=>`<option value="${x.id}">${esc(x.ava||'')} ${esc(x.name)}</option>`).join('')}</select></label>
-    <div class="thx-opts">${THX.map((c,k)=>`<label class="thx-opt"><input type="radio" name="thxC" value="${k}" ${k?'':'checked'}><span>${c}</span></label>`).join('')}</div>
-    <button class="btn green" data-sfx onclick="thxSend()">💌 أرسل البطاقة</button><small class="muted">يراها المعلم أولاً ثم تصل لصديقك.</small></div>
-    <div class="card"><h3>💝 بطاقات وصلتني (${got.length})</h3><div class="thx-got">${got.map(v=>`<div class="thx-card"><span>${esc(v.card)}</span><small>من ${esc(v.from)}</small></div>`).join('')||'<p class="muted">لم تصلك بطاقات بعد</p>'}</div></div>
-    ${sent.length?`<div class="card"><h3>📤 بطاقاتي المرسلة</h3>${sent.map(t=>`<div class="row" style="justify-content:space-between"><span>${esc(t.card)} ← ${esc(stu(t.to).name)}</span>${t.status==='ok'?'<span class="pill ok">وصلت</span>':t.status==='no'?'<span class="pill bad">لم تُرسل</span>':'<span class="pill warn">عند المعلم</span>'}</div>`).join('')}</div>`:''}`}
-function thxSend(){const s=me(),to=$('#thxTo').value,c=THX[+((document.querySelector('input[name=thxC]:checked')||{}).value||0)];if(!s||!to)return;const now=Date.now();
-  D.threads.push({id:uid(),sid:s.id,kind:'thx',to,card:c,status:'pending',from:'student',subject:'🌸 بطاقة شكر',t:now,readT:false,readS:true,msgs:[{by:'s',text:c,t:now}]});notify(`🌸 ${s.name} أرسل بطاقة شكر لـ ${stu(to).name}`,'suggest','values');save();sfx('send');confetti(30);render();toast('💌 أُرسلت البطاقة للمعلم')}
+  const to=S.ui.thxTo||'friend',list=to==='teacher'?THX_T:to==='family'?THX_F:THX,ci=Math.min(+(S.ui.thxC||0),list.length-1);
+  return `<div class="card thx-make"><h3>💐 أصنع بطاقة شكر</h3>
+    <div class="thx-to">${[['friend','👫 لصديقي'],['teacher','🧑‍🏫 لمعلمي'],['family','👨‍👩‍👦 لعائلتي']].map(([k,t])=>`<button class="chip ${to===k?'on':''}" onclick="S.ui.thxTo='${k}';S.ui.thxC=0;render()">${t}</button>`).join('')}</div>
+    ${to==='friend'?`<label class="f">صديقي<select class="input" id="thxTo">${D.students.filter(x=>x.id!==s.id).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></label>`:''}
+    <div class="thx-pick">${list.map((c,k)=>`<button class="thx-p ${k===ci?'on':''}" onclick="S.ui.thxC=${k};render()">${esc(c)}</button>`).join('')}</div>
+    <div class="thx-card big t${ci%4}"><span>${esc(list[ci])}</span><small>من ${esc(s.name)}</small></div>
+    <button class="btn green big" data-sfx onclick="thxSend()">${to==='family'?'🖼️ اعرضها على أهلي':'💌 أرسل البطاقة'}</button>
+    <small class="muted">${to==='friend'?'يراها المعلم أولاً ثم تصل لصديقك.':to==='teacher'?'تصل لمعلمك مباشرة 💛':'تظهر كبيرة على الشاشة لتريها لأمك وأبيك.'}</small></div>
+    <div class="card"><h3>💝 بطاقات وصلتني (${got.length})</h3><div class="thx-got">${got.map((v,k)=>`<div class="thx-card t${k%4}"><span>${esc(v.card)}</span><small>من ${esc(v.from)}</small></div>`).join('')||'<p class="muted">لم تصلك بطاقات بعد</p>'}</div></div>
+    ${sent.length?`<div class="card"><h3>📤 بطاقاتي المرسلة</h3>${sent.map(t=>`<div class="row" style="justify-content:space-between"><span>${esc(t.card)} ← ${t.to==='teacher'?'🧑‍🏫 المعلم':esc((stu(t.to)||{}).name||'')}</span>${t.status==='ok'?'<span class="pill ok">وصلت</span>':t.status==='no'?'<span class="pill bad">لم تُرسل</span>':'<span class="pill warn">عند المعلم</span>'}</div>`).join('')}</div>`:''}`}
+const THX_T=['🌹 شكراً يا معلمي لأنك تعلّمني','💛 أحبك يا معلمي','⭐ أنت أفضل معلم في الدنيا','🤲 جزاك الله خيراً يا معلمي'];
+const THX_F=['💐 شكراً يا أمي على كل شيء','💐 شكراً يا أبي لأنك تعتني بي','❤️ أحبكم يا عائلتي','🤲 جزاكم الله عني خيراً'];
+function thxSend(){const s=me();if(!s)return;const to=S.ui.thxTo||'friend',list=to==='teacher'?THX_T:to==='family'?THX_F:THX,c=list[Math.min(+(S.ui.thxC||0),list.length-1)],now=Date.now();
+  if(to==='family'){sfx('ex');confetti(60);modal(`<div class="thx-show"><div class="thx-card huge t${(+(S.ui.thxC||0))%4}"><span>${esc(c)}</span><small>من ${esc(s.name)} 💛</small></div><p>اعرض الشاشة على أمك وأبيك 🥰</p><button class="btn ghost" onclick="closeLayer()">تم</button></div>`);return}
+  if(to==='teacher'){D.threads.push({id:uid(),sid:s.id,kind:'thx',to:'teacher',card:c,status:'ok',from:'student',subject:'💐 بطاقة شكر للمعلم',t:now,readT:false,readS:true,msgs:[{by:'s',text:c,t:now}]});notify(`💐 ${s.name} أرسل لك بطاقة شكر: ${c}`,'suggest');save();sfx('send');confetti(40);render();toast('💌 وصلت بطاقتك لمعلمك');return}
+  const fr=$('#thxTo')&&$('#thxTo').value;if(!fr)return;
+  D.threads.push({id:uid(),sid:s.id,kind:'thx',to:fr,card:c,status:'pending',from:'student',subject:'🌸 بطاقة شكر',t:now,readT:false,readS:true,msgs:[{by:'s',text:c,t:now}]});notify(`🌸 ${s.name} أرسل بطاقة شكر لـ ${stu(fr).name}`,'suggest','values');save();sfx('send');confetti(30);render();toast('💌 أُرسلت البطاقة للمعلم')}
 function thxDecide(id,ok){const t=D.threads.find(x=>x.id===id);if(!t)return;t.status=ok?'ok':'no';t.readT=true;if(ok)D.gstore=Object.assign({},D.gstore||{},{[t.to+':thx:'+t.id]:{from:stu(t.sid).name,card:t.card,t:Date.now()}});save();sfx(ok?'good':'tap');render()}
 function taskView(){const s=me(),task=CX('_task');
   if(isAdmin()){const done=task?D.students.map(x=>({x,v:(D.gstore||{})[x.id+':task:'+task.id]})).filter(o=>o.v):[];
@@ -1572,7 +1659,7 @@ function ensureMenusV3(d){const add=[{id:'art',type:'art',title:'مرسم الأ
   add.forEach(m=>{if(!d.menus.some(x=>x.type===m.type))d.menus.push(m)});return d}
 
 /* ---------- إظهار وإخفاء الأنشطة ---------- */
-const ACTS=[['dayletter','🔤 حرف اليوم'],['qday','❓ سؤال اليوم'],['feel','💛 صندوق المشاعر'],['ann','📌 إعلانات الفصل'],['trace','✍️ تتبّع الحروف'],['thx','🌸 بطاقات الشكر'],['task','🏠 مهمة البيت'],['pray','🕌 عدّاد الصلاة']];
+const ACTS=[['dayletter','🔤 حرف اليوم'],['qday','❓ سؤال اليوم'],['feel','💛 صندوق المشاعر'],['ann','📌 إعلانات الفصل'],['trace','✍️ تتبّع الحروف'],['val','🌟 خُلق الأسبوع'],['habit','✅ عاداتي اليومية'],['thx','💐 بطاقات الشكر'],['task','🏠 مهمة البيت'],['pray','🕌 عدّاد الصلاة']];
 const OFF=k=>!!((CX('_off')||{})[k]);
 function toggleAct(k){const o=Object.assign({},CX('_off')||{});o[k]=!o[k];setCX('_off',o);sfx(o[k]?'tap':'good');render()}
 function actsPanel(){return `<div class="card"><h3>⚙️ الأنشطة</h3><p class="muted" style="margin:4px 0 10px">أوقف أي نشاط لا تريده فيختفي من الموقع، وأعده متى شئت.</p>
