@@ -384,6 +384,20 @@ td.c,th.c{text-align:center}
 .ava.ava-h svg{width:100%;height:100%}
 .hcard .ph svg{width:70%;height:90%}
 .act-row{cursor:pointer}
+.dw-wrap{padding:22px 4px 6px}
+.dw-cloud{position:relative;background:#fff;color:#1B2A4A;border-radius:60px;padding:18px 16px 14px;box-shadow:0 8px 24px rgba(59,130,246,.18),inset 0 -6px 0 rgba(147,197,253,.35);display:grid;gap:10px}
+.dw-cloud::before,.dw-cloud::after{content:'';position:absolute;background:#fff;border-radius:50%;z-index:0}
+.dw-cloud::before{width:110px;height:110px;top:-40px;right:18%}.dw-cloud::after{width:80px;height:80px;top:-26px;left:16%}
+.dw-cloud>*{position:relative;z-index:1}
+.dw-title{font-family:var(--f-display);font-size:22px;font-weight:800;text-align:center}.dw-title small{display:block;font-size:15px;color:#5A6B8E;font-weight:700}
+.dw-red{color:#E11D48;font-weight:900}
+.dw-words{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:44px;align-items:center}
+.dw-w{border:0;background:linear-gradient(180deg,#EFF6FF,#DBEAFE);border-radius:999px;padding:6px 14px;font-family:var(--f-display);font-size:26px;line-height:1.6;color:#1B2A4A;cursor:pointer;box-shadow:0 3px 0 #BFDBFE}
+.dw-w.sm{font-size:18px;padding:2px 10px;box-shadow:none}.dw-w.dw-new{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.dw-empty{color:#94A3B8;font-weight:700}
+.dw-form{display:flex;gap:8px}.dw-form .input{flex:1;font-size:20px;text-align:center}
+.dw-count{text-align:center;color:#B45309;font-weight:800}
+.dw-adm{margin-top:6px}.dw-adm summary{cursor:pointer;font-weight:800}.dw-row{margin:4px 0;line-height:2}
 .fg-box{display:grid;gap:10px;justify-items:center;text-align:center}.fg-box h2{margin:0;font-family:var(--f-display)}.fg-box p{margin:0;font-size:22px;font-weight:800}
 .fg-hero{width:110px;height:138px}.fg-hero svg{width:100%;height:100%}.fg-opts{width:100%}.fg-opts .fl-opt span{font-size:44px}
 .blocked-v{display:grid;place-items:center;min-height:100vh;padding:16px}
@@ -656,7 +670,8 @@ async function seed(){
       {id:'g2',title:'عدّ واختر',icon:'🧮',desc:'عُدّ الأشكال واختر الرقم الصحيح',kind:'count',color:'var(--orange)'},
       {id:'g3',title:'تحليل الكلمات',icon:'🧩',desc:'لعبة من تصميم المعلم عبر Claude (رابط خارجي)',kind:'link',url:'game.html',color:'var(--teal)'},
       {id:'g4',title:'سباق الكلمات',icon:'🚲',desc:'للصف الأول: اقرأ وركّب وحلّل الكلمات وأنت تقود، وحدك أو مع أصدقائك',kind:'page',url:'bike.html',color:'var(--coral)',cat:'action'},
-      {id:'island',title:'جزيرة الحروف',icon:'🏝️',desc:'ثلاثية الأبعاد: احملوا الحروف وركّبوا الكلمات وافتحوا الجسور معاً، على جهاز واحد أو كل واحد بجهازه',kind:'page',url:'island.html',color:'var(--teal)',cat:'smart'}
+      {id:'island',title:'جزيرة الحروف',icon:'🏝️',desc:'ثلاثية الأبعاد: احملوا الحروف وركّبوا الكلمات وافتحوا الجسور معاً، على جهاز واحد أو كل واحد بجهازه',kind:'page',url:'island.html',color:'var(--teal)',cat:'smart'},
+      {id:'adventure',title:'المهمة الأسطورية – أبطال القراءة',icon:'📖',desc:'مغامرة فهم قرائي: استمع إلى قصص العوالم الخمسة بصوت ريان، وأجب عن الأسئلة، واجمع البلورات لتنقذ كتاب المعرفة',kind:'page',url:'adventure.html',cover:'img/adventure/card.webp',color:'var(--grape)',cat:'lang'}
     ],
     scores:[], recs:[], notifs:[],
     sheets:[
@@ -843,6 +858,11 @@ function leaderboard(){
   <div class="card tbl-wrap"><table><thead><tr><th>الترتيب</th><th>البطل</th><th class="c">النقاط</th><th class="c">مرات اللعب</th></tr></thead><tbody>
   ${rows.map((r,i)=>`<tr ${me()&&r.s.id===me().id?'style="background:color-mix(in srgb,var(--sun) 20%,transparent)"':''}><td>${i+1}</td><td><div class="row">${ava(r.s)}${esc(r.s.name)}</div></td><td class="c"><b>${r.p}</b></td><td class="c">${r.n}</td></tr>`).join('')}</tbody></table></div>`;
 }
+/* لوحة أبطال «المهمة الأسطورية»: لكل طالب أفضل نتيجة في كل عالم (التفصيل «… (n/5)») ووقت إكمال العوالم الخمسة */
+function advBoard(gid){const by={},meId=me()?me().id:null;
+  D.scores.filter(x=>x.gid===gid&&x.sid).sort((a,b)=>a.t-b.t).forEach(x=>{const m=/\((\d)\/5\)/.exec(x.detail||'');if(!m)return;const w=+m[1];if(w<1||w>5)return;
+    const r=by[x.sid]||(by[x.sid]={best:{},t:0});r.best[w]=Math.max(r.best[w]||0,Math.min(5,x.score));if(!r.t&&Object.keys(r.best).length===5)r.t=x.t});
+  return D.students.filter(s=>by[s.id]).map(s=>{const r=by[s.id],ws=Object.values(r.best);return {name:s.name,w:ws.length,sc:ws.reduce((a,b)=>a+b,0),t:r.t,me:s.id===meId}})}
 /* ---------- الألعاب: أقسام يرتبها المعلم وأغلفة ---------- */
 const DEF_GCATS=[{id:'easy',name:'ألعاب سهلة',icon:'🌟',color:'var(--grass)'},{id:'smart',name:'ألعاب الذكاء',icon:'🧠',color:'var(--grape)'},{id:'math',name:'رياضيات',icon:'🔢',color:'var(--orange)'},{id:'lang',name:'حروف ولغة',icon:'🔤',color:'var(--sky)'},{id:'action',name:'ألعاب الأكشن',icon:'⚡',color:'var(--coral)'},{id:'other',name:'ألعاب أخرى',icon:'🎲',color:'var(--teal)'}];
 const CNAMES=[['var(--sky)','أزرق'],['var(--grass)','أخضر'],['var(--sun)','أصفر'],['var(--coral)','أحمر'],['var(--grape)','بنفسجي'],['var(--orange)','برتقالي'],['var(--pink)','وردي'],['var(--teal)','فيروزي']];
@@ -1040,6 +1060,7 @@ window.addEventListener('message',e=>{
   if(d&&d.type==='fasl-answer'&&GF.frame&&GF.frame.isConnected&&e.source===GF.frame.contentWindow&&GF.sheet){
     if(!d.auto)GF.explicit=true;else if(GF.explicit)return;if(GF.ans.length>=150)return;GF.ans.push(gfAnsClean(d));
     const m=$('#gfMsg');if(m&&!me())m.textContent=`وضع المعلم: ${d.ok?'✅':'❌'} «${String(d.a||'').slice(0,30)}» (لا تُحفظ)`;return}
+  if(d&&d.type==='fasl-board-req'&&GF.frame&&GF.frame.isConnected&&e.source===GF.frame.contentWindow){try{GF.frame.contentWindow.postMessage({type:'fasl-board',rows:advBoard(GF.gid)},'*')}catch(_){}return}
   if(!d||d.type!=='fasl-score'||!GF.frame||!GF.frame.isConnected||e.source!==GF.frame.contentWindow)return;
   const sc=Math.round(+d.score),mx=Math.round(+d.max);if(!isFinite(sc)||!isFinite(mx)||mx<1||mx>1000||sc<0||sc>mx)return;
   if(Date.now()-GF.last<1500)return;GF.last=Date.now();
@@ -1236,14 +1257,48 @@ function vLetters(){
 const dayLetter=()=>{const d=D.custom&&D.custom._dayletter;return d&&LNAME[d.l]?d:null};
 const dlDone=(sid,l)=>(D.scores||[]).filter(x=>x.sid===sid&&x.gid==='dl_'+l).sort((a,b)=>b.score-a.score)[0];
 const dlCount=sid=>new Set((D.scores||[]).filter(x=>x.sid===sid&&String(x.gid).startsWith('dl_')).map(x=>x.gid)).size;
+const DLW={"م": "مَوْز مَاء مَطَر مَدْرَسَة مَسْجِد مِفْتَاح مِلْعَقَة مِقَصّ مِشْط مُعَلِّم مِصْبَاح مَلِك مِظَلَّة مَوْجَة مِرْآة مَكْتَب مِلْح مَنْزِل مَزْرَعَة مَطْبَخ مِنْشَار مِيزَان مَوْزَة مِسْطَرَة مَرْكَب مَشْمَش مُحَمَّد مَرْيَم مَلْعَب", "ب": "بَطَّة بَاب بَيْت بَحْر بَقَرَة بَيْضَة بُرْتُقَال بَطِّيخ بِنْت بَالُون بِئْر بُسْتَان بَصَل بِسَاط بَطَل بَرْق بَرْد بَرِيد بَاص بَبَّغَاء بُومَة بِرْكَة بِنَاء بَلَح بَحَّار", "ل": "لَيْمُون لَيْل لَبَن لَحْم لُعْبَة لَوْن لَوْح لِسَان لُؤْلُؤ لِحْيَة لَقْلَق لُغَة لِبَاس لَيْث لَوْز لُقْمَة لَهَب", "د": "دُبّ دَار دَرْس دَفْتَر دَجَاجَة دُلْفِين دَرَّاجَة دُودَة دُمْيَة دَلْو دِيك دَوَاء دَم دُخَان دَرَج دَائِرَة دُكَّان دَبُّور", "ن": "نَحْلَة نَمِر نَار نَهْر نَجْمَة نَخْلَة نَظَّارَة نَافِذَة نَمْلَة نَعَامَة نُور نَبَات نَسْر نَعْنَاع نَوْم نَشِيد نَهَار نَجَّار نُقُود", "ر": "رِيشَة رُمَّان رَأْس رِجْل رَمْل رَسْم رَعْد رِيح رَغِيف رَاعِي رَاية رَصِيف رَجُل رُكْبَة رِسَالَة رَبِيع رِيَاضَة", "ص": "صَقْر صَحْن صُورَة صَابُون صَدِيق صُنْدُوق صَيَّاد صَحْرَاء صَبَاح صَفّ صَدَفَة صَخْرَة صَلَاة صُوف صَيْف صَارُوخ", "ف": "فِيل فَرَاشَة فَأْر فُسْتَان فَم فِنْجَان فُرْشَاة فَاكِهَة فَرَس فَجْر فِطْر فَطِيرَة فَارِس فَأْس فُلْفُل فِضَّة فَرِيق فَصْل", "س": "سَمَكَة سَيَّارَة سَاعَة سُلَّم سَرِير سَحَابَة سَمَاء سِكِّين سَلَّة سُكَّر سِرْوَال سَفِينَة سُلَحْفَاة سِنْجَاب سَبُّورَة سَجَّادَة سَيْف سُوق سَهْم سُور", "ق": "قِطَّة قَمَر قَلَم قَلْب قِرْد قَارِب قُبَّعَة قَصْر قِطَار قَمِيص قِدْر قِرْش قَهْوَة قَنْفَذ قُرْآن قِصَّة قَطْرَة قَوْس", "ت": "تُفَّاحَة تَمْر تَاج تِمْسَاح تَلْفَاز تِلْمِيذ تُرَاب تِين تُوت تَاجِر تَنُّور تَوْأَم تَذْكِرَة تَلّ", "ح": "حِصَان حَلِيب حَدِيقَة حَقِيبَة حُوت حَمَامَة حِذَاء حَجَر حَبْل حَلْوَى حَمَّام حَارِس حَصِير حَرْف حَطَب حِمَار حَبَّة", "أ": "أَرْنَب أَسَد أُمّ أَب أَخ أُخْت أَنْف أُذُن أَسْنَان أَرْز أَنَانَاس أَمِير أَمِيرَة أَشْجَار إِبْرِيق إِصْبَع إِبْرَة إِوَزَّة أَرْض أَزْهَار أَقْلَام إِنَاء أَحْمَد", "ط": "طَائِرَة طَاوِلَة طِفْل طَبِيب طَمَاطِم طَاوُوس طَبْل طَرِيق طَعَام طَبَق طَيْر طَالِب طَبَاشِير طَاقِيَّة طُوب", "ز": "زَرَافَة زَهْرَة زَيْتُون زَيْت زِرّ زُجَاج زَوْرَق زُبْدَة زِرَاعَة زَبِيب زَمِيل زَلَّاجَة زِينَة زُقَاق", "و": "وَرْدَة وَلَد وَجْه وَرَقَة وَطَن وَادِي وِسَادَة وَزَّة وَعْل وَقْت وُضُوء وَالِد وَالِدَة", "ج": "جَمَل جَزَر جَرَس جَبَل جِسْر جَرِيدَة جَوَّال جَدّ جَدَّة جَزِيرَة جُبْن جَنَاح جَرَّة جَامِعَة جِدَار جَرْو", "ش": "شَمْس شَجَرَة شَاي شُبَّاك شَمْعَة شَاطِئ شَارِع شَعْر شَوْكَة شَاحِنَة شِرَاع شَطِيرَة شَهْر شَال", "ض": "ضِفْدَع ضَوْء ضَيْف ضَبّ ضِرْس ضَبَاب ضَحِكَة ضَابِط ضِلْع", "ع": "عِنَب عَيْن عُصْفُور عَصِير عَلَم عَسَل عَرُوس عُشّ عَصَا عَنْكَبُوت عَجَلَة عَقْرَب عُلْبَة عَمّ عَمَّة عِيد عَالِم", "ك": "كُرَة كِتَاب كَلْب كُرْسِي كَعْكَة كَأْس كَهْف كَنْز كُوخ كَتِف كَفّ كَرَز كِيس كَنَب", "خ": "خَرُوف خُبْز خِيَار خَاتَم خَيْمَة خَزَانَة خَرِيطَة خَسّ خَيْط خَوْخ خَلِيج خَشَب", "ي": "يَد يَمَامَة يَقْطِين يَخْت يَاسَمِين يَوْم يَاقُوت يَمِين يَنْبُوع يُوسُف", "ذ": "ذُرَة ذِئْب ذَهَب ذَيْل ذُبَابَة ذِرَاع ذَقْن ذَكِيّ", "هـ": "هَدِيَّة هِلَال هَاتِف هَرَم هُدْهُد هَوَاء هِرَّة هَدَف", "ث": "ثَعْلَب ثَلْج ثَوْب ثَوْر ثُوم ثَمَرَة ثَلَّاجَة ثُعْبَان ثَعْلَبَة", "غ": "غَيْمَة غَزَال غُرَاب غَابَة غُرْفَة غِطَاء غَسَّالَة غُصْن غِذَاء غَوَّاص", "ظ": "ظَرْف ظِلّ ظُفْر ظَبْي ظَهْر ظُهْر ظَلَام"};
+/* ☁️ سحابة كلماتي: الطالب يكتب كلمات تبدأ بحرف اليوم، فتُشكَّل ويتلوّن الحرف بالأحمر */
+const dwKey=w=>String(w||'').replace(/[ً-ٰٟـ\s]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
+const DLW_IX=(()=>{const m=new Map();Object.values(DLW).forEach(v=>v.split(' ').forEach(w=>m.set(dwKey(w),w)));Object.values(LWORD).forEach(x=>{if(!m.has(dwKey(x[0])))m.set(dwKey(x[0]),x[0])});return m})();
+function dwVowel(w){const k=dwKey(w);if(DLW_IX.has(k))return DLW_IX.get(k);if(k.startsWith('ال')&&DLW_IX.has(k.slice(2)))return 'ال'+DLW_IX.get(k.slice(2));return String(w).trim()}
+const dwT=l=>l==='أ'?'ا':l==='هـ'?'ه':l;
+function dwStarts(w,l){const k=dwKey(w),t=dwT(l);return k.length>1&&(k[0]===t||(k.startsWith('ال')&&k[2]===t))}
+// الحرف الملوّن يبقى متصلاً بجيرانه: نضع رابط الاتصال (ZWJ) فقط حيث يتصل الحرفان فعلاً، وإلا ظهر ذيل زائد (مثل «ـشمس»)
+const NOLEFT='اأإآٱدذرزوؤةء',ZWJ='‍';const isAr=c=>/[ء-ي]/.test(c||'');
+function dwMark(v,l){const t=dwT(l),H=/[ً-ٰٟ]/,chars=[...v];let out='';
+  const prevBase=i=>{for(let j=i-1;j>=0;j--)if(!H.test(chars[j]))return chars[j];return ''},nextBase=i=>{for(let j=i+1;j<chars.length;j++)if(!H.test(chars[j]))return chars[j];return ''};
+  for(let i=0;i<chars.length;i++){const c=chars[i];const n=dwKey(c);
+    if(n&&n===t){const p=prevBase(i);let seg=c;while(i+1<chars.length&&H.test(chars[i+1]))seg+=chars[++i];const nx=nextBase(i);
+      const joinR=isAr(p)&&!NOLEFT.includes(p),joinL=isAr(nx)&&!NOLEFT.includes(c);
+      out+=(joinR?ZWJ:'')+'<span class="dw-red">'+(joinR?ZWJ:'')+esc(seg)+(joinL?ZWJ:'')+'</span>'+(joinL?ZWJ:'')}
+    else out+=esc(c)}
+  return out}
+const dwOf=(sid,day)=>((D.gstore||{})[sid+':dw:'+(day||todayKey())]||{}).w||[];
+function dwAdd(){const s=me(),d=dayLetter();if(!s||!d)return;const el=$('#dwIn');const raw=(el&&el.value||'').replace(/[^؀-ۿ\s]/g,'').replace(/\s+/g,' ').trim();if(!raw)return;
+  if(raw.includes(' ')){toast('اكتب كلمة واحدة فقط ✏️');return}
+  if(!dwStarts(raw,d.l)){toast(`«${raw}» لا تبدأ بحرف ${d.l}. جرّب كلمة أخرى 💪`);try{sfx('weak')}catch(e){}return}
+  const list=dwOf(s.id);if(list.some(x=>dwKey(x)===dwKey(raw))){toast('كتبت هذه الكلمة من قبل 😊');return}if(list.length>=30){toast('سحابتك ممتلئة اليوم ☁️ أحسنت!');return}
+  const v=dwVowel(raw),k=s.id+':dw:'+todayKey();D.gstore=Object.assign({},D.gstore||{},{[k]:{l:d.l,w:[...list,v],t:Date.now()}});save();el.value='';setTimeout(()=>{if(me()&&S.view==='home'&&!$('#layer').innerHTML){const a=document.activeElement;render();if(a&&a.id==='dwIn'){const n=$('#dwIn');if(n)n.focus()}}},2500);
+  try{sfx('good')}catch(e){}if(list.length+1===5)confetti(50);render();setTimeout(()=>{const n=$('#dwIn');if(n)n.focus();const last=document.querySelector('.dw-cloud .dw-w:last-child');if(last)last.classList.add('dw-new')},30)}
+function dwSay(w){try{sayAr(w)}catch(e){}}
+function dwCloud(d){const s=me();if(!s)return '';const list=dwOf(s.id);
+  return `<div class="dw-wrap"><div class="dw-cloud"><div class="dw-title">☁️ سحابة كلماتي <small>كلمات تبدأ بحرف <b class="dw-red">${d.l}</b></small></div>
+    <div class="dw-words">${list.map(w=>`<button class="dw-w" onclick="dwSay('${esc(w).replace(/'/g,'')}')">${dwMark(w,d.l)}</button>`).join('')||'<span class="dw-empty">اكتب أول كلمة تعرفها ✏️</span>'}</div>
+    <form class="dw-form" onsubmit="event.preventDefault();dwAdd()"><input id="dwIn" class="input" maxlength="20" autocomplete="off" placeholder="اكتب كلمة تبدأ بـ ${d.l}..."><button class="btn sun" type="submit">＋ أضف</button></form>
+    ${list.length?`<small class="dw-count">⭐ كتبت ${list.length} ${list.length===1?'كلمة':'كلمات'} اليوم ${dwSynced(s.id)?'· ✅ وصلت لمعلمك':'· ⏳ جارٍ الإرسال'}</small>`:''}</div></div>`}
+function dwSynced(sid){try{const k=sid+':dw:'+todayKey(),m=SYNC.synced&&SYNC.synced.gstore;const it=itemsOf('gstore').find(x=>x[0]===k);return !!(m&&it&&m.get(k)===canon(it[1]))}catch(e){return false}}
+function dwAdmin(d){const day=todayKey(),rows=D.students.map(s=>({s,w:dwOf(s.id,day)})).filter(x=>x.w.length);if(!rows.length)return '<div class="muted">☁️ لم يكتب أحد كلمات بعد</div>';
+  return `<details class="dw-adm" open><summary>☁️ كلمات الطلاب اليوم (${rows.reduce((a,x)=>a+x.w.length,0)} · من ${rows.length} ${rows.length===1?'طالب':'طلاب'})</summary>${rows.map(x=>`<div class="dw-row"><b>${esc(x.s.name)}:</b> ${x.w.map(w=>`<span class="dw-w sm">${dwMark(w,d.l)}</span>`).join(' ')}</div>`).join('')}</details>`}
 function dayLetterCard(){const d=dayLetter(),s=me();
   if(isAdmin())return `<div class="dl-card dl-admin pop">${d?`<span class="dl-big">${d.l}</span>`:'<span class="dl-big">🔤</span>'}<div style="flex:1;min-width:0"><small>حرف اليوم</small><b>${d?'حرف '+LNAME[d.l]:'لم تختر حرف اليوم بعد'}</b>${d&&d.msg?`<div class="muted">💬 ${esc(d.msg)}</div>`:''}
-    ${d?`<div class="muted">أنهى التحدي: ${D.students.filter(x=>dlDone(x.id,d.l)).length} من ${D.students.length}</div>`:''}</div><button class="btn sun" data-sfx onclick="sfx('open');pickDayLetter()">${d?'✏️ تغيير':'🔤 اختر الحرف'}</button></div>`;
+    ${d?`<div class="muted">أنهى التحدي: ${D.students.filter(x=>dlDone(x.id,d.l)).length} من ${D.students.length}</div>${dwAdmin(d)}`:''}</div><button class="btn sun" data-sfx onclick="sfx('open');pickDayLetter()">${d?'✏️ تغيير':'🔤 اختر الحرف'}</button></div>`;
   if(!s||!d)return '';const w=LWORD[d.l],f=lForms(d.l),done=dlDone(s.id,d.l);
   return `<div class="dl-card pop"><div class="dl-top"><span class="dl-tag">🔤 حرف اليوم</span>${done?`<span class="pill ok">✅ أنجزت التحدي · ⭐ ${done.score}/${done.max}</span>`:''}</div>
     <div class="dl-main"><span class="dl-big">${d.l}</span><div class="dl-ex"><span>${w[1]}</span><b>${w[0]}</b></div></div>
     <div class="dl-name">حرف ${LNAME[d.l]}</div>${d.msg?`<div class="dl-msg">💬 ${esc(d.msg)}</div>`:''}
     <div class="dl-forms">${f.map(x=>`<span>${x}</span>`).join('')}</div>
+    ${dwCloud(d)}
     <div class="row" style="justify-content:center"><button class="btn coral" data-sfx onclick="sfx('open');S.view=(D.menus.find(m=>m.type==='letters')||{}).id||'home';S.ui={lt:'${d.l}'};render();scrollTo(0,0)">🎬 كيف أكتبه؟</button>${OFF('trace')?'':`<button class="btn" data-sfx onclick="sfx('open');traceLetter('${d.l}')">✍️ تتبّع الحرف</button>`}<button class="btn green" data-sfx onclick="sfx('open');dlPlay()">🎮 ${done?'العب مرة أخرى':'تحدي الحرف'}</button></div>
     <small class="muted" style="text-align:center">أتقنت ${dlCount(s.id)} من 28 حرفاً 🌟</small></div>`}
 function pickDayLetter(){const d=dayLetter();
@@ -2019,6 +2074,8 @@ function migrate(d){
   d.menus=d.menus.filter(m=>m.type!=='portal');d.notifs.forEach(n=>{if(n.go==='portal')n.go='quran'});
   if(!d._v3){d._v3=1;d.recs=d.recs.filter(r=>r.status!=='new');d.notifs=d.notifs.filter(n=>!/^🎙️ تسجيل جديد/.test(n.text))}
   if(!d._bike4){d._bike4=1;let b=d.games.find(g=>g.url==='bike.html');if(!b){b={id:'g4',title:'سباق الكلمات',icon:'🚲',kind:'link',url:'bike.html',color:'var(--coral)'};d.games.push(b)}b.cat='action';b.kind='page';b.title='سباق الكلمات';b.icon='🚲';b.desc='للصف الأول: اقرأ وركّب وحلّل الكلمات وأنت تقود، وحدك أو مع أصدقائك'}
+  if(!d._adv2){d._adv2=1;const g=d.games.find(g=>g.url==='adventure.html');if(g&&!g.cover)g.cover='img/adventure/card.webp'}
+  if(!d._adv1){d._adv1=1;if(!d.games.find(g=>g.url==='adventure.html'))d.games.push({id:'adventure',title:'المهمة الأسطورية – أبطال القراءة',icon:'📖',desc:'مغامرة فهم قرائي: استمع إلى قصص العوالم الخمسة بصوت ريان، وأجب عن الأسئلة، واجمع البلورات لتنقذ كتاب المعرفة',kind:'page',url:'adventure.html',cover:'img/adventure/card.webp',color:'var(--grape)',cat:'lang'})}
   if(!d._island1){d._island1=1;if(!d.games.find(g=>g.url==='island.html'))d.games.push({id:'island',title:'جزيرة الحروف',icon:'🏝️',desc:'ثلاثية الأبعاد: احملوا الحروف وركّبوا الكلمات وافتحوا الجسور معاً، على جهاز واحد أو كل واحد بجهازه',kind:'page',url:'island.html',color:'var(--teal)',cat:'smart'})}
   if(!d.menus.some(m=>m.type==='suggest'))d.menus.push({id:'suggest',type:'suggest',title:'الاقتراحات والرسائل',icon:'💌',color:'var(--pink)',on:true});
   if(!d._v2&&d.students.length){d._v2=1;const now=Date.now(),day=864e5,ds=n=>new Date(now+n*day).toISOString().slice(0,10),S_=d.students;
@@ -2222,13 +2279,25 @@ function ingestKey(k,rows){
   return true;
 }
 const emptyD=()=>({students:[],menus:[],games:[],scores:[],recs:[],notifs:[],sheets:[],videos:[],stories:[],heroes:[],assign:[],subs:[],threads:[],custom:{},gstore:{},admin:{},_v2:1,_v3:1});
-async function fetchAll(){
-  const all=[];for(let from=0;;from+=1000){const {data,error}=await sb.from('docs').select('col,id,data').range(from,from+999);if(error)throw error;all.push(...data);if(data.length<1000)break}
-  const by={};[...DOCK,...MAPK].forEach(k=>by[k]=[]);all.forEach(r=>{if(by[r.col])by[r.col].push(r)});
-  let changed=false;for(const k in by)if(ingestKey(k,by[k]))changed=true;
-  if(SYNC.role==='admin'){const {data,error}=await sb.from('students').select('*');if(error)throw error;
-    {const col=!!(data[0]&&'blocked' in data[0]),m=new Map(data.filter(r=>r.blocked).map(r=>[r.id,r.block_note||'']));const j=JSON.stringify([col,[...m]]);if(j!==SYNC.blkJ){SYNC.blkJ=j;SYNC.blkCol=col||(!data.length&&SYNC.blkCol);SYNC.blk=m;changed=true}}if(ingestKey('students',data.map(r=>({id:r.id,data:stuRow(r,r.sort)}))))changed=true}
-  else{const {data,error}=await sb.rpc('class_roster');if(error)throw error;const j=canon(data);if(j!==SYNC.rosterJ){SYNC.rosterJ=j;D.students=(data||[]).map(r=>({...r}));changed=true}}
+// المزامنة الموفّرة: أول مرة (وكل ~10 دقائق) تحميل كامل، وبينها يُجلب فقط ما تغيّر منذ آخر مرة (عمود updated_at)،
+// مع فحص خفيف للمحذوفات (المعرّفات فقط) كل دقيقتين — لتقليل البيانات الخارجة من Supabase
+async function docsPage(build){const out=[];for(let from=0;;from+=1000){const {data,error}=await build().range(from,from+999);if(error)throw error;out.push(...data);if(data.length<1000)break}return out}
+async function fetchAll(full){
+  SYNC.n=(SYNC.n||0)+1;const C=SYNC.cache;const doFull=full||!C||!SYNC.since||SYNC.n%60===0;const cols=[...DOCK,...MAPK];const touched=new Set(SYNC.pend||[]);
+  const bump=t=>{if(t&&(!SYNC.since||t>SYNC.since))SYNC.since=t};
+  if(doFull){const all=await docsPage(()=>sb.from('docs').select('col,id,data,updated_at'));const nc={};cols.forEach(k=>nc[k]=new Map());SYNC.since=null;
+    all.forEach(r=>{if(nc[r.col]){nc[r.col].set(String(r.id),{id:r.id,data:r.data});bump(r.updated_at)}});SYNC.cache=nc;cols.forEach(k=>touched.add(k))}
+  else{const from=new Date(Date.parse(SYNC.since)-3000).toISOString();
+    const rows=await docsPage(()=>sb.from('docs').select('col,id,data,updated_at').gt('updated_at',from).order('updated_at'));
+    rows.forEach(r=>{if(C[r.col]){const old=C[r.col].get(String(r.id));if(!old||canon(old.data)!==canon(r.data)){C[r.col].set(String(r.id),{id:r.id,data:r.data});touched.add(r.col)}bump(r.updated_at)}});
+    if(SYNC.n%4===0){const ids=await docsPage(()=>sb.from('docs').select('col,id'));const live={};cols.forEach(k=>live[k]=new Set());ids.forEach(r=>{if(live[r.col])live[r.col].add(String(r.id))});
+      cols.forEach(k=>{for(const id of [...C[k].keys()])if(!live[k].has(id)){C[k].delete(id);touched.add(k)}})}}
+  let changed=false;const pend=new Set();
+  for(const k of touched){if(!SYNC.cache[k])continue;if(SYNC.ready&&isDirty(k)){pend.add(k);continue}if(ingestKey(k,[...SYNC.cache[k].values()]))changed=true}SYNC.pend=pend;
+  if(doFull||SYNC.n%4===0){
+    if(SYNC.role==='admin'){const {data,error}=await sb.from('students').select('*');if(error)throw error;
+      {const col=!!(data[0]&&'blocked' in data[0]),m=new Map(data.filter(r=>r.blocked).map(r=>[r.id,r.block_note||'']));const j=JSON.stringify([col,[...m]]);if(j!==SYNC.blkJ){SYNC.blkJ=j;SYNC.blkCol=col||(!data.length&&SYNC.blkCol);SYNC.blk=m;changed=true}}if(ingestKey('students',data.map(r=>({id:r.id,data:stuRow(r,r.sort)}))))changed=true}
+    else{const {data,error}=await sb.rpc('class_roster');if(error)throw error;const j=canon(data);if(j!==SYNC.rosterJ){SYNC.rosterJ=j;D.students=(data||[]).map(r=>({...r}));changed=true}}}
   return changed;
 }
 function warn(e){if(SYNC.warned)return;SYNC.warned=true;setTimeout(()=>{SYNC.warned=false},8000);const m=String((e&&(e.message||e.code))||'');
@@ -2243,22 +2312,22 @@ async function flush(){
       for(const id of old.keys())if(!cur.has(id))del.push(id);
       const T=k==='students'?sb.from('students'):sb.from('docs');
       if(ins.length&&perm.includes('i')){const rows=ins.map(([id,o])=>k==='students'?o:{col:k,id,data:o});
-        const {error}=await (k==='students'?sb.from('students'):sb.from('docs')).insert(rows);if(error){warn(error);if(!/duplicate/i.test(error.message||''))return}ins.forEach(([id,,j])=>old.set(id,j))}
+        const {error}=await (k==='students'?sb.from('students'):sb.from('docs')).insert(rows);if(error){warn(error);if(!/duplicate/i.test(error.message||''))continue}ins.forEach(([id,o,j])=>{old.set(id,j);if(SYNC.cache&&SYNC.cache[k])SYNC.cache[k].set(id,{id,data:JSON.parse(j)})})}
       for(const [id,o,j] of upd){if(!perm.includes('u')){old.set(id,j);continue}
         const q=k==='students'?sb.from('students').update(o).eq('id',id):sb.from('docs').update({data:o}).eq('col',k).eq('id',id);
-        const {error}=await q;if(error){warn(error);return}old.set(id,j)}
-      if(del.length){if(perm.includes('d')){const q=k==='students'?sb.from('students').delete().in('id',del):sb.from('docs').delete().eq('col',k).in('id',del);const {error}=await q;if(error){warn(error);return}}del.forEach(id=>old.delete(id))}
+        const {error}=await q;if(error){warn(error);continue}old.set(id,j);if(SYNC.cache&&SYNC.cache[k])SYNC.cache[k].set(id,{id,data:JSON.parse(j)})}
+      if(del.length){if(perm.includes('d')){const q=k==='students'?sb.from('students').delete().in('id',del):sb.from('docs').delete().eq('col',k).in('id',del);const {error}=await q;if(error){warn(error);continue}}del.forEach(id=>{old.delete(id);if(SYNC.cache&&SYNC.cache[k])SYNC.cache[k].delete(id)})}
     }
   }while(SYNC.again)}catch(e){warn(e)}finally{SYNC.busy=false}
 }
 function save(){if(!SYNC.ready)return;clearTimeout(SYNC.ft);SYNC.ft=setTimeout(flush,150)}
 async function poll(){
-  if(!SYNC.ready||SYNC.polling||SYNC.busy||!S.session)return;
+  if(!SYNC.ready||SYNC.polling||SYNC.busy||!S.session||document.hidden)return;
   if(SYNC.role==='student'&&sb){try{const {data:sid,error}=await sb.rpc('my_student_id');if(!error&&!sid){const {data:b}=await sb.rpc('my_block');if(b&&b.blocked){S.session=null;saveSess();SYNC.ready=false;S.blocked=b;render();return}await logout();return}}catch(e){}}
   SYNC.polling=true;
   try{const ch=await fetchAll();if(ch){const a=document.activeElement;if($('#layer').innerHTML||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&$('#app').contains(a)))SYNC.dirtyRender=true;else{const y=scrollY;render();scrollTo(0,y)}}}catch(e){}finally{SYNC.polling=false}
 }
-setInterval(poll,30000);
+setInterval(poll,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(poll,500)});
 function go(id){S.view=id;S.ui={};render();scrollTo(0,0);setTimeout(poll,60)}
 function notify(text,go,view){D.notifs.unshift(Object.assign({id:uid(),t:Date.now(),read:false,text,go},view?{view}:{}));if(SYNC.role==='admin'&&D.notifs.length>150)D.notifs.length=150}
 async function prodSeed(){
@@ -2267,8 +2336,8 @@ async function prodSeed(){
   return migrate(d);
 }
 async function startData(role){
-  SYNC.role=role;SYNC.ready=false;SYNC.synced={};SYNC.rosterJ=null;D=emptyD();
-  await fetchAll();
+  SYNC.role=role;SYNC.ready=false;SYNC.synced={};SYNC.rosterJ=null;SYNC.cache=null;SYNC.since=null;SYNC.pend=null;SYNC.n=0;D=emptyD();
+  await fetchAll(true);
   if(role==='admin'&&!D.menus.length){const s=await prodSeed();D.menus=s.menus;D.games=s.games;D.stories=s.stories}
   D=ensureMenusV3(migrate(D));SYNC.ready=true;if(role==='admin'){fixStories();fixStoryQs();ensureGamesV2();await flush()}
 }
