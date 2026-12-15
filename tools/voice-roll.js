@@ -38,6 +38,9 @@ for(const l of lines){
   let ok=false;
   for(let a=0;a<6&&!ok;a++){const raw=path.join(TMP,'raw.mp3'),fin=path.join(TMP,'fin.mp3');tts((say||full)+(process.argv.includes('--excited')?'!':'.'),raw,a);const t=stt(raw);
     if(t!==null&&norm(t)===norm(full)){execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-y','-i',raw,'-af','silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,loudnorm=I=-14:TP=-1.0','-ac','1','-ar','24000','-b:a','48k',fin]);
+      // a name clip is never long: anything over 3.5 s means the model added extra (often non-Arabic) speech after the name
+      const dur=+execFileSync('ffprobe',['-v','error','-show_entries','format=duration','-of','csv=p=0',fin]).toString();
+      if(dur>3.5){console.log('  retry',full,'too long:',dur.toFixed(1)+'s');continue}
       pack.clips[h]=fs.readFileSync(fin).toString('base64');ok=true}
     else console.log('  retry',full,'heard:',t)}
   if(!ok)bad.push(full);
