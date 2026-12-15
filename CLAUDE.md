@@ -38,7 +38,7 @@
 4. المعلم يعمل Merge بنفسه من GitHub. أي تعديل على قاعدة البيانات: جهّز ملف SQL آمناً لإعادة التشغيل وأعطه رابط محرر SQL أعلاه.
 
 ## الأصوات
-- ElevenLabs: صوت المنصة الافتراضي في `voice/voice.json`؛ الأسماء بصوت Josh `TxGEqnHWrfWFTfGW9XjX`؛ الأذكار بصوت George `JBFqnCBsd6RMkjVDRZzb`. «أخلاقي وعاداتي» بصوت «عبودي» `ExbaioxEQ6CmfDa8ipTU` في `voice/values/` (النصوص في `tools/values-voice.json`، التسجيل بـ `node tools/voice-values.js`).
+- ElevenLabs: صوت المنصة الافتراضي في `voice/voice.json`؛ الأسماء بصوت Josh `TxGEqnHWrfWFTfGW9XjX`؛ الأذكار بصوت George `JBFqnCBsd6RMkjVDRZzb`. «أخلاقي وعاداتي» بصوت «عبودي» `ExbaioxEQ6CmfDa8ipTU` في `voice/values/` (النصوص في `tools/values-voice.json`، التسجيل بـ `node tools/voice-values.js`). أصوات الحروف بحركاتها بصوت «ريان» في `voice/letters/` (`tools/letters-voice.json`، `node tools/voice-letters.js`).
 - مفتاح ElevenLabs لا يُكتب في الكود؛ يُضاف كبيانات اعتماد لبيئة الجلسة (يحقنه الوسيط في الطلبات إلى api.elevenlabs.io).
 
 ## خصوصية
