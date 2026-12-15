@@ -1647,7 +1647,7 @@ function badgeView(){const s=me();
   if(!s)return '';const b=myBadges(s.id);
   return `<div class="card"><h3>🏅 أوسمتي (${b.length})</h3>${b.length?`<div class="bd-grid">${b.map(x=>`<div class="bd-it pop"><span>${x.e}</span><b>${esc(x.t)}</b>${x.n>1?`<small>× ${x.n}</small>`:''}</div>`).join('')}</div>`:'<p class="muted">طبّق خُلق الأسبوع 3 أيام، أو أكمل عاداتك اليومية، أو صلواتك الخمس… لتحصل على أول وسام! 🌟</p>'}</div>`}
 function thxView(){const s=me();
-  if(isAdmin()){const all=(D.threads||[]).filter(t=>t.kind==='thx').sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1)||b.t-a.t);
+  if(isAdmin()){{const un=(D.threads||[]).filter(t=>t.kind==='thx'&&t.to==='teacher'&&!t.readT);if(un.length)afterRender.push(()=>{un.forEach(t=>t.readT=true);save();setTimeout(render,50)})}const all=(D.threads||[]).filter(t=>t.kind==='thx').sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1)||b.t-a.t);
     return `<div class="card"><h3>💐 بطاقات الشكر</h3><p class="muted" style="margin:4px 0 10px">بطاقات الطلاب لزملائهم تصل بعد موافقتك، وبطاقاتهم لك تصلك مباشرة.</p><div class="sec-list">${all.map(t=>`<div class="subrow"><div><b>${esc((stu(t.sid)||{}).name||'')}</b> ← <b>${t.to==='teacher'?'🧑‍🏫 أنت':esc((stu(t.to)||{}).name||'')}</b><br><span>${esc(t.card)}</span></div><div class="row">${t.status==='pending'?`<button class="btn sm green" onclick="thxDecide('${t.id}',1)">✅ أرسلها</button><button class="btn sm ghost" onclick="thxDecide('${t.id}',0)">✖ لا</button>`:t.status==='ok'?'<span class="pill ok">وصلت</span>':'<span class="pill bad">لم تُرسل</span>'}</div></div>`).join('')||'<p class="muted">لا توجد بطاقات</p>'}</div></div>`}
   if(!s)return '';const got=Object.entries(D.gstore||{}).filter(([k])=>k.startsWith(s.id+':thx:')).map(([k,v])=>v).sort((a,b)=>b.t-a.t);const sent=(D.threads||[]).filter(t=>t.kind==='thx'&&t.sid===s.id).sort((a,b)=>b.t-a.t);
   const to=S.ui.thxTo||'friend',list=to==='teacher'?THX_T:to==='family'?THX_F:THX,ci=Math.min(+(S.ui.thxC||0),list.length-1);
@@ -2275,7 +2275,7 @@ function migrate(d){
   return d;
 }
 function badgeFor(m){
-  if(isAdmin()){if(m.type==='quran')return D.subs.filter(x=>!x.rating&&realAsg(x.aid)).length;if(m.type==='enrich')return D.subs.filter(x=>!x.rating&&String(x.aid).startsWith('r_')).length;if(m.type==='art')return D.subs.filter(x=>x.aid==='draw'&&!x.rating).length;if(m.type==='values')return (D.threads||[]).filter(t=>t.kind==='thx'&&t.status==='pending').length;if(m.type==='suggest')return D.threads.filter(t=>!t.readT).length;return 0}
+  if(isAdmin()){if(m.type==='quran')return D.subs.filter(x=>!x.rating&&realAsg(x.aid)).length;if(m.type==='enrich')return D.subs.filter(x=>!x.rating&&String(x.aid).startsWith('r_')).length;if(m.type==='art')return D.subs.filter(x=>x.aid==='draw'&&!x.rating).length;if(m.type==='values')return (D.threads||[]).filter(t=>t.kind==='thx'&&(t.status==='pending'||(t.to==='teacher'&&!t.readT))).length;if(m.type==='suggest')return D.threads.filter(t=>!t.readT&&t.kind!=='thx').length;return 0}
   const s=me();if(!s)return 0;
   if(m.type==='quran')return D.assign.filter(a=>a.open&&asgFor(a,grpOf(s.id))&&!subOf(a.id,s.id)).length+D.subs.filter(x=>x.sid===s.id&&x.rating&&!x.seen&&realAsg(x.aid)).length;
   if(m.type==='enrich')return D.subs.filter(x=>x.sid===s.id&&x.rating&&!x.seen&&String(x.aid).startsWith('r_')).length;
