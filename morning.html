@@ -551,6 +551,9 @@ body:not(.teacher) .teach{display:none!important}
 .dhikr .dk-nav{display:none}body.teacher .dhikr .dk-nav{display:inline-block}
 @media (max-width:640px){.dhikr{flex-wrap:wrap}.dhikr .dk-ic{font-size:30px}}
 .abs-txt{white-space:pre-wrap;font-family:inherit;font-size:18px;line-height:1.9;background:#F1F5F9;color:#0F172A;border-radius:14px;padding:14px;margin:12px 0;max-height:50vh;overflow:auto}
+.roll-spd{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:800}.roll-spd span{font-size:15px}
+.roll-spd button{border:0;border-radius:999px;padding:7px 14px;font:inherit;font-weight:800;font-size:16px;background:rgba(255,255,255,.85);color:#1E293B;cursor:pointer;box-shadow:0 3px 0 rgba(15,23,42,.25)}
+.roll-spd button.on{background:#FDE047;box-shadow:0 3px 0 #CA8A04}.att-spd{background:rgba(255,255,255,.35);border-radius:999px;padding:4px 8px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -1480,6 +1483,7 @@ function attOpen(){
   ov.innerHTML=`<div class="cloud" style="width:150px;height:46px;top:150px;left:8%"></div><div class="cloud" style="width:200px;height:60px;top:380px;right:6%"></div><div class="cloud" style="width:130px;height:40px;top:640px;left:40%"></div>
     <div class="att-top"><span class="att-pill"><i></i><span id="attCnt"></span></span><h2>حضور الأبطال</h2>
       <button class="att-pill roll-btn" onclick="rollStart()">📢 تحضير تلقائي</button>
+      <span class="roll-spd att-spd">${rollSpdHTML()}</span>
       <label class="att-pill roll-imp" title="ملف الأسماء الثلاثية وأصواتها">📂 ${Object.keys(S.full).length?'تحديث الأسماء الثلاثية':'استيراد الأسماء الثلاثية'}<input type="file" hidden onchange="attImport(this)"></label>
       <a class="cloud-st" ${cloudLabel()?'':'hidden'} href="index.html" target="_blank" rel="noopener">${cloudLabel()}</a>
       <button class="att-pill" onclick="attRedo()">🔄 إعادة التحضير</button>
@@ -1582,11 +1586,16 @@ function rollStart(){
     <div class="roll-row"><div class="roll-who"><small id="rollNum"></small><b id="rollName"></b></div>
       <div class="roll-acts"><button class="roll-ab" onclick="rollMark(false)">✗ غائب</button><button class="roll-pr" onclick="rollMark(true)">✓ حاضر</button>
       <button class="roll-sm" id="rollPause" onclick="rollPause()" aria-label="إيقاف مؤقت">⏸️</button><button class="roll-sm" onclick="rollStop()" aria-label="إنهاء">⏹️</button></div></div>
-    <label class="roll-gap">المهلة لكل اسم <input type="range" min="1" max="5" step=".5" value="${S.rollGap}" oninput="S.rollGap=+this.value;save();this.nextElementSibling.textContent=(+this.value).toLocaleString('ar-SA')+' ث'"><span>${S.rollGap.toLocaleString('ar-SA')} ث</span></label>`;
+    <div class="roll-spd" id="rollSpd">${rollSpdHTML()}</div>`;
   document.getElementById('attOv').appendChild(bar);
   // أول اسم يُشغَّل داخل الضغطة نفسها حتى يسمح الجوال بالصوت
   rollSay();
 }
+// سرعة التحضير: المهلة بين الأسماء (للضغط على «غائب») + سرعة نطق الاسم
+const ROLL_SPD=[['slow','🐢 بطيء',4,0.9],['mid','🚶 عادي',2,1],['fast','🐇 سريع',0.8,1.12]];
+const rollSpdKey=()=>{const g=S.rollGap;return g>=3.5?'slow':g<=1.2?'fast':'mid'};
+function rollSpdHTML(){const k=rollSpdKey();return `<span>سرعة التحضير:</span>${ROLL_SPD.map(([id,t])=>`<button class="${k===id?'on':''}" onclick="setRollSpd('${id}')">${t}</button>`).join('')}`}
+function setRollSpd(id){const o=ROLL_SPD.find(x=>x[0]===id);if(!o)return;S.rollGap=o[2];save();document.querySelectorAll('.roll-spd').forEach(e=>e.innerHTML=rollSpdHTML());if(RC.audio){RC.audio.defaultPlaybackRate=RC.audio.playbackRate=o[3]}}
 function rollCur(){return S.names[RC.i]}
 function rollShow(){
   const n=rollCur();if(n==null)return false;
@@ -1598,6 +1607,7 @@ function rollShow(){
 function rollSay(){
   clearTimeout(RC.t);if(!RC.on)return;if(!rollShow())return rollEnd();const n=rollCur();
   const a=RC.audio,h=nameHash(n),wait=()=>{if(RC.on&&!RC.paused)RC.t=setTimeout(()=>rollMark(true,true),S.rollGap*1000)};
+  try{a.defaultPlaybackRate=a.playbackRate=(ROLL_SPD.find(x=>x[0]===rollSpdKey())||[])[3]||1}catch(e){}
   M.mute=Math.max(M.mute,performance.now()+(S.rollGap+3)*1000);
   // التحضير بالاسم الثلاثي ودون ترحيب: من أصوات التحضير المحفوظة على الجهاز، ثم الاسم الأول المسجّل، ثم صوت الجهاز
   const full=S.full[n]||n,pk=VP.urls.get(nameHash(full))||(S.rollFirst?joshSrc(n):null);
