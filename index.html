@@ -1392,7 +1392,7 @@ function dayLetterCard(){const d=dayLetter(),s=me();
     <div class="dl-name">حرف ${LNAME[d.l]}</div>${d.msg?`<div class="dl-msg">💬 ${esc(d.msg)}</div>`:''}
     <div class="dl-hrk">${HARAKAT(d.l).map(x=>`<button onclick="letterSay('${d.l}')">${x}</button>`).join('')}</div>
     <div class="dl-forms">${f.map(x=>`<span>${x}</span>`).join('')}</div>
-    <div class="dl-stars">⭐ نجومك في حرف ${d.l}: <b>${letterStars(s.id,d)}</b> <small>كل إجابة صحيحة = نجمة في لوحة الأبطال</small></div>
+    <div class="dl-stars">⭐ نجومك في حرف ${d.l}: <b>${letterStars(s.id,d)}</b> <small>كل إجابة صحيحة = نجمة ⭐ · وكل نجومك تتحول إلى نقاط في مبادرة السلوك الإيجابي 🌟</small></div>
     ${dwCloud(d)}
     <div class="row" style="justify-content:center"><button class="btn coral" data-sfx onclick="sfx('open');S.view=(D.menus.find(m=>m.type==='letters')||{}).id||'home';S.ui={lt:'${d.l}'};render();scrollTo(0,0)">🎬 كيف أكتبه؟</button>${OFF('trace')?'':`<button class="btn" data-sfx onclick="sfx('open');traceLetter('${d.l}')">✍️ تتبّع الحرف</button>`}<button class="btn sun" data-sfx onclick="sfx('open');huntPlay()">🔍 صيّاد الحرف</button><button class="btn ghost" data-sfx onclick="sfx('open');journeyView()">🗺️ رحلة الحروف</button><button class="btn green" data-sfx onclick="sfx('open');dlPlay()">🎮 ${done?'العب مرة أخرى':'تحدي الحرف'}</button></div>
     <small class="muted" style="text-align:center">أتقنت ${dlCount(s.id)} من 28 حرفاً 🌟</small></div>`}
