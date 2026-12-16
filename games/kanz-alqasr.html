@@ -115,6 +115,20 @@ body.touch #prompt{bottom:calc(178px + var(--sb))}
   background:rgba(0,0,0,.35);padding:4px 10px;border-radius:10px}
 body.touch #keysHelp{display:none}
 
+/* الكؤوس (مثل كؤوس البلايستيشن) */
+#trophyPop{position:fixed;top:14px;left:50%;transform:translate(-50%,-160%);z-index:60;display:flex;align-items:center;gap:12px;direction:rtl;
+  background:linear-gradient(180deg,#24263a,#121320);color:#fff;border:2px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 20px 8px 10px;
+  box-shadow:0 10px 30px rgba(0,0,0,.5);transition:transform .45s cubic-bezier(.2,1.4,.4,1);pointer-events:none;max-width:92vw}
+#trophyPop.show{transform:translate(-50%,0)}
+.tp-cup{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:30px;flex:0 0 auto;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25),0 0 18px var(--tc,#f2c230);background:var(--tc,#f2c230)}
+.tp-t{font-size:14px;font-weight:700;opacity:.85}.tp-n{font-size:20px;font-weight:900}
+.tr-prog{font-weight:900;font-size:18px}
+.tr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;width:100%}
+.tr-card{background:rgba(10,14,30,.75);border:3px solid var(--tc);border-radius:18px;padding:10px 8px;color:#fff}
+.tr-card .ic{width:58px;height:58px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;font-size:32px;background:var(--tc);box-shadow:0 0 16px var(--tc)}
+.tr-card b{display:block;font-size:16px}.tr-card small{display:block;font-size:12px;opacity:.85;line-height:1.4}.tr-card i{display:block;font-style:normal;font-size:12px;font-weight:900;color:var(--tc);margin-top:4px}
+.tr-card.off{border-color:#555b70;filter:grayscale(1);opacity:.55}.tr-card.off .ic{background:#3a3f52;box-shadow:none}
+.tr-class{width:100%}.tr-class h3{margin:0 0 8px}
 #toast{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%) scale(.8);z-index:40;pointer-events:none;opacity:0;
   background:rgba(16,22,36,.92);border:4px solid #fff;border-radius:18px;padding:10px 20px;font-size:21px;font-weight:900;text-align:center;
   max-width:90%;transition:opacity .25s,transform .25s;box-shadow:0 6px 0 rgba(0,0,0,.4)}
@@ -240,6 +254,7 @@ body.touch.lettersMode #prompt{bottom:calc(244px + var(--sb))}
   <div class="row">
     <button class="btn blue" id="btnMap">🗺️ الغرف</button>
     <button class="btn purple" id="btnBoard">🏆 لوحة الأبطال</button>
+    <button class="btn yellow" id="btnTrophies">🏅 كؤوسي</button>
   </div>
   <div class="box how">
     <div>🕹️ <b>تحرّك</b> نحو الصناديق الملوّنة واحملها.</div>
@@ -291,6 +306,16 @@ body.touch.lettersMode #prompt{bottom:calc(244px + var(--sb))}
   <div class="box"><table class="board"><thead><tr><th>#</th><th>البطل</th><th>النقاط</th><th>النجوم</th></tr></thead><tbody id="boardBody"></tbody></table></div>
   <button class="btn blue" id="btnBoardBack">↩️ رجوع</button>
 </div></div>
+
+<!-- ===== Trophies ===== -->
+<div class="screen" id="trophyScr"><div class="inner">
+  <h2>🏅 كؤوسي</h2>
+  <div class="tr-prog" id="trProg"></div>
+  <div class="tr-grid" id="trGrid"></div>
+  <div class="box tr-class" id="trClass" style="display:none"><h3>🏆 كؤوس الفصل</h3><table class="board"><thead><tr><th>#</th><th>البطل</th><th>🏆</th><th>🥇</th><th>🥈</th><th>🥉</th></tr></thead><tbody id="trClassBody"></tbody></table></div>
+  <button class="btn blue" id="btnTrBack">↩️ رجوع</button>
+</div></div>
+<div id="trophyPop"><div class="tp-cup" id="tpCup">🏆</div><div><div class="tp-t">🏅 حصلت على كأس <span id="tpTier"></span>!</div><div class="tp-n" id="tpName"></div></div></div>
 
 <!-- ===== Final ===== -->
 <div class="screen" id="finalScr"><div class="inner">
@@ -422,7 +447,8 @@ const SAY = {
   treasure:['abboudi','أَحْسَنْتَ! لَقَدْ وَجَدْتَ الكَنْزَ الكَبِيرَ'],
   roomDone:['abboudi','أَحْسَنْتَ! عَبَرْتَ الغُرْفَةَ بِنَجَاحٍ'],
   tryAgain:['abboudi','حَاوِلْ مَرَّةً أُخْرَى يَا بَطَلُ'],
-  needHelp:['abboudi','هَلْ تَحْتَاجُ مُسَاعَدَةً؟ اضْغَطْ عَلَى المِصْبَاحِ']
+  needHelp:['abboudi','هَلْ تَحْتَاجُ مُسَاعَدَةً؟ اضْغَطْ عَلَى المِصْبَاحِ'],
+  trophy:['abboudi','رَائِعٌ! حَصَلْتَ عَلَى كَأْسٍ جَدِيدَةٍ!']
 };
 const PRAISE = ['أحسنت! 🌟','رائع! 👏','ممتاز يا بطل! 🏆','عمل مذهل! 🎉','أنت نجم! ⭐','بطل القصر! 👑'];
 const PRAISE_SAY = ['أَحْسَنْتَ!','رَائِعٌ!','مُمْتَازٌ يَا بَطَلُ!','عَمَلٌ مُذْهِلٌ!','أَنْتَ نَجْمٌ!','بَطَلُ القَصْرِ!'];   // بصوت عبودي
@@ -457,6 +483,67 @@ function loadSave(){ Object.assign(save,{ unlocked:1, stars:{}, best:{}, mastery
 function writeSave(){ try{ localStorage.setItem(SAVE_KEY(), JSON.stringify(save)); localStorage.setItem(PREF_KEY, JSON.stringify({level:LEVEL,name:save.name,sound:save.sound,zoom:save.zoom})); }catch(e){} }
 const totalScore = () => Object.values(save.best).reduce((a,b)=>a+(+b||0),0);
 const totalStars = () => Object.values(save.stars).reduce((a,b)=>a+(+b||0),0);
+
+/* ================= الكؤوس 🏆 (مثل البلايستيشن) — تُحفظ في الجهاز وتُرسل للمنصة لتظهر في لوحة الأبطال ================= */
+const TIERS = { b:['برونزية','#cd7f32'], s:['فضية','#c3ccd8'], g:['ذهبية','#f2c230'], p:['بلاتينية','#8fe3ff'] };
+const TROPHIES = [
+  { id:'kz_door1',  tier:'b', icon:'🚪', name:'المفتاح الأول',      desc:'افتح أول باب في القصر' },
+  { id:'kz_perfect',tier:'b', icon:'🎯', name:'بلا أخطاء',          desc:'أنهِ غرفة كاملة بثلاث نجوم' },
+  { id:'kz_sent',   tier:'b', icon:'🧩', name:'صانع الجمل',         desc:'أنهِ غرفة جمل' },
+  { id:'kz_stars',  tier:'s', icon:'⭐', name:'جامع النجوم',        desc:'اجمع ١٢ نجمة في مستوى واحد' },
+  { id:'kz_easy',   tier:'s', icon:'🌱', name:'كنز المستوى السهل',  desc:'افتح صندوق الكنز في المستوى السهل' },
+  { id:'kz_mid',    tier:'g', icon:'🌟', name:'كنز المستوى المتوسط',desc:'افتح صندوق الكنز في المستوى المتوسط' },
+  { id:'kz_hard',   tier:'g', icon:'🔥', name:'كنز المستوى الصعب',  desc:'افتح صندوق الكنز في المستوى الصعب' },
+  { id:'kz_legend', tier:'p', icon:'👑', name:'أسطورة القصر',       desc:'احصل على كل الكؤوس الأخرى' }
+];
+const TROPHY_KEY='kanz_alqasr_trophies';
+let myTrophies={}; try{ myTrophies=JSON.parse(localStorage.getItem(TROPHY_KEY)||'{}')||{}; }catch(e){ myTrophies={}; }
+const inPlatform = window.parent && window.parent!==window;
+const popQ=[]; let popBusy=false;
+function sendTrophy(t){ try{ if(inPlatform) window.parent.postMessage({type:'fasl-trophy', id:t.id, name:t.name, tier:t.tier, icon:t.icon}, '*'); }catch(e){} }
+function award(id){
+  if(myTrophies[id]) return; const t=TROPHIES.find(x=>x.id===id); if(!t) return;
+  myTrophies[id]=Date.now(); try{ localStorage.setItem(TROPHY_KEY, JSON.stringify(myTrophies)); }catch(e){}
+  sendTrophy(t); popQ.push(t); nextPop();
+  if(id!=='kz_legend' && TROPHIES.every(x=>x.id==='kz_legend'||myTrophies[x.id])) award('kz_legend');
+}
+function nextPop(){
+  if(popBusy||!popQ.length) return; popBusy=true; const t=popQ.shift();
+  const el=$('trophyPop'); el.style.setProperty('--tc',TIERS[t.tier][1]); $('tpCup').style.setProperty('--tc',TIERS[t.tier][1]);
+  $('tpCup').textContent=t.icon; $('tpTier').textContent=TIERS[t.tier][0]; $('tpName').textContent=t.name;
+  setTimeout(()=>{ el.classList.add('show'); try{ Snd.init(); [784,988,1175,1568].forEach((f,i)=>Snd.tone(f,0.35,'triangle',0.2,0,i*0.08)); }catch(e){} },popQ.length?0:900);
+  setTimeout(()=>say('trophy'),2400);
+  setTimeout(()=>{ el.classList.remove('show'); setTimeout(()=>{ popBusy=false; nextPop(); },600); },4600);
+}
+function checkRoomTrophies(stars,def){
+  award('kz_door1'); if(stars===3) award('kz_perfect'); if(def.type==='words') award('kz_sent'); if(totalStars()>=12) award('kz_stars');
+}
+let classRows=null;
+function openTrophies(back,noReq){
+  const n=TROPHIES.filter(t=>myTrophies[t.id]).length;
+  $('trProg').textContent=`حصلتَ على ${toAr(n)} من ${toAr(TROPHIES.length)} كؤوس`;
+  $('trGrid').innerHTML=TROPHIES.map(t=>{ const on=!!myTrophies[t.id]; return `<div class="tr-card ${on?'':'off'}" style="--tc:${TIERS[t.tier][1]}"><div class="ic">${on?t.icon:'🔒'}</div><b>${t.name}</b><small>${t.desc}</small><i>كأس ${TIERS[t.tier][0]}</i></div>`; }).join('');
+  renderClassTrophies();
+  if(!noReq) try{ if(inPlatform) window.parent.postMessage({type:'fasl-trophy-req'},'*'); }catch(e){}
+  $('btnTrBack').onclick=()=>{ Snd.click(); showScreen(back); };
+  showScreen('trophyScr');
+}
+function renderClassTrophies(){
+  if(!classRows||!classRows.length){ $('trClass').style.display='none'; return; }
+  $('trClass').style.display='';
+  $('trClassBody').innerHTML=classRows.slice(0,30).map((r,i)=>`<tr${r.me?' style="background:rgba(255,226,74,.18)"':''}><td>${i===0?'🥇':i===1?'🥈':i===2?'🥉':toAr(i+1)}</td><td>${String(r.name).replace(/[<>&"]/g,'')}</td><td>${toAr(r.p||0)}</td><td>${toAr(r.g||0)}</td><td>${toAr(r.s||0)}</td><td>${toAr(r.b||0)}</td></tr>`).join('');
+}
+// المنصة ترد بكؤوس الطالب المحفوظة (ليظهر ما ربحه على جهاز آخر) وبجدول كؤوس الفصل
+addEventListener('message',e=>{ const d=e.data; if(!d||d.type!=='fasl-trophies'||e.source!==window.parent) return;
+  if(Array.isArray(d.mine)) d.mine.forEach(id=>{ if(TROPHIES.some(t=>t.id===id) && !myTrophies[id]) myTrophies[id]=1; });
+  try{ localStorage.setItem(TROPHY_KEY, JSON.stringify(myTrophies)); }catch(e){}
+  // كؤوس ربحها الطالب قبل الربط بالمنصة تُرسل الآن
+  if(Array.isArray(d.mine)) TROPHIES.forEach(t=>{ if(myTrophies[t.id] && !d.mine.includes(t.id) && !resent.has(t.id)){ resent.add(t.id); sendTrophy(t); } });
+  if(Array.isArray(d.rows)) classRows=d.rows;
+  if($('trophyScr').classList.contains('show')) openTrophies(prevTrBack||'startScr',true);
+});
+const resent=new Set();
+let prevTrBack='startScr';
 
 /* ================= الصوت ================= */
 const Snd = {
@@ -1332,7 +1419,7 @@ function roomComplete(){
   save.mastery[idx]=Math.max(save.mastery[idx]||0,R.firstTry/5);
   save.unlocked=Math.max(save.unlocked,idx+2);
   updateBoard(); writeSave(); reportScore();
-  Snd.win(); after(0.8,()=>say('roomDone'));
+  Snd.win(); after(0.8,()=>say('roomDone')); const rdef=R.def; after(1.6,()=>checkRoomTrophies(stars,rdef));
   document.body.classList.remove('playing'); setPrompt('');
   $('doneTitle').textContent=`🎉 أحسنت! عبرتَ ${R.def.name}`;
   $('doneStars').innerHTML=starsHTML(stars);
@@ -1493,7 +1580,7 @@ function updateTreasure(dt){
   } else { arrow.visible=false; setPrompt('🎉 لقد وجدتَ الكنز الكبير! 🎉'); }
 }
 function openChest(){
-  chest.opened=true; Snd.win(); shake=0.4; say('treasure');
+  chest.opened=true; Snd.win(); shake=0.4; say('treasure'); after(3,()=>award('kz_'+LEVEL));
   tween(1.6,k=>{ chest.lid.rotation.x=-1.95*ease(k); chest.light.intensity=60*k; });
   let n=0; const fountain=()=>{ if(!chest||n>40) return; n++; burst(new THREE.Vector3(rand(-1.5,1.5),3,-5),4,[0xffd21e,0xffe27a,0xffb300],{coin:true,speed:3.5,up:11,life:2,grav:14,size:1.4}); after(0.08,fountain); };
   after(0.5,fountain);
@@ -1691,6 +1778,7 @@ $('btnSound').onclick=()=>{ save.sound=!save.sound; Snd.setOn(save.sound); write
 $('btnSkip').onclick=()=>{ if(cine) cine.t=cine.dur; };
 $('btnStart').onclick=startGame;
 $('btnMap').onclick=()=>{ Snd.init(); Snd.click(); openMap(); };
+$('btnTrophies').onclick=()=>{ Snd.init(); Snd.click(); prevTrBack='startScr'; openTrophies('startScr'); };
 $('btnBoard').onclick=()=>{ Snd.init(); Snd.click(); openBoard('startScr'); };
 $('btnMapBack').onclick=()=>{ Snd.click(); showScreen('startScr'); };
 $('btnNext').onclick=()=>{ Snd.click(); const i=R?R.idx:0; if(i<5) startRoom(i+1); else startTreasure(); };
@@ -1731,6 +1819,7 @@ function frame(dt,t){
 
 /* ================= التشغيل ================= */
 async function boot(){
+  try{ if(inPlatform) window.parent.postMessage({type:'fasl-trophy-req'},'*'); }catch(e){}
   loadPref(); setLevel(LEVEL); loadSave(); Snd.on=save.sound!==false; updSoundBtn(); renderLevels();
   $('nameIn').value=save.name&&save.name!=='بطل القصر'?save.name:'';
   renderer.setAnimationLoop(loop);
