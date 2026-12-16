@@ -610,18 +610,25 @@ function pickVoice(){ try{ const vs = speechSynthesis.getVoices(); arVoice = vs.
 if('speechSynthesis' in window){ pickVoice(); try{ speechSynthesis.onvoiceschanged = pickVoice; }catch(e){} }
 let speechUnlocked=false;
 function unlockSpeech(){
+  unlockVoice();
   if(speechUnlocked) return; speechUnlocked=true;
   try{ if('speechSynthesis' in window){ const u=new SpeechSynthesisUtterance(' '); u.volume=0; u.lang='ar-SA'; speechSynthesis.speak(u); } }catch(e){}
 }
 /* ===== الأصوات المسجّلة (ريان • عبودي • سلامة) من موقع المنصة، وإن لم توجد يُقرأ النص بصوت الجهاز ===== */
 let noVoiceWarned=false;
 const VOICE_BASE='https://muastafaalhatlan-lang.github.io/fasl-al-abtal/voice/kanz/';
-const VRAW=new Map(), VBUF=new Map(); let vSrc=null, vSeq=0;
-function vFetch(t){ const k=vkey(t); if(!VRAW.has(k)) VRAW.set(k, fetch(VOICE_BASE+k+'.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)); return VRAW.get(k); }
-function vBuf(t){ const k=vkey(t), ctx=Snd.ctx; if(!ctx) return Promise.resolve(null);
-  if(!VBUF.has(k)) VBUF.set(k, vFetch(t).then(ab=>ab?new Promise(res=>{ try{ ctx.decodeAudioData(ab.slice(0),res,()=>res(null)); }catch(e){ res(null); } }):null));
-  return VBUF.get(k); }
-function preload(texts){ texts.forEach(t=>vFetch(t)); }
+/* تُشغَّل بعنصر صوت عادي (لا يحتاج إذن CORS، ويعمل في الآيفون حتى مع زر الصامت لأن نوع الجلسة «تشغيل») */
+const VA=new Audio(); VA.preload='auto'; try{ VA.setAttribute('playsinline',''); }catch(e){}
+const SILENT='data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
+let vSeq=0, vUnlocked=false; const VPRE=new Map();
+function unlockVoice(){
+  try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
+  if(vUnlocked) return; vUnlocked=true;
+  try{ VA.src=SILENT; const p=VA.play(); if(p&&p.catch) p.catch(()=>{ vUnlocked=false; }); }catch(e){ vUnlocked=false; }
+}
+addEventListener('pointerdown',unlockVoice,true); addEventListener('touchend',unlockVoice,true); addEventListener('keydown',unlockVoice,true);
+function vUrl(t){ return VOICE_BASE+vkey(t)+'.mp3'; }
+function preload(texts){ texts.forEach(t=>{ const u=vUrl(t); if(VPRE.has(u)) return; const a=new Audio(); a.preload='auto'; a.src=u; VPRE.set(u,a); if(VPRE.size>40) VPRE.delete(VPRE.keys().next().value); }); }
 function ttsSpeak(text){
   try{
     if(!('speechSynthesis' in window)) return false;
@@ -631,16 +638,13 @@ function ttsSpeak(text){
     return !!arVoice;
   }catch(e){ return false; }
 }
-function stopVoice(){ vSeq++; try{ if(vSrc) vSrc.stop(); }catch(e){} vSrc=null; try{ speechSynthesis.cancel(); }catch(e){} }
-async function sayClips(texts){
-  stopVoice(); const my=vSeq; Snd.init();
-  const bufs=await Promise.all(texts.map(vBuf));
-  if(my!==vSeq) return;
-  if(bufs.some(b=>!b)){ ttsSpeak(texts.join('، ')); return; }
-  const ctx=Snd.ctx; let i=0;
-  const next=()=>{ if(my!==vSeq || i>=bufs.length){ vSrc=null; return; }
-    const src=ctx.createBufferSource(); src.buffer=bufs[i++]; const g=ctx.createGain(); g.gain.value=1.0; src.connect(g); g.connect(ctx.destination);
-    src.onended=()=>setTimeout(next,180); vSrc=src; src.start(); };
+function stopVoice(){ vSeq++; VA.onended=null; VA.onerror=null; try{ VA.pause(); }catch(e){} try{ speechSynthesis.cancel(); }catch(e){} }
+function sayClips(texts){
+  stopVoice(); const my=vSeq; let i=0;
+  const fail=()=>{ if(my!==vSeq) return; vSeq++; VA.onended=null; VA.onerror=null; ttsSpeak(texts.slice(Math.max(0,i-1)).join('، ')); };
+  const next=()=>{ if(my!==vSeq || i>=texts.length) return; const t=texts[i++];
+    VA.onended=()=>setTimeout(next,150); VA.onerror=fail;
+    VA.src=vUrl(t); try{ const p=VA.play(); if(p&&p.catch) p.catch(err=>{ if(err&&err.name==='AbortError') return; fail(); }); }catch(e){ fail(); } };
   next();
 }
 function speak(text){ sayClips([text]); return true; }
