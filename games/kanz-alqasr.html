@@ -246,7 +246,7 @@ body.touch.lettersMode #prompt{bottom:calc(244px + var(--sb))}
 <!-- ===== Start ===== -->
 <div class="screen show" id="startScr"><div class="inner">
   <div class="title">كنز القصر العملاق</div>
-  <div class="sub">ادخل القصر العملاق، احمل صناديق الحروف، ورتّب الكلمات لتفتح الأقفال الخمسة على كل باب... حتى تصل إلى الكنز الكبير! 💰</div>
+  <div class="sub">ادخل القصر العملاق، احمل صناديق الحروف، ورتّب الكلمات لتفتح قفل كل باب وتنتقل من غرفة إلى غرفة... حتى تصل إلى الكنز الكبير! 💰</div>
   <input class="name" id="nameIn" maxlength="16" placeholder="اكتب اسمك يا بطل" autocomplete="off">
   <div class="lvlT">اختر المستوى:</div>
   <div class="lvls" id="lvlRow"></div>
@@ -259,7 +259,7 @@ body.touch.lettersMode #prompt{bottom:calc(244px + var(--sb))}
   <div class="box how">
     <div>🕹️ <b>تحرّك</b> نحو الصناديق الملوّنة واحملها.</div>
     <div>🚪 احمل كل صندوق إلى <b>الباب</b> وضعه في خانته، وابدأ من <b>اليمين</b>.</div>
-    <div>🔊 استمع إلى الكلمة المطلوبة، ثم رتّب الحروف لتكوّنها فينفتح <b>قفل</b> من الأقفال الخمسة.</div>
+    <div>🔊 استمع إلى الكلمة المطلوبة، ثم رتّب الحروف لتكوّنها فينفتح <b>قفل الباب</b> وتنتقل إلى الغرفة التالية.</div>
     <div>🔄 <b>قلّب المكعب</b> لتختار شكل الحرف المناسب: في أول الكلمة <b>بـ</b> أو وسطها <b>ـبـ</b> أو آخرها <b>ـب</b> أو منفصلًا <b>ب</b>.</div>
     <div>📈 كلما تقدّمت صارت الكلمات أطول، ثم ترتّب <b>جملًا</b> كاملة!</div>
     <div>💰 افتح كل الأبواب لتصل إلى <b>غرفة الكنز</b>.</div>
@@ -365,14 +365,15 @@ $('teacher').textContent = 'إعداد: ' + TEACHER_NAME;
 /* ================= المحتوى التعليمي (مفردات وجمل من «لغتي» – الصف الأول، مشكولة) =================
    letters: [الكلمة, الصورة]   words: [[الكلمات بالترتيب], الصورة, [ترتيبات صحيحة بديلة]]
    بعد تعديل أي كلمة أو جملة: سجّل صوتها بـ  node tools/voice-kanz.js  (الصوت الناقص يُقرأ بصوت الجهاز) */
+/* غرف القصر بالترتيب: كل غرفة = كلمة واحدة = قفل واحد، ثم غرفة الكنز */
 const THEMES = [
-  { name:'بهو الأبواب', icon:'🚪', theme:{floor:0xa9b6c6, wall:0x6d7f96, trim:0xffc81e, accent:0x00a2ff, carpet:0xd8343a, bg:0x16233a, sky:0xd6e6ff, ground:0x4a5566} },
-  { name:'حديقة القصر', icon:'🌳', theme:{floor:0x7cc36a, wall:0x9b8a6e, trim:0xffffff, accent:0x1fbf4c, carpet:0xc9a46a, bg:0x14301e, sky:0xeaffd8, ground:0x3f6a35} },
-  { name:'القاعة الحمراء', icon:'🛡️', theme:{floor:0xcdb491, wall:0x9e2b2b, trim:0xffc81e, accent:0xe2231a, carpet:0x7a1020, bg:0x2a0d0d, sky:0xffe1d6, ground:0x5a3030} },
-  { name:'مكتبة السحر', icon:'📚', theme:{floor:0x77629a, wall:0x3f2f5c, trim:0xd9b3ff, accent:0xa64dff, carpet:0x2f7de0, bg:0x150c26, sky:0xe9dcff, ground:0x3a2d55} },
-  { name:'قاعة العرش', icon:'👑', theme:{floor:0xf2e3b3, wall:0xc9992e, trim:0xffffff, accent:0xffb300, carpet:0xb3122e, bg:0x2a1d05, sky:0xfff4d6, ground:0x6a5420} },
-  { name:'برج الجواهر', icon:'💎', theme:{floor:0x2f6170, wall:0x1d3b4a, trim:0x5ff7ff, accent:0x00e5d1, carpet:0x0b6f8a, bg:0x061a22, sky:0xd6fbff, ground:0x1a3a44} }
+  { name:'مدخل القصر', icon:'🚪', prop:'hall', say:'مَدْخَلُ القَصْرِ', theme:{floor:0xa9b6c6, wall:0x6d7f96, trim:0xffc81e, accent:0x00a2ff, carpet:0xd8343a, bg:0x16233a, sky:0xd6e6ff, ground:0x4a5566} },
+  { name:'غرفة الطعام', icon:'🍽️', prop:'dining', say:'غُرْفَةُ الطَّعَامِ', theme:{floor:0xd9c29a, wall:0x9a4f22, trim:0xffc81e, accent:0xff8a00, carpet:0x8b1a1a, bg:0x2a160a, sky:0xfff0d6, ground:0x5a3a20} },
+  { name:'صالة الجلوس', icon:'🛋️', prop:'living', say:'صَالَةُ الجُلُوسِ', theme:{floor:0x9fc7b8, wall:0x3f7f73, trim:0xffffff, accent:0x1fbf9c, carpet:0x2f5d8a, bg:0x0e2a26, sky:0xe0fff6, ground:0x2f5a50} },
+  { name:'المكتبة', icon:'📚', prop:'library', say:'المَكْتَبَةُ', theme:{floor:0x77629a, wall:0x3f2f5c, trim:0xd9b3ff, accent:0xa64dff, carpet:0x2f7de0, bg:0x150c26, sky:0xe9dcff, ground:0x3a2d55} },
+  { name:'قاعة العرش', icon:'👑', prop:'throne', say:'قَاعَةُ العَرْشِ', theme:{floor:0xf2e3b3, wall:0xc9992e, trim:0xffffff, accent:0xffb300, carpet:0xb3122e, bg:0x2a1d05, sky:0xfff4d6, ground:0x6a5420} }
 ];
+const PUZ = 1;   // عدد الكلمات (الأقفال) في كل غرفة
 const S = (s,e,...alts) => [s.split(' '), e, alts.map(a=>a.split(' '))];   // جملة مكتوبة كنص واحد
 const LEVELS = {
   easy:{ name:'سهل', icon:'🌱', desc:'كلمات رباعية ثم خماسية، وآخر غرفة جملة من كلمتين', rooms:[
@@ -435,13 +436,19 @@ const LEVELS = {
              S('النَّخْلَةُ شَجَرَةٌ مُبَارَكَةٌ تُعْطِينَا التَّمْرَ','🌴'), S('أَحْتَرِمُ مُعَلِّمِي وَأَسْمَعُ كَلَامَهُ جَيِّدًا','🧑‍🏫'), S('يَطِيرُ الْعُصْفُورُ عَالِيًا فِي السَّمَاءِ','🐦') ] }
   ]}
 };
+/* خمس غرف لكل مستوى (تُدمج المجموعات المتشابهة؛ في كل زيارة تُختار كلمة عشوائية من مجموعة الغرفة) */
+(function(){ const m=(...rs)=>({skill:rs[0].skill,type:rs[0].type,pool:rs.flatMap(r=>r.pool)});
+  let e=LEVELS.easy.rooms; LEVELS.easy.rooms=[e[0],e[1],e[2],m(e[3],e[4]),e[5]];
+  e=LEVELS.mid.rooms;  LEVELS.mid.rooms=[e[0],e[1],m(e[2],e[3]),e[4],e[5]];
+  e=LEVELS.hard.rooms; LEVELS.hard.rooms=[e[0],e[1],m(e[2],e[5]),e[3],e[4]];
+})();
 /* عبارات مسموعة: [الصوت، النص المقروء]  — ريان: الكلمات والحروف • عبودي: التشجيع • سلامة: الراوي */
 const SAY = {
   makeWord:['rayan','كَوِّنْ كَلِمَةَ'], makeSent:['rayan','كَوِّنْ جُمْلَةَ'],
   castle:['salama','فِي دَاخِلِ هَذَا القَصْرِ كَنْزٌ كَبِيرٌ... هَيَّا نَدْخُلُ يَا بَطَلُ!'],
-  roomLetters:['salama','رَتِّبِ الحُرُوفَ لِتُكَوِّنَ الكَلِمَةَ، وَافْتَحِ الأَقْفَالَ الخَمْسَةَ!'],
+  roomLetters:['salama','رَتِّبِ الحُرُوفَ لِتُكَوِّنَ الكَلِمَةَ، وَافْتَحِ القُفْلَ!'],
   roomWords:['salama','رَتِّبِ الكَلِمَاتِ لِتُكَوِّنَ جُمْلَةً صَحِيحَةً!'],
-  door:['salama','فُتِحَتِ الأَقْفَالُ الخَمْسَةُ! ادْخُلْ مِنَ البَابِ'],
+  door:['salama','فُتِحَ القُفْلُ! ادْخُلْ مِنَ البَابِ'],
   treasureRoom:['salama','لَقَدْ فَتَحْتَ كُلَّ الأَبْوَابِ! اقْتَرِبْ مِنَ الصُّنْدُوقِ لِتَفْتَحَهُ'],
   lvl_easy:['salama','المُسْتَوَى السَّهْلُ'], lvl_mid:['salama','المُسْتَوَى المُتَوَسِّطُ'], lvl_hard:['salama','المُسْتَوَى الصَّعْبُ'],
   treasure:['abboudi','أَحْسَنْتَ! لَقَدْ وَجَدْتَ الكَنْزَ الكَبِيرَ'],
@@ -475,7 +482,7 @@ function setLevel(l){ LEVEL=LEVELS[l]?l:'easy'; ROOMS=LEVELS[LEVEL].rooms.map((r
 
 
 /* ================= الحفظ ================= */
-const SAVE_KEY = () => 'kanz_alqasr_v2_'+LEVEL, PREF_KEY='kanz_alqasr_pref';
+const SAVE_KEY = () => 'kanz_alqasr_v3_'+LEVEL, PREF_KEY='kanz_alqasr_pref';
 const save = { unlocked:1, stars:{}, best:{}, mastery:{}, board:[], name:'', sound:true, introSeen:false };
 function loadPref(){ try{ const p=JSON.parse(localStorage.getItem(PREF_KEY)||'null'); if(p&&typeof p==='object'){ if(LEVELS[p.level]) LEVEL=p.level; if(typeof p.name==='string') save.name=p.name; if(p.sound===false) save.sound=false; if(+p.zoom) save.zoom=+p.zoom; } }catch(e){} }
 function loadSave(){ Object.assign(save,{ unlocked:1, stars:{}, best:{}, mastery:{}, board:[], introSeen:false });
@@ -916,10 +923,10 @@ function buildRoom(idx){
     const ring=new THREE.Mesh(new THREE.TorusGeometry(0.3,0.07,8,16),gold); ring.position.set(-side*(DOOR_W/2-0.55),3.0,0.32); pv.add(ring);
     leaves.push({pivot:pv,side});
   }
-  // الأقفال الخمسة
+  // أقفال الباب (قفل لكل كلمة)
   const locks=[];
-  for(let i=0;i<5;i++){
-    const g=new THREE.Group(); g.position.set((2-i)*1.45,5.0,DOOR_Z+0.5);
+  for(let i=0;i<PUZ;i++){
+    const g=new THREE.Group(); g.position.set(((PUZ-1)/2-i)*1.45,5.0,DOOR_Z+0.5); if(PUZ===1) g.scale.setScalar(1.6);
     const lgold=lam(0xffc81e,{emissive:0x3a2a00});
     box(0.9,0.8,0.35,lgold,0,0,0,g);
     box(0.14,0.32,0.06,lm(0x1a1a1a),0,-0.06,0.19,g,false);
@@ -998,6 +1005,39 @@ function buildRoom(idx){
 
 function themeProps(idx,T,gold){
   const X=W/2-0.9, zs=[-5.5,-0.5,4.5,9];
+  idx={hall:0,library:3,throne:4}[ROOMS[idx].prop] ?? ROOMS[idx].prop;
+  if(idx==='dining'){   // طاولتا طعام بكراسٍ وأطباق وفواكه
+    const wood=lm(0x7a4a22), cloth=lm(0xfff6e6), chair=lm(0x5a3418), fr=[0xe2231a,0xff8a00,0xffe24a,0x7dc142];
+    for(const s of [1,-1]){
+      const tx=s*(X-0.7);
+      box(1.9,0.18,6.6,wood,tx,1.25,-1.5); box(2.0,0.04,6.7,cloth,tx,1.36,-1.5,roomGroup,false);
+      for(const dz of [-4.6,1.6]) for(const dx of [-0.75,0.75]) box(0.18,1.2,0.18,wood,tx+dx,0.6,dz);
+      for(const z of [-4,-2.5,-1,0.5]){ for(const side of [-1,1]){ const cx=tx+side*1.35; box(0.8,0.12,0.8,chair,cx,0.75,z); box(0.12,1.1,0.8,chair,cx+side*0.36,1.3,z); for(const a of [-0.3,0.3]) for(const b of [-0.3,0.3]) box(0.1,0.7,0.1,chair,cx+a,0.35,z+b,roomGroup,false); }
+        cyl(0.32,0.28,0.06,lm(0xffffff),tx,1.41,z,16); }
+      for(let i=0;i<5;i++){ const f=new THREE.Mesh(new THREE.SphereGeometry(0.17,10,8),lm(fr[i%4])); f.position.set(tx+rand(-0.25,0.25),1.55,2.0+i*0.25); roomGroup.add(f); }
+      cyl(0.45,0.3,0.25,gold,tx,1.5,2.4,16);
+      cyl(0.08,0.12,0.7,gold,tx,1.7,-1.5,10); const fl=new THREE.Mesh(new THREE.SphereGeometry(0.12,8,6),glowMat(0xffd27a)); fl.position.set(tx,2.15,-1.5); roomGroup.add(fl);
+      const ph=Math.random()*6; anims.push((dt,t)=>{ fl.scale.setScalar(1+Math.sin(t*9+ph)*0.15); });
+    }
+    return;
+  }
+  if(idx==='living'){   // أرائك ومصابيح ونباتات وطاولة صغيرة
+    const sofaCols=[0xe85d75,0x3fa7ff], cush=lm(0xfff3c4), wood=lm(0x6b4423);
+    for(const s of [1,-1]){
+      for(const [k,z] of [[0,-4.5],[1,2.5]]){
+        const g=new THREE.Group(); g.position.set(s*(X-0.3),0,z); g.rotation.y=-s*Math.PI/2; roomGroup.add(g);
+        const m=lm(sofaCols[(k+(s>0?0:1))%2]);
+        box(3.4,0.7,1.2,m,0,0.45,0,g); box(3.4,1.2,0.35,m,0,1.2,-0.45,g); box(0.35,1.0,1.2,m,-1.7,0.9,0,g); box(0.35,1.0,1.2,m,1.7,0.9,0,g);
+        box(0.8,0.6,0.25,cush,-0.8,1.2,-0.2,g,false); box(0.8,0.6,0.25,cush,0.8,1.2,-0.2,g,false);
+        const tb=new THREE.Group(); tb.position.set(0,0,1.4); g.add(tb); box(1.6,0.12,0.8,wood,0,0.55,0,tb); for(const a of [-0.65,0.65]) for(const b of [-0.3,0.3]) box(0.1,0.5,0.1,wood,a,0.27,b,tb,false);
+        cyl(0.12,0.1,0.25,lm(0xffffff),0.4,0.73,0,10,tb);
+      }
+      for(const z of [-1,6]){ cyl(0.08,0.08,2.6,lm(0x333333),s*X,1.3,z,8); const sh=new THREE.Mesh(new THREE.ConeGeometry(0.55,0.6,12,1,true),new THREE.MeshLambertMaterial({color:0xfff1c1,emissive:0xffd27a,emissiveIntensity:0.7,side:THREE.DoubleSide})); sh.position.set(s*X,2.8,z); roomGroup.add(sh); }
+      blockTree(s*(X+0.1),9.5,0.6);
+      const pic=plane(2.6,1.8,lm([0x7dc142,0xffb300][s>0?0:1]),s*(W/2-0.05),5.2,-1); pic.rotation.y=-s*Math.PI/2;
+    }
+    return;
+  }
   if(idx===0){
     for(const z of zs) for(const s of [1,-1]){ cyl(0.35,0.5,1.4,lm(T.accent),s*X,0.7,z,12); cyl(0.42,0.3,0.4,gold,s*X,1.55,z,12); }
   }else if(idx===1){
@@ -1151,7 +1191,7 @@ const FACE_SEQ=[4,1,5,0]; // الوجه المواجه للاعب عند كل ر
 const blockVal=b=>b.forms[((b.spin%4)+4)%4];
 
 function makePuzzles(def){
-  const pick=shuffle(def.pool).slice(0,5).map(it=>{
+  const pick=shuffle(def.pool).slice(0,PUZ).map(it=>{
     if(def.type==='letters'){ const p=clusters(it[0]); return {type:'letters',pieces:p,answers:[p],expected:expectedForms(p),display:it[0],emoji:it[1]}; }
     const s=it[0]; return {type:'words',pieces:s.slice(),answers:[s].concat(it[2]||[]),display:s.join(' '),emoji:it[1]};
   });
@@ -1224,13 +1264,13 @@ function setHUD(){
   if(!R) return;
   $('roomIcon').textContent=R.def.icon;
   $('roomName').textContent=`الغرفة ${toAr(R.idx+1)}: ${R.def.name}`;
-  $('locks').innerHTML=[0,1,2,3,4].map(i=>`<span class="${i<R.pIndex?'open':(i===R.pIndex?'cur':'')}">${i<R.pIndex?'🔓':'🔒'}</span>`).join('');
+  $('locks').innerHTML=[...Array(PUZ).keys()].map(i=>`<span class="${i<R.pIndex?'open':(i===R.pIndex?'cur':'')}">${i<R.pIndex?'🔓':'🔒'}</span>`).join('');
   $('score').textContent=toAr(R.score);
   const P=R.cur; if(!P) return;
   const n=P.pieces.length;
   $('pEmoji').textContent=P.emoji;
   $('pTitle').textContent=P.type==='letters'?'رتّب الحروف وقلّب المكعب لشكل الحرف':'رتّب الكلمات لتكوّن جملة';
-  $('pSub').textContent=`القفل ${toAr(Math.min(R.pIndex+1,5))} من ٥ • `+(P.type==='letters'?(n===2?'حرفان':toAr(n)+' حروف'):(n===2?'كلمتان':toAr(n)+' كلمات'));
+  $('pSub').textContent=`الغرفة ${toAr(R.idx+1)} من ${toAr(ROOMS.length)} • `+(P.type==='letters'?(n===2?'حرفان':toAr(n)+' حروف'):(n===2?'كلمتان':toAr(n)+' كلمات'));
   $('pReveal').classList.remove('show'); $('btnHint').classList.remove('pulse');
 }
 let toastT=null;
@@ -1392,7 +1432,7 @@ function onCorrect(){
   reveal(P.emoji,P.display);
   toast(`${PRAISE[pi]}  +${toAr(pts)}`,'good',2.2);
   R.pIndex++; setHUD();
-  if(R.pIndex<5) after(2.0,()=>{ if(!R) return; spawnPuzzle(); R.busy=false; toast('لغز جديد! 📦 اذهب إلى الصناديق','',1.8); });
+  if(R.pIndex<PUZ) after(2.0,()=>{ if(!R) return; spawnPuzzle(); R.busy=false; toast('لغز جديد! 📦 اذهب إلى الصناديق','',1.8); });
   else after(3.2,openDoor);
 }
 
@@ -1412,15 +1452,15 @@ function openDoor(){
   R.portal.visible=true; R.portal.scale.setScalar(0.01);
   tween(1.4,k=>{ R.portal.scale.setScalar(Math.max(0.01,ease(k))); });
   for(let i=0;i<4;i++) after(i*0.35,()=>burst(new THREE.Vector3(rand(-3,3),rand(2,6),DOOR_Z+1),20,[0xffe24a,0xffffff,R?R.def.theme.accent:0xffffff],{speed:5,up:5,life:1.3}));
-  toast('🎉 فُتحت الأقفال الخمسة! ادخل من الباب 🚪✨','good',3.2); say('door');
+  toast('🎉 فُتح القفل! ادخل من الباب إلى الغرفة التالية 🚪✨','good',3.2); say('door');
 }
 
 function roomComplete(){
   state='done'; hero.moving=0;
-  const errs=R.mistakes+R.hints, stars=errs===0?3:(errs<=3?2:1), idx=R.idx;
+  const errs=R.mistakes+R.hints, stars=errs===0?3:(errs<=2?2:1), idx=R.idx;
   save.stars[idx]=Math.max(save.stars[idx]||0,stars);
   save.best[idx]=Math.max(save.best[idx]||0,R.score);
-  save.mastery[idx]=Math.max(save.mastery[idx]||0,R.firstTry/5);
+  save.mastery[idx]=Math.max(save.mastery[idx]||0,R.firstTry/PUZ);
   save.unlocked=Math.max(save.unlocked,idx+2);
   updateBoard(); writeSave(); reportScore();
   Snd.win(); after(0.8,()=>say('roomDone')); const rdef=R.def; after(1.6,()=>checkRoomTrophies(stars,rdef));
@@ -1428,10 +1468,12 @@ function roomComplete(){
   $('doneTitle').textContent=`🎉 أحسنت! عبرتَ ${R.def.name}`;
   $('doneStars').innerHTML=starsHTML(stars);
   $('doneScore').textContent=`النقاط: ${toAr(R.score)}`;
-  $('doneInfo').textContent=`حللتَ ${toAr(R.firstTry)} من ٥ ألغاز من أول مرة • المحاولات الخاطئة: ${toAr(R.mistakes)} • المساعدة: ${toAr(R.hints)}`;
-  $('btnNext').textContent = idx<5 ? 'الغرفة التالية ▶' : 'إلى غرفة الكنز 💰';
+  $('doneInfo').textContent=(R.firstTry?'حللتَها من أول مرة! 🎯 • ':'')+`المحاولات الخاطئة: ${toAr(R.mistakes)} • المساعدة: ${toAr(R.hints)}`;
+  $('btnNext').textContent = idx<ROOMS.length-1 ? 'الغرفة التالية ▶' : 'إلى غرفة الكنز 💰';
   showScreen('doneScr');
+  clearTimeout(autoNextT); autoNextT=setTimeout(()=>{ if($('doneScr').classList.contains('show')) $('btnNext').click(); },4500);
 }
+let autoNextT=null;
 
 function useHint(){
   if(state!=='play' || !R || !R.cur || R.doorOpen) return;
@@ -1625,8 +1667,8 @@ function setupRoom(idx){
 function roomIntro(){
   state='intro'; document.body.classList.add('playing'); setPrompt('');
   const def=R.def;
-  showCaption(`الغرفة ${toAr(R.idx+1)} • ${def.name} ${def.icon}`, def.type==='letters' ? 'رتّب الحروف لتكوّن الكلمة، وافتح الأقفال الخمسة! 🔒' : 'الآن رتّب الكلمات لتكوّن جملة صحيحة! 🧠');
-  say(def.type==='letters'?'roomLetters':'roomWords');
+  showCaption(`الغرفة ${toAr(R.idx+1)} • ${def.name} ${def.icon}`, def.type==='letters' ? 'رتّب الحروف لتكوّن الكلمة، وافتح قفل الباب! 🔒' : 'الآن رتّب الكلمات لتكوّن جملة صحيحة! 🧠');
+  sayClips([def.say, SAY[def.type==='letters'?'roomLetters':'roomWords'][1]]);
   const from=new THREE.Vector3(0,9.5,DOOR_Z+3.5), to=new THREE.Vector3(), lf=new THREE.Vector3(0,4.5,DOOR_Z), lt=new THREE.Vector3();
   followPos(to);
   cine={ t:0, dur:3.4,
@@ -1652,7 +1694,7 @@ function showFinal(){
   state='done'; document.body.classList.remove('playing','treasureMode','lettersMode'); setPrompt('');
   updateBoard(); writeSave(); reportScore();
   $('finalScore').textContent=toAr(totalScore());
-  $('finalStars').textContent=`${toAr(totalStars())} من ١٨`;
+  $('finalStars').textContent=`${toAr(totalStars())} من ${toAr(ROOMS.length*3)}`;
   $('mastery').innerHTML=ROOMS.map((r,i)=>{
     const m=save.mastery[i]; const played=m!==undefined;
     const pct=played?Math.round(m*100):0;
@@ -1698,7 +1740,7 @@ function openMap(){
     c.onclick=()=>{ if(locked){ Snd.init(); Snd.wrong(); toast('🔒 أكمل الغرفة السابقة أولًا','bad',1.8); return; } Snd.init(); Snd.click(); startRoom(i); };
     g.appendChild(c);
   });
-  const tl=save.unlocked<7;
+  const tl=save.unlocked<ROOMS.length+1;
   const c=document.createElement('button'); c.className='card treasure'+(tl?' locked':'');
   c.innerHTML=`<div class="cicon">${tl?'🔒':'💰'}</div><div class="cname">غرفة الكنز</div><div class="cskill">افتح كل الأبواب لتصل إليها</div>`;
   c.onclick=()=>{ if(tl){ Snd.init(); Snd.wrong(); toast('🔒 افتح كل الأبواب أولًا','bad',1.8); return; } Snd.init(); Snd.click(); startTreasure(); };
@@ -1708,8 +1750,8 @@ function openMap(){
 function startGame(){
   Snd.init(); Snd.click();
   const nm=$('nameIn').value.trim(); save.name=nm||'بطل القصر'; writeSave();
-  if(save.unlocked>=7){ openMap(); return; }
-  const idx=Math.min(save.unlocked-1,5);
+  if(save.unlocked>=ROOMS.length+1){ openMap(); return; }
+  const idx=Math.min(save.unlocked-1,ROOMS.length-1);
   if(idx===0) playCastleIntro(); else startRoom(idx);
 }
 function pauseGame(){ if(state!=='play' && state!=='intro') return; prevState=state; state='paused'; updSoundBtn(); showScreen('pauseScr'); }
@@ -1785,9 +1827,9 @@ $('btnMap').onclick=()=>{ Snd.init(); Snd.click(); openMap(); };
 $('btnTrophies').onclick=()=>{ Snd.init(); Snd.click(); prevTrBack='startScr'; openTrophies('startScr'); };
 $('btnBoard').onclick=()=>{ Snd.init(); Snd.click(); openBoard('startScr'); };
 $('btnMapBack').onclick=()=>{ Snd.click(); showScreen('startScr'); };
-$('btnNext').onclick=()=>{ Snd.click(); const i=R?R.idx:0; if(i<5) startRoom(i+1); else startTreasure(); };
-$('btnReplay').onclick=()=>{ Snd.click(); startRoom(R?R.idx:0); };
-$('btnDoneMap').onclick=()=>{ Snd.click(); fadeTo(openMap); };
+$('btnNext').onclick=()=>{ Snd.click(); const i=R?R.idx:0; clearTimeout(autoNextT); if(i<ROOMS.length-1) startRoom(i+1); else startTreasure(); };
+$('btnReplay').onclick=()=>{ clearTimeout(autoNextT); Snd.click(); startRoom(R?R.idx:0); };
+$('btnDoneMap').onclick=()=>{ clearTimeout(autoNextT); Snd.click(); fadeTo(openMap); };
 $('btnAgain').onclick=()=>{ Snd.click(); save.unlocked=1; save.stars={}; save.best={}; save.mastery={}; writeSave(); playCastleIntro(); };
 $('btnFinalBoard').onclick=()=>{ Snd.click(); openBoard('finalScr'); };
 $('btnFinalMap').onclick=()=>{ Snd.click(); fadeTo(openMap); };
