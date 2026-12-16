@@ -1,0 +1,1747 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0d1b2a">
+<title>كنز القصر العملاق</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+</script>
+<style>
+:root{
+  --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);
+  --sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);
+  --blue:#00a2ff;--green:#1fbf4c;--yellow:#ffc81e;--red:#ff4b3e;--purple:#a64dff;--dark:#141c2c;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#0d1b2a;color:#fff;
+  font-family:'Cairo','Noto Kufi Arabic','Noto Naskh Arabic','Segoe UI',Tahoma,Arial,sans-serif;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
+button{font-family:inherit}
+
+/* ===== Screens ===== */
+.screen{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:flex-start;
+  padding:calc(18px + var(--st)) calc(14px + var(--sr)) calc(18px + var(--sb)) calc(14px + var(--sl));
+  background:linear-gradient(180deg,rgba(8,20,40,.55),rgba(8,14,30,.82));overflow-y:auto;touch-action:pan-y}
+.screen.show{display:flex}
+.screen > .inner{margin:auto;width:100%;max-width:760px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.box{background:rgba(16,22,36,.86);border:4px solid #fff;border-radius:20px;padding:16px 18px;box-shadow:0 8px 0 rgba(0,0,0,.4);width:100%}
+.btn{font-weight:900;font-size:22px;color:#fff;background:var(--green);border:4px solid #fff;border-radius:16px;padding:8px 26px;
+  box-shadow:0 6px 0 rgba(0,0,0,.4);cursor:pointer;transition:transform .08s,box-shadow .08s;min-height:56px}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.4)}
+.btn.blue{background:var(--blue)}.btn.yellow{background:#f5a400}.btn.red{background:var(--red)}.btn.purple{background:var(--purple)}
+.btn:disabled{opacity:.6;cursor:wait}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.lvlT{font-weight:900;font-size:18px;margin-top:6px}
+.lvls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:6px 0 10px}
+.lvl{font-family:inherit;font-weight:900;color:#fff;border:4px solid rgba(255,255,255,.55);border-radius:16px;padding:6px 12px;min-width:96px;cursor:pointer;
+  box-shadow:0 5px 0 rgba(0,0,0,.35);transition:transform .15s}
+.lvl b{display:block;font-size:22px}.lvl small{display:block;font-size:12px;font-weight:700;opacity:.92;max-width:130px;line-height:1.35}
+.lvl.easy{background:#1fae4b}.lvl.mid{background:#f08c00}.lvl.hard{background:#d6283a}
+.lvl.on{border-color:#ffe24a;transform:scale(1.07);box-shadow:0 0 0 4px rgba(255,226,74,.45),0 5px 0 rgba(0,0,0,.35)}
+
+.title{font-size:clamp(38px,9vw,78px);font-weight:900;line-height:1.15;color:#ffe24a;letter-spacing:0;
+  text-shadow:0 4px 0 #c86a00,0 8px 0 #7a3a00,0 0 26px rgba(255,200,30,.8),0 0 60px rgba(255,140,0,.6);
+  animation:titleBob 2.4s ease-in-out infinite, glow 1.6s ease-in-out infinite alternate}
+@keyframes titleBob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-8px) rotate(1deg)}}
+@keyframes glow{from{filter:brightness(1)}to{filter:brightness(1.25)}}
+.sub{font-size:clamp(16px,3.6vw,21px);font-weight:700;line-height:1.7;max-width:640px}
+.teacher{font-size:17px;font-weight:700;color:#bfe6ff;opacity:.95}
+.how{text-align:right;font-size:17px;line-height:1.9;font-weight:700}
+.how b{color:#ffe24a}
+input.name{font-family:inherit;font-size:20px;font-weight:700;text-align:center;padding:8px 14px;border-radius:14px;border:4px solid #fff;
+  background:#fff;color:#141c2c;width:min(320px,90%);user-select:text;-webkit-user-select:text}
+h2{font-size:30px;font-weight:900;color:#ffe24a;text-shadow:0 3px 0 #7a3a00}
+.mapgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;width:100%}
+.card{background:linear-gradient(180deg,#2b3d5c,#1a2640);border:4px solid #fff;border-radius:18px;padding:12px 10px;color:#fff;cursor:pointer;
+  box-shadow:0 6px 0 rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .1s}
+.card:active{transform:translateY(4px)}
+.card.locked{filter:grayscale(.9) brightness(.7)}
+.card.treasure{background:linear-gradient(180deg,#c98a00,#7a4a00)}
+.cicon{font-size:44px;line-height:1.2}.cname{font-size:19px;font-weight:900}.cskill{font-size:14px;color:#cfe6ff;font-weight:700}
+.stars{font-size:26px;letter-spacing:2px;color:#556}.stars .on{color:#ffd21e;text-shadow:0 0 8px rgba(255,210,30,.8)}
+.bigstars{font-size:58px}
+.stat{font-size:22px;font-weight:900}
+table.board{width:100%;border-collapse:collapse;font-size:19px;font-weight:700}
+table.board td,table.board th{padding:6px 8px;border-bottom:2px solid rgba(255,255,255,.15)}
+table.board th{color:#ffe24a}
+.mast{width:100%;display:flex;flex-direction:column;gap:8px}
+.mrow{display:grid;grid-template-columns:1fr 1.2fr auto;gap:8px;align-items:center;font-weight:700;font-size:16px;text-align:right}
+.bar{height:18px;background:rgba(255,255,255,.15);border-radius:10px;overflow:hidden;border:2px solid #fff}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#1fbf4c,#9dff6a)}
+
+/* ===== HUD ===== */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:10;display:none}
+body.playing #hud{display:block}
+.hudtop{position:absolute;top:calc(8px + var(--st));left:calc(8px + var(--sl));right:calc(8px + var(--sr));
+  display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:start}
+.pnl{background:rgba(16,22,36,.8);border:3px solid rgba(255,255,255,.9);border-radius:14px;padding:6px 12px;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+#roomInfo{display:flex;align-items:center;gap:8px}
+#roomIcon{font-size:30px;line-height:1}
+#roomName{font-weight:900;font-size:16px;line-height:1.35}
+#locks{font-size:20px;line-height:1.2;white-space:nowrap}
+#locks span{display:inline-block;opacity:.55;transition:.3s}
+#locks span.cur{opacity:1;transform:scale(1.25);filter:drop-shadow(0 0 6px #ffc81e)}
+#locks span.open{opacity:1}
+#puzzleCard{justify-self:center;display:flex;align-items:center;gap:10px;pointer-events:auto;max-width:560px}
+#pEmoji{font-size:48px;line-height:1}
+.ptxt{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+#pTitle{font-weight:900;font-size:19px;line-height:1.35}
+#pSub{font-size:15px;color:#ffe07a;font-weight:700}
+#pReveal{font-size:24px;font-weight:900;color:#7dff9a;display:none}
+#pReveal.show{display:block}
+.pbtns{display:flex;gap:6px}
+.ibtn{pointer-events:auto;font-size:23px;width:48px;height:48px;border-radius:12px;border:3px solid #fff;background:var(--blue);color:#fff;
+  box-shadow:0 4px 0 rgba(0,0,0,.35);cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1}
+.ibtn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.ibtn.yellow{background:#f5a400}.ibtn.gray{background:#4a5670}
+.ibtn.pulse{animation:pulse .9s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+#rightBox{display:flex;gap:6px;align-items:center}
+#scoreBox{font-weight:900;font-size:20px;white-space:nowrap}
+body.treasureMode #puzzleCard,body.treasureMode #locks{display:none}
+
+#prompt{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(22px + var(--sb));max-width:92%;
+  background:rgba(16,22,36,.82);border:3px solid #ffe24a;border-radius:14px;padding:6px 16px;font-size:18px;font-weight:900;text-align:center;display:none}
+#prompt.show{display:block}
+body.touch #prompt{bottom:calc(178px + var(--sb))}
+#keysHelp{position:absolute;bottom:calc(10px + var(--sb));right:calc(10px + var(--sr));font-size:13px;font-weight:700;opacity:.8;
+  background:rgba(0,0,0,.35);padding:4px 10px;border-radius:10px}
+body.touch #keysHelp{display:none}
+
+#toast{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%) scale(.8);z-index:40;pointer-events:none;opacity:0;
+  background:rgba(16,22,36,.92);border:4px solid #fff;border-radius:18px;padding:10px 20px;font-size:21px;font-weight:900;text-align:center;
+  max-width:90%;transition:opacity .25s,transform .25s;box-shadow:0 6px 0 rgba(0,0,0,.4)}
+#toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#toast.good{border-color:#5dff7a;background:rgba(12,60,30,.92)}
+#toast.bad{border-color:#ff7a6a;background:rgba(80,18,18,.92)}
+#reveal{position:fixed;left:50%;top:48%;transform:translate(-50%,-50%);z-index:35;pointer-events:none;display:none;text-align:center}
+#reveal.show{display:block;animation:pop 1.9s ease forwards}
+#reveal .re{font-size:90px;line-height:1}
+#reveal .rt{font-size:clamp(40px,10vw,84px);font-weight:900;color:#fff;text-shadow:0 5px 0 #1b7a30,0 0 24px #5dff7a,0 0 4px #000}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
+
+/* Mobile controls */
+#mobile{display:none}
+body.touch.playing:not(.cine) #mobile{display:block}
+#joy{position:fixed;left:calc(18px + var(--sl));bottom:calc(18px + var(--sb));width:150px;height:150px;border-radius:50%;
+  background:rgba(255,255,255,.13);border:4px solid rgba(255,255,255,.45);z-index:12;touch-action:none;pointer-events:auto}
+#knob{position:absolute;left:50%;top:50%;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;background:rgba(255,255,255,.9);
+  border:4px solid #141c2c;pointer-events:none}
+.mbtn{position:fixed;z-index:12;border-radius:50%;border:4px solid #fff;color:#fff;font-weight:900;pointer-events:auto;touch-action:none;
+  box-shadow:0 6px 0 rgba(0,0,0,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.mbtn:active{transform:translateY(3px)}
+#btnAct{right:calc(18px + var(--sr));bottom:calc(22px + var(--sb));width:112px;height:112px;background:var(--green);font-size:17px}
+#btnAct .em{font-size:36px}
+#btnAct.off{background:#4a5670;opacity:.75}
+#btnJump{right:calc(142px + var(--sr));bottom:calc(26px + var(--sb));width:76px;height:76px;background:var(--blue);font-size:14px}
+#btnJump .em{font-size:26px}
+#btnFlip{right:calc(34px + var(--sr));bottom:calc(150px + var(--sb));width:80px;height:80px;background:#f5a400;font-size:15px;display:none}
+#btnFlip .em{font-size:28px}
+body.lettersMode #btnFlip{display:flex}
+body.touch.lettersMode #prompt{bottom:calc(244px + var(--sb))}
+
+/* Cinematic caption */
+#cineCap{position:fixed;inset:0;z-index:25;display:none;pointer-events:none}
+#cineCap.show{display:block}
+#cineCap .bars:before,#cineCap .bars:after{content:"";position:fixed;left:0;right:0;height:9vh;background:#000}
+#cineCap .bars:before{top:0}#cineCap .bars:after{bottom:0}
+#cineText{position:fixed;left:50%;bottom:calc(13vh + var(--sb));transform:translateX(-50%);text-align:center;width:92%;max-width:760px}
+#cineT{font-size:clamp(28px,6.5vw,52px);font-weight:900;color:#ffe24a;text-shadow:0 4px 0 #7a3a00,0 0 20px rgba(255,180,0,.7);animation:titleBob 2.4s infinite}
+#cineS{font-size:clamp(17px,3.8vw,24px);font-weight:900;text-shadow:0 2px 6px #000,0 0 3px #000;margin-top:4px}
+#btnSkip{position:fixed;top:calc(10vh + var(--st));left:calc(12px + var(--sl));pointer-events:auto;font-size:18px;padding:4px 16px;min-height:44px}
+
+#fade{position:fixed;inset:0;background:#000;z-index:50;opacity:0;pointer-events:none;transition:opacity .4s}
+#fade.on{opacity:1}
+#loadErr{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:#0d1b2a;padding:24px;text-align:center;font-size:22px;font-weight:900;line-height:1.8}
+
+@media (max-width:760px){
+  .hudtop{grid-template-columns:1fr auto}
+  #puzzleCard{grid-column:1 / -1;grid-row:2}
+  #roomName{font-size:13px}
+  #locks{font-size:17px}
+  #pEmoji{font-size:38px}
+  #pTitle{font-size:16px}
+  #pSub{font-size:13px}
+  .ibtn{width:42px;height:42px;font-size:20px}
+  #scoreBox{font-size:17px}
+}
+@media (max-height:480px){
+  #joy{width:124px;height:124px}
+  #btnAct{width:96px;height:96px}
+  #btnJump{right:calc(124px + var(--sr));width:64px;height:64px}
+  #btnFlip{right:calc(200px + var(--sr));bottom:calc(26px + var(--sb));width:64px;height:64px}
+  body.touch.lettersMode #prompt{bottom:calc(10px + var(--sb))}
+  body.touch #prompt{bottom:calc(10px + var(--sb));font-size:15px;max-width:46%}
+  #pEmoji{font-size:30px}
+}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0"></canvas>
+
+<!-- ===== HUD ===== -->
+<div id="hud">
+  <div class="hudtop">
+    <div class="pnl" id="roomInfo">
+      <div id="roomIcon">🚪</div>
+      <div><div id="roomName">الغرفة ١</div><div id="locks"></div></div>
+    </div>
+    <div class="pnl" id="puzzleCard">
+      <div id="pEmoji">🐱</div>
+      <div class="ptxt">
+        <div id="pTitle">رتّب الحروف لتكوّن الكلمة</div>
+        <div id="pSub"></div>
+        <div id="pReveal"></div>
+      </div>
+      <div class="pbtns">
+        <button class="ibtn" id="btnSpeak" title="استمع للكلمة">🔊</button>
+        <button class="ibtn yellow" id="btnHint" title="مساعدة">💡</button>
+      </div>
+    </div>
+    <div id="rightBox">
+      <div class="pnl" id="scoreBox">⭐ <span id="score">٠</span></div>
+      <button class="ibtn gray" id="btnPause" title="إيقاف مؤقت">⏸</button>
+    </div>
+  </div>
+  <div id="prompt"></div>
+  <div id="keysHelp">WASD: حركة • Shift: ركض • E أو نقرة: احمل/ضع • Q أو الزر الأيمن: قلّب المكعب • Space: قفز • اسحب الفأرة: تدوير الكاميرا • H: مساعدة</div>
+  <div id="mobile">
+    <div id="joy"><div id="knob"></div></div>
+    <button class="mbtn" id="btnJump"><span class="em">⤴️</span>قفز</button>
+    <button class="mbtn" id="btnFlip"><span class="em">🔄</span>قلّب</button>
+    <button class="mbtn off" id="btnAct"><span class="em" id="actEm">✋</span><span id="actTx">احمل</span></button>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="reveal"><div class="re" id="revE"></div><div class="rt" id="revT"></div></div>
+
+<div id="cineCap"><div class="bars"></div>
+  <div id="cineText"><div id="cineT"></div><div id="cineS"></div></div>
+  <button class="btn yellow" id="btnSkip">تخطَّ ⏭</button>
+</div>
+
+<!-- ===== Start ===== -->
+<div class="screen show" id="startScr"><div class="inner">
+  <div class="title">كنز القصر العملاق</div>
+  <div class="sub">ادخل القصر العملاق، احمل صناديق الحروف، ورتّب الكلمات لتفتح الأقفال الخمسة على كل باب... حتى تصل إلى الكنز الكبير! 💰</div>
+  <input class="name" id="nameIn" maxlength="16" placeholder="اكتب اسمك يا بطل" autocomplete="off">
+  <div class="lvlT">اختر المستوى:</div>
+  <div class="lvls" id="lvlRow"></div>
+  <button class="btn" id="btnStart" disabled>جارٍ التحميل...</button>
+  <div class="row">
+    <button class="btn blue" id="btnMap">🗺️ الغرف</button>
+    <button class="btn purple" id="btnBoard">🏆 لوحة الأبطال</button>
+  </div>
+  <div class="box how">
+    <div>🕹️ <b>تحرّك</b> نحو الصناديق الملوّنة واحملها.</div>
+    <div>🚪 احمل كل صندوق إلى <b>الباب</b> وضعه في خانته، وابدأ من <b>اليمين</b>.</div>
+    <div>🔊 استمع إلى الكلمة المطلوبة، ثم رتّب الحروف لتكوّنها فينفتح <b>قفل</b> من الأقفال الخمسة.</div>
+    <div>🔄 <b>قلّب المكعب</b> لتختار شكل الحرف المناسب: في أول الكلمة <b>بـ</b> أو وسطها <b>ـبـ</b> أو آخرها <b>ـب</b> أو منفصلًا <b>ب</b>.</div>
+    <div>📈 كلما تقدّمت صارت الكلمات أطول، ثم ترتّب <b>جملًا</b> كاملة!</div>
+    <div>💰 افتح كل الأبواب لتصل إلى <b>غرفة الكنز</b>.</div>
+  </div>
+  <div class="teacher" id="teacher"></div>
+</div></div>
+
+<!-- ===== Map ===== -->
+<div class="screen" id="mapScr"><div class="inner">
+  <h2 id="mapT">🗺️ خريطة القصر</h2>
+  <div class="mapgrid" id="mapGrid"></div>
+  <div class="row"><button class="btn blue" id="btnMapBack">↩️ الرئيسية</button></div>
+</div></div>
+
+<!-- ===== Room done ===== -->
+<div class="screen" id="doneScr"><div class="inner">
+  <div class="box">
+    <h2 id="doneTitle">🎉 أحسنت!</h2>
+    <div class="stars bigstars" id="doneStars"></div>
+    <div class="stat" id="doneScore"></div>
+    <div class="sub" id="doneInfo"></div>
+  </div>
+  <div class="row">
+    <button class="btn" id="btnNext">الغرفة التالية ▶</button>
+    <button class="btn yellow" id="btnReplay">🔁 أعد الغرفة</button>
+    <button class="btn blue" id="btnDoneMap">🗺️ الخريطة</button>
+  </div>
+</div></div>
+
+<!-- ===== Pause ===== -->
+<div class="screen" id="pauseScr"><div class="inner">
+  <h2>⏸ استراحة قصيرة</h2>
+  <div class="row" style="flex-direction:column;align-items:center">
+    <button class="btn" id="btnResume">▶ تابع اللعب</button>
+    <button class="btn yellow" id="btnRestart">🔁 أعد الغرفة</button>
+    <button class="btn blue" id="btnSound">🔊 الصوت: يعمل</button>
+    <button class="btn red" id="btnPauseMap">🗺️ الخريطة</button>
+  </div>
+</div></div>
+
+<!-- ===== Board ===== -->
+<div class="screen" id="boardScr"><div class="inner">
+  <h2>🏆 لوحة أبطال القصر</h2>
+  <div class="box"><table class="board"><thead><tr><th>#</th><th>البطل</th><th>النقاط</th><th>النجوم</th></tr></thead><tbody id="boardBody"></tbody></table></div>
+  <button class="btn blue" id="btnBoardBack">↩️ رجوع</button>
+</div></div>
+
+<!-- ===== Final ===== -->
+<div class="screen" id="finalScr"><div class="inner">
+  <div class="title" style="font-size:clamp(32px,8vw,62px)">💰 وجدتَ الكنز! 💰</div>
+  <div class="box">
+    <div class="stat">مجموع النقاط: <span id="finalScore"></span></div>
+    <div class="stat">النجوم: <span id="finalStars"></span> ⭐</div>
+  </div>
+  <div class="box"><h2 style="font-size:24px;margin-bottom:8px">مستوى الإتقان في كل مهارة</h2><div class="mast" id="mastery"></div></div>
+  <div class="row">
+    <button class="btn" id="btnAgain">🔁 العب مجددًا</button>
+    <button class="btn purple" id="btnFinalBoard">🏆 لوحة الأبطال</button>
+    <button class="btn blue" id="btnFinalMap">🗺️ الخريطة</button>
+  </div>
+</div></div>
+
+<div id="fade"></div>
+<div id="loadErr">تعذّر تحميل محرك الرسوم ثلاثي الأبعاد 😕<br>تأكد من اتصالك بالإنترنت ثم أعد تحميل الصفحة.</div>
+<script>
+setTimeout(function(){ if(!window.__gameReady){ var e=document.getElementById('loadErr'); if(e) e.style.display='flex'; } },15000);
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+window.__gameReady = true;
+
+/* ================= إعدادات قابلة للتعديل ================= */
+const TEACHER_NAME = 'أ. مصطفى الهتلان';
+
+/* ================= أدوات مساعدة ================= */
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const rand = (a,b) => a + Math.random()*(b-a);
+const toAr = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const hexStr = c => '#' + c.toString(16).padStart(6,'0');
+const ease = k => k<.5 ? 2*k*k : 1 - Math.pow(-2*k+2,2)/2;
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function lerpAngle(a,b,t){ const TAU=Math.PI*2; let d=((b-a+Math.PI)%TAU+TAU)%TAU-Math.PI; return a+d*t; }
+const FONT = "Cairo, 'Noto Kufi Arabic', 'Noto Naskh Arabic', Tahoma, Arial, sans-serif";
+
+const isTouch = (window.matchMedia && matchMedia('(pointer: coarse)').matches) || ('ontouchstart' in window);
+const isMobile = isTouch && Math.min(screen.width, screen.height) < 900;
+document.body.classList.toggle('touch', isTouch);
+$('teacher').textContent = 'إعداد: ' + TEACHER_NAME;
+
+/*<KANZ-DATA>*/
+/* ================= المحتوى التعليمي (مفردات وجمل من «لغتي» – الصف الأول، مشكولة) =================
+   letters: [الكلمة, الصورة]   words: [[الكلمات بالترتيب], الصورة, [ترتيبات صحيحة بديلة]]
+   بعد تعديل أي كلمة أو جملة: سجّل صوتها بـ  node tools/voice-kanz.js  (الصوت الناقص يُقرأ بصوت الجهاز) */
+const THEMES = [
+  { name:'بهو الأبواب', icon:'🚪', theme:{floor:0xa9b6c6, wall:0x6d7f96, trim:0xffc81e, accent:0x00a2ff, carpet:0xd8343a, bg:0x16233a, sky:0xd6e6ff, ground:0x4a5566} },
+  { name:'حديقة القصر', icon:'🌳', theme:{floor:0x7cc36a, wall:0x9b8a6e, trim:0xffffff, accent:0x1fbf4c, carpet:0xc9a46a, bg:0x14301e, sky:0xeaffd8, ground:0x3f6a35} },
+  { name:'القاعة الحمراء', icon:'🛡️', theme:{floor:0xcdb491, wall:0x9e2b2b, trim:0xffc81e, accent:0xe2231a, carpet:0x7a1020, bg:0x2a0d0d, sky:0xffe1d6, ground:0x5a3030} },
+  { name:'مكتبة السحر', icon:'📚', theme:{floor:0x77629a, wall:0x3f2f5c, trim:0xd9b3ff, accent:0xa64dff, carpet:0x2f7de0, bg:0x150c26, sky:0xe9dcff, ground:0x3a2d55} },
+  { name:'قاعة العرش', icon:'👑', theme:{floor:0xf2e3b3, wall:0xc9992e, trim:0xffffff, accent:0xffb300, carpet:0xb3122e, bg:0x2a1d05, sky:0xfff4d6, ground:0x6a5420} },
+  { name:'برج الجواهر', icon:'💎', theme:{floor:0x2f6170, wall:0x1d3b4a, trim:0x5ff7ff, accent:0x00e5d1, carpet:0x0b6f8a, bg:0x061a22, sky:0xd6fbff, ground:0x1a3a44} }
+];
+const S = (s,e,...alts) => [s.split(' '), e, alts.map(a=>a.split(' '))];   // جملة مكتوبة كنص واحد
+const LEVELS = {
+  easy:{ name:'سهل', icon:'🌱', desc:'كلمات رباعية ثم خماسية، وآخر غرفة جملة من كلمتين', rooms:[
+    { skill:'كلمات رباعية', type:'letters',
+      pool:[['كِتَابٌ','📖'],['حِصَانٌ','🐎'],['أَرْنَبٌ','🐇'],['شَجَرَةٌ','🌳'],['وَرْدَةٌ','🌹'],['نَحْلَةٌ','🐝'],['سَمَكَةٌ','🐟'],['دَفْتَرٌ','📓']] },
+    { skill:'كلمات رباعية', type:'letters',
+      pool:[['مَسْجِدٌ','🕌'],['بَقَرَةٌ','🐄'],['قِطَارٌ','🚂'],['جَزَرَةٌ','🥕'],['نَخْلَةٌ','🌴'],['خَرُوفٌ','🐑'],['حَلِيبٌ','🥛'],['سَرِيرٌ','🛏️']] },
+    { skill:'كلمات خماسية', type:'letters',
+      pool:[['سَيَّارَةٌ','🚗'],['تُفَّاحَةٌ','🍎'],['زَرَافَةٌ','🦒'],['مَدْرَسَةٌ','🏫'],['عُصْفُورٌ','🐦'],['فَرَاشَةٌ','🦋'],['دَجَاجَةٌ','🐔'],['حَقِيبَةٌ','🎒']] },
+    { skill:'كلمات خماسية', type:'letters',
+      pool:[['مِفْتَاحٌ','🔑'],['طَائِرَةٌ','✈️'],['مِصْبَاحٌ','💡'],['صَابُونٌ','🧼'],['زَيْتُونٌ','🫒'],['مِسْطَرَةٌ','📏'],['مِلْعَقَةٌ','🥄'],['نَافِذَةٌ','🪟']] },
+    { skill:'كلمات خماسية', type:'letters',
+      pool:[['حَدِيقَةٌ','🏞️'],['سَفِينَةٌ','🚢'],['دُلْفِينٌ','🐬'],['صُنْدُوقٌ','📦'],['بِطِّيخَةٌ','🍉'],['عَائِلَةٌ','👨‍👩‍👧'],['فُسْتَانٌ','👗'],['بَطَاطِسُ','🥔']] },
+    { skill:'جمل من كلمتين', type:'words',
+      pool:[ S('الْقِطُّ نَائِمٌ','🐱'), S('السَّمَاءُ زَرْقَاءُ','🌌'), S('الشَّمْسُ سَاطِعَةٌ','☀️'), S('الْوَرْدَةُ جَمِيلَةٌ','🌹'),
+             S('الْمَاءُ بَارِدٌ','💧'), S('الْبَحْرُ كَبِيرٌ','🌊'), S('أُحِبُّ مَدْرَسَتِي','🏫'), S('أُحِبُّ وَطَنِي','🇸🇦') ] }
+  ]},
+  mid:{ name:'متوسط', icon:'🌟', desc:'جمل من كلمتين حتى ثلاث كلمات', rooms:[
+    { skill:'جمل من كلمتين', type:'words',
+      pool:[ S('الْبَيْتُ نَظِيفٌ','🏠'), S('الْوَلَدُ نَشِيطٌ','🏃'), S('الْقَمَرُ مُنِيرٌ','🌙'), S('الْفِيلُ ضَخْمٌ','🐘'),
+             S('التُّفَّاحَةُ حَمْرَاءُ','🍎'), S('الْعُصْفُورُ صَغِيرٌ','🐦'), S('أَبِي كَرِيمٌ','👨'), S('الْحَلِيبُ مُفِيدٌ','🥛') ] },
+    { skill:'جمل من كلمتين', type:'words',
+      pool:[ S('الْأَسَدُ قَوِيٌّ','🦁'), S('الزَّرَافَةُ طَوِيلَةٌ','🦒'), S('الْمُعَلِّمُ مُخْلِصٌ','🧑‍🏫'), S('الشَّجَرَةُ عَالِيَةٌ','🌳'),
+             S('الْكُرَةُ مُلَوَّنَةٌ','⚽'), S('أُمِّي حَنُونٌ','❤️'), S('الْجَوُّ جَمِيلٌ','⛅'), S('الْمَسْجِدُ وَاسِعٌ','🕌') ] },
+    { skill:'جمل من كلمتين وثلاث', type:'words',
+      pool:[ S('الطَّائِرُ يَطِيرُ','🐦','يَطِيرُ الطَّائِرُ'), S('الْبَطَّةُ تَسْبَحُ','🦆','تَسْبَحُ الْبَطَّةُ'), S('الْحِصَانُ يَجْرِي','🐎','يَجْرِي الْحِصَانُ'),
+             S('شَرِبَ الْوَلَدُ الْمَاءَ','💧'), S('أَنَا أُحِبُّ أُمِّي','❤️'), S('أَكَلَ الْأَرْنَبُ الْجَزَرَ','🥕'),
+             S('أَبِي يَقْرَأُ الْكِتَابَ','📖','يَقْرَأُ أَبِي الْكِتَابَ'), S('النَّحْلَةُ تَصْنَعُ الْعَسَلَ','🍯','تَصْنَعُ النَّحْلَةُ الْعَسَلَ') ] },
+    { skill:'جمل من كلمتين وثلاث', type:'words',
+      pool:[ S('الدِّيكُ يَصِيحُ','🐓','يَصِيحُ الدِّيكُ'), S('الْمَطَرُ غَزِيرٌ','🌧️'), S('أَغْسِلُ يَدَيَّ','🧼'),
+             S('فَتَحَ سَعِيدٌ الْبَابَ','🚪'), S('زَيْدٌ يَلْعَبُ الْكُرَةَ','⚽','يَلْعَبُ زَيْدٌ الْكُرَةَ'), S('الْقِطَّةُ تَشْرَبُ الْحَلِيبَ','🐈','تَشْرَبُ الْقِطَّةُ الْحَلِيبَ'),
+             S('الْفَلَّاحُ يَزْرَعُ الْأَرْضَ','🧑‍🌾','يَزْرَعُ الْفَلَّاحُ الْأَرْضَ'), S('السَّمَكَةُ فِي الْمَاءِ','🐟','فِي الْمَاءِ السَّمَكَةُ') ] },
+    { skill:'جمل من ثلاث كلمات', type:'words',
+      pool:[ S('الْكِتَابُ عَلَى الطَّاوِلَةِ','📖'), S('الْعُصْفُورُ فَوْقَ الشَّجَرَةِ','🐦'), S('أُمِّي تَطْبُخُ الطَّعَامَ','🍲','تَطْبُخُ أُمِّي الطَّعَامَ'),
+             S('يَلْعَبُ الْوَلَدُ بِالْكُرَةِ','⚽','الْوَلَدُ يَلْعَبُ بِالْكُرَةِ'), S('الطِّفْلُ يَنَامُ مُبَكِّرًا','🛏️','يَنَامُ الطِّفْلُ مُبَكِّرًا'),
+             S('أُحِبُّ وَطَنِي السُّعُودِيَّةَ','🇸🇦'), S('الْمُعَلِّمُ يَشْرَحُ الدَّرْسَ','🧑‍🏫','يَشْرَحُ الْمُعَلِّمُ الدَّرْسَ'), S('نَظَّفْتُ أَسْنَانِي بِالْفُرْشَاةِ','🪥') ] },
+    { skill:'جمل من ثلاث كلمات', type:'words',
+      pool:[ S('الْقَمَرُ فِي السَّمَاءِ','🌙'), S('الْأَطْفَالُ يَلْعَبُونَ مَعًا','🧒'), S('رَكِبَ أَبِي السَّيَّارَةَ','🚗'),
+             S('الطَّالِبُ يَكْتُبُ الدَّرْسَ','✏️','يَكْتُبُ الطَّالِبُ الدَّرْسَ'), S('الْبَقَرَةُ تُعْطِينَا الْحَلِيبَ','🐄'), S('شَكَرْتُ صَدِيقِي كَثِيرًا','🤝'),
+             S('الْمَاءُ سِرُّ الْحَيَاةِ','💧'), S('أَكَلْتُ تُفَّاحَةً لَذِيذَةً','🍎') ] }
+  ]},
+  hard:{ name:'صعب', icon:'🔥', desc:'جمل طويلة من خمس كلمات', rooms:[
+    { skill:'جمل من خمس كلمات', type:'words',
+      pool:[ S('أَذْهَبُ إِلَى الْمَدْرَسَةِ كُلَّ صَبَاحٍ','🎒'), S('أَغْسِلُ يَدَيَّ قَبْلَ الْأَكْلِ وَبَعْدَهُ','🧼'), S('السَّمَكُ يَسْبَحُ فِي مَاءِ الْبَحْرِ','🐟'),
+             S('الْعُصْفُورُ يُغَرِّدُ فَوْقَ الشَّجَرَةِ الْعَالِيَةِ','🐦'), S('أُحِبُّ أَبِي وَأُمِّي حُبًّا كَبِيرًا','❤️'), S('أَقْرَأُ قِصَّةً جَمِيلَةً قَبْلَ النَّوْمِ','📖') ] },
+    { skill:'جمل من خمس كلمات', type:'words',
+      pool:[ S('يَلْعَبُ الْأَطْفَالُ بِالْكُرَةِ فِي الْحَدِيقَةِ','⚽'), S('تَطْبُخُ أُمِّي طَعَامًا لَذِيذًا لَنَا','🍲'), S('يَذْهَبُ أَبِي إِلَى الْعَمَلِ مُبَكِّرًا','🚗'),
+             S('النَّحْلَةُ تَطِيرُ مِنْ زَهْرَةٍ لِزَهْرَةٍ','🐝'), S('أَشْرَبُ كُوبًا مِنَ الْحَلِيبِ صَبَاحًا','🥛'), S('الْمُعَلِّمُ يَشْرَحُ الدَّرْسَ لِلطُّلَّابِ بِهُدُوءٍ','🧑‍🏫') ] },
+    { skill:'جمل من خمس كلمات', type:'words',
+      pool:[ S('نَظِّفْ أَسْنَانَكَ بِالْفُرْشَاةِ كُلَّ يَوْمٍ','🪥'), S('الزَّرَافَةُ تَأْكُلُ أَوْرَاقَ الشَّجَرِ الْعَالِي','🦒'), S('أَرْكَبُ الْحَافِلَةَ مَعَ أَصْدِقَائِي صَبَاحًا','🚌'),
+             S('الْقِطَّةُ الصَّغِيرَةُ تَشْرَبُ الْحَلِيبَ الْبَارِدَ','🐈'), S('نَلْعَبُ مَعًا فِي سَاحَةِ الْمَدْرَسَةِ','🏫'), S('الشَّمْسُ تُشْرِقُ فِي الصَّبَاحِ الْبَاكِرِ','☀️') ] },
+    { skill:'جمل من خمس كلمات', type:'words',
+      pool:[ S('أُسَاعِدُ أُمِّي فِي تَرْتِيبِ الْبَيْتِ','🏠'), S('الْفَلَّاحُ يَزْرَعُ الْقَمْحَ فِي الْحَقْلِ','🧑‍🌾'), S('أُحِبُّ وَطَنِي الْمَمْلَكَةَ الْعَرَبِيَّةَ السُّعُودِيَّةَ','🇸🇦'),
+             S('الْمَطَرُ يَنْزِلُ مِنَ السَّحَابِ الْكَثِيفِ','🌧️'), S('أَرْسُمُ بَيْتًا جَمِيلًا بِالْأَلْوَانِ الزَّاهِيَةِ','🎨'), S('الدِّيكُ يَصِيحُ عِنْدَمَا يَطْلُعُ الْفَجْرُ','🐓') ] },
+    { skill:'جمل من خمس كلمات', type:'words',
+      pool:[ S('الْأَسَدُ مَلِكُ الْغَابَةِ وَهُوَ قَوِيٌّ','🦁'), S('أَزُورُ جَدِّي وَجَدَّتِي يَوْمَ الْجُمُعَةِ','👴'), S('أَشْكُرُ اللَّهَ عَلَى نِعَمِهِ الْكَثِيرَةِ','🤲'),
+             S('نَصْعَدُ إِلَى الطَّائِرَةِ مَعَ أُسْرَتِنَا','✈️'), S('تَسْبَحُ الْبَطَّةُ فِي مَاءِ الْبُحَيْرَةِ','🦆'), S('أُصَلِّي فِي الْمَسْجِدِ مَعَ أَبِي','🕌') ] },
+    { skill:'جمل من خمس كلمات', type:'words',
+      pool:[ S('الْقَمَرُ يُضِيءُ السَّمَاءَ فِي اللَّيْلِ','🌙'), S('أَكَلْتُ تُفَّاحَةً حَمْرَاءَ وَمَوْزَةً صَفْرَاءَ','🍎'), S('أُحَافِظُ عَلَى نَظَافَةِ صَفِّي دَائِمًا','🧹'),
+             S('النَّخْلَةُ شَجَرَةٌ مُبَارَكَةٌ تُعْطِينَا التَّمْرَ','🌴'), S('أَحْتَرِمُ مُعَلِّمِي وَأَسْمَعُ كَلَامَهُ جَيِّدًا','🧑‍🏫'), S('يَطِيرُ الْعُصْفُورُ عَالِيًا فِي السَّمَاءِ','🐦') ] }
+  ]}
+};
+/* عبارات مسموعة: [الصوت، النص المقروء]  — ريان: الكلمات والحروف • عبودي: التشجيع • سلامة: الراوي */
+const SAY = {
+  makeWord:['rayan','كَوِّنْ كَلِمَةَ'], makeSent:['rayan','كَوِّنْ جُمْلَةَ'],
+  castle:['salama','فِي دَاخِلِ هَذَا القَصْرِ كَنْزٌ كَبِيرٌ... هَيَّا نَدْخُلُ يَا بَطَلُ!'],
+  roomLetters:['salama','رَتِّبِ الحُرُوفَ لِتُكَوِّنَ الكَلِمَةَ، وَافْتَحِ الأَقْفَالَ الخَمْسَةَ!'],
+  roomWords:['salama','رَتِّبِ الكَلِمَاتِ لِتُكَوِّنَ جُمْلَةً صَحِيحَةً!'],
+  door:['salama','فُتِحَتِ الأَقْفَالُ الخَمْسَةُ! ادْخُلْ مِنَ البَابِ'],
+  treasureRoom:['salama','لَقَدْ فَتَحْتَ كُلَّ الأَبْوَابِ! اقْتَرِبْ مِنَ الصُّنْدُوقِ لِتَفْتَحَهُ'],
+  lvl_easy:['salama','المُسْتَوَى السَّهْلُ'], lvl_mid:['salama','المُسْتَوَى المُتَوَسِّطُ'], lvl_hard:['salama','المُسْتَوَى الصَّعْبُ'],
+  treasure:['abboudi','أَحْسَنْتَ! لَقَدْ وَجَدْتَ الكَنْزَ الكَبِيرَ'],
+  roomDone:['abboudi','أَحْسَنْتَ! عَبَرْتَ الغُرْفَةَ بِنَجَاحٍ'],
+  tryAgain:['abboudi','حَاوِلْ مَرَّةً أُخْرَى يَا بَطَلُ'],
+  needHelp:['abboudi','هَلْ تَحْتَاجُ مُسَاعَدَةً؟ اضْغَطْ عَلَى المِصْبَاحِ']
+};
+const PRAISE = ['أحسنت! 🌟','رائع! 👏','ممتاز يا بطل! 🏆','عمل مذهل! 🎉','أنت نجم! ⭐','بطل القصر! 👑'];
+const PRAISE_SAY = ['أَحْسَنْتَ!','رَائِعٌ!','مُمْتَازٌ يَا بَطَلُ!','عَمَلٌ مُذْهِلٌ!','أَنْتَ نَجْمٌ!','بَطَلُ القَصْرِ!'];   // بصوت عبودي
+/* اسم الحرف وحركته عند حمل المكعب (بصوت ريان) */
+const LNAME = {'ا':'أَلِفٌ','أ':'أَلِفٌ','إ':'أَلِفٌ','آ':'أَلِفٌ','ب':'بَاءٌ','ت':'تَاءٌ','ث':'ثَاءٌ','ج':'جِيمٌ','ح':'حَاءٌ','خ':'خَاءٌ','د':'دَالٌ','ذ':'ذَالٌ','ر':'رَاءٌ','ز':'زَايٌ',
+  'س':'سِينٌ','ش':'شِينٌ','ص':'صَادٌ','ض':'ضَادٌ','ط':'طَاءٌ','ظ':'ظَاءٌ','ع':'عَيْنٌ','غ':'غَيْنٌ','ف':'فَاءٌ','ق':'قَافٌ','ك':'كَافٌ','ل':'لَامٌ','م':'مِيمٌ','ن':'نُونٌ',
+  'ه':'هَاءٌ','و':'وَاوٌ','ي':'يَاءٌ','ى':'أَلِفٌ مَقْصُورَةٌ','ة':'تَاءٌ مَرْبُوطَةٌ','ء':'هَمْزَةٌ','ئ':'هَمْزَةٌ عَلَى نَبْرَةٍ','ؤ':'هَمْزَةٌ عَلَى وَاوٍ'};
+const HNAME = {'َ':'مَعَ الفَتْحَةِ','ُ':'مَعَ الضَّمَّةِ','ِ':'مَعَ الكَسْرَةِ','ْ':'مَعَ السُّكُونِ','ً':'مَعَ تَنْوِينِ الفَتْحِ','ٌ':'مَعَ تَنْوِينِ الضَّمِّ','ٍ':'مَعَ تَنْوِينِ الكَسْرِ'};
+function letterSay(c){   // c = الحرف مع حركاته مثل «بَ» أو «سَّ»
+  const L=c[0], marks=c.slice(1); let s=LNAME[L]||L;
+  if(L==='ة') return s;
+  const sh=marks.includes('ّ'), h=[...marks].find(m=>HNAME[m]);
+  if(sh) s+=' مَعَ الشَّدَّةِ';
+  if(h) s+=(sh?' وَ':' ')+(sh?HNAME[h].replace('مَعَ ',''):HNAME[h]);
+  return s;
+}
+function letterClusters(w){ return w.match(/[^ً-ْٰ][ً-ْٰ]*/g)||[]; }
+/* مفتاح ملف الصوت: voice/kanz/<vkey>.mp3 */
+function vkey(t){ t=String(t).normalize('NFC').trim(); let h=0x811c9dc5; for(let i=0;i<t.length;i++){ h^=t.charCodeAt(i); h=Math.imul(h,0x01000193)>>>0; } return h.toString(16).padStart(8,'0'); }
+/*</KANZ-DATA>*/
+
+let LEVEL='easy', ROOMS=[];
+function setLevel(l){ LEVEL=LEVELS[l]?l:'easy'; ROOMS=LEVELS[LEVEL].rooms.map((r,i)=>Object.assign({},THEMES[i],r)); }
+
+
+/* ================= الحفظ ================= */
+const SAVE_KEY = () => 'kanz_alqasr_v2_'+LEVEL, PREF_KEY='kanz_alqasr_pref';
+const save = { unlocked:1, stars:{}, best:{}, mastery:{}, board:[], name:'', sound:true, introSeen:false };
+function loadPref(){ try{ const p=JSON.parse(localStorage.getItem(PREF_KEY)||'null'); if(p&&typeof p==='object'){ if(LEVELS[p.level]) LEVEL=p.level; if(typeof p.name==='string') save.name=p.name; if(p.sound===false) save.sound=false; } }catch(e){} }
+function loadSave(){ Object.assign(save,{ unlocked:1, stars:{}, best:{}, mastery:{}, board:[], introSeen:false });
+  try{ const s = JSON.parse(localStorage.getItem(SAVE_KEY())||'null'); if(s && typeof s==='object'){ delete s.name; delete s.sound; Object.assign(save, s); } }catch(e){} }
+function writeSave(){ try{ localStorage.setItem(SAVE_KEY(), JSON.stringify(save)); localStorage.setItem(PREF_KEY, JSON.stringify({level:LEVEL,name:save.name,sound:save.sound})); }catch(e){} }
+const totalScore = () => Object.values(save.best).reduce((a,b)=>a+(+b||0),0);
+const totalStars = () => Object.values(save.stars).reduce((a,b)=>a+(+b||0),0);
+
+/* ================= الصوت ================= */
+const Snd = {
+  ctx:null, master:null, musicGain:null, on:true, timer:null, step:0,
+  init(){
+    unlockSpeech();
+    if(this.ctx){ if(this.ctx.state==='suspended') this.ctx.resume().catch(()=>{}); return; }
+    try{
+      const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
+      this.ctx = new AC();
+      this.master = this.ctx.createGain(); this.master.gain.value = this.on ? 0.7 : 0; this.master.connect(this.ctx.destination);
+      this.musicGain = this.ctx.createGain(); this.musicGain.gain.value = 0.10; this.musicGain.connect(this.master);
+      this.startMusic();
+    }catch(e){ this.ctx = null; }
+  },
+  tone(f,d,type='sine',v=0.25,slide=0,delay=0,dest=null){
+    if(!this.ctx) return;
+    const t = this.ctx.currentTime + delay;
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f,t);
+    if(slide) o.frequency.exponentialRampToValueAtTime(slide, t+d);
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(v,t+0.012); g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+    o.connect(g); g.connect(dest||this.master); o.start(t); o.stop(t+d+0.05);
+  },
+  noise(d,v=0.3,freq=900,delay=0){
+    if(!this.ctx) return;
+    const t = this.ctx.currentTime + delay, n = Math.max(1,Math.floor(this.ctx.sampleRate*d));
+    const buf = this.ctx.createBuffer(1,n,this.ctx.sampleRate), ch = buf.getChannelData(0);
+    for(let i=0;i<n;i++) ch[i] = (Math.random()*2-1)*(1-i/n);
+    const s = this.ctx.createBufferSource(); s.buffer = buf;
+    const f = this.ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=freq;
+    const g = this.ctx.createGain(); g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+    s.connect(f); f.connect(g); g.connect(this.master); s.start(t);
+  },
+  pick(){ this.tone(480,0.13,'square',0.12,920); },
+  place(){ this.tone(240,0.16,'triangle',0.32,130); this.noise(0.08,0.2,1400); },
+  drop(){ this.tone(320,0.14,'triangle',0.2,150); },
+  correct(){ [523,659,784,1047].forEach((f,i)=>this.tone(f,0.28,'triangle',0.22,0,i*0.09)); },
+  wrong(){ this.tone(220,0.38,'sawtooth',0.13,110); this.tone(233,0.38,'square',0.07,116); },
+  lock(){ this.noise(0.12,0.35,3500); this.tone(1250,0.1,'square',0.1,0,0.05); this.tone(1900,0.25,'sine',0.14,0,0.12); },
+  door(){ this.noise(1.8,0.35,260); this.tone(85,1.6,'sawtooth',0.1,48); [392,523,659,784].forEach((f,i)=>this.tone(f,0.4,'triangle',0.15,0,0.6+i*0.12)); },
+  jump(){ this.tone(330,0.16,'square',0.08,700); },
+  step(){ this.noise(0.05,0.05,500); },
+  spawn(){ this.tone(880,0.12,'sine',0.12,1500); },
+  click(){ this.tone(700,0.06,'square',0.07); },
+  flip(){ this.tone(600,0.08,'square',0.09,900); this.tone(900,0.08,'triangle',0.08,1200,0.06); },
+  win(){ const m=[523,659,784,1047,784,1047,1319]; m.forEach((f,i)=>{ this.tone(f,0.32,'triangle',0.22,0,i*0.13); this.tone(f/2,0.32,'sine',0.12,0,i*0.13); }); },
+  startMusic(){
+    const mel=[523,0,659,0,784,0,659,587, 523,0,440,0,523,587,659,0, 587,0,698,0,880,0,784,659, 587,0,523,0,494,523,587,0];
+    const bas=[131,131,110,110,147,147,98,98];
+    this.timer = setInterval(()=>{
+      if(!this.ctx || !this.on || document.hidden) return;
+      const i=this.step++; const n=mel[i%mel.length];
+      if(n) this.tone(n,0.24,'triangle',0.5,0,0,this.musicGain);
+      if(i%4===0) this.tone(bas[(i/4|0)%bas.length],0.5,'sine',0.8,0,0,this.musicGain);
+    },230);
+  },
+  setOn(v){ this.on=v; if(this.ctx && this.master) this.master.gain.setTargetAtTime(v?0.7:0,this.ctx.currentTime,0.05); }
+};
+
+/* ================= النطق ================= */
+let arVoice = null;
+function pickVoice(){ try{ const vs = speechSynthesis.getVoices(); arVoice = vs.find(v=>/^ar/i.test(v.lang)) || null; }catch(e){ arVoice=null; } }
+if('speechSynthesis' in window){ pickVoice(); try{ speechSynthesis.onvoiceschanged = pickVoice; }catch(e){} }
+let speechUnlocked=false;
+function unlockSpeech(){
+  if(speechUnlocked) return; speechUnlocked=true;
+  try{ if('speechSynthesis' in window){ const u=new SpeechSynthesisUtterance(' '); u.volume=0; u.lang='ar-SA'; speechSynthesis.speak(u); } }catch(e){}
+}
+/* ===== الأصوات المسجّلة (ريان • عبودي • سلامة) من موقع المنصة، وإن لم توجد يُقرأ النص بصوت الجهاز ===== */
+let noVoiceWarned=false;
+const VOICE_BASE='https://muastafaalhatlan-lang.github.io/fasl-al-abtal/voice/kanz/';
+const VRAW=new Map(), VBUF=new Map(); let vSrc=null, vSeq=0;
+function vFetch(t){ const k=vkey(t); if(!VRAW.has(k)) VRAW.set(k, fetch(VOICE_BASE+k+'.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)); return VRAW.get(k); }
+function vBuf(t){ const k=vkey(t), ctx=Snd.ctx; if(!ctx) return Promise.resolve(null);
+  if(!VBUF.has(k)) VBUF.set(k, vFetch(t).then(ab=>ab?new Promise(res=>{ try{ ctx.decodeAudioData(ab.slice(0),res,()=>res(null)); }catch(e){ res(null); } }):null));
+  return VBUF.get(k); }
+function preload(texts){ texts.forEach(t=>vFetch(t)); }
+function ttsSpeak(text){
+  try{
+    if(!('speechSynthesis' in window)) return false;
+    if(!arVoice) pickVoice();
+    const u = new SpeechSynthesisUtterance(text); u.lang='ar-SA'; if(arVoice) u.voice=arVoice; u.rate=0.8; u.pitch=1.1;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+    return !!arVoice;
+  }catch(e){ return false; }
+}
+function stopVoice(){ vSeq++; try{ if(vSrc) vSrc.stop(); }catch(e){} vSrc=null; try{ speechSynthesis.cancel(); }catch(e){} }
+async function sayClips(texts){
+  stopVoice(); const my=vSeq; Snd.init();
+  const bufs=await Promise.all(texts.map(vBuf));
+  if(my!==vSeq) return;
+  if(bufs.some(b=>!b)){ ttsSpeak(texts.join('، ')); return; }
+  const ctx=Snd.ctx; let i=0;
+  const next=()=>{ if(my!==vSeq || i>=bufs.length){ vSrc=null; return; }
+    const src=ctx.createBufferSource(); src.buffer=bufs[i++]; const g=ctx.createGain(); g.gain.value=1.0; src.connect(g); g.connect(ctx.destination);
+    src.onended=()=>setTimeout(next,180); vSrc=src; src.start(); };
+  next();
+}
+function speak(text){ sayClips([text]); return true; }
+function say(key){ if(SAY[key]) sayClips([SAY[key][1]]); }
+function sayTarget(){
+  if(!R || !R.cur) return;
+  const P=R.cur;
+  $('btnSpeak').classList.add('pulse'); setTimeout(()=>$('btnSpeak').classList.remove('pulse'),2600);
+  sayClips([(P.type==='letters'?SAY.makeWord:SAY.makeSent)[1], P.display]);
+}
+
+/* ================= المحرك ================= */
+const canvas = $('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isMobile, powerPreference:'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, isMobile?1.5:2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = !isMobile;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const ANISO = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, 0.1, 500);
+camera.position.set(0,20,60);
+const clock = new THREE.Clock();
+
+const hemi = new THREE.HemisphereLight(0xffffff, 0x445566, 1.3); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffffff, 1.7);
+sun.position.set(7,20,10); sun.castShadow = !isMobile;
+sun.shadow.mapSize.set(1024,1024);
+Object.assign(sun.shadow.camera,{left:-18,right:18,top:18,bottom:-18,near:1,far:70});
+sun.shadow.bias = -0.0008;
+scene.add(sun); scene.add(sun.target);
+
+function onResize(){
+  const w=innerWidth,h=innerHeight; renderer.setSize(w,h);
+  camera.aspect=w/h; camera.fov = camera.aspect<0.8 ? 76 : 60; camera.updateProjectionMatrix();
+}
+addEventListener('resize', onResize); onResize();
+
+/* ================= القوام المرسوم ================= */
+function makeCanvas(w,h,draw){ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); return c; }
+function rr(g,x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.lineTo(x+w-r,y); g.quadraticCurveTo(x+w,y,x+w,y+r); g.lineTo(x+w,y+h-r); g.quadraticCurveTo(x+w,y+h,x+w-r,y+h); g.lineTo(x+r,y+h); g.quadraticCurveTo(x,y+h,x,y+h-r); g.lineTo(x,y+r); g.quadraticCurveTo(x,y,x+r,y); g.closePath(); }
+function toTex(c,repeat){ const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=ANISO; if(repeat){ t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(repeat[0],repeat[1]); } return t; }
+const CAN = {};
+function getCan(name){
+  if(CAN[name]) return CAN[name];
+  let c;
+  if(name==='stud') c = makeCanvas(128,128,(g,w,h)=>{
+    g.fillStyle='#e8e8e8'; g.fillRect(0,0,w,h);
+    g.strokeStyle='rgba(0,0,0,.10)'; g.lineWidth=2; g.strokeRect(1,1,w-2,h-2);
+    for(const [x,y] of [[32,32],[96,32],[32,96],[96,96]]){
+      g.fillStyle='rgba(0,0,0,.16)'; g.beginPath(); g.arc(x+3,y+4,17,0,7); g.fill();
+      g.fillStyle='#f6f6f6'; g.beginPath(); g.arc(x,y,17,0,7); g.fill();
+      g.fillStyle='rgba(255,255,255,.95)'; g.beginPath(); g.arc(x-5,y-6,6,0,7); g.fill();
+    }
+  });
+  else if(name==='brick') c = makeCanvas(256,256,(g,w,h)=>{
+    g.fillStyle='#bdbdbd'; g.fillRect(0,0,w,h);
+    const bh=32,bw=64;
+    for(let r=0;r<h/bh;r++){ const off=(r%2)*bw/2;
+      for(let x=-bw;x<w+bw;x+=bw){ const s=205+Math.floor(Math.random()*40); g.fillStyle=`rgb(${s},${s},${s})`; g.fillRect(x+off+2,r*bh+2,bw-4,bh-4); } }
+  });
+  else if(name==='plank') c = makeCanvas(256,256,(g,w,h)=>{
+    for(let i=0;i<4;i++){ const s=195+Math.floor(Math.random()*45); g.fillStyle=`rgb(${s},${s},${s})`; g.fillRect(i*64,0,64,h);
+      g.fillStyle='rgba(0,0,0,.35)'; g.fillRect(i*64,0,4,h);
+      for(let k=0;k<6;k++){ g.fillStyle='rgba(0,0,0,.09)'; g.fillRect(i*64+10+Math.random()*44, Math.random()*h, 3, 30+Math.random()*60); } }
+  });
+  CAN[name]=c; return c;
+}
+const tex = (name,rx=1,ry=1) => toTex(getCan(name),[rx,ry]);
+
+function labelTex(text,{w=1024,h=200,bg='rgba(16,22,36,.92)',border='#ffc81e',color='#ffffff',size=110}={}){
+  return toTex(makeCanvas(w,h,(g)=>{
+    rr(g,8,8,w-16,h-16,36); g.fillStyle=bg; g.fill(); g.lineWidth=12; g.strokeStyle=border; g.stroke();
+    g.direction='rtl'; g.textAlign='center'; g.textBaseline='middle';
+    let s=size; g.font=`900 ${s}px ${FONT}`; const m=g.measureText(text).width; if(m>w-80){ s=s*(w-80)/m; g.font=`900 ${s}px ${FONT}`; }
+    g.lineJoin='round'; g.lineWidth=s*0.12; g.strokeStyle='#000'; g.strokeText(text,w/2,h/2+s*0.06);
+    g.fillStyle=color; g.fillText(text,w/2,h/2+s*0.06);
+  }));
+}
+function faceTex(text,color,ratio){
+  const W=Math.round(256*ratio), H=256;
+  return toTex(makeCanvas(W,H,(g,w,h)=>{
+    g.fillStyle=hexStr(color); g.fillRect(0,0,w,h);
+    const grd=g.createLinearGradient(0,0,0,h); grd.addColorStop(0,'rgba(255,255,255,.22)'); grd.addColorStop(1,'rgba(0,0,0,.18)');
+    g.fillStyle=grd; g.fillRect(0,0,w,h);
+    g.lineWidth=14; g.strokeStyle='rgba(0,0,0,.32)'; g.strokeRect(7,7,w-14,h-14);
+    g.lineWidth=5; g.strokeStyle='rgba(255,255,255,.45)'; g.strokeRect(20,20,w-40,h-40);
+    g.direction='rtl'; g.textAlign='center'; g.textBaseline='middle';
+    let s = stripMarks(text).length<=1 ? 150 : 124;
+    g.font=`900 ${s}px ${FONT}`; const m=g.measureText(text).width, mw=w-56; if(m>mw){ s=s*mw/m; g.font=`900 ${s}px ${FONT}`; }
+    const y=h/2+s*0.16;
+    g.lineJoin='round'; g.lineWidth=s*0.18; g.strokeStyle='#141c2c'; g.strokeText(text,w/2,y);
+    g.fillStyle='#ffffff'; g.fillText(text,w/2,y);
+  }));
+}
+function slotTex(num,ratio){
+  const W=Math.round(200*ratio), H=200;
+  return toTex(makeCanvas(W,H,(g,w,h)=>{
+    rr(g,10,10,w-20,h-20,26); g.fillStyle='rgba(255,255,255,.16)'; g.fill();
+    g.setLineDash([22,14]); g.lineWidth=10; g.strokeStyle='#ffffff'; g.stroke(); g.setLineDash([]);
+    g.textAlign='center'; g.textBaseline='middle'; g.font=`900 110px ${FONT}`;
+    g.lineWidth=12; g.strokeStyle='rgba(0,0,0,.6)'; g.strokeText(toAr(num),w/2,h/2+8);
+    g.fillStyle='#ffe24a'; g.fillText(toAr(num),w/2,h/2+8);
+  }));
+}
+
+/* ================= مواد وأشكال ================= */
+let roomGroup = new THREE.Group(); scene.add(roomGroup);
+let matCache = {};
+const lam = (c,o={}) => new THREE.MeshLambertMaterial(Object.assign({color:c},o));
+function lm(c){ const k=(c instanceof THREE.Color)?c.getHex():c; return matCache[k] || (matCache[k]=lam(k)); }
+function glowMat(c){ const k='g'+c; return matCache[k] || (matCache[k]=new THREE.MeshBasicMaterial({color:c})); }
+function box(w,h,d,mat,x,y,z,parent=roomGroup,shadow=true){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat); m.position.set(x,y,z);
+  if(shadow){ m.castShadow=true; m.receiveShadow=true; } parent.add(m); return m;
+}
+function cyl(rt,rb,h,mat,x,y,z,seg=16,parent=roomGroup){
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),mat); m.position.set(x,y,z); m.castShadow=true; m.receiveShadow=true; parent.add(m); return m;
+}
+function plane(w,h,mat,x,y,z,parent=roomGroup){ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat); m.position.set(x,y,z); parent.add(m); return m; }
+
+/* ================= البطل (بأسلوب روبلوكس) ================= */
+const hero = { pos:new THREE.Vector3(0,0,10), vy:0, ground:true, yaw:Math.PI, walk:0, moving:0, held:null, speed:8 };
+(function makeHero(){
+  const g = new THREE.Group();
+  const yel=lam(0xf9d23c), blue=lam(0x1e6fe0), green=lam(0x2fae4a), brown=lam(0x8b5a2b), band=lam(0xe2231a);
+  const torso=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.2,0.6),blue); torso.position.y=1.8; torso.castShadow=true; g.add(torso);
+  const limb=(mat,x,y,len)=>{ const p=new THREE.Group(); p.position.set(x,y,0); const m=new THREE.Mesh(new THREE.BoxGeometry(0.58,len,0.58),mat); m.position.y=-len/2; m.castShadow=true; p.add(m); g.add(p); return p; };
+  hero.legL=limb(green,0.3,1.2,1.2); hero.legR=limb(green,-0.3,1.2,1.2);
+  hero.armL=limb(yel,0.9,2.36,1.15); hero.armR=limb(yel,-0.9,2.36,1.15);
+  const face = toTex(makeCanvas(256,128,(c)=>{
+    c.fillStyle='#f9d23c'; c.fillRect(0,0,256,128);
+    c.fillStyle='#111'; c.beginPath(); c.ellipse(114,50,7,13,0,0,7); c.fill(); c.beginPath(); c.ellipse(142,50,7,13,0,0,7); c.fill();
+    c.strokeStyle='#111'; c.lineWidth=6; c.lineCap='round'; c.beginPath(); c.arc(128,66,22,0.18*Math.PI,0.82*Math.PI); c.stroke();
+  }));
+  const head=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.42,0.72,24),[new THREE.MeshLambertMaterial({map:face}),yel,yel]);
+  head.position.y=2.8; head.rotation.y=Math.PI; head.castShadow=true; g.add(head);
+  const brim=new THREE.Mesh(new THREE.CylinderGeometry(0.66,0.66,0.06,20),brown); brim.position.y=3.18; g.add(brim);
+  const crown=new THREE.Mesh(new THREE.CylinderGeometry(0.38,0.44,0.34,20),brown); crown.position.y=3.37; crown.castShadow=true; g.add(crown);
+  const hb=new THREE.Mesh(new THREE.CylinderGeometry(0.445,0.445,0.09,20),band); hb.position.y=3.25; g.add(hb);
+  const blob=new THREE.Mesh(new THREE.CircleGeometry(0.9,24),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.28,depthWrite:false}));
+  blob.rotation.x=-Math.PI/2; blob.position.y=0.03; hero.blob=blob; scene.add(blob);
+  hero.g=g; scene.add(g);
+})();
+
+// سهم المؤشر
+const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.38,0.7,4), new THREE.MeshBasicMaterial({color:0xffe24a}));
+arrow.rotation.x = Math.PI; arrow.visible=false; scene.add(arrow);
+
+/* ================= الجزيئات ================= */
+const partGeo = new THREE.BoxGeometry(0.2,0.2,0.2);
+const coinGeo = new THREE.CylinderGeometry(0.22,0.22,0.06,10);
+const partMats = {};
+const pmat = c => partMats[c] || (partMats[c]=new THREE.MeshBasicMaterial({color:c}));
+const parts = []; const MAXP = isMobile ? 90 : 220;
+function burst(pos,n,colors,o={}){
+  const sp=o.speed??5, up=o.up??5, life=o.life??1.1, gr=o.grav??14, sz=o.size??1;
+  for(let i=0;i<n;i++){
+    if(parts.length>=MAXP){ const old=parts.shift(); scene.remove(old.m); }
+    const m=new THREE.Mesh(o.coin?coinGeo:partGeo, pmat(colors[i%colors.length]));
+    m.position.copy(pos); const s=sz*rand(0.6,1.3); m.scale.setScalar(s); scene.add(m);
+    parts.push({ m, v:new THREE.Vector3(rand(-1,1)*sp, rand(0.35,1)*up, rand(-1,1)*sp), life, max:life, gr, spin:rand(-9,9), s });
+  }
+}
+function updateParticles(dt){
+  for(let i=parts.length-1;i>=0;i--){
+    const p=parts[i]; p.life-=dt;
+    if(p.life<=0){ scene.remove(p.m); parts.splice(i,1); continue; }
+    p.v.y-=p.gr*dt; p.m.position.addScaledVector(p.v,dt);
+    if(p.m.position.y<0.05){ p.m.position.y=0.05; p.v.y*=-0.4; p.v.x*=0.7; p.v.z*=0.7; }
+    p.m.rotation.x+=p.spin*dt; p.m.rotation.y+=p.spin*dt;
+    p.m.scale.setScalar(p.s*Math.min(1,p.life/p.max*1.6));
+  }
+}
+function clearParticles(){ parts.forEach(p=>scene.remove(p.m)); parts.length=0; }
+
+/* ================= المؤقتات والحركات ================= */
+const tweens=[], timers=[], anims=[];
+function tween(dur,fn,done){ tweens.push({t:0,dur,fn,done}); }
+function after(s,fn){ timers.push({t:s,fn}); }
+function updTweens(dt){
+  for(let i=tweens.length-1;i>=0;i--){ const w=tweens[i]; w.t+=dt; const k=Math.min(1,w.t/w.dur); w.fn(k); if(k>=1){ tweens.splice(i,1); if(w.done) w.done(); } }
+  for(let i=timers.length-1;i>=0;i--){ const w=timers[i]; w.t-=dt; if(w.t<=0){ timers.splice(i,1); w.fn(); } }
+}
+let cine=null;
+function updCine(dt){
+  if(!cine) return; cine.t+=dt; const k=Math.min(1,cine.t/cine.dur);
+  cine.update(ease(k),dt,k);
+  if(k>=1){ const c=cine; cine=null; if(c.done) c.done(); }
+}
+
+/* ================= العالم ================= */
+const W=18, D=28, H=12, DOOR_Z=-12, DOOR_W=8, DOOR_H=7.5, LEDGE_Z=DOOR_Z+0.8;
+let world = { type:'none', bounds:{minX:-6.8,maxX:6.8,minZ:-10,maxZ:10.8} };
+let R = null;
+let state = 'menu', prevState='play';
+let camYaw=0, camPitch=0.42, camDist=9, shake=0;
+let jumpQ=false;
+const BRICKS=[0xe2231a,0x00a2ff,0x1fbf4c,0xf5a400,0xa64dff,0xff5fa8,0xff7a00,0x00b8b0];
+
+function clearRoom(){
+  roomGroup.traverse(o=>{
+    if(o.isMesh || o.isInstancedMesh){
+      if(o.geometry) o.geometry.dispose();
+      const ms=Array.isArray(o.material)?o.material:[o.material];
+      ms.forEach(m=>{ if(!m) return; ['map','emissiveMap','alphaMap'].forEach(k=>{ if(m[k]) m[k].dispose(); }); m.dispose(); });
+    }
+  });
+  scene.remove(roomGroup); roomGroup=new THREE.Group(); scene.add(roomGroup);
+  matCache={}; tweens.length=0; timers.length=0; anims.length=0; clearParticles(); arrow.visible=false;
+}
+
+function blockTree(x,z,s=1){
+  box(0.8*s,2.4*s,0.8*s,lm(0x8b5a2b),x,1.2*s,z);
+  box(2.6*s,1.6*s,2.6*s,lm(0x2fae4a),x,3.0*s,z);
+  box(1.7*s,1.2*s,1.7*s,lm(0x46cc5e),x,4.3*s,z);
+}
+function torch(x,z,side){
+  box(0.25,0.9,0.25,lm(0x5a3a1a),x,4.0,z,roomGroup,false);
+  const f=new THREE.Mesh(new THREE.ConeGeometry(0.28,0.7,6),glowMat(0xff8a1f)); f.position.set(x,4.8,z); roomGroup.add(f);
+  const f2=new THREE.Mesh(new THREE.ConeGeometry(0.15,0.4,6),glowMat(0xffe27a)); f2.position.set(x,4.75,z); roomGroup.add(f2);
+  const ph=Math.random()*10; anims.push((dt,t)=>{ const s=1+Math.sin(t*14+ph)*0.12+Math.sin(t*23+ph)*0.06; f.scale.set(s,s*1.1,s); });
+}
+
+/* ---------- بناء غرفة ---------- */
+function buildRoom(idx){
+  clearRoom();
+  const def=ROOMS[idx], T=def.theme;
+  world = { type:'room', bounds:{minX:-(W/2-2.2), maxX:W/2-2.2, minZ:DOOR_Z+2.15, maxZ:D/2-1.2} };
+  scene.background = new THREE.Color(T.bg); scene.fog = new THREE.Fog(T.bg, 28, 70);
+  hemi.color.set(T.sky); hemi.groundColor.set(T.ground); hemi.intensity=1.25; sun.intensity=1.5;
+  sun.position.set(6,18,10); sun.target.position.set(0,0,0);
+
+  // الأرضية
+  const floor=new THREE.Mesh(new THREE.BoxGeometry(W,0.4,D+4), lam(T.floor,{map:tex('stud',W/2,(D+4)/2)}));
+  floor.position.set(0,-0.2,0); floor.receiveShadow=true; roomGroup.add(floor);
+  // السقف
+  box(W+1.2,0.5,D+4,lm(new THREE.Color(T.wall).multiplyScalar(0.55)),0,H+0.25,0,roomGroup,false);
+  // الجدران
+  const wm=(len,h)=>lam(T.wall,{map:tex('brick',len/4,h/4)});
+  for(const s of [1,-1]){ const m=box(0.6,H,D+4,wm(D+4,H),s*(W/2+0.3),H/2,0); m.castShadow=false; }
+  box(W+1.2,H,0.6,wm(W,H),0,H/2,D/2+0.3).castShadow=false;
+  const sideW=(W-DOOR_W)/2;
+  for(const s of [1,-1]){ box(sideW,H,0.6,wm(sideW,H),s*(DOOR_W/2+sideW/2),H/2,DOOR_Z).castShadow=false; }
+  box(DOOR_W,H-DOOR_H,0.6,wm(DOOR_W,H-DOOR_H),0,DOOR_H+(H-DOOR_H)/2,DOOR_Z).castShadow=false;
+  // فراغ خلف الباب
+  box(DOOR_W,DOOR_H,0.3,glowMat(new THREE.Color(T.bg).multiplyScalar(0.5).getHex()),0,DOOR_H/2,DOOR_Z-2.2,roomGroup,false);
+
+  const gold = lam(T.trim===0xffffff?0xffc81e:T.trim,{emissive:0x2a1d00});
+  // إطار الباب
+  for(const s of [1,-1]) box(0.7,DOOR_H+0.7,0.5,gold,s*(DOOR_W/2+0.35),(DOOR_H+0.7)/2,DOOR_Z+0.4);
+  box(DOOR_W+1.4,0.7,0.5,gold,0,DOOR_H+0.35,DOOR_Z+0.4);
+  // لافتة
+  const sign=plane(9,1.8,new THREE.MeshBasicMaterial({map:labelTex(`${def.icon} ${def.name}`,{border:hexStr(T.accent)}),transparent:true}),0,DOOR_H+1.9,DOOR_Z+0.34);
+  sign.renderOrder=1;
+
+  // مصراعا الباب
+  const plankMat=lam(0x8a5a2e,{map:tex('plank',1,2)});
+  const leaves=[];
+  for(const side of [1,-1]){
+    const pv=new THREE.Group(); pv.position.set(side*DOOR_W/2,0,DOOR_Z); roomGroup.add(pv);
+    box(DOOR_W/2-0.04,DOOR_H,0.5,plankMat,-side*DOOR_W/4,DOOR_H/2,0,pv);
+    for(const y of [1.1,DOOR_H-1.1]) box(DOOR_W/2,0.28,0.58,gold,-side*DOOR_W/4,y,0,pv);
+    for(let k=0;k<3;k++) box(0.22,0.22,0.6,gold,-side*(0.5+k*1.3),DOOR_H/2+2.2,0,pv,false);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(0.3,0.07,8,16),gold); ring.position.set(-side*(DOOR_W/2-0.55),3.0,0.32); pv.add(ring);
+    leaves.push({pivot:pv,side});
+  }
+  // الأقفال الخمسة
+  const locks=[];
+  for(let i=0;i<5;i++){
+    const g=new THREE.Group(); g.position.set((2-i)*1.45,5.0,DOOR_Z+0.5);
+    const lgold=lam(0xffc81e,{emissive:0x3a2a00});
+    box(0.9,0.8,0.35,lgold,0,0,0,g);
+    box(0.14,0.32,0.06,lm(0x1a1a1a),0,-0.06,0.19,g,false);
+    const sh=new THREE.Mesh(new THREE.TorusGeometry(0.28,0.08,8,18,Math.PI),lam(0xc0c8d0)); sh.position.y=0.4; g.add(sh);
+    roomGroup.add(g); locks.push({g,sh,vel:null,spin:0,gone:false});
+  }
+  anims.push((dt)=>{ locks.forEach(L=>{ if(!L.vel) return; L.vel.y-=22*dt; L.g.position.addScaledVector(L.vel,dt); L.g.rotation.z+=L.spin*dt; L.g.rotation.x+=L.spin*0.5*dt;
+    if(L.g.position.y<0.4){ L.g.position.y=0.4; L.vel=null; const g=L.g; tween(0.8,k=>{ g.scale.setScalar(1-k); },()=>{ g.visible=false; }); } }); });
+
+  // رف الترتيب أمام الباب
+  const ledge=new THREE.Group(); roomGroup.add(ledge);
+  box(14,0.8,1.0,lam(new THREE.Color(T.wall).offsetHSL(0,0,0.12),{map:tex('stud',7,0.5)}),0,0.4,LEDGE_Z,ledge);
+  box(14.2,0.16,1.1,gold,0,0.82,LEDGE_Z,ledge);
+  box(14.2,0.2,0.1,glowMat(T.accent),0,0.45,LEDGE_Z+0.52,ledge,false);
+
+  // البوابة السحرية
+  const portal=new THREE.Group(); portal.position.set(0,DOOR_H/2,DOOR_Z-0.9); portal.visible=false; roomGroup.add(portal);
+  const swirl=toTex(makeCanvas(256,256,(g)=>{
+    const gr=g.createRadialGradient(128,128,10,128,128,128); gr.addColorStop(0,'#ffffff'); gr.addColorStop(0.35,hexStr(T.accent)); gr.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=gr; g.fillRect(0,0,256,256);
+    g.strokeStyle='rgba(255,255,255,.7)'; g.lineWidth=6;
+    for(let a=0;a<4;a++){ g.beginPath(); for(let r=4;r<120;r+=2){ const th=a*Math.PI/2+r*0.05; const x=128+Math.cos(th)*r, y=128+Math.sin(th)*r; r===4?g.moveTo(x,y):g.lineTo(x,y);} g.stroke(); }
+  }));
+  const pm=new THREE.Mesh(new THREE.CircleGeometry(3.7,40),new THREE.MeshBasicMaterial({map:swirl,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));
+  portal.add(pm);
+  anims.push((dt)=>{ pm.rotation.z-=dt*1.6; });
+
+  // سجادة
+  const carpet=toTex(makeCanvas(128,512,(g,w,h)=>{
+    g.fillStyle=hexStr(T.carpet); g.fillRect(0,0,w,h);
+    g.fillStyle='#ffc81e'; g.fillRect(6,0,8,h); g.fillRect(w-14,0,8,h);
+    g.fillStyle='rgba(255,255,255,.18)'; for(let y=0;y<h;y+=64){ g.beginPath(); g.moveTo(w/2,y+8); g.lineTo(w/2+26,y+32); g.lineTo(w/2,y+56); g.lineTo(w/2-26,y+32); g.closePath(); g.fill(); }
+  }),[1,5]);
+  const cm=plane(4.6,23,lam(0xffffff,{map:carpet}),0,0.02,1.6); cm.rotation.x=-Math.PI/2; cm.receiveShadow=true;
+  // منطقة الصناديق
+  const zt=toTex(makeCanvas(1024,360,(g,w,h)=>{
+    rr(g,10,10,w-20,h-20,40); g.fillStyle='rgba(255,255,255,.10)'; g.fill(); g.setLineDash([40,24]); g.lineWidth=14; g.strokeStyle='rgba(255,255,255,.85)'; g.stroke(); g.setLineDash([]);
+    g.direction='rtl'; g.textAlign='center'; g.textBaseline='middle'; g.font=`900 64px ${FONT}`; g.fillStyle='rgba(255,255,255,.75)'; g.fillText('📦 منطقة الصناديق',w/2,h-52);
+  }));
+  const zm=plane(14,5.2,new THREE.MeshBasicMaterial({map:zt,transparent:true,depthWrite:false}),0,0.04,4.5); zm.rotation.x=-Math.PI/2;
+
+  // أعمدة ومشاعل ورايات
+  const pillarMat=lam(new THREE.Color(T.wall).offsetHSL(0,0,0.1),{map:tex('brick',0.5,3)});
+  for(const z of [-8,-3,2,7,11.5]){
+    for(const s of [1,-1]){
+      box(1.4,H,1.4,pillarMat,s*(W/2-0.7),H/2,z);
+      box(1.7,0.5,1.7,gold,s*(W/2-0.7),0.25,z); box(1.7,0.5,1.7,gold,s*(W/2-0.7),H-0.6,z);
+      if(z<11) torch(s*(W/2-1.55),z,s);
+    }
+  }
+  const banTex=toTex(makeCanvas(256,512,(g,w,h)=>{
+    g.beginPath(); g.moveTo(0,0); g.lineTo(w,0); g.lineTo(w,h-70); g.lineTo(w/2,h); g.lineTo(0,h-70); g.closePath();
+    g.fillStyle=hexStr(T.accent); g.fill(); g.lineWidth=16; g.strokeStyle='#ffc81e'; g.stroke();
+    g.font=`120px ${FONT}`; g.textAlign='center'; g.textBaseline='middle'; g.fillText(def.icon,w/2,h*0.42);
+  }));
+  const banMat=new THREE.MeshLambertMaterial({map:banTex,transparent:true,alphaTest:0.5,side:THREE.DoubleSide});
+  for(const z of [-5.5,-0.5,4.5]) for(const s of [1,-1]){ const b=plane(1.9,3.8,banMat,s*(W/2-0.03),7.2,z); b.rotation.y=-s*Math.PI/2; }
+  // ثريات
+  for(const z of [-5,4]){
+    box(0.12,2.2,0.12,lm(0x333333),0,H-1.1,z,roomGroup,false);
+    const ch=new THREE.Group(); ch.position.set(0,H-2.4,z); roomGroup.add(ch);
+    const ringM=new THREE.Mesh(new THREE.TorusGeometry(1.4,0.12,8,24),gold); ringM.rotation.x=Math.PI/2; ch.add(ringM);
+    for(let a=0;a<8;a++){ const c=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.45,0.2),glowMat(0xffe9a0)); c.position.set(Math.cos(a*Math.PI/4)*1.4,0.3,Math.sin(a*Math.PI/4)*1.4); ch.add(c); }
+    anims.push((dt,t)=>{ ch.rotation.y=t*0.2; });
+  }
+  // إضاءة الباب
+  const pl=new THREE.PointLight(T.accent, 40, 20, 2); pl.position.set(0,6,DOOR_Z+3.5); roomGroup.add(pl);
+
+  themeProps(idx,T,gold);
+  // لوحة الكلمة على الباب (تعرض ما رتّبه الطالب حتى الآن)
+  const bc=document.createElement('canvas'); bc.width=1400; bc.height=280;
+  const bt=toTex(bc);
+  const board=plane(7.4,1.48,new THREE.MeshBasicMaterial({map:bt,transparent:true}),0,3.3,DOOR_Z+0.5); board.renderOrder=1;
+  return { locks, leaves, ledge, portal, board:{canvas:bc,tex:bt,mesh:board} };
+}
+
+function themeProps(idx,T,gold){
+  const X=W/2-0.9, zs=[-5.5,-0.5,4.5,9];
+  if(idx===0){
+    for(const z of zs) for(const s of [1,-1]){ cyl(0.35,0.5,1.4,lm(T.accent),s*X,0.7,z,12); cyl(0.42,0.3,0.4,gold,s*X,1.55,z,12); }
+  }else if(idx===1){
+    for(const z of zs) for(const s of [1,-1]) blockTree(s*(X+0.1),z,0.9);
+    for(const z of [-9.5,-6.5,-3.5,-0.5,2.5,5.5]) for(const s of [1,-1]){ box(0.5,0.4,0.5,lm([0xff5fa8,0xffe24a,0xffffff][Math.abs(z|0)%3]),s*(W/2-2.0),0.2,z,roomGroup,false); }
+  }else if(idx===2){
+    const steel=lam(0xb7c0ca), dark=lm(0x55606c);
+    for(const z of zs) for(const s of [1,-1]){
+      const k=new THREE.Group(); k.position.set(s*X,0.3,z); k.rotation.y=-s*Math.PI/2; roomGroup.add(k);
+      box(1.2,0.6,0.8,dark,0,0,0,k); box(0.5,1.2,0.5,steel,-0.28,0.9,0,k); box(0.5,1.2,0.5,steel,0.28,0.9,0,k);
+      box(1.2,1.2,0.6,steel,0,2.1,0,k); box(0.45,1.1,0.45,steel,-0.85,2.1,0,k); box(0.45,1.1,0.45,steel,0.85,2.1,0,k);
+      box(0.75,0.75,0.75,steel,0,3.1,0,k); box(0.5,0.12,0.1,lm(0x111111),0,3.15,0.38,k,false);
+      box(0.12,2.2,0.12,lm(0xdfe6ee),0.85,2.4,0.35,k); box(0.5,0.12,0.14,gold,0.85,1.5,0.35,k);
+      const sh=cyl(0.7,0.7,0.12,lm(T.accent),s*(W/2-0.08),10.3,z,16); sh.rotation.z=Math.PI/2;
+    }
+  }else if(idx===3){
+    const wood=lm(0x5a3a1a), bookC=[0xe2231a,0x00a2ff,0x1fbf4c,0xf5a400,0xa64dff,0xffffff];
+    for(const z of [-5.5,-0.5,4.5]) for(const s of [1,-1]){
+      const g=new THREE.Group(); g.position.set(s*X,0,z); g.rotation.y=-s*Math.PI/2; roomGroup.add(g);
+      box(3.4,5,0.9,wood,0,2.5,-0.1,g);
+      for(let r=0;r<4;r++){ let x=-1.5; while(x<1.4){ const bw=rand(0.18,0.32), bh=rand(0.7,0.95); box(bw,bh,0.5,lm(bookC[Math.floor(Math.random()*6)]),x+bw/2,0.45+r*1.15+bh/2,0.2,g,false); x+=bw+0.03; } }
+    }
+    for(let i=0;i<6;i++){
+      const b=box(0.9,0.2,0.65,lm(bookC[i%6]),rand(-6,6),rand(7,9.5),rand(-9,8),roomGroup,false);
+      const ph=Math.random()*6, y0=b.position.y; anims.push((dt,t)=>{ b.position.y=y0+Math.sin(t*1.5+ph)*0.4; b.rotation.y=t*0.6+ph; });
+    }
+  }else if(idx===4){
+    const gm=lam(0xffd21e,{emissive:0x553300});
+    for(const z of zs.slice(0,3)) for(const s of [1,-1]){ const c=new THREE.Mesh(new THREE.ConeGeometry(0.9,1.1,8),gm); c.position.set(s*X,0.55,z); roomGroup.add(c); }
+    const th=new THREE.Group(); th.position.set(-X+0.2,0,9.0); th.rotation.y=Math.PI/2; roomGroup.add(th);
+    box(1.8,1.0,1.6,lm(0xb3122e),0,0.5,0,th); box(1.8,2.6,0.3,gold,0,2.1,-0.7,th); box(0.3,1.4,1.6,gold,-0.85,1.2,0,th); box(0.3,1.4,1.6,gold,0.85,1.2,0,th);
+    const crown=new THREE.Group(); crown.position.set(X,1.6,9.0); roomGroup.add(crown);
+    cyl(0.5,0.5,1.4,lm(0xffffff),0,-0.9,0,12,crown);
+    const cr=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.45,0.4,8,1,true),gm); cr.position.y=0.2; crown.add(cr);
+    for(let a=0;a<5;a++){ const p=new THREE.Mesh(new THREE.ConeGeometry(0.1,0.35,4),gm); p.position.set(Math.cos(a*1.256)*0.47,0.55,Math.sin(a*1.256)*0.47); crown.add(p); }
+    anims.push((dt,t)=>{ cr.rotation.y=t; });
+  }else if(idx===5){
+    const cols=[0x5ff7ff,0xff5fa8,0xa64dff,0x7dff9a];
+    for(const z of zs) for(const s of [1,-1]){
+      box(1.0,1.0,1.0,lm(0x2b4a58),s*X,0.5,z);
+      const c=new THREE.Mesh(new THREE.OctahedronGeometry(0.6),new THREE.MeshLambertMaterial({color:cols[(z|0)&3],emissive:cols[(z|0)&3],emissiveIntensity:0.6}));
+      c.position.set(s*X,1.9,z); roomGroup.add(c); const ph=Math.random()*6;
+      anims.push((dt,t)=>{ c.rotation.y=t*1.2+ph; c.position.y=1.9+Math.sin(t*2+ph)*0.2; });
+    }
+    for(let i=0;i<7;i++){
+      const col=cols[i%4]; const c=new THREE.Mesh(new THREE.OctahedronGeometry(rand(0.3,0.6)),new THREE.MeshBasicMaterial({color:col}));
+      c.position.set(rand(-6,6),rand(7.5,10),rand(-9,9)); roomGroup.add(c); const y0=c.position.y, ph=Math.random()*6;
+      anims.push((dt,t)=>{ c.rotation.x=t+ph; c.rotation.y=t*0.7; c.position.y=y0+Math.sin(t+ph)*0.5; });
+    }
+  }
+}
+
+/* ---------- القصر من الخارج ---------- */
+function buildExterior(){
+  clearRoom(); R=null;
+  world = { type:'exterior', bounds:{minX:-40,maxX:40,minZ:-6,maxZ:60} };
+  scene.background=new THREE.Color(0x8fd3ff); scene.fog=new THREE.Fog(0xa8dcff,80,220);
+  hemi.color.set(0xffffff); hemi.groundColor.set(0x5a8a4a); hemi.intensity=1.35; sun.intensity=1.9;
+  sun.position.set(20,40,30); sun.target.position.set(0,0,0);
+  const ground=new THREE.Mesh(new THREE.BoxGeometry(220,1,220),lam(0x6cc24a,{map:tex('stud',110,110)})); ground.position.y=-0.5; ground.receiveShadow=true; roomGroup.add(ground);
+  box(7,0.08,46,lam(0xd8cfb8,{map:tex('stud',3.5,23)}),0,0.04,17,roomGroup,false).receiveShadow=true;
+  const stone=lam(0xc8ced8,{map:tex('brick',10,4)}), stone2=lam(0xb4bcc8,{map:tex('brick',6,6)}), red=lm(0xe2231a), gold=lam(0xffc81e,{emissive:0x2a1d00});
+  box(46,16,6,stone,0,8,-9);
+  for(let x=-21.5;x<=21.5;x+=3) box(1.6,1.6,6.2,stone,x,16.8,-9);
+  box(26,26,18,stone2,0,13,-24);
+  for(let x=-12;x<=12;x+=3) box(1.6,1.6,1.6,stone2,x,26.8,-15.2);
+  for(const [x,z] of [[-23,-8],[23,-8],[-14,-32],[14,-32]]){
+    cyl(4,4.2,28,stone,x,14,z,20);
+    const rf=new THREE.Mesh(new THREE.ConeGeometry(5.3,9,20),red); rf.position.set(x,32.5,z); rf.castShadow=true; roomGroup.add(rf);
+    box(0.25,4,0.25,lm(0x555555),x,38.5,z,roomGroup,false);
+    const fl=plane(2.6,1.5,new THREE.MeshLambertMaterial({color:0xffc81e,side:THREE.DoubleSide}),x+1.3,39.6,z);
+    const ph=Math.random()*6; anims.push((dt,t)=>{ fl.rotation.y=Math.sin(t*3+ph)*0.35; });
+    for(const y of [10,18]) box(1.4,2.2,0.4,glowMat(0xffe27a),x,y,z+4.05,roomGroup,false);
+  }
+  box(11,14,11,stone,0,33,-24);
+  const tr=new THREE.Mesh(new THREE.ConeGeometry(9,11,4),red); tr.position.set(0,45.5,-24); tr.rotation.y=Math.PI/4; tr.castShadow=true; roomGroup.add(tr);
+  box(10,12.5,0.5,gold,0,6.25,-5.85); box(8.2,11,0.6,lam(0x6b3f1d,{map:tex('plank',2,2)}),0,5.5,-5.6);
+  for(const x of [-16,-10,10,16]) box(2,3.2,0.3,glowMat(0xffe27a),x,9,-5.88,roomGroup,false);
+  const sign=plane(18,3.2,new THREE.MeshBasicMaterial({map:labelTex('🏰 قصر الكنز العملاق 💰',{w:1400,h:250,size:130}),transparent:true}),0,14.1,-5.8);
+  sign.renderOrder=1;
+  for(const z of [6,14,22,30,38,46]) for(const s of [1,-1]) blockTree(s*8,z,1.2);
+  for(const s of [1,-1]){ box(0.4,3,0.4,lm(0x5a3a1a),s*5.6,1.5,-4.6); const f=new THREE.Mesh(new THREE.ConeGeometry(0.45,1,6),glowMat(0xff8a1f)); f.position.set(s*5.6,3.4,-4.6); roomGroup.add(f); }
+  for(let i=0;i<10;i++){
+    const c=new THREE.Group(); c.position.set(rand(-90,90),rand(38,58),rand(-90,10)); roomGroup.add(c);
+    const n=3+Math.floor(Math.random()*3); for(let k=0;k<n;k++) box(rand(5,9),rand(2.5,4),rand(4,7),lm(0xffffff),k*4-n*2,rand(-1,1),rand(-2,2),c,false);
+    const sp=rand(1,2.5); anims.push((dt)=>{ c.position.x+=sp*dt; if(c.position.x>110) c.position.x=-110; });
+  }
+}
+
+/* ---------- غرفة الكنز ---------- */
+let chest=null;
+function buildTreasure(){
+  clearRoom(); R=null;
+  world = { type:'treasure', bounds:{minX:-6.8,maxX:6.8,minZ:-12.8,maxZ:12.8} };
+  scene.background=new THREE.Color(0x2a1a05); scene.fog=new THREE.Fog(0x2a1a05,30,70);
+  hemi.color.set(0xfff2c8); hemi.groundColor.set(0x6a4a10); hemi.intensity=1.3; sun.intensity=1.5; sun.position.set(6,18,10);
+  const floor=new THREE.Mesh(new THREE.BoxGeometry(W,0.4,D+2),lam(0xf0d27a,{map:tex('stud',W/2,(D+2)/2)})); floor.position.set(0,-0.2,0); floor.receiveShadow=true; roomGroup.add(floor);
+  const wall=lam(0xc9992e,{map:tex('brick',5,3)});
+  for(const s of [1,-1]) box(0.6,H,D+2,wall,s*(W/2+0.3),H/2,0).castShadow=false;
+  box(W+1.2,H,0.6,wall,0,H/2,D/2+0.3).castShadow=false; box(W+1.2,H,0.6,wall,0,H/2,-D/2-0.3).castShadow=false;
+  box(W+1.2,0.5,D+2,lm(0x6a4a10),0,H+0.25,0,roomGroup,false);
+  const gold=lam(0xffd21e,{emissive:0x553300});
+  for(const z of [-9,-3,3,9]) for(const s of [1,-1]){ box(1.4,H,1.4,lam(0xe8c25a),s*(W/2-0.7),H/2,z); torch(s*(W/2-1.55),z,s); }
+  const cm=plane(4.6,14,lam(0xb3122e),0,0.02,3.5); cm.rotation.x=-Math.PI/2;
+  const sign=plane(10,2,new THREE.MeshBasicMaterial({map:labelTex('💰 الكنز الكبير 💰'),transparent:true}),0,9.5,-D/2+0.05);
+  // الصندوق
+  const cg=new THREE.Group(); cg.position.set(0,0,-5); roomGroup.add(cg);
+  const wood=lam(0x8a4a1e,{map:tex('plank',2,1)});
+  box(5,2.6,3,wood,0,1.3,0,cg);
+  for(const x of [-2.3,0,2.3]) box(0.35,2.7,3.1,gold,x,1.3,0,cg);
+  box(5.1,0.3,3.1,gold,0,0.15,0,cg);
+  const inside=box(4.6,0.3,2.6,glowMat(0xffe27a),0,2.45,0,cg,false);
+  for(let i=0;i<14;i++){ const c=new THREE.Mesh(coinGeo,gold); c.position.set(rand(-2,2),2.65+rand(0,0.4),rand(-1.1,1.1)); c.rotation.set(rand(0,1),rand(0,3),rand(0,1)); cg.add(c); }
+  const lid=new THREE.Group(); lid.position.set(0,2.6,-1.5); cg.add(lid);
+  box(5.2,1.0,3.1,wood,0,0.5,1.55,lid); box(5.3,0.25,3.2,gold,0,1.0,1.55,lid);
+  box(0.8,0.9,0.3,gold,0,0.1,3.15,lid); box(0.18,0.32,0.05,lm(0x111111),0,0.05,3.32,lid,false);
+  const cl=new THREE.PointLight(0xffd21e,0,25,2); cl.position.set(0,4,-5); roomGroup.add(cl);
+  // أكوام الذهب
+  const N=isMobile?120:300; const inst=new THREE.InstancedMesh(coinGeo,gold,N); const d=new THREE.Object3D();
+  const heaps=[[-5,-8],[5,-8],[-5.5,-1],[5.5,-1],[-5.8,6],[5.8,6]];
+  for(let i=0;i<N;i++){ const h=heaps[i%heaps.length]; const r=Math.sqrt(Math.random())*1.6; const a=Math.random()*7;
+    d.position.set(h[0]+Math.cos(a)*r, Math.max(0.05,(1.6-r)*0.9*Math.random()+0.05), h[1]+Math.sin(a)*r); d.rotation.set(rand(-0.6,0.6),rand(0,6),rand(-0.6,0.6)); d.updateMatrix(); inst.setMatrixAt(i,d.matrix); }
+  inst.instanceMatrix.needsUpdate=true; roomGroup.add(inst);
+  const gc=[0xff3d6e,0x5ff7ff,0x7dff9a,0xa64dff];
+  for(let i=0;i<10;i++){ const g=new THREE.Mesh(new THREE.OctahedronGeometry(0.4),new THREE.MeshLambertMaterial({color:gc[i%4],emissive:gc[i%4],emissiveIntensity:0.5}));
+    const h=heaps[i%heaps.length]; g.position.set(h[0]+rand(-1,1),rand(0.6,1.4),h[1]+rand(-1,1)); roomGroup.add(g); const ph=Math.random()*6; anims.push((dt,t)=>{ g.rotation.y=t+ph; }); }
+  chest={g:cg,lid,light:cl,opened:false,inside};
+}
+
+/* ================= الألغاز ================= */
+/* ----- أشكال الحروف والحركات ----- */
+const MARKS=/[ً-ْٰ]/g, TAT='ـ';
+const NONJOIN=new Set([...'اأإآدذرزوؤةء']);
+const stripMarks=t=>t.replace(MARKS,'').replace(/ـ/g,'');
+function clusters(w){ return w.match(/[^ً-ْٰ][ً-ْٰ]*/g)||[]; }
+function formsOf(c){ // [منفصل، أول، وسط، آخر]
+  const L=c[0], M=c.slice(1);
+  if(L==='ء') return [c,c,c,c];
+  if(NONJOIN.has(L)) return [L+M, TAT+L+M, L+M, TAT+L+M];
+  return [L+M, L+M+TAT, TAT+L+M+TAT, TAT+L+M];
+}
+function expectedForms(cl){
+  return cl.map((c,i)=>{
+    const L=c[0], M=c.slice(1); if(L==='ء') return c;
+    const prev = i>0 && !NONJOIN.has(cl[i-1][0]);
+    const next = i<cl.length-1 && !NONJOIN.has(L);
+    return prev ? (next ? TAT+L+M+TAT : TAT+L+M) : (next ? L+M+TAT : L+M);
+  });
+}
+const FACE_SEQ=[4,1,5,0]; // الوجه المواجه للاعب عند كل ربع دورة
+const blockVal=b=>b.forms[((b.spin%4)+4)%4];
+
+function makePuzzles(def){
+  const pick=shuffle(def.pool).slice(0,5).map(it=>{
+    if(def.type==='letters'){ const p=clusters(it[0]); return {type:'letters',pieces:p,answers:[p],expected:expectedForms(p),display:it[0],emoji:it[1]}; }
+    const s=it[0]; return {type:'words',pieces:s.slice(),answers:[s].concat(it[2]||[]),display:s.join(' '),emoji:it[1]};
+  });
+  return pick.sort((a,b)=>a.pieces.length-b.pieces.length);
+}
+let PW_MAX=2.8;
+function pieceWidth(text,type){ return type==='letters' ? 1.2 : clamp(0.9+stripMarks(text).length*0.36,1.5,PW_MAX); }
+
+function makeBlock(text,type){
+  const bw=pieceWidth(text,type), color=BRICKS[Math.floor(Math.random()*BRICKS.length)];
+  const mk=t=>new THREE.MeshLambertMaterial({map:t,emissiveMap:t,emissive:0x555555});
+  const mb=lam(color);
+  let mats, uniq, forms;
+  if(type==='letters'){
+    forms=formsOf(text);
+    const fm=forms.map(f=>mk(faceTex(f,color,1)));
+    mats=[mb,mb,mb,mb,mb,mb];
+    FACE_SEQ.forEach((fi,k)=>{ mats[fi]=fm[k]; });
+    const top=mk(faceTex(forms[0],color,1)); mats[2]=top;
+    uniq=fm.concat([top]);
+  } else {
+    forms=[text];
+    const sq=mk(faceTex(text,color,1)), wt=mk(faceTex(text,color,bw/1.2));
+    mats=[sq,sq,wt,mb,wt,wt]; uniq=[sq,wt];
+  }
+  const mesh=new THREE.Mesh(new THREE.BoxGeometry(bw,1.2,1.2),mats); mesh.castShadow=true; mesh.receiveShadow=true; roomGroup.add(mesh);
+  return { mesh, text, forms, spin:0, type, w:bw, state:'floor', vel:new THREE.Vector3(), slot:-1, mats:uniq, allMats:mats, flash:0, flashColor:0x1fbf4c, glow:null };
+}
+function removeBlock(b){
+  roomGroup.remove(b.mesh); b.mesh.geometry.dispose();
+  new Set(b.allMats).forEach(m=>{ if(m.map) m.map.dispose(); m.dispose(); });
+  if(R) R.blocks=R.blocks.filter(x=>x!==b);
+}
+
+function spawnPuzzle(){
+  const P=R.puzzles[R.pIndex]; R.cur=P; R.puzzleMistakes=0; R.puzzleHints=0;
+  R.slotMeshes.forEach(m=>{ roomGroup.remove(m); m.geometry.dispose(); m.material.map.dispose(); m.material.dispose(); });
+  R.slotMeshes=[]; R.slots=[];
+  const n=P.pieces.length; PW_MAX = n>=5 ? 2.4 : 2.8;
+  preload([P.display]);
+  const slotW=Math.max(...P.pieces.map(t=>pieceWidth(t,P.type))); const sp=slotW+0.25;
+  for(let i=0;i<n;i++){
+    const x=((n-1)/2-i)*sp;
+    R.slots.push({x,y:1.42,z:LEDGE_Z,block:null});
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(slotW,1.0),new THREE.MeshBasicMaterial({map:slotTex(i+1,slotW),transparent:true,depthWrite:false}));
+    m.rotation.x=-Math.PI/2; m.position.set(x,0.92,LEDGE_Z); m.renderOrder=2; roomGroup.add(m); R.slotMeshes.push(m);
+  }
+  // ترتيب مبعثر لا يطابق أي إجابة صحيحة
+  let order=shuffle(P.pieces), tries=0;
+  while(n>1 && tries<40 && P.answers.some(a=>a.every((t,i)=>t===order[i]))){ order=shuffle(P.pieces); tries++; }
+  const xs=shuffle(order.map((_,i)=> n===1?0 : -5.6+11.2*i/(n-1)));
+  const span=P.type==='words'?0.2:0.5;
+  order.forEach((t,i)=>{
+    const b=makeBlock(t,P.type);
+    b.mesh.position.set(xs[i]+rand(-span,span), 7+rand(0,3)+i*0.6, rand(2.8,6.2));
+    if(P.type==='letters') b.spin=Math.floor(Math.random()*4);
+    b.mesh.rotation.y=b.spin*Math.PI/2+rand(-0.35,0.35); b.state='floor'; b.vel.set(0,0,0);
+    R.blocks.push(b);
+  });
+  Snd.spawn();
+  burst(new THREE.Vector3(0,6,4.5),24,[0xffe24a,0xffffff,0x5ff7ff],{speed:6,up:3,life:1.2});
+  R.checked=false;
+  document.body.classList.toggle('lettersMode',P.type==='letters');
+  setHUD(); drawDoorBoard();
+  after(R.pIndex===0?4.6:0.9,()=>{ if(R && R.cur===P && state!=='paused') sayTarget(); });
+}
+
+/* ================= واجهة اللعب ================= */
+function setHUD(){
+  if(!R) return;
+  $('roomIcon').textContent=R.def.icon;
+  $('roomName').textContent=`الغرفة ${toAr(R.idx+1)}: ${R.def.name}`;
+  $('locks').innerHTML=[0,1,2,3,4].map(i=>`<span class="${i<R.pIndex?'open':(i===R.pIndex?'cur':'')}">${i<R.pIndex?'🔓':'🔒'}</span>`).join('');
+  $('score').textContent=toAr(R.score);
+  const P=R.cur; if(!P) return;
+  const n=P.pieces.length;
+  $('pEmoji').textContent=P.emoji;
+  $('pTitle').textContent=P.type==='letters'?'رتّب الحروف وقلّب المكعب لشكل الحرف':'رتّب الكلمات لتكوّن جملة';
+  $('pSub').textContent=`القفل ${toAr(Math.min(R.pIndex+1,5))} من ٥ • `+(P.type==='letters'?(n===2?'حرفان':toAr(n)+' حروف'):(n===2?'كلمتان':toAr(n)+' كلمات'));
+  $('pReveal').classList.remove('show'); $('btnHint').classList.remove('pulse');
+}
+let toastT=null;
+function toast(msg,kind='',dur=2.4){
+  const t=$('toast'); t.textContent=msg; t.className='show '+kind;
+  clearTimeout(toastT); toastT=setTimeout(()=>{ t.className=kind; },dur*1000);
+}
+function reveal(e,txt){ const r=$('reveal'); $('revE').textContent=e; $('revT').textContent=txt; r.classList.remove('show'); void r.offsetWidth; r.classList.add('show'); }
+let lastPrompt='', lastAct='';
+function setPrompt(s){ if(s===lastPrompt) return; lastPrompt=s; const p=$('prompt'); p.textContent=s; p.classList.toggle('show',!!s); }
+function setAct(type){
+  if(type===lastAct) return; lastAct=type;
+  const map={pick:['✋','احمل'],place:['📥','ضع'],drop:['⬇️','أنزل'],take:['↩️','خذ']};
+  const v=map[type]||['✋','احمل'];
+  $('actEm').textContent=v[0]; $('actTx').textContent=v[1]; $('btnAct').classList.toggle('off',!map[type]);
+}
+function showScreen(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('show',s.id===id)); }
+function fadeTo(cb){ const f=$('fade'); f.classList.add('on'); setTimeout(()=>{ try{ cb(); }catch(err){ console.warn('transition error:',err); } setTimeout(()=>f.classList.remove('on'),80); },430); }
+function starsHTML(n){ let s=''; for(let i=0;i<3;i++) s+=`<span class="${i<n?'on':''}">★</span>`; return s; }
+
+/* ================= منطق الغرفة ================= */
+function computeCtx(){
+  if(!R || R.busy || R.doorOpen) return {type:null};
+  const hp=hero.pos, nearDoor=hp.z<DOOR_Z+5.4;
+  if(hero.held){
+    if(nearDoor){ let best=0,bd=1e9; R.slots.forEach((s,i)=>{ const d=Math.abs(s.x-hp.x); if(d<bd){bd=d;best=i;} }); return {type:'place',slot:best}; }
+    return {type:'drop'};
+  }
+  let nb=null, nd=2.5;
+  for(const b of R.blocks){ if(b.state!=='floor') continue; const p=b.mesh.position; if(p.y>2.6) continue; const d=Math.hypot(p.x-hp.x,p.z-hp.z); if(d<nd){nd=d;nb=b;} }
+  if(nb) return {type:'pick',block:nb};
+  if(nearDoor){ let best=-1,bd=1.7; R.slots.forEach((s,i)=>{ if(!s.block) return; const d=Math.abs(s.x-hp.x); if(d<bd){bd=d;best=i;} }); if(best>=0) return {type:'take',slot:best}; }
+  return {type:null};
+}
+
+function doAction(){
+  if(state!=='play' || world.type!=='room' || !R) return;
+  Snd.init();
+  const c=computeCtx(); if(!c.type) return;
+  const hp=hero.pos;
+  if(c.type==='pick'){
+    const b=c.block; b.state='held'; b.glow=null; hero.held=b; Snd.pick();
+    if(b.type==='letters') speak(letterSay(b.text));
+    burst(b.mesh.position,8,[0xffffff,0xffe24a],{speed:2.5,up:3,life:0.6,size:0.7});
+  }else if(c.type==='place'){
+    const s=R.slots[c.slot], b=hero.held; hero.held=null;
+    if(s.block){ const old=s.block; old.state='held'; old.slot=-1; old.glow=null; hero.held=old; }
+    s.block=b; b.state='slot'; b.slot=c.slot; b.glow=null; Snd.place(); drawDoorBoard();
+    burst(new THREE.Vector3(s.x,1.2,s.z+0.4),10,[0xffe24a,0xffffff],{speed:2.5,up:3,life:0.6,size:0.7});
+    if(R.slots.every(x=>x.block)){ R.busy=true; after(0.55,checkAnswer); }
+  }else if(c.type==='drop'){
+    const b=hero.held; hero.held=null; b.state='floor';
+    const fx=Math.sin(hero.yaw), fz=Math.cos(hero.yaw);
+    b.mesh.position.set(hp.x+fx*1.5,3.0,hp.z+fz*1.5); b.vel.set(fx*2,1,fz*2); Snd.drop();
+  }else if(c.type==='take'){
+    const s=R.slots[c.slot], b=s.block; s.block=null; b.state='held'; b.slot=-1; b.glow=null; hero.held=b; Snd.pick(); drawDoorBoard();
+  }
+}
+
+function flipTarget(){
+  if(!R || !R.cur || R.cur.type!=='letters' || R.busy || R.doorOpen) return null;
+  if(hero.held) return hero.held;
+  const hp=hero.pos;
+  if(hp.z<DOOR_Z+5.4){ let best=null,bd=1.7; R.slots.forEach(s=>{ if(!s.block) return; const d=Math.abs(s.x-hp.x); if(d<bd){bd=d;best=s.block;} }); if(best) return best; }
+  let nb=null, nd=2.5;
+  for(const b of R.blocks){ if(b.state!=='floor') continue; const p=b.mesh.position; if(p.y>2.6) continue; const d=Math.hypot(p.x-hp.x,p.z-hp.z); if(d<nd){nd=d;nb=b;} }
+  return nb;
+}
+function doFlip(){
+  if(state!=='play' || world.type!=='room') return;
+  Snd.init();
+  const b=flipTarget(); if(!b) return;
+  b.spin++; Snd.flip();
+  if(b.state==='floor' && b.mesh.position.y<=0.61) b.vel.y=4;
+  if(b.state==='slot'){
+    drawDoorBoard();
+    if(b.glow){ b.glow = blockVal(b)===R.cur.expected[b.slot] ? 'good' : 'warn'; }
+    // بعد أول تحقق: إذا اكتمل الشكل الصحيح ينفتح القفل مباشرة
+    if(R.checked && R.slots.every(s=>s.block)){
+      const P=R.cur;
+      if(R.slots.every((s,i)=>s.block.text===P.pieces[i] && blockVal(s.block)===P.expected[i])){ R.busy=true; after(0.45,()=>{ if(R) onCorrect(); }); }
+    }
+  }
+}
+
+function checkAnswer(){
+  if(!R) return;
+  if(R.slots.some(s=>!s.block)){ R.busy=false; return; }
+  const P=R.cur; R.checked=true;
+  if(P.type==='letters'){
+    const st=R.slots.map((s,i)=> s.block.text!==P.pieces[i] ? 'bad' : (blockVal(s.block)!==P.expected[i] ? 'warn' : 'good'));
+    if(st.every(x=>x==='good')) return onCorrect();
+    R.mistakes++; R.puzzleMistakes++; Snd.wrong(); shake=0.2;
+    R.slots.forEach((s,i)=>{
+      const b=s.block;
+      if(st[i]==='good'){ b.glow='good'; b.flash=1.2; b.flashColor=0x1fbf4c; }
+      else if(st[i]==='warn'){ b.glow='warn'; b.flash=1.2; b.flashColor=0xffb300; }
+      else { b.glow=null; b.flash=1.0; b.flashColor=0xff2a1a;
+        after(0.4,()=>{ if(!R || s.block!==b) return; s.block=null; b.slot=-1; b.state='floor'; b.vel.set(rand(-2,2),8,rand(4.5,6)); drawDoorBoard(); }); }
+    });
+    after(0.7,()=>{ if(R) R.busy=false; });
+    const hasBad=st.includes('bad'), hasWarn=st.includes('warn');
+    if(!hasBad) toast('الحروف في أماكنها الصحيحة! 🔄 قلّب المكعبات الصفراء لتختار شكل الحرف المناسب','bad',3.4);
+    else if(hasWarn) toast('بعض الحروف ليست في مكانها ❌ والصفراء تحتاج تقليبًا 🔄','bad',3.2);
+    else toast('ليس هذا الترتيب! 💪 استمع للكلمة 🔊 وحاول مرة أخرى','bad',2.8); say('tryAgain');
+    if(R.puzzleMistakes>=2){ $('btnHint').classList.add('pulse'); after(3.6,()=>{ if(R && R.puzzleMistakes>=2){ toast('هل تحتاج مساعدة؟ اضغط 💡','',2.2); say('needHelp'); } }); }
+    return;
+  }
+  const arr=R.slots.map(s=>s.block.text);
+  const ok=P.answers.some(a=>a.length===arr.length && a.every((t,i)=>t===arr[i]));
+  if(ok) onCorrect(); else onWrong(arr);
+}
+
+function onWrong(arr){
+  const P=R.cur; let best=P.answers[0], bm=-1;
+  P.answers.forEach(a=>{ const m=a.reduce((s,t,i)=>s+(t===arr[i]?1:0),0); if(m>bm){bm=m;best=a;} });
+  R.mistakes++; R.puzzleMistakes++; Snd.wrong(); shake=0.2;
+  R.slots.forEach((s,i)=>{
+    const b=s.block;
+    if(arr[i]===best[i]){ b.flash=1.4; b.flashColor=0x1fbf4c; }
+    else { b.flash=1.0; b.flashColor=0xff2a1a;
+      after(0.4,()=>{ if(!R || s.block!==b) return; s.block=null; b.slot=-1; b.state='floor'; b.vel.set(rand(-2,2),8,rand(4.5,6)); drawDoorBoard(); }); }
+  });
+  after(0.7,()=>{ if(R) R.busy=false; });
+  toast(bm>0 ? 'قريب جدًا! 💪 الصناديق الخضراء في مكانها، أعد ترتيب الباقي' : 'ليس هذا الترتيب! 💪 استمع للجملة 🔊 وحاول مرة أخرى','bad',2.8); say('tryAgain');
+  if(R.puzzleMistakes>=2){ $('btnHint').classList.add('pulse'); after(3,()=>{ if(R && R.puzzleMistakes>=2){ toast('هل تحتاج مساعدة؟ اضغط 💡','',2.2); say('needHelp'); } }); }
+}
+
+function drawDoorBoard(){
+  if(!R || !R.board) return;
+  const P=R.cur, g=R.board.canvas.getContext('2d'), w=1400, h=280;
+  g.clearRect(0,0,w,h);
+  rr(g,8,8,w-16,h-16,40); g.fillStyle='rgba(16,22,36,.9)'; g.fill(); g.lineWidth=12; g.strokeStyle='#ffc81e'; g.stroke();
+  let txt='';
+  if(P){
+    const vals=R.slots.map(s=>s.block?blockVal(s.block):null);
+    txt = P.type==='letters' ? vals.map(v=>v===null?' ؟ ':v).join('') : vals.map(v=>v===null?'؟':v).join(' ');
+  }
+  g.direction='rtl'; g.textAlign='center'; g.textBaseline='middle';
+  let fs=150; g.font=`900 ${fs}px ${FONT}`; const m=g.measureText(txt).width; if(m>w-80){ fs=fs*(w-80)/m; g.font=`900 ${fs}px ${FONT}`; }
+  g.lineJoin='round'; g.lineWidth=fs*0.14; g.strokeStyle='#000'; g.strokeText(txt,w/2,h/2+fs*0.12);
+  g.fillStyle='#ffffff'; g.fillText(txt,w/2,h/2+fs*0.12);
+  R.board.tex.needsUpdate=true;
+}
+function onCorrect(){
+  const P=R.cur;
+  const perfect = R.puzzleMistakes===0 && R.puzzleHints===0;
+  if(perfect) R.firstTry++;
+  const pts=Math.max(40, 100 + (perfect?50:0) - R.puzzleMistakes*10 - R.puzzleHints*25);
+  R.score+=pts;
+  Snd.correct(); const pi=Math.floor(Math.random()*PRAISE.length); sayClips([P.display, PRAISE_SAY[pi]]);
+  const gone=R.slots.map(s=>s.block);
+  gone.forEach(b=>{ b.flash=2; b.flashColor=0x1fbf4c; b.state='gone'; });
+  R.slots.forEach(s=>s.block=null);
+  after(0.6,()=>{
+    gone.forEach(b=>{ const st=b.mesh.position.clone(); tween(0.55,k=>{ b.mesh.scale.setScalar(Math.max(0.001,1-k)); b.mesh.position.set(st.x*(1-k), st.y+k*3.4, st.z-k*0.3); },()=>removeBlock(b)); });
+  });
+  openLock(R.pIndex);
+  reveal(P.emoji,P.display);
+  toast(`${PRAISE[pi]}  +${toAr(pts)}`,'good',2.2);
+  R.pIndex++; setHUD();
+  if(R.pIndex<5) after(2.0,()=>{ if(!R) return; spawnPuzzle(); R.busy=false; toast('لغز جديد! 📦 اذهب إلى الصناديق','',1.8); });
+  else after(3.2,openDoor);
+}
+
+function openLock(i){
+  const L=R.locks[i]; if(!L) return;
+  after(0.15,()=>Snd.lock());
+  const wp=new THREE.Vector3(); L.g.getWorldPosition(wp);
+  burst(wp,18,[0xffc81e,0xffffff,0xfff3a0],{speed:4,up:4,life:1});
+  tween(0.4,k=>{ L.sh.position.y=0.4+0.28*k; L.sh.rotation.y=k*1.3; },()=>{ L.vel=new THREE.Vector3(rand(-1,1),3,2.6); L.spin=rand(-6,6); });
+}
+
+function openDoor(){
+  if(!R) return;
+  R.doorOpen=true; R.busy=true; Snd.door(); shake=0.45;
+  R.slotMeshes.forEach(m=>m.visible=false); if(R.board) R.board.mesh.visible=false;
+  tween(2.3,k=>{ const e=ease(k); R.leaves.forEach(l=>{ l.pivot.rotation.y=-l.side*1.45*e; }); R.ledge.position.y=-0.95*e; });
+  R.portal.visible=true; R.portal.scale.setScalar(0.01);
+  tween(1.4,k=>{ R.portal.scale.setScalar(Math.max(0.01,ease(k))); });
+  for(let i=0;i<4;i++) after(i*0.35,()=>burst(new THREE.Vector3(rand(-3,3),rand(2,6),DOOR_Z+1),20,[0xffe24a,0xffffff,R?R.def.theme.accent:0xffffff],{speed:5,up:5,life:1.3}));
+  toast('🎉 فُتحت الأقفال الخمسة! ادخل من الباب 🚪✨','good',3.2); say('door');
+}
+
+function roomComplete(){
+  state='done'; hero.moving=0;
+  const errs=R.mistakes+R.hints, stars=errs===0?3:(errs<=3?2:1), idx=R.idx;
+  save.stars[idx]=Math.max(save.stars[idx]||0,stars);
+  save.best[idx]=Math.max(save.best[idx]||0,R.score);
+  save.mastery[idx]=Math.max(save.mastery[idx]||0,R.firstTry/5);
+  save.unlocked=Math.max(save.unlocked,idx+2);
+  updateBoard(); writeSave(); reportScore();
+  Snd.win(); after(0.8,()=>say('roomDone'));
+  document.body.classList.remove('playing'); setPrompt('');
+  $('doneTitle').textContent=`🎉 أحسنت! عبرتَ ${R.def.name}`;
+  $('doneStars').innerHTML=starsHTML(stars);
+  $('doneScore').textContent=`النقاط: ${toAr(R.score)}`;
+  $('doneInfo').textContent=`حللتَ ${toAr(R.firstTry)} من ٥ ألغاز من أول مرة • المحاولات الخاطئة: ${toAr(R.mistakes)} • المساعدة: ${toAr(R.hints)}`;
+  $('btnNext').textContent = idx<5 ? 'الغرفة التالية ▶' : 'إلى غرفة الكنز 💰';
+  showScreen('doneScr');
+}
+
+function useHint(){
+  if(state!=='play' || !R || !R.cur || R.doorOpen) return;
+  Snd.click(); R.hints++; R.puzzleHints++;
+  const el=$('pReveal'); el.textContent='💡 '+R.cur.display; el.classList.add('show');
+  $('btnHint').classList.remove('pulse');
+  speak(R.cur.display);
+  clearTimeout(useHint.t); useHint.t=setTimeout(()=>el.classList.remove('show'),3200);
+}
+function speakCur(){
+  if(!R || !R.cur) return; Snd.init(); noVoiceWarned=false; sayTarget();
+}
+
+/* ================= تحديث اللعب ================= */
+const keys={}; const joy={id:null,x:0,y:0,cx:0,cy:0};
+let stepT=0;
+function updateHero(dt){
+  let ix=0,iy=0;
+  if(keys.KeyW||keys.ArrowUp) iy+=1; if(keys.KeyS||keys.ArrowDown) iy-=1;
+  if(keys.KeyD||keys.ArrowRight) ix+=1; if(keys.KeyA||keys.ArrowLeft) ix-=1;
+  ix+=joy.x; iy+=joy.y;
+  const l=Math.hypot(ix,iy); if(l>1){ ix/=l; iy/=l; }
+  const fx=-Math.sin(camYaw), fz=-Math.cos(camYaw), rx=Math.cos(camYaw), rz=-Math.sin(camYaw);
+  const mx=fx*iy+rx*ix, mz=fz*iy+rz*ix, mag=Math.min(1,Math.hypot(mx,mz));
+  const sp=hero.speed*((keys.ShiftLeft||keys.ShiftRight)?1.45:1);
+  hero.pos.x+=mx*sp*dt; hero.pos.z+=mz*sp*dt;
+  if(mag>0.05) hero.yaw=lerpAngle(hero.yaw,Math.atan2(mx,mz),1-Math.exp(-12*dt));
+  hero.moving=mag*sp/hero.speed;
+  if(jumpQ && hero.ground){ hero.vy=9.5; hero.ground=false; Snd.jump(); }
+  jumpQ=false;
+  hero.vy-=26*dt; hero.pos.y+=hero.vy*dt;
+  if(hero.pos.y<=0){ hero.pos.y=0; hero.vy=0; hero.ground=true; }
+  clampHero();
+  if(mag>0.1 && hero.ground){ stepT-=dt*sp; if(stepT<=0){ stepT=2.6; Snd.step(); } }
+}
+function clampHero(){
+  const p=hero.pos, b=world.bounds;
+  p.x=clamp(p.x,b.minX,b.maxX); p.z=Math.min(p.z,b.maxZ);
+  if(world.type==='room'){
+    const half=DOOR_W/2-0.8;
+    if(R && R.doorOpen){
+      if(p.z<DOOR_Z+1.1) p.x=clamp(p.x,-half,half);
+      p.z=Math.max(p.z, Math.abs(p.x)<=half ? DOOR_Z-3 : DOOR_Z+1.1);
+    } else p.z=Math.max(p.z,b.minZ);
+  } else {
+    p.z=Math.max(p.z,b.minZ);
+    if(world.type==='treasure'){ // اصطدام بالصندوق
+      const x0=-3.2,x1=3.2,z0=-7.2,z1=-2.8;
+      if(p.x>x0&&p.x<x1&&p.z>z0&&p.z<z1){
+        const d=[p.x-x0,x1-p.x,p.z-z0,z1-p.z], m=Math.min(...d);
+        if(m===d[0]) p.x=x0; else if(m===d[1]) p.x=x1; else if(m===d[2]) p.z=z0; else p.z=z1;
+      }
+    }
+  }
+}
+function heroAnim(dt){
+  hero.g.position.copy(hero.pos); hero.g.rotation.y=hero.yaw;
+  hero.blob.position.set(hero.pos.x,0.03,hero.pos.z); hero.blob.scale.setScalar(1/(1+hero.pos.y*0.25));
+  const mv=hero.moving;
+  if(mv>0.05) hero.walk+=dt*10*Math.min(1.5,mv);
+  const sw=Math.sin(hero.walk)*0.75*Math.min(1,mv*1.5);
+  const air=hero.ground?0:0.5;
+  hero.legL.rotation.x=sw+air*0.3; hero.legR.rotation.x=-sw-air*0.3;
+  if(hero.held){ const t=-Math.PI+0.15; hero.armL.rotation.x=t; hero.armR.rotation.x=t; hero.armL.rotation.z=0.12; hero.armR.rotation.z=-0.12; }
+  else { hero.armL.rotation.x=-sw-air; hero.armR.rotation.x=sw-air; hero.armL.rotation.z=0; hero.armR.rotation.z=0; }
+  if(mv<0.05){ hero.legL.rotation.x*=0.8; hero.legR.rotation.x*=0.8; }
+}
+
+const tmpV=new THREE.Vector3(), lookV=new THREE.Vector3(), tmpC=new THREE.Color();
+function followPos(out){
+  const cp=Math.cos(camPitch), dx=Math.sin(camYaw)*cp, dy=Math.sin(camPitch), dz=Math.cos(camYaw)*cp;
+  const tx=hero.pos.x, ty=hero.pos.y+2.6, tz=hero.pos.z;
+  let d=camDist;
+  if(world.type==='room'||world.type==='treasure'){
+    const lim=(v,dir,lo,hi)=>{ if(dir>1e-4) d=Math.min(d,(hi-v)/dir); else if(dir<-1e-4) d=Math.min(d,(lo-v)/dir); };
+    let minZ;
+    if(world.type==='treasure') minZ=-D/2+0.8;
+    else minZ=(R&&R.doorOpen)?DOOR_Z-8:DOOR_Z+0.9;
+    lim(tx,dx,-W/2+0.8,W/2-0.8); lim(tz,dz,minZ,D/2-0.5); lim(ty,dy,0.8,H-0.9);
+    d=Math.max(d,2.6);
+  }
+  out.set(tx+dx*d, ty+dy*d, tz+dz*d);
+  return out;
+}
+function updateCamera(dt){
+  followPos(tmpV);
+  camera.position.lerp(tmpV,1-Math.exp(-10*dt));
+  lookV.set(hero.pos.x,hero.pos.y+2.4,hero.pos.z);
+  if(shake>0){ shake=Math.max(0,shake-dt); camera.position.x+=rand(-1,1)*shake*0.6; camera.position.y+=rand(-1,1)*shake*0.6; }
+  camera.lookAt(lookV);
+}
+
+function updateBlocks(dt,t,hl){
+  if(!R) return;
+  const bb=world.bounds;
+  for(const b of R.blocks){
+    const p=b.mesh.position;
+    if(b.state==='held'){
+      tmpV.set(hero.pos.x,hero.pos.y+4.25,hero.pos.z); p.lerp(tmpV,1-Math.exp(-18*dt));
+      b.mesh.rotation.y=lerpAngle(b.mesh.rotation.y,camYaw+b.spin*Math.PI/2,1-Math.exp(-14*dt));
+    }else if(b.state==='slot'){
+      const s=R.slots[b.slot]; if(s){ tmpV.set(s.x,s.y,s.z); p.lerp(tmpV,1-Math.exp(-16*dt)); }
+      b.mesh.rotation.y=lerpAngle(b.mesh.rotation.y,b.spin*Math.PI/2,1-Math.exp(-14*dt));
+    }else if(b.state==='floor'){
+      b.vel.y-=26*dt; p.addScaledVector(b.vel,dt);
+      if(p.y<=0.6){ p.y=0.6; if(b.vel.y<-4){ b.vel.y*=-0.3; } else b.vel.y=0; b.vel.x*=Math.exp(-7*dt); b.vel.z*=Math.exp(-7*dt); }
+      p.x=clamp(p.x,bb.minX,bb.maxX); p.z=clamp(p.z,DOOR_Z+2.0,bb.maxZ);
+      if(b.type==='letters') b.mesh.rotation.y=lerpAngle(b.mesh.rotation.y,b.spin*Math.PI/2,1-Math.exp(-10*dt));
+    }
+    if(b.flash>0){ b.flash-=dt; tmpC.setHex(b.flashColor).multiplyScalar(0.35+Math.min(1,b.flash)*0.75); }
+    else if(b===hl){ const k=0.5+0.35*Math.sin(t*9); tmpC.setRGB(k,k,k*0.55); }
+    else if(b.glow==='warn'){ const k=0.55+0.35*Math.sin(t*7); tmpC.setRGB(k,k*0.75,0); }
+    else if(b.glow==='good'){ tmpC.setRGB(0.15,0.6,0.25); }
+    else tmpC.setHex(0x555555);
+    b.mats.forEach(m=>m.emissive.copy(tmpC));
+  }
+}
+
+function updateRoomLogic(dt,t){
+  if(R.doorOpen && hero.pos.z<DOOR_Z-0.6 && !R.exiting){ R.exiting=true; roomComplete(); return null; }
+  const c=computeCtx(); R.ctx=c;
+  let hl=null;
+  R.slotMeshes.forEach((m,i)=>{ m.material.color.setHex(c.type==='place'&&c.slot===i ? 0xffe24a : (c.type==='take'&&c.slot===i?0x9dffb0:0xffffff)); });
+  if(c.type==='pick'){ hl=c.block; arrow.visible=true; arrow.position.set(c.block.mesh.position.x,2.1+Math.sin(t*6)*0.18,c.block.mesh.position.z); }
+  else if(c.type==='place'||c.type==='take'){ const s=R.slots[c.slot]; arrow.visible=true; arrow.position.set(s.x,(c.type==='take'?2.7:2.5)+Math.sin(t*6)*0.18,s.z+0.2); }
+  else if(R.doorOpen){ arrow.visible=true; arrow.position.set(0,4.5+Math.sin(t*4)*0.3,DOOR_Z+1); }
+  else arrow.visible=false;
+  setAct(c.type);
+  const K=isTouch;
+  let msg='';
+  if(R.doorOpen) msg='ادخل من الباب المفتوح 🚪✨';
+  else if(R.busy) msg='';
+  else if(c.type==='pick') msg=K?'اضغط زر «احمل» لحمل الصندوق ✋':'اضغط E أو انقر لحمل الصندوق ✋';
+  else if(c.type==='place') msg=(K?'تحرّك يمينًا ويسارًا لاختيار الخانة ثم اضغط «ضع» 📥':'تحرّك يمينًا ويسارًا لاختيار الخانة ثم اضغط E 📥')+' • ابدأ من اليمين';
+  else if(c.type==='drop') msg = (R.cur&&R.cur.type==='letters') ? (K?'احمل الحرف إلى الباب 🚪 • اضغط «قلّب» لتغيير شكله 🔄':'احمل الحرف إلى الباب 🚪 • اضغط Q لتقليب المكعب 🔄') : 'احمل الصندوق إلى الباب 🚪 (الخانة ١ على اليمين)';
+  else if(c.type==='take') msg = (R.cur&&R.cur.type==='letters') ? (K?'«قلّب» 🔄 لتغيير شكل الحرف • «خذ» ↩️ لإعادته':'Q 🔄 لتغيير شكل الحرف • E ↩️ لإعادته') : (K?'اضغط «خذ» لإعادة الصندوق من الخانة ↩️':'اضغط E لأخذ الصندوق من الخانة ↩️');
+  else if(R.blocks.some(b=>b.state==='floor')) msg='اذهب إلى الصناديق الملوّنة 📦';
+  setPrompt(msg);
+  return hl;
+}
+
+function updateTreasure(dt){
+  if(!chest) return;
+  const d=Math.hypot(hero.pos.x-0,hero.pos.z-(-5));
+  setAct(null);
+  if(!chest.opened){
+    setPrompt('اقترب من الصندوق الكبير لتفتحه! 💰');
+    arrow.visible=true; arrow.position.set(0,5.6+Math.sin(clock.elapsedTime*5)*0.3,-5);
+    if(d<5.2) openChest();
+  } else { arrow.visible=false; setPrompt('🎉 لقد وجدتَ الكنز الكبير! 🎉'); }
+}
+function openChest(){
+  chest.opened=true; Snd.win(); shake=0.4; say('treasure');
+  tween(1.6,k=>{ chest.lid.rotation.x=-1.95*ease(k); chest.light.intensity=60*k; });
+  let n=0; const fountain=()=>{ if(!chest||n>40) return; n++; burst(new THREE.Vector3(rand(-1.5,1.5),3,-5),4,[0xffd21e,0xffe27a,0xffb300],{coin:true,speed:3.5,up:11,life:2,grav:14,size:1.4}); after(0.08,fountain); };
+  after(0.5,fountain);
+  for(let i=0;i<6;i++) after(0.6+i*0.4,()=>burst(new THREE.Vector3(rand(-5,5),8,rand(-8,4)),26,[0xff3d6e,0x5ff7ff,0x7dff9a,0xffe24a,0xa64dff],{speed:5,up:3,life:2.2,grav:6}));
+  after(5.2,showFinal);
+}
+
+/* ================= السينما والانتقالات ================= */
+function showCaption(t,s){ $('cineT').textContent=t; $('cineS').textContent=s; $('cineCap').classList.add('show'); document.body.classList.add('cine'); }
+function hideCaption(){ $('cineCap').classList.remove('show'); document.body.classList.remove('cine'); }
+
+function playCastleIntro(){
+  state='intro'; showScreen(null);
+  buildExterior(); hero.g.visible=true; hero.blob.visible=true; hero.held=null;
+  hero.pos.set(0,0,36); hero.yaw=Math.PI;
+  showCaption('قصر الكنز العملاق 🏰','في داخل هذا القصر كنزٌ كبير... هيا ندخل يا بطل! 💰'); say('castle');
+  const p0=new THREE.Vector3(42,34,86), p1=new THREE.Vector3(5,6,12), l0=new THREE.Vector3(0,16,-16), l1=new THREE.Vector3();
+  cine={ t:0, dur:6.5,
+    update:(e,dt,k)=>{ hero.pos.z=36-38*k; hero.moving=1; camera.position.lerpVectors(p0,p1,e);
+      l1.set(hero.pos.x,3.5,hero.pos.z-4); lookV.lerpVectors(l0,l1,e); camera.lookAt(lookV); },
+    done:()=>{ save.introSeen=true; writeSave(); fadeTo(()=>{ setupRoom(0); roomIntro(); }); } };
+}
+function startRoom(idx){
+  showScreen(null); Snd.init();
+  fadeTo(()=>{ setupRoom(idx); roomIntro(); });
+}
+function setupRoom(idx){
+  const parts=buildRoom(idx);
+  R=Object.assign({ idx, def:ROOMS[idx], puzzles:makePuzzles(ROOMS[idx]), pIndex:0, cur:null, slots:[], slotMeshes:[], blocks:[],
+    doorOpen:false, busy:false, mistakes:0, hints:0, firstTry:0, score:0, puzzleMistakes:0, puzzleHints:0, ctx:{type:null}, exiting:false }, parts);
+  hero.g.visible=true; hero.blob.visible=true; hero.held=null;
+  hero.pos.set(0,0,9.5); hero.vy=0; hero.yaw=Math.PI; hero.moving=0;
+  camYaw=0; camPitch=0.42; camDist=isMobile?9.5:9;
+  document.body.classList.remove('treasureMode');
+  lastAct='?'; lastPrompt='?';
+  spawnPuzzle();
+}
+function roomIntro(){
+  state='intro'; document.body.classList.add('playing'); setPrompt('');
+  const def=R.def;
+  showCaption(`الغرفة ${toAr(R.idx+1)} • ${def.name} ${def.icon}`, def.type==='letters' ? 'رتّب الحروف لتكوّن الكلمة، وافتح الأقفال الخمسة! 🔒' : 'الآن رتّب الكلمات لتكوّن جملة صحيحة! 🧠');
+  say(def.type==='letters'?'roomLetters':'roomWords');
+  const from=new THREE.Vector3(0,9.5,DOOR_Z+3.5), to=new THREE.Vector3(), lf=new THREE.Vector3(0,4.5,DOOR_Z), lt=new THREE.Vector3();
+  followPos(to);
+  cine={ t:0, dur:3.4,
+    update:(e)=>{ camera.position.lerpVectors(from,to,e); lt.set(hero.pos.x,hero.pos.y+2.4,hero.pos.z); lookV.lerpVectors(lf,lt,e); camera.lookAt(lookV); },
+    done:()=>{ hideCaption(); state='play'; toast(R.idx===0?'اذهب إلى الصناديق الملوّنة واحمل أول حرف! 📦':'هيا يا بطل! 📦','',2.4); } };
+}
+function startTreasure(){
+  showScreen(null); Snd.init();
+  fadeTo(()=>{
+    buildTreasure(); hero.g.visible=true; hero.blob.visible=true; hero.held=null;
+    hero.pos.set(0,0,9); hero.yaw=Math.PI; camYaw=0; camPitch=0.42;
+    document.body.classList.add('playing','treasureMode'); document.body.classList.remove('lettersMode');
+    $('roomIcon').textContent='💰'; $('roomName').textContent='غرفة الكنز الكبير'; $('score').textContent=toAr(totalScore());
+    state='intro'; lastAct='?'; lastPrompt='?'; setPrompt('');
+    showCaption('غرفة الكنز الكبير 💰','لقد فتحتَ كل الأبواب! اقترب من الصندوق لتفتحه'); say('treasureRoom');
+    const from=new THREE.Vector3(0,10,-1), to=new THREE.Vector3(), lf=new THREE.Vector3(0,2,-5), lt=new THREE.Vector3();
+    followPos(to);
+    cine={ t:0, dur:3.6, update:(e)=>{ camera.position.lerpVectors(from,to,e); lt.set(hero.pos.x,2.4,hero.pos.z); lookV.lerpVectors(lf,lt,e); camera.lookAt(lookV); },
+      done:()=>{ hideCaption(); state='play'; } };
+  });
+}
+function showFinal(){
+  state='done'; document.body.classList.remove('playing','treasureMode','lettersMode'); setPrompt('');
+  updateBoard(); writeSave(); reportScore();
+  $('finalScore').textContent=toAr(totalScore());
+  $('finalStars').textContent=`${toAr(totalStars())} من ١٨`;
+  $('mastery').innerHTML=ROOMS.map((r,i)=>{
+    const m=save.mastery[i]; const played=m!==undefined;
+    const pct=played?Math.round(m*100):0;
+    const lvl=!played?'لم تُلعب':(m>=0.8?'متقن 🏆':(m>=0.5?'جيد 👍':'يحتاج تدريبًا 💪'));
+    return `<div class="mrow"><div>${r.icon} ${r.skill}</div><div class="bar"><i style="width:${pct}%"></i></div><div>${lvl}</div></div>`;
+  }).join('');
+  showScreen('finalScr');
+}
+/* إرسال النتيجة إلى المنصة المستضيفة (فصل) */
+function reportScore(){
+  try{
+    const score=ROOMS.reduce((a,_,i)=>a+Math.round((save.mastery[i]||0)*5),0);
+    const max=ROOMS.length*5;
+    if(window.parent && window.parent!==window) window.parent.postMessage({type:'fasl-score', score:score, max:max}, '*');
+  }catch(e){}
+}
+function updateBoard(){
+  const name=save.name||'بطل القصر', score=totalScore(), stars=totalStars();
+  if(!Array.isArray(save.board)) save.board=[];
+  const e=save.board.find(x=>x.name===name);
+  if(e){ if(score>=e.score){ e.score=score; e.stars=stars; } } else save.board.push({name,score,stars});
+  save.board.sort((a,b)=>b.score-a.score); save.board=save.board.slice(0,10);
+}
+function openBoard(back){
+  const rows=(save.board||[]).map((e,i)=>`<tr><td>${i===0?'🥇':i===1?'🥈':i===2?'🥉':toAr(i+1)}</td><td>${String(e.name).replace(/[<>&"]/g,'')}</td><td>${toAr(e.score)}</td><td>${toAr(e.stars)} ⭐</td></tr>`).join('');
+  $('boardBody').innerHTML=rows||'<tr><td colspan="4">لا يوجد أبطال بعد... كن أول بطل! 🏆</td></tr>';
+  $('btnBoardBack').onclick=()=>{ Snd.click(); showScreen(back); };
+  showScreen('boardScr');
+}
+function menuBackdrop(){
+  if(world.type!=='exterior') buildExterior();
+  hero.g.visible=false; hero.blob.visible=false; state='menu'; cine=null; hideCaption();
+  document.body.classList.remove('playing','treasureMode','lettersMode'); setPrompt('');
+}
+function openMap(){
+  menuBackdrop();
+  $('mapT').textContent=`🗺️ خريطة القصر • المستوى ${LEVELS[LEVEL].name} ${LEVELS[LEVEL].icon}`;
+  const g=$('mapGrid'); g.innerHTML='';
+  ROOMS.forEach((r,i)=>{
+    const locked=i+1>save.unlocked;
+    const c=document.createElement('button'); c.className='card'+(locked?' locked':'');
+    c.innerHTML=`<div class="cicon">${locked?'🔒':r.icon}</div><div class="cname">${toAr(i+1)}. ${r.name}</div><div class="cskill">${r.skill}</div><div class="stars">${starsHTML(save.stars[i]||0)}</div>`;
+    c.onclick=()=>{ if(locked){ Snd.init(); Snd.wrong(); toast('🔒 أكمل الغرفة السابقة أولًا','bad',1.8); return; } Snd.init(); Snd.click(); startRoom(i); };
+    g.appendChild(c);
+  });
+  const tl=save.unlocked<7;
+  const c=document.createElement('button'); c.className='card treasure'+(tl?' locked':'');
+  c.innerHTML=`<div class="cicon">${tl?'🔒':'💰'}</div><div class="cname">غرفة الكنز</div><div class="cskill">افتح كل الأبواب لتصل إليها</div>`;
+  c.onclick=()=>{ if(tl){ Snd.init(); Snd.wrong(); toast('🔒 افتح كل الأبواب أولًا','bad',1.8); return; } Snd.init(); Snd.click(); startTreasure(); };
+  g.appendChild(c);
+  showScreen('mapScr');
+}
+function startGame(){
+  Snd.init(); Snd.click();
+  const nm=$('nameIn').value.trim(); save.name=nm||'بطل القصر'; writeSave();
+  if(save.unlocked>=7){ openMap(); return; }
+  const idx=Math.min(save.unlocked-1,5);
+  if(idx===0) playCastleIntro(); else startRoom(idx);
+}
+function pauseGame(){ if(state!=='play' && state!=='intro') return; prevState=state; state='paused'; updSoundBtn(); showScreen('pauseScr'); }
+function resumeGame(){ if(state!=='paused') return; showScreen(null); state=prevState; clock.getDelta(); }
+function updSoundBtn(){ $('btnSound').textContent = save.sound ? '🔊 الصوت: يعمل' : '🔇 الصوت: متوقف'; }
+
+/* ================= المدخلات ================= */
+addEventListener('keydown',e=>{
+  if(e.target && e.target.tagName==='INPUT'){ if(e.code==='Enter' && state==='menu' && $('startScr').classList.contains('show')) startGame(); return; }
+  keys[e.code]=true;
+  if(state==='play'){
+    if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
+    if(e.repeat) return;
+    if(e.code==='Space') jumpQ=true;
+    if(e.code==='KeyE'||e.code==='Enter'||e.code==='KeyF') doAction();
+    if(e.code==='KeyH') useHint();
+    if(e.code==='KeyQ') doFlip();
+    if(e.code==='KeyR') speakCur();
+  }
+  if(!e.repeat && (e.code==='Escape'||e.code==='KeyP')){ if(state==='play'||state==='intro') pauseGame(); else if(state==='paused') resumeGame(); }
+});
+addEventListener('keyup',e=>{ keys[e.code]=false; });
+addEventListener('blur',()=>{ for(const k in keys) keys[k]=false; });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden && state==='play') pauseGame(); });
+document.addEventListener('click',e=>{ const b=e.target.closest && e.target.closest('button'); if(b) b.blur(); });
+
+const drag={id:null,x:0,y:0,moved:0};
+canvas.addEventListener('pointerdown',e=>{
+  Snd.init();
+  if(cine && state==='intro') return;
+  if(state!=='play' || drag.id!==null) return;
+  drag.id=e.pointerId; drag.x=e.clientX; drag.y=e.clientY; drag.moved=0;
+  try{ canvas.setPointerCapture(e.pointerId); }catch(_){}
+});
+canvas.addEventListener('pointermove',e=>{
+  if(e.pointerId!==drag.id) return;
+  const dx=e.clientX-drag.x, dy=e.clientY-drag.y; drag.x=e.clientX; drag.y=e.clientY; drag.moved+=Math.abs(dx)+Math.abs(dy);
+  camYaw-=dx*0.006; camPitch=clamp(camPitch+dy*0.004,0.12,1.15);
+});
+const dragEnd=e=>{ if(e.pointerId!==drag.id) return; if(e.type==='pointerup' && drag.moved<8 && e.pointerType==='mouse' && state==='play') doAction(); drag.id=null; };
+canvas.addEventListener('pointerup',dragEnd); canvas.addEventListener('pointercancel',dragEnd);
+canvas.addEventListener('wheel',e=>{ if(state==='play') camDist=clamp(camDist+Math.sign(e.deltaY)*0.8,5,14); },{passive:true});
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+canvas.addEventListener('mousedown',e=>{ if(e.button===2 && state==='play') doFlip(); });
+
+const joyEl=$('joy'), knob=$('knob');
+function joyMove(e){ const r=55; let dx=e.clientX-joy.cx, dy=e.clientY-joy.cy; const l=Math.hypot(dx,dy); if(l>r){ dx*=r/l; dy*=r/l; } knob.style.transform=`translate(${dx}px,${dy}px)`; joy.x=dx/r; joy.y=-dy/r; }
+joyEl.addEventListener('pointerdown',e=>{ e.preventDefault(); Snd.init(); joy.id=e.pointerId; try{ joyEl.setPointerCapture(e.pointerId); }catch(_){} const r=joyEl.getBoundingClientRect(); joy.cx=r.left+r.width/2; joy.cy=r.top+r.height/2; joyMove(e); });
+joyEl.addEventListener('pointermove',e=>{ if(e.pointerId===joy.id) joyMove(e); });
+const joyEnd=e=>{ if(e.pointerId===joy.id){ joy.id=null; joy.x=0; joy.y=0; knob.style.transform=''; } };
+joyEl.addEventListener('pointerup',joyEnd); joyEl.addEventListener('pointercancel',joyEnd);
+$('btnAct').addEventListener('pointerdown',e=>{ e.preventDefault(); doAction(); });
+$('btnJump').addEventListener('pointerdown',e=>{ e.preventDefault(); Snd.init(); jumpQ=true; });
+$('btnFlip').addEventListener('pointerdown',e=>{ e.preventDefault(); doFlip(); });
+
+$('btnSpeak').onclick=()=>speakCur();
+$('btnHint').onclick=()=>useHint();
+$('btnPause').onclick=()=>{ Snd.click(); pauseGame(); };
+$('btnResume').onclick=()=>{ Snd.click(); resumeGame(); };
+$('btnRestart').onclick=()=>{ Snd.click(); if(R){ const i=R.idx; startRoom(i); } else if(world.type==='treasure') startTreasure(); else resumeGame(); };
+$('btnPauseMap').onclick=()=>{ Snd.click(); fadeTo(openMap); };
+$('btnSound').onclick=()=>{ save.sound=!save.sound; Snd.setOn(save.sound); writeSave(); updSoundBtn(); Snd.click(); };
+$('btnSkip').onclick=()=>{ if(cine) cine.t=cine.dur; };
+$('btnStart').onclick=startGame;
+$('btnMap').onclick=()=>{ Snd.init(); Snd.click(); openMap(); };
+$('btnBoard').onclick=()=>{ Snd.init(); Snd.click(); openBoard('startScr'); };
+$('btnMapBack').onclick=()=>{ Snd.click(); showScreen('startScr'); };
+$('btnNext').onclick=()=>{ Snd.click(); const i=R?R.idx:0; if(i<5) startRoom(i+1); else startTreasure(); };
+$('btnReplay').onclick=()=>{ Snd.click(); startRoom(R?R.idx:0); };
+$('btnDoneMap').onclick=()=>{ Snd.click(); fadeTo(openMap); };
+$('btnAgain').onclick=()=>{ Snd.click(); save.unlocked=1; save.stars={}; save.best={}; save.mastery={}; writeSave(); playCastleIntro(); };
+$('btnFinalBoard').onclick=()=>{ Snd.click(); openBoard('finalScr'); };
+$('btnFinalMap').onclick=()=>{ Snd.click(); fadeTo(openMap); };
+
+/* ================= الحلقة الرئيسية ================= */
+let loopErr=false;
+function loop(){
+  const dt=Math.min(clock.getDelta(),0.05), t=clock.elapsedTime;
+  try{ frame(dt,t); }catch(err){ if(!loopErr){ loopErr=true; console.warn('frame error:',err); } }
+  renderer.render(scene,camera);
+}
+function frame(dt,t){
+  if(state!=='paused'){
+    updTweens(dt);
+    for(let i=0;i<anims.length;i++) anims[i](dt,t);
+    let hl=null;
+    if(state==='play'){
+      updateHero(dt);
+      if(world.type==='room' && R) hl=updateRoomLogic(dt,t);
+      else if(world.type==='treasure') updateTreasure(dt);
+      if(state==='play') updateCamera(dt);
+    }
+    if(cine) updCine(dt);
+    if(state==='menu' && world.type==='exterior'){
+      const a=t*0.07; camera.position.set(Math.sin(a)*70,26+Math.sin(t*0.2)*4,-14+Math.cos(a)*70); camera.lookAt(0,13,-14);
+    }
+    if(world.type==='room' && R) updateBlocks(dt,t,hl);
+    if(state!=='play') arrow.visible = arrow.visible && state!=='menu';
+    heroAnim(dt);
+    updateParticles(dt);
+  }
+}
+
+/* ================= التشغيل ================= */
+async function boot(){
+  loadPref(); setLevel(LEVEL); loadSave(); Snd.on=save.sound!==false; updSoundBtn(); renderLevels();
+  $('nameIn').value=save.name&&save.name!=='بطل القصر'?save.name:'';
+  renderer.setAnimationLoop(loop);
+  try{
+    if(document.fonts && document.fonts.load){
+      await Promise.race([
+        Promise.all([document.fonts.load('900 64px Cairo','بَيْتٌ ـبـ كِتَابٌ'),document.fonts.load('700 32px Cairo','بيت كتاب')]),
+        new Promise(r=>setTimeout(r,3500))
+      ]);
+    }
+  }catch(e){}
+  buildExterior(); hero.g.visible=false; hero.blob.visible=false; state='menu';
+  const b=$('btnStart'); b.disabled=false; updStartBtn();
+}
+function updStartBtn(){ const b=$('btnStart'); if(!b.disabled) b.textContent = save.unlocked>1 ? 'تابع المغامرة ▶' : 'ابدأ المغامرة ▶'; }
+function renderLevels(){
+  $('lvlRow').innerHTML=Object.entries(LEVELS).map(([k,l])=>`<button class="lvl ${k}${k===LEVEL?' on':''}" data-l="${k}"><b>${l.icon} ${l.name}</b><small>${l.desc}</small></button>`).join('');
+  $('lvlRow').querySelectorAll('.lvl').forEach(btn=>btn.onclick=()=>{
+    Snd.init(); Snd.click(); const k=btn.dataset.l; say('lvl_'+k); if(k===LEVEL) return;
+    const nm=save.name; writeSave(); setLevel(k); loadSave(); save.name=nm; writeSave(); renderLevels(); updStartBtn();
+  });
+}
+boot();
+</script>
+</body>
+</html>
