@@ -110,7 +110,7 @@ body.treasureMode #puzzleCard,body.treasureMode #locks{display:none}
 #prompt{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(22px + var(--sb));max-width:92%;
   background:rgba(16,22,36,.82);border:3px solid #ffe24a;border-radius:14px;padding:6px 16px;font-size:18px;font-weight:900;text-align:center;display:none}
 #prompt.show{display:block}
-body.touch #prompt{bottom:calc(178px + var(--sb))}
+body.touch #prompt{left:calc(10px + var(--sl,0px));transform:none;bottom:calc(185px + var(--sb));font-size:13px;max-width:46%;padding:4px 10px;border-width:2px;line-height:1.5;text-align:right}
 #keysHelp{position:absolute;bottom:calc(10px + var(--sb));right:calc(10px + var(--sr));font-size:13px;font-weight:700;opacity:.8;
   background:rgba(0,0,0,.35);padding:4px 10px;border-radius:10px}
 body.touch #keysHelp{display:none}
@@ -159,7 +159,7 @@ body.touch.playing:not(.cine) #mobile{display:block}
 #btnFlip{right:calc(34px + var(--sr));bottom:calc(150px + var(--sb));width:80px;height:80px;background:#f5a400;font-size:15px;display:none}
 #btnFlip .em{font-size:28px}
 body.lettersMode #btnFlip{display:flex}
-body.touch.lettersMode #prompt{bottom:calc(244px + var(--sb))}
+body.touch.lettersMode #prompt{bottom:calc(185px + var(--sb))}
 
 /* Cinematic caption */
 #cineCap{position:fixed;inset:0;z-index:25;display:none;pointer-events:none}
@@ -1292,7 +1292,11 @@ function toast(msg,kind='',dur=2.4){
 }
 function reveal(e,txt){ const r=$('reveal'); $('revE').textContent=e; $('revT').textContent=txt; r.classList.remove('show'); void r.offsetWidth; r.classList.add('show'); }
 let lastPrompt='', lastAct='';
-function setPrompt(s){ if(s===lastPrompt) return; lastPrompt=s; const p=$('prompt'); p.textContent=s; p.classList.toggle('show',!!s); }
+const seenTips=new Set(); let tipT=null;
+function setPrompt(s){ if(s===lastPrompt) return; lastPrompt=s; const p=$('prompt');
+  const k=String(s||'').replace(/[0-9٠-٩]/g,'');
+  if(!s || seenTips.has(k)){ if(!s){ p.classList.remove('show'); } return; }   // كل تلميح يظهر مرة واحدة فقط
+  seenTips.add(k); p.textContent=s; p.classList.add('show'); clearTimeout(tipT); tipT=setTimeout(()=>p.classList.remove('show'),4500); }
 function setAct(type){
   if(type===lastAct) return; lastAct=type;
   const map={pick:['✋','احمل'],place:['📥','ضع'],drop:['⬇️','أنزل'],take:['↩️','خذ']};
@@ -1549,15 +1553,14 @@ function heroAnim(dt){
   const sw=Math.sin(hero.walk)*0.75*Math.min(1,mv*1.5);
   const air=hero.ground?0:0.5;
   hero.legL.rotation.x=sw+air*0.3; hero.legR.rotation.x=-sw-air*0.3;
-  if(hero.held){ const t=-1.35; hero.armL.rotation.x=t; hero.armR.rotation.x=t; hero.armL.rotation.z=0.12; hero.armR.rotation.z=-0.12; }
+  if(hero.held){ const t=-Math.PI+0.15; hero.armL.rotation.x=t; hero.armR.rotation.x=t; hero.armL.rotation.z=0.12; hero.armR.rotation.z=-0.12; }
   else { hero.armL.rotation.x=-sw-air; hero.armR.rotation.x=sw-air; hero.armL.rotation.z=0; hero.armR.rotation.z=0; }
   if(mv<0.05){ hero.legL.rotation.x*=0.8; hero.legR.rotation.x*=0.8; }
 }
 
 const tmpV=new THREE.Vector3(), lookV=new THREE.Vector3(), tmpC=new THREE.Color();
 function followPos(out){
-  holdK+= ((hero.held?1:0)-holdK)*0.08;   // عند حمل مكعب ترتفع الكاميرا قليلًا لترى الباب من فوقه
-  const pit=Math.min(1.2,camPitch+holdK*0.2);
+  const pit=camPitch;
   const cp=Math.cos(pit), dx=Math.sin(camYaw)*cp, dy=Math.sin(pit), dz=Math.cos(camYaw)*cp;
   const tx=hero.pos.x, ty=hero.pos.y+2.6, tz=hero.pos.z;
   let d=camDist;
@@ -1586,9 +1589,7 @@ function updateBlocks(dt,t,hl){
   for(const b of R.blocks){
     const p=b.mesh.position;
     if(b.state==='held'){
-      // يُحمل المكعب أمام صدر البطل وبحجم أصغر قليلًا حتى لا يحجب الباب والخانات
-      tmpV.set(hero.pos.x+Math.sin(hero.yaw)*1.25,hero.pos.y+1.75,hero.pos.z+Math.cos(hero.yaw)*1.25); p.lerp(tmpV,1-Math.exp(-18*dt));
-      b.mesh.scale.setScalar(THREE.MathUtils.lerp(b.mesh.scale.x,0.72,1-Math.exp(-12*dt)));
+      tmpV.set(hero.pos.x,hero.pos.y+4.25,hero.pos.z); p.lerp(tmpV,1-Math.exp(-18*dt));
       b.mesh.rotation.y=lerpAngle(b.mesh.rotation.y,camYaw+b.spin*Math.PI/2,1-Math.exp(-14*dt));
     }else if(b.state==='slot'){
       if(b.mesh.scale.x<0.999) b.mesh.scale.setScalar(THREE.MathUtils.lerp(b.mesh.scale.x,1,1-Math.exp(-12*dt)));
