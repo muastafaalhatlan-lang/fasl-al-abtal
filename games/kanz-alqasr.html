@@ -99,6 +99,8 @@ body.playing #hud{display:block}
   box-shadow:0 4px 0 rgba(0,0,0,.35);cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1}
 .ibtn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
 .ibtn.yellow{background:#f5a400}.ibtn.gray{background:#4a5670}
+.zoomBox{display:flex;flex-direction:column;gap:6px;pointer-events:auto}
+.ibtn.zbtn{background:#0e8f6a;position:relative;font-size:17px}.ibtn.zbtn b{position:absolute;bottom:-3px;left:2px;font-size:20px;font-weight:900;text-shadow:0 0 3px #000}
 .ibtn.pulse{animation:pulse .9s infinite}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
 #rightBox{display:flex;gap:6px;align-items:center}
@@ -206,6 +208,7 @@ body.touch.lettersMode #prompt{bottom:calc(244px + var(--sb))}
     <div id="rightBox">
       <div class="pnl" id="scoreBox">⭐ <span id="score">٠</span></div>
       <button class="ibtn gray" id="btnPause" title="إيقاف مؤقت">⏸</button>
+      <div class="zoomBox"><button class="ibtn zbtn" id="btnZoomIn" title="تقريب الكاميرا">🔍<b>+</b></button><button class="ibtn zbtn" id="btnZoomOut" title="إبعاد الكاميرا">🔍<b>−</b></button></div>
     </div>
   </div>
   <div id="prompt"></div>
@@ -448,16 +451,16 @@ function setLevel(l){ LEVEL=LEVELS[l]?l:'easy'; ROOMS=LEVELS[LEVEL].rooms.map((r
 /* ================= الحفظ ================= */
 const SAVE_KEY = () => 'kanz_alqasr_v2_'+LEVEL, PREF_KEY='kanz_alqasr_pref';
 const save = { unlocked:1, stars:{}, best:{}, mastery:{}, board:[], name:'', sound:true, introSeen:false };
-function loadPref(){ try{ const p=JSON.parse(localStorage.getItem(PREF_KEY)||'null'); if(p&&typeof p==='object'){ if(LEVELS[p.level]) LEVEL=p.level; if(typeof p.name==='string') save.name=p.name; if(p.sound===false) save.sound=false; } }catch(e){} }
+function loadPref(){ try{ const p=JSON.parse(localStorage.getItem(PREF_KEY)||'null'); if(p&&typeof p==='object'){ if(LEVELS[p.level]) LEVEL=p.level; if(typeof p.name==='string') save.name=p.name; if(p.sound===false) save.sound=false; if(+p.zoom) save.zoom=+p.zoom; } }catch(e){} }
 function loadSave(){ Object.assign(save,{ unlocked:1, stars:{}, best:{}, mastery:{}, board:[], introSeen:false });
-  try{ const s = JSON.parse(localStorage.getItem(SAVE_KEY())||'null'); if(s && typeof s==='object'){ delete s.name; delete s.sound; Object.assign(save, s); } }catch(e){} }
-function writeSave(){ try{ localStorage.setItem(SAVE_KEY(), JSON.stringify(save)); localStorage.setItem(PREF_KEY, JSON.stringify({level:LEVEL,name:save.name,sound:save.sound})); }catch(e){} }
+  try{ const s = JSON.parse(localStorage.getItem(SAVE_KEY())||'null'); if(s && typeof s==='object'){ delete s.name; delete s.sound; delete s.zoom; Object.assign(save, s); } }catch(e){} }
+function writeSave(){ try{ localStorage.setItem(SAVE_KEY(), JSON.stringify(save)); localStorage.setItem(PREF_KEY, JSON.stringify({level:LEVEL,name:save.name,sound:save.sound,zoom:save.zoom})); }catch(e){} }
 const totalScore = () => Object.values(save.best).reduce((a,b)=>a+(+b||0),0);
 const totalStars = () => Object.values(save.stars).reduce((a,b)=>a+(+b||0),0);
 
 /* ================= الصوت ================= */
 const Snd = {
-  ctx:null, master:null, musicGain:null, on:true, timer:null, step:0,
+  ctx:null, master:null, musicGain:null, on:true, timer:null, beat:0,
   init(){
     unlockSpeech();
     if(this.ctx){ if(this.ctx.state==='suspended') this.ctx.resume().catch(()=>{}); return; }
@@ -506,7 +509,7 @@ const Snd = {
     const bas=[131,131,110,110,147,147,98,98];
     this.timer = setInterval(()=>{
       if(!this.ctx || !this.on || document.hidden) return;
-      const i=this.step++; const n=mel[i%mel.length];
+      const i=this.beat++; const n=mel[i%mel.length];
       if(n) this.tone(n,0.24,'triangle',0.5,0,0,this.musicGain);
       if(i%4===0) this.tone(bas[(i/4|0)%bas.length],0.5,'sine',0.8,0,0,this.musicGain);
     },230);
@@ -574,6 +577,8 @@ const ANISO = Math.min(4, renderer.capabilities.getMaxAnisotropy());
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, 0.1, 500);
+/* زاوية الرؤية تتسع مع الإبعاد (لأن جدران الغرفة تمنع الكاميرا من الرجوع أكثر) */
+function zoomFov(){ const z=+save.zoom||9; return clamp((z-9)*2.6,-12,24); }
 camera.position.set(0,20,60);
 const clock = new THREE.Clock();
 
@@ -587,7 +592,7 @@ scene.add(sun); scene.add(sun.target);
 
 function onResize(){
   const w=innerWidth,h=innerHeight; renderer.setSize(w,h);
-  camera.aspect=w/h; camera.fov = camera.aspect<0.8 ? 76 : 60; camera.updateProjectionMatrix();
+  camera.aspect=w/h; camera.fov = (camera.aspect<0.8 ? 76 : 60) + zoomFov(); camera.updateProjectionMatrix();
 }
 addEventListener('resize', onResize); onResize();
 
@@ -1521,7 +1526,7 @@ function setupRoom(idx){
     doorOpen:false, busy:false, mistakes:0, hints:0, firstTry:0, score:0, puzzleMistakes:0, puzzleHints:0, ctx:{type:null}, exiting:false }, parts);
   hero.g.visible=true; hero.blob.visible=true; hero.held=null;
   hero.pos.set(0,0,9.5); hero.vy=0; hero.yaw=Math.PI; hero.moving=0;
-  camYaw=0; camPitch=0.42; camDist=isMobile?9.5:9;
+  camYaw=0; camPitch=0.42; camDist=save.zoom?clamp(save.zoom,6,17):(isMobile?9.5:9); if(camDist>9) camPitch=clamp(0.42+(camDist-9)*0.035,0.15,1.2);
   document.body.classList.remove('treasureMode');
   lastAct='?'; lastPrompt='?';
   spawnPuzzle();
@@ -1655,7 +1660,14 @@ canvas.addEventListener('pointermove',e=>{
 });
 const dragEnd=e=>{ if(e.pointerId!==drag.id) return; if(e.type==='pointerup' && drag.moved<8 && e.pointerType==='mouse' && state==='play') doAction(); drag.id=null; };
 canvas.addEventListener('pointerup',dragEnd); canvas.addEventListener('pointercancel',dragEnd);
-canvas.addEventListener('wheel',e=>{ if(state==='play') camDist=clamp(camDist+Math.sign(e.deltaY)*0.8,5,14); },{passive:true});
+canvas.addEventListener('wheel',e=>{ if(state==='play') setZoom(camDist+Math.sign(e.deltaY)*0.8); },{passive:true});
+/* تقريب / إبعاد الكاميرا (يُحفظ لكل جهاز) */
+const ZMIN=6, ZMAX=17;
+function setZoom(d,btn){ const old=camDist; camDist=clamp(d,ZMIN,ZMAX);
+  if(btn) camPitch=clamp(camPitch+(camDist-old)*0.035,0.15,1.2);   // عند الإبعاد ترتفع الكاميرا قليلًا لترى الغرفة كلها
+  save.zoom=camDist; writeSave(); dispatchEvent(new Event('resize')); }
+$('btnZoomIn').onclick=()=>{ Snd.click(); setZoom(camDist-1.5,true); };
+$('btnZoomOut').onclick=()=>{ Snd.click(); setZoom(camDist+1.5,true); };
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 canvas.addEventListener('mousedown',e=>{ if(e.button===2 && state==='play') doFlip(); });
 
