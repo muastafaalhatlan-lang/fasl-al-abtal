@@ -376,7 +376,7 @@ const THEMES = [
 const PUZ = 1;   // عدد الكلمات (الأقفال) في كل غرفة
 const S = (s,e,...alts) => [s.split(' '), e, alts.map(a=>a.split(' '))];   // جملة مكتوبة كنص واحد
 const LEVELS = {
-  easy:{ name:'سهل', icon:'🌱', desc:'كلمات رباعية ثم خماسية، وآخر غرفة جملة من كلمتين', rooms:[
+  easy:{ name:'سهل', icon:'🌱', desc:'كلمة لكل باب، وآخر باب جملة من كلمتين', rooms:[
     { skill:'كلمات رباعية', type:'letters',
       pool:[['كِتَابٌ','📖'],['حِصَانٌ','🐎'],['أَرْنَبٌ','🐇'],['شَجَرَةٌ','🌳'],['وَرْدَةٌ','🌹'],['نَحْلَةٌ','🐝'],['سَمَكَةٌ','🐟'],['دَفْتَرٌ','📓']] },
     { skill:'كلمات رباعية', type:'letters',
@@ -391,7 +391,7 @@ const LEVELS = {
       pool:[ S('الْقِطُّ نَائِمٌ','🐱'), S('السَّمَاءُ زَرْقَاءُ','🌌'), S('الشَّمْسُ سَاطِعَةٌ','☀️'), S('الْوَرْدَةُ جَمِيلَةٌ','🌹'),
              S('الْمَاءُ بَارِدٌ','💧'), S('الْبَحْرُ كَبِيرٌ','🌊'), S('أُحِبُّ مَدْرَسَتِي','🏫'), S('أُحِبُّ وَطَنِي','🇸🇦') ] }
   ]},
-  mid:{ name:'متوسط', icon:'🌟', desc:'جمل من كلمتين حتى ثلاث كلمات', rooms:[
+  mid:{ name:'متوسط', icon:'🌟', desc:'من كلمة واحدة حتى جملة من أربع كلمات', rooms:[
     { skill:'جمل من كلمتين', type:'words',
       pool:[ S('الْبَيْتُ نَظِيفٌ','🏠'), S('الْوَلَدُ نَشِيطٌ','🏃'), S('الْقَمَرُ مُنِيرٌ','🌙'), S('الْفِيلُ ضَخْمٌ','🐘'),
              S('التُّفَّاحَةُ حَمْرَاءُ','🍎'), S('الْعُصْفُورُ صَغِيرٌ','🐦'), S('أَبِي كَرِيمٌ','👨'), S('الْحَلِيبُ مُفِيدٌ','🥛') ] },
@@ -415,7 +415,7 @@ const LEVELS = {
              S('الطَّالِبُ يَكْتُبُ الدَّرْسَ','✏️','يَكْتُبُ الطَّالِبُ الدَّرْسَ'), S('الْبَقَرَةُ تُعْطِينَا الْحَلِيبَ','🐄'), S('شَكَرْتُ صَدِيقِي كَثِيرًا','🤝'),
              S('الْمَاءُ سِرُّ الْحَيَاةِ','💧'), S('أَكَلْتُ تُفَّاحَةً لَذِيذَةً','🍎') ] }
   ]},
-  hard:{ name:'صعب', icon:'🔥', desc:'جمل طويلة من خمس كلمات', rooms:[
+  hard:{ name:'صعب', icon:'🔥', desc:'من كلمتين حتى جملة من خمس كلمات', rooms:[
     { skill:'جمل من خمس كلمات', type:'words',
       pool:[ S('أَذْهَبُ إِلَى الْمَدْرَسَةِ كُلَّ صَبَاحٍ','🎒'), S('أَغْسِلُ يَدَيَّ قَبْلَ الْأَكْلِ وَبَعْدَهُ','🧼'), S('السَّمَكُ يَسْبَحُ فِي مَاءِ الْبَحْرِ','🐟'),
              S('الْعُصْفُورُ يُغَرِّدُ فَوْقَ الشَّجَرَةِ الْعَالِيَةِ','🐦'), S('أُحِبُّ أَبِي وَأُمِّي حُبًّا كَبِيرًا','❤️'), S('أَقْرَأُ قِصَّةً جَمِيلَةً قَبْلَ النَّوْمِ','📖') ] },
@@ -437,10 +437,22 @@ const LEVELS = {
   ]}
 };
 /* خمس غرف لكل مستوى (تُدمج المجموعات المتشابهة؛ في كل زيارة تُختار كلمة عشوائية من مجموعة الغرفة) */
-(function(){ const m=(...rs)=>({skill:rs[0].skill,type:rs[0].type,pool:rs.flatMap(r=>r.pool)});
-  let e=LEVELS.easy.rooms; LEVELS.easy.rooms=[e[0],e[1],e[2],m(e[3],e[4]),e[5]];
-  e=LEVELS.mid.rooms;  LEVELS.mid.rooms=[e[0],e[1],m(e[2],e[3]),e[4],e[5]];
-  e=LEVELS.hard.rooms; LEVELS.hard.rooms=[e[0],e[1],m(e[2],e[5]),e[3],e[4]];
+const FOUR_A=[ S('أَذْهَبُ إِلَى الْمَدْرَسَةِ صَبَاحًا','🎒'), S('أَغْسِلُ يَدَيَّ قَبْلَ الْأَكْلِ','🧼'), S('السَّمَكُ يَسْبَحُ فِي الْمَاءِ','🐟'), S('الْعُصْفُورُ يَطِيرُ فِي السَّمَاءِ','🐦'),
+  S('أُمِّي تَطْبُخُ طَعَامًا لَذِيذًا','🍲'), S('الْوَلَدُ يَلْعَبُ فِي الْحَدِيقَةِ','⚽'), S('أَقْرَأُ الْقِصَّةَ مَعَ أَبِي','📖'), S('الْقِطَّةُ تَنَامُ عَلَى السَّرِيرِ','🐈') ];
+const FOUR_B=[ S('أُحِبُّ أُسْرَتِي حُبًّا كَبِيرًا','❤️'), S('النَّحْلَةُ تَقِفُ عَلَى الزَّهْرَةِ','🐝'), S('نَزَلَ الْمَطَرُ مِنَ السَّحَابِ','🌧️'), S('يَسْقِي الْفَلَّاحُ الزَّرْعَ بِالْمَاءِ','🧑‍🌾'),
+  S('أُصَلِّي فِي الْمَسْجِدِ دَائِمًا','🕌'), S('الْقَمَرُ يُضِيءُ فِي اللَّيْلِ','🌙'), S('أَرْكَبُ الْحَافِلَةَ مَعَ أَصْدِقَائِي','🚌'), S('أَشْرَبُ الْحَلِيبَ كُلَّ يَوْمٍ','🥛') ];
+/* خمس غرف لكل مستوى، وعدد الكلمات يزيد من باب إلى باب (في كل زيارة تُختار كلمة/جملة عشوائية من مجموعة الغرفة)
+   السهل: كلمة، كلمة، كلمة، كلمة، ثم جملة من كلمتين • المتوسط: كلمة، ٢، ٣، ٣، ٤ • الصعب: ٢، ٣، ٤، ٤، ٥ */
+(function(){
+  const E=LEVELS.easy.rooms, M=LEVELS.mid.rooms, H=LEVELS.hard.rooms;
+  const R=(skill,type,...pools)=>({skill,type,pool:pools.flat()});
+  const wordsOf=(n,...rs)=>rs.flatMap(r=>r.pool).filter(it=>it[0].length===n);
+  LEVELS.easy.rooms=[ R('كلمة رباعية','letters',E[0].pool), R('كلمة رباعية','letters',E[1].pool), R('كلمة خماسية','letters',E[2].pool),
+                      R('كلمة خماسية','letters',E[3].pool,E[4].pool), R('جملة من كلمتين','words',E[5].pool) ];
+  LEVELS.mid.rooms =[ R('كلمة خماسية','letters',E[2].pool,E[3].pool,E[4].pool), R('جملة من كلمتين','words',M[0].pool,M[1].pool),
+                      R('جملة من ثلاث كلمات','words',M[4].pool), R('جملة من ثلاث كلمات','words',wordsOf(3,M[2],M[3]),M[5].pool), R('جملة من أربع كلمات','words',FOUR_A,FOUR_B) ];
+  LEVELS.hard.rooms=[ R('جملة من كلمتين','words',wordsOf(2,M[2],M[3]),E[5].pool), R('جملة من ثلاث كلمات','words',M[5].pool,M[4].pool),
+                      R('جملة من أربع كلمات','words',FOUR_A), R('جملة من أربع كلمات','words',FOUR_B), R('جملة من خمس كلمات','words',H.flatMap(r=>r.pool)) ];
 })();
 /* عبارات مسموعة: [الصوت، النص المقروء]  — ريان: الكلمات والحروف • عبودي: التشجيع • سلامة: الراوي */
 const SAY = {
@@ -482,7 +494,7 @@ function setLevel(l){ LEVEL=LEVELS[l]?l:'easy'; ROOMS=LEVELS[LEVEL].rooms.map((r
 
 
 /* ================= الحفظ ================= */
-const SAVE_KEY = () => 'kanz_alqasr_v3_'+LEVEL, PREF_KEY='kanz_alqasr_pref';
+const SAVE_KEY = () => 'kanz_alqasr_v4_'+LEVEL, PREF_KEY='kanz_alqasr_pref';
 const save = { unlocked:1, stars:{}, best:{}, mastery:{}, board:[], name:'', sound:true, introSeen:false };
 function loadPref(){ try{ const p=JSON.parse(localStorage.getItem(PREF_KEY)||'null'); if(p&&typeof p==='object'){ if(LEVELS[p.level]) LEVEL=p.level; if(typeof p.name==='string') save.name=p.name; if(p.sound===false) save.sound=false; if(+p.zoom) save.zoom=+p.zoom; } }catch(e){} }
 function loadSave(){ Object.assign(save,{ unlocked:1, stars:{}, best:{}, mastery:{}, board:[], introSeen:false });
@@ -852,7 +864,7 @@ const W=18, D=28, H=12, DOOR_Z=-12, DOOR_W=8, DOOR_H=7.5, LEDGE_Z=DOOR_Z+0.8;
 let world = { type:'none', bounds:{minX:-6.8,maxX:6.8,minZ:-10,maxZ:10.8} };
 let R = null;
 let state = 'menu', prevState='play';
-let camYaw=0, camPitch=0.42, camDist=9, shake=0;
+let camYaw=0, camPitch=0.42, camDist=9, shake=0, holdK=0;
 let jumpQ=false;
 const BRICKS=[0xe2231a,0x00a2ff,0x1fbf4c,0xf5a400,0xa64dff,0xff5fa8,0xff7a00,0x00b8b0];
 
@@ -1537,14 +1549,16 @@ function heroAnim(dt){
   const sw=Math.sin(hero.walk)*0.75*Math.min(1,mv*1.5);
   const air=hero.ground?0:0.5;
   hero.legL.rotation.x=sw+air*0.3; hero.legR.rotation.x=-sw-air*0.3;
-  if(hero.held){ const t=-Math.PI+0.15; hero.armL.rotation.x=t; hero.armR.rotation.x=t; hero.armL.rotation.z=0.12; hero.armR.rotation.z=-0.12; }
+  if(hero.held){ const t=-1.35; hero.armL.rotation.x=t; hero.armR.rotation.x=t; hero.armL.rotation.z=0.12; hero.armR.rotation.z=-0.12; }
   else { hero.armL.rotation.x=-sw-air; hero.armR.rotation.x=sw-air; hero.armL.rotation.z=0; hero.armR.rotation.z=0; }
   if(mv<0.05){ hero.legL.rotation.x*=0.8; hero.legR.rotation.x*=0.8; }
 }
 
 const tmpV=new THREE.Vector3(), lookV=new THREE.Vector3(), tmpC=new THREE.Color();
 function followPos(out){
-  const cp=Math.cos(camPitch), dx=Math.sin(camYaw)*cp, dy=Math.sin(camPitch), dz=Math.cos(camYaw)*cp;
+  holdK+= ((hero.held?1:0)-holdK)*0.08;   // عند حمل مكعب ترتفع الكاميرا قليلًا لترى الباب من فوقه
+  const pit=Math.min(1.2,camPitch+holdK*0.2);
+  const cp=Math.cos(pit), dx=Math.sin(camYaw)*cp, dy=Math.sin(pit), dz=Math.cos(camYaw)*cp;
   const tx=hero.pos.x, ty=hero.pos.y+2.6, tz=hero.pos.z;
   let d=camDist;
   if(world.type==='room'||world.type==='treasure'){
@@ -1572,12 +1586,16 @@ function updateBlocks(dt,t,hl){
   for(const b of R.blocks){
     const p=b.mesh.position;
     if(b.state==='held'){
-      tmpV.set(hero.pos.x,hero.pos.y+4.25,hero.pos.z); p.lerp(tmpV,1-Math.exp(-18*dt));
+      // يُحمل المكعب أمام صدر البطل وبحجم أصغر قليلًا حتى لا يحجب الباب والخانات
+      tmpV.set(hero.pos.x+Math.sin(hero.yaw)*1.25,hero.pos.y+1.75,hero.pos.z+Math.cos(hero.yaw)*1.25); p.lerp(tmpV,1-Math.exp(-18*dt));
+      b.mesh.scale.setScalar(THREE.MathUtils.lerp(b.mesh.scale.x,0.72,1-Math.exp(-12*dt)));
       b.mesh.rotation.y=lerpAngle(b.mesh.rotation.y,camYaw+b.spin*Math.PI/2,1-Math.exp(-14*dt));
     }else if(b.state==='slot'){
+      if(b.mesh.scale.x<0.999) b.mesh.scale.setScalar(THREE.MathUtils.lerp(b.mesh.scale.x,1,1-Math.exp(-12*dt)));
       const s=R.slots[b.slot]; if(s){ tmpV.set(s.x,s.y,s.z); p.lerp(tmpV,1-Math.exp(-16*dt)); }
       b.mesh.rotation.y=lerpAngle(b.mesh.rotation.y,b.spin*Math.PI/2,1-Math.exp(-14*dt));
     }else if(b.state==='floor'){
+      if(b.mesh.scale.x<0.999) b.mesh.scale.setScalar(THREE.MathUtils.lerp(b.mesh.scale.x,1,1-Math.exp(-12*dt)));
       b.vel.y-=26*dt; p.addScaledVector(b.vel,dt);
       if(p.y<=0.6){ p.y=0.6; if(b.vel.y<-4){ b.vel.y*=-0.3; } else b.vel.y=0; b.vel.x*=Math.exp(-7*dt); b.vel.z*=Math.exp(-7*dt); }
       p.x=clamp(p.x,bb.minX,bb.maxX); p.z=clamp(p.z,DOOR_Z+2.0,bb.maxZ);
