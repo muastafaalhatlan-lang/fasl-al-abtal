@@ -347,6 +347,11 @@ td.c,th.c{text-align:center}
 .hcard .bd{padding:12px;display:grid;gap:4px}
 .hb-frame{position:relative;margin:12px 0 18px;padding:18px 12px 20px;border-radius:30px;background:radial-gradient(120% 80% at 50% 0%,#2A2752 0%,#16143A 55%,#100E2A 100%);border:3px solid #E9B530;box-shadow:0 0 0 6px rgba(233,181,48,.15),0 0 28px rgba(233,181,48,.35),inset 0 0 40px rgba(233,181,48,.08);color:#fff;overflow:hidden}
 .hb-frame::before,.hb-frame::after{content:'✦';position:absolute;color:#E9B530;font-size:22px;opacity:.8;top:10px}.hb-frame::before{right:14px}.hb-frame::after{left:14px}
+.tr-frame .ls-row{flex-wrap:wrap}
+.tr-frame{border-color:#8fe3ff;box-shadow:0 0 0 6px rgba(143,227,255,.12),0 0 28px rgba(143,227,255,.3)}
+.ls-row .tr-cnt{display:flex;gap:4px;flex-wrap:wrap;margin-inline-start:auto}.tr-t{font-weight:900;font-size:14px;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.1)}
+.tr-list{flex-basis:100%;display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}.tr-chip{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;border:1.5px solid;background:rgba(0,0,0,.2)}
+.tr-chip.t-b{border-color:#cd7f32;color:#f0b27a}.tr-chip.t-s{border-color:#c3ccd8;color:#e3e8ef}.tr-chip.t-g{border-color:#f2c230;color:#ffe07a}.tr-chip.t-p{border-color:#8fe3ff;color:#bff1ff}
 .hb-frame.old{opacity:.92;border-color:#B8923A}
 .hb-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:0 18px 6px}.hb-head h2{margin:0;font-family:var(--f-display);font-size:clamp(22px,5vw,30px);background:linear-gradient(180deg,#FFE9A3,#E9B530 60%,#C9871A);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hb-head span{color:#C7C3EE;font-weight:700}.hb-head h2 .hb-emo{-webkit-text-fill-color:initial;color:initial;background:none}
@@ -384,6 +389,7 @@ td.c,th.c{text-align:center}
 .ava.ava-h svg{width:100%;height:100%}
 .hcard .ph svg{width:70%;height:90%}
 .act-row{cursor:pointer}
+.gf-edit{display:grid;gap:6px;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--sun) 16%,var(--surface));border:2px dashed color-mix(in srgb,var(--orange) 50%,transparent)}
 .pb-note{text-align:center;font-weight:800;border-radius:16px;padding:10px 14px;background:linear-gradient(135deg,#FFF7D6,#FDE68A);color:#78350F;box-shadow:0 0 0 2px #F59E0B inset}
 .pb-tot summary{cursor:pointer;font-weight:800}.pb-tot table{margin-top:8px}
 .dl-big.dl-say{border:0;cursor:pointer;position:relative;padding:0;background:transparent;-webkit-appearance:none;appearance:none}.dl-say small{position:absolute;bottom:4px;left:4px;font-size:18px}
@@ -774,7 +780,8 @@ const isAdmin=()=>S.session&&S.session.role==='admin';
 const stu=id=>D.students.find(s=>s.id===id)||{name:'—',ava:'🙂'};
 const ava=s=>s.photo?`<span class="ava"><img src="${s.photo}" alt=""></span>`:`<span class="ava ava-h">${heroSVG(s.name).replace('viewBox="0 0 120 150"','viewBox="22 12 76 76"')}</span>`;
 function status(sid,surah){const L=D.recs.filter(r=>r.sid===sid&&r.surah===surah).map(r=>({t:r.t,st:r.status}));(D.subs||[]).forEach(x=>{const a=(D.assign||[]).find(a=>a.id===x.aid);if(a&&a.surah===surah&&x.sid===sid)L.push({t:x.ratedAt||x.t,st:!x.rating?'new':x.rating==='weak'?'rep':'ok'})});const r=L.sort((a,b)=>b.t-a.t)[0];return r?r.st:null}
-function totalScore(sid){return D.scores.filter(x=>x.sid===sid&&x.kind!=='react').reduce((a,b)=>a+b.score,0)}
+const isMeta=x=>x.kind==='react'||x.kind==='trophy';
+function totalScore(sid){return D.scores.filter(x=>x.sid===sid&&!isMeta(x)).reduce((a,b)=>a+b.score,0)}
 function closeLayer(){if(typeof cleanupRec==='function')cleanupRec();try{if(typeof gfFlush==='function')gfFlush()}catch(e){}$('#layer').innerHTML='';if(typeof SYNC!=='undefined'&&SYNC.dirtyRender&&S.session){SYNC.dirtyRender=false;render()}}
 function modal(html,wide){$('#layer').innerHTML=`<div class="modal-bg" onclick="if(event.target===this)closeLayer()"><div class="modal ${wide?'wide':''}" role="dialog">${html}</div></div>`}
 function confirmBox(msg,fn){window._cf=fn;modal(`<h3>${esc(msg)}</h3><div class="row"><button class="btn coral" onclick="closeLayer();_cf()">نعم، احذف</button><button class="btn ghost" onclick="closeLayer()">إلغاء</button></div>`)}
@@ -885,7 +892,7 @@ function openNotif(id){const n=D.notifs.find(x=>x.id===id);n.read=true;save();S.
 function vHome(){
   if(isAdmin()){
     const pend=D.subs.filter(x=>!x.rating&&realAsg(x.aid)).length;
-    const today=D.scores.filter(x=>x.kind!=='react'&&Date.now()-x.t<864e5).length;
+    const today=D.scores.filter(x=>!isMeta(x)&&Date.now()-x.t<864e5).length;
     return morningCard()+`<div class="hero"><span class="big">🧑‍🏫</span><div><h1>صباح الخير أستاذي</h1><p style="margin:4px 0 0;opacity:.92">لديك ${pend} تسجيل قرآن بانتظار الاستماع</p></div></div>
     <div class="stats">
       ${[['👥',D.students.length,'طالب في الفصل','var(--sky)'],['🎙️',pend,'تسجيل جديد','var(--grass)'],['🎮',today,'محاولة لعب اليوم','var(--grape)'],['🌟',D.heroes.length,'بطل في اللوحة','var(--sun)']].map(x=>`<div class="card stat"><span class="nav-ic" style="background:${x[3]}">${x[0]}</span><div><div class="n">${x[1]}</div><small class="muted">${x[2]}</small></div></div>`).join('')}
@@ -916,7 +923,7 @@ const delBtn=(fn)=>isAdmin()?`<button class="btn sm ghost" onclick="${fn}" aria-
 
 /* Games */
 function leaderboard(){
-  const rows=D.students.map(s=>({s,p:totalScore(s.id),n:D.scores.filter(x=>x.sid===s.id&&x.kind!=='react').length})).sort((a,b)=>b.p-a.p);
+  const rows=D.students.map(s=>({s,p:totalScore(s.id),n:D.scores.filter(x=>x.sid===s.id&&!isMeta(x)).length})).sort((a,b)=>b.p-a.p);
   const t=rows.slice(0,3);const pod=(r,c,medal)=>r?`<div class="pod ${c}">${ava(r.s)}<b style="font-family:var(--f-display)">${esc(r.s.name)}</b><span>${medal} ${r.p}</span></div>`:'';
   return `<div class="card"><div class="podium">${pod(t[1],'p2','🥈')}${pod(t[0],'p1','🥇')}${pod(t[2],'p3','🥉')}</div></div>
   <div class="card tbl-wrap"><table><thead><tr><th>الترتيب</th><th>البطل</th><th class="c">النقاط</th><th class="c">مرات اللعب</th></tr></thead><tbody>
@@ -1004,7 +1011,7 @@ function liveMark(m){LIVE.lastMsg=new Date().toLocaleTimeString()+' '+JSON.strin
   sb.from('docs').upsert({col:'live',id:s.id,data:{sid:s.id,url,room,waiting,since,t:Date.now()}},{onConflict:'col,id'}).then(({error})=>{LIVE.markRes=error?'ERR '+(error.message||error.code):'saved ✓ '+new Date().toLocaleTimeString();liveDbg()},e=>{LIVE.markRes='ERR '+e;liveDbg()})}
 // آخر النتائج في الألعاب (آخر ٢٤ ساعة، الأحدث أولاً)
 function liveDone(){const out=[],seen=new Set();
-  for(const r of [...(D.scores||[])].sort((a,b)=>(b.t||0)-(a.t||0))){if(out.length>=8||Date.now()-(r.t||0)>864e5)break;if(r.kind==='react')continue;if(r.kind==='sheet')continue;
+  for(const r of [...(D.scores||[])].sort((a,b)=>(b.t||0)-(a.t||0))){if(out.length>=8||Date.now()-(r.t||0)>864e5)break;if(isMeta(r))continue;if(r.kind==='sheet')continue;
    const g=D.games.find(x=>x.id===r.gid),st=D.students.find(x=>x.id===r.sid);if(!g||!st)continue;const k=r.sid+'|'+r.gid;if(seen.has(k))continue;seen.add(k);
    const full=r.max&&r.score>=r.max;
    out.push({gid:g.id,html:`${full?'🏆':'🎉'} الطالب <b>${esc(st.name)}</b> أنهى ${esc(g.icon||'🎮')} <b>${esc(g.title)}</b> بنتيجة <b>${r.score|0}${r.max?' من '+(r.max|0):''}</b>${full?' — علامة كاملة!':''}`})}
@@ -1047,10 +1054,16 @@ function addGame(){form('🎮 إضافة لعبة جديدة',[{k:'title',label:
   if(v.ww){const w=wwEmbed(v.ww);if(!w)return 'هذا ليس رابط Wordwall صحيحاً';if(base.icon==='🎮')base.icon='🟣';D.games.push(Object.assign(base,w));save();toast(w.kind==='embed'?'✅ أُضيفت لعبة Wordwall وتفتح داخل المنصة':'أُضيفت. للعب داخل المنصة استخدم «كود التضمين» من Wordwall');return}
   if(!/^https:\/\//.test(v.url))return 'الرابط يجب أن يبدأ بـ https://';const w2=wwEmbed(v.url);D.games.push(Object.assign(base,w2||{kind:'link',url:v.url}));save();toast('تمت إضافة اللعبة')})}
 function editGame(id){const g=D.games.find(x=>x.id===id);if(!g)return;
-  form('✏️ تعديل اللعبة',[{k:'title',label:'اسم اللعبة',value:g.title},{k:'cat',label:'القسم',type:'select',options:catOpts(),value:gcatOf(g)},{k:'icon',label:'أيقونة اللعبة',value:g.icon},{k:'desc',label:'وصف قصير',value:g.desc||''},genBox('game'),{k:'cover',label:g.cover?'📁 ارفع صورة غلاف جديدة':'📁 ارفع صورة الغلاف',type:'file',accept:'image/*',paste:true},...(g.cover?[{k:'rm',label:'الغلاف الحالي',type:'select',options:[['','إبقاء الصورة'],['1','حذف الصورة واستخدام الأيقونة']]}]:[]),{k:'color',label:'لون البطاقة',type:'select',options:CNAMES,value:g.color}],async v=>{
+  const fileF=g.kind==='file'?[{k:'fh',type:'html',html:`<div class="gf-edit"><b>🧩 ملف اللعبة نفسها</b><small class="muted">لتعديل محتوى اللعبة: نزّل الملف، عدّله (أو أرسله لـ Claude مع التعديل المطلوب)، ثم ارفع النسخة الجديدة هنا. تبقى اللعبة في مكانها ونتائج الطلاب محفوظة.</small><button type="button" class="btn sun sm" onclick="gameDownload('${g.id}')">⬇️ تنزيل ملف اللعبة</button></div>`},{k:'gfile',label:'📁 استبدال ملف اللعبة بنسخة معدّلة (HTML)',type:'file',accept:'.html,.htm,text/html'}]:[];
+  form('✏️ تعديل اللعبة',[...fileF,{k:'title',label:'اسم اللعبة',value:g.title},{k:'cat',label:'القسم',type:'select',options:catOpts(),value:gcatOf(g)},{k:'icon',label:'أيقونة اللعبة',value:g.icon},{k:'desc',label:'وصف قصير',value:g.desc||''},genBox('game'),{k:'cover',label:g.cover?'📁 ارفع صورة غلاف جديدة':'📁 ارفع صورة الغلاف',type:'file',accept:'image/*',paste:true},...(g.cover?[{k:'rm',label:'الغلاف الحالي',type:'select',options:[['','إبقاء الصورة'],['1','حذف الصورة واستخدام الأيقونة']]}]:[]),{k:'color',label:'لون البطاقة',type:'select',options:CNAMES,value:g.color}],async v=>{
     if(!v.title)return 'اكتب اسم اللعبة';let cover=g.cover||'';if(v.rm==='1')cover='';
+    if(v.gfile){if(v.gfile.size>20e6)return 'الملف كبير جداً (الحد 20MB)';let txt='';try{txt=await v.gfile.text()}catch(e){return 'تعذّرت قراءة الملف'}
+      if(!/<html|<!doctype|<script|<body/i.test(txt))return 'هذا ليس ملف لعبة HTML';try{await STORE.put('game_'+g.id,new Blob([txt],{type:'text/html'}),{replace:true})}catch(e){return 'تعذّر رفع الملف، تحقق من الإنترنت'}
+      g.size=v.gfile.size;g.scores=/fasl-score/.test(txt);g.ver=(g.ver||1)+1;g.upd=Date.now()}
     if(v.cover){try{cover=await coverFrom(v.cover,560)}catch(e){return 'تعذّرت قراءة الصورة'}}
     Object.assign(g,{title:v.title,cat:v.cat,icon:v.icon||'🎮',desc:v.desc,cover,color:v.color||g.color});save();toast('تم حفظ اللعبة ✅')})}
+async function gameDownload(id){const g=D.games.find(x=>x.id===id);if(!g)return;toast('⏳ جارٍ تنزيل ملف اللعبة...');let b=null;try{b=await STORE.get('game_'+id)}catch(e){}
+  if(!b)return toast('تعذّر تنزيل الملف، تحقق من الإنترنت');const u=URL.createObjectURL(new Blob([b],{type:'text/html'}));const a=document.createElement('a');a.href=u;a.download=(g.title||'game').replace(/[\\/:*?"<>|]/g,'')+'.html';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
 function manageCats(){const cats=gcats();
   modal(`<div class="modal-h"><h3>🗂️ أقسام الألعاب</h3><button class="icon-btn" onclick="closeLayer()" aria-label="إغلاق">✖️</button></div>
   <p class="muted" style="margin:0">اسحب القسم من ⠿ لترتيبه، أو استخدم الأسهم، وغيّر الاسم من ✏️.</p>
@@ -1124,6 +1137,7 @@ window.addEventListener('message',e=>{
   if(d&&d.type==='fasl-answer'&&GF.frame&&GF.frame.isConnected&&e.source===GF.frame.contentWindow&&GF.sheet){
     if(!d.auto)GF.explicit=true;else if(GF.explicit)return;if(GF.ans.length>=150)return;GF.ans.push(gfAnsClean(d));
     const m=$('#gfMsg');if(m&&!me())m.textContent=`وضع المعلم: ${d.ok?'✅':'❌'} «${String(d.a||'').slice(0,30)}» (لا تُحفظ)`;return}
+  if(d&&(d.type==='fasl-trophy'||d.type==='fasl-trophy-req')&&GF.frame&&GF.frame.isConnected&&e.source===GF.frame.contentWindow){trophyMsg(d);return}
   if(d&&d.type==='fasl-board-req'&&GF.frame&&GF.frame.isConnected&&e.source===GF.frame.contentWindow){try{GF.frame.contentWindow.postMessage({type:'fasl-board',rows:advBoard(GF.gid)},'*')}catch(_){}return}
   if(!d||d.type!=='fasl-score'||!GF.frame||!GF.frame.isConnected||e.source!==GF.frame.contentWindow)return;
   const sc=Math.round(+d.score),mx=Math.round(+d.max);if(!isFinite(sc)||!isFinite(mx)||mx<1||mx>1000||sc<0||sc>mx)return;
@@ -1364,7 +1378,7 @@ const LVN={"م": "mim", "ب": "ba", "ل": "lam", "د": "dal", "ن": "nun", "ر":
 let LA=null;function letterSay(l){try{if(!LA)LA=new Audio();LA.pause();LA.src='voice/letters/l_'+(LVN[l]||'ba')+'.mp3';LA.play().catch(()=>{})}catch(e){}}
 const HARAKAT=l=>{const b=l==='هـ'?'ه':l;return l==='أ'?['أَ','أُ','إِ']:[b+'َ',b+'ُ',b+'ِ']};
 const SIMILAR={'ب':'تثني','ت':'بثن','ث':'بتن','ج':'حخ','ح':'جخ','خ':'جح','د':'ذر','ذ':'دز','ر':'زود','ز':'رذ','س':'شص','ش':'سص','ص':'ضس','ض':'صط','ط':'ظض','ظ':'طض','ع':'غف','غ':'عف','ف':'قغ','ق':'فك','ك':'لق','ل':'كد','م':'نو','ن':'بتي','هـ':'مو','و':'رز','ي':'بنت','أ':'لد'};
-const letterStars=(sid,d)=>(D.scores||[]).filter(x=>x.sid===sid&&x.kind!=='react'&&(x.t||0)>=(d.t||0)&&['dl_','tr_','dw_','dh_'].some(p=>String(x.gid)===p+d.l)).reduce((a,x)=>a+(+x.score||0),0);
+const letterStars=(sid,d)=>(D.scores||[]).filter(x=>x.sid===sid&&!isMeta(x)&&(x.t||0)>=(d.t||0)&&['dl_','tr_','dw_','dh_'].some(p=>String(x.gid)===p+d.l)).reduce((a,x)=>a+(+x.score||0),0);
 let HUNT=null;
 function huntPlay(){const d=dayLetter();if(!d)return;const l=d.l,tf=lForms(l),sim=[...(SIMILAR[l]||'بت')];
   const cells=[];for(let i=0;i<6;i++)cells.push({t:tf[i%tf.length],ok:true});for(let i=0;i<10;i++){const o=sim[i%sim.length];const f=lForms(o);cells.push({t:f[(i*3)%f.length],ok:false})}
@@ -1938,17 +1952,37 @@ function vHeroes(){
       ${isAdmin()?`<div class="hb-tools"><button onclick="editHero('${h.id}')" aria-label="تعديل">✏️</button><button onclick="confirmBox('إزالة من اللوحة؟',()=>{D.heroes=D.heroes.filter(x=>x.id!=='${h.id}');save();render()})" aria-label="حذف">🗑️</button></div>`:''}</div>`};
   return `<div class="sec-head"><p class="muted" style="margin:0">أبطال فصلنا المميزون 🏅</p><div class="row" style="gap:6px">${isAdmin()?`<button class="btn ghost sm" onclick="sPhotosView()">📷 صور الطلاب</button>`:''}${adminBar('اختيار أبطال الأسبوع','addHero()')}</div></div>
   ${isAdmin()?'<div class="hint">🔒 الصور تظهر فقط للمسجّلين في الفصل (طلاب وأولياء أمور)، ولا تظهر لأي زائر خارجي.</div>':''}
-  <div class="pb-note">🌟 كل ⭐ نجمة و👍 لايك و❤️ قلب تحصل عليها هنا تتحول إلى نقاط في <b>مبادرة السلوك الإيجابي</b></div>
+  <div class="pb-note">🌟 كل ⭐ نجمة و👍 لايك و❤️ قلب و🏆 كأس تحصل عليها هنا تتحول إلى نقاط في <b>مبادرة السلوك الإيجابي</b></div>
   ${isAdmin()?pbTotals():''}
   ${letterStarsBoard()}
+  ${trophyBoard()}
   ${groups.map((g,gi)=>`<section class="hb-frame ${gi?'old':''}"><div class="hb-head"><h2><span class="hb-emo">🏆</span> ${esc(g.k||(groups.length>1?'أبطال سابقون':'أبطال الأسبوع'))}</h2><span>${g.list.length.toLocaleString('ar-SA')} ${g.list.length===1?'بطل':'أبطال'}</span></div>
     <div class="hb-grid">${g.list.map(h=>card(h,gi===0,gi)).join('')}</div></section>`).join('')||'<p class="muted">لم يُضف أبطال بعد</p>'}`;
 }
+/* 🏆 الكؤوس (مثل البلايستيشن): الألعاب ترسل {type:'fasl-trophy', id, name, tier:'b'|'s'|'g'|'p', icon} — تُحفظ في scores بنوع trophy (بلا نقاط في النتائج) */
+const TIER_PTS={b:1,s:2,g:3,p:6},TIER_NAME={b:'برونزية',s:'فضية',g:'ذهبية',p:'بلاتينية'},TIER_ICO={p:'🏆',g:'🥇',s:'🥈',b:'🥉'};
+const trophiesOf=sid=>(D.scores||[]).filter(x=>x.kind==='trophy'&&x.sid===sid);
+function trophyCount(sid){const c={b:0,s:0,g:0,p:0,pts:0};trophiesOf(sid).forEach(x=>{if(c[x.tier]!=null){c[x.tier]++;c.pts+=TIER_PTS[x.tier]}});return c}
+function trophyRows(gid){const meId=me()?me().id:null;return D.students.map(s=>{const c={b:0,s:0,g:0,p:0};(D.scores||[]).forEach(x=>{if(x.kind==='trophy'&&x.sid===s.id&&(!gid||x.gid===gid)&&c[x.tier]!=null)c[x.tier]++});return Object.assign({name:s.name,me:s.id===meId,k:c.p*1000+c.g*100+c.s*10+c.b},c)}).filter(r=>r.k>0).sort((a,b)=>b.k-a.k)}
+function trophyMsg(d){const s=me();
+  if(d.type==='fasl-trophy'){const id=String(d.id||'').slice(0,24),tier=String(d.tier||'');if(!/^[a-z0-9_]+$/i.test(id)||!TIER_PTS[tier])return;
+    const m=$('#gfMsg');if(!s){if(m)m.textContent=`وضع المعلم: كأس «${String(d.name||'').slice(0,30)}» (لا تُحفظ)`;return}
+    if((D.scores||[]).some(x=>x.kind==='trophy'&&x.sid===s.id&&x.gid===GF.gid&&x.tr===id))return;
+    const name=String(d.name||'كأس').replace(/[<>]/g,'').slice(0,40),icon=String(d.icon||'🏆').slice(0,4),g=D.games.find(x=>x.id===GF.gid);
+    D.scores.push({id:uid(),sid:s.id,gid:GF.gid,score:0,max:1,kind:'trophy',tr:id,tn:name,tier,ic:icon,t:Date.now()});
+    notify(`🏆 ${s.name} حصل على كأس ${TIER_NAME[tier]} «${name}» في «${g?g.title:'لعبة'}»`,'results');save();
+    if(m){m.textContent=`🏆 حُفظت كأسك «${name}» في لوحة الأبطال`;m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop')}return}
+  const mine=s?(D.scores||[]).filter(x=>x.kind==='trophy'&&x.sid===s.id&&x.gid===GF.gid).map(x=>x.tr):[];
+  try{GF.frame.contentWindow.postMessage({type:'fasl-trophies',mine,rows:trophyRows(GF.gid)},'*')}catch(_){}}
+function trophyBoard(){const rows=trophyRows();if(!rows.length)return '';
+  return `<section class="hb-frame tr-frame"><div class="hb-head"><h2><span class="hb-emo">🏆</span> خزانة الكؤوس</h2><span>من الألعاب</span></div><div class="ls-list">${rows.map((x,i)=>{const st=D.students.find(s=>s.name===x.name),p=st?sPhoto(st.id):null,list=st?trophiesOf(st.id).sort((a,b)=>TIER_PTS[b.tier]-TIER_PTS[a.tier]):[];
+    return `<div class="ls-row ${i<3?'top':''}"><span class="ls-rank">${['🥇','🥈','🥉'][i]||i+1}</span><span class="ls-av">${p?`<img src="${p}" alt="">`:heroSVG(x.name,true)}</span><b>${esc(x.name)}</b><span class="tr-cnt">${['p','g','s','b'].filter(k=>x[k]).map(k=>`<span class="tr-t t-${k}" title="${TIER_NAME[k]}">${TIER_ICO[k]}${x[k].toLocaleString('ar-SA')}</span>`).join('')}</span>
+      <div class="tr-list">${list.map(t=>`<span class="tr-chip t-${t.tier}" title="كأس ${TIER_NAME[t.tier]||''}">${esc(t.ic||'🏆')} ${esc(t.tn||'')}</span>`).join('')}</div></div>`}).join('')}</div></section>`}
 // نقاط السلوك الإيجابي: نجوم الحروف + التفاعلات التي وصلت لبطاقات الطالب في لوحة الأبطال
 function reactsTo(sid){const ids=new Set(D.heroes.filter(h=>h.sid===sid).map(h=>'hr_'+h.id));const c={heart:0,star:0,like:0};(D.scores||[]).forEach(x=>{if(x.kind==='react'&&ids.has(x.gid)&&c[x.r]!=null)c[x.r]++});return c}
-function pbTotals(){const d=dayLetter();const rows=D.students.map(s=>{const r=reactsTo(s.id),ls=d?letterStars(s.id,d):0;return {s,r,ls,t:ls+r.heart+r.star+r.like}}).sort((a,b)=>b.t-a.t);
-  return `<details class="card pb-tot"><summary>📊 نقاط السلوك الإيجابي لكل طالب (للمعلم)</summary><div class="tbl-wrap"><table><thead><tr><th>الطالب</th><th class="c">🔤 ⭐ نجوم الحرف</th><th class="c">⭐</th><th class="c">👍</th><th class="c">❤️</th><th class="c">المجموع</th></tr></thead><tbody>
-    ${rows.map(x=>`<tr><td>${esc(x.s.name)}</td><td class="c">${x.ls}</td><td class="c">${x.r.star}</td><td class="c">${x.r.like}</td><td class="c">${x.r.heart}</td><td class="c"><b>${x.t}</b></td></tr>`).join('')}</tbody></table></div>
+function pbTotals(){const d=dayLetter();const rows=D.students.map(s=>{const r=reactsTo(s.id),ls=d?letterStars(s.id,d):0,tc=trophyCount(s.id).pts;return {s,r,ls,tc,t:ls+r.heart+r.star+r.like+tc}}).sort((a,b)=>b.t-a.t);
+  return `<details class="card pb-tot"><summary>📊 نقاط السلوك الإيجابي لكل طالب (للمعلم)</summary><div class="tbl-wrap"><table><thead><tr><th>الطالب</th><th class="c">🔤 ⭐ نجوم الحرف</th><th class="c">⭐</th><th class="c">👍</th><th class="c">❤️</th><th class="c">🏆 الكؤوس</th><th class="c">المجموع</th></tr></thead><tbody>
+    ${rows.map(x=>`<tr><td>${esc(x.s.name)}</td><td class="c">${x.ls}</td><td class="c">${x.r.star}</td><td class="c">${x.r.like}</td><td class="c">${x.r.heart}</td><td class="c">${x.tc}</td><td class="c"><b>${x.t}</b></td></tr>`).join('')}</tbody></table></div>
     <small class="muted">نجوم الحرف تُحسب لحرف اليوم الحالي${d?' ('+d.l+')':''}. التفاعلات تُحسب من كل بطاقات الطالب في اللوحة.</small></details>`}
 function letterStarsBoard(){const d=dayLetter();if(!d||OFF('dayletter'))return '';const rows=D.students.map(s=>({s,n:letterStars(s.id,d)})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n);if(!rows.length)return '';
   return `<section class="hb-frame ls-frame"><div class="hb-head"><h2><span class="hb-emo">🔤</span> نجوم حرف ${d.l}</h2><span>كل إجابة صحيحة = ⭐</span></div><div class="ls-list">${rows.map((x,i)=>{const p=sPhoto(x.s.id);return `<div class="ls-row ${i<3?'top':''}"><span class="ls-rank">${['🥇','🥈','🥉'][i]||i+1}</span><span class="ls-av">${p?`<img src="${p}" alt="">`:heroSVG(x.s.name,true)}</span><b>${esc(x.s.name)}</b><span class="ls-n">⭐ ${x.n.toLocaleString('ar-SA')}</span></div>`}).join('')}</div></section>`}
@@ -2058,7 +2092,7 @@ function addCSV(){const f=$('#cf').files[0];if(!f)return toast('اختر الم�
 
 /* Results (admin) */
 function vResults(){
-  const sc=D.scores.filter(x=>x.kind!=='react').sort((a,b)=>b.t-a.t);
+  const sc=D.scores.filter(x=>!isMeta(x)).sort((a,b)=>b.t-a.t);
   return `<div class="card"><h3>📊 نتائج الألعاب</h3><p class="muted" style="margin:4px 0 0">كل محاولة لعب يقوم بها الطالب تظهر هنا مباشرة.</p></div>
   <div class="card tbl-wrap"><table><thead><tr><th>الطالب</th><th>اللعبة</th><th class="c">النتيجة</th><th>الوقت</th></tr></thead><tbody>
   ${sc.map(x=>{const g=D.games.find(g=>g.id===x.gid)||D.sheets.find(g=>g.id===x.gid)||(D.stories||[]).find(g=>g.id===x.gid)||(String(x.gid).startsWith('dl_')?{title:'🔤 تحدي حرف '+String(x.gid).slice(3)}:String(x.gid).startsWith('tr_')?{title:'✍️ تتبّع حرف '+String(x.gid).slice(3)}:String(x.gid).startsWith('qd_')?{title:'❓ سؤال اليوم'}:String(x.gid).startsWith('mb_')?{title:'☀️ نجوم اللوحة الصباحية'}:{title:'—'});const p=x.score/x.max;return `<tr><td>${esc(stu(x.sid).name)}</td><td>${esc(g.title)}${x.detail?`<br><small class="muted">${esc(x.detail)}</small>`:''}</td><td class="c"><span class="pill ${p>=.8?'ok':p>=.5?'warn':'bad'}">${x.score}/${x.max}</span></td><td>${fmt(x.t)}</td></tr>`}).join('')}</tbody></table></div>
@@ -2114,7 +2148,7 @@ async function changeCreds(){const e=$('#ne').value.trim().toLowerCase(),p=$('#n
 /* Parent */
 function vReport(){
   const s=me();const done=SL().filter(x=>status(s.id,x)==='ok');const left=SL().filter(x=>status(s.id,x)!=='ok');
-  const sc=D.scores.filter(x=>x.sid===s.id&&x.kind!=='react').sort((a,b)=>b.t-a.t);const hero=D.heroes.filter(h=>h.sid===s.id);
+  const sc=D.scores.filter(x=>x.sid===s.id&&!isMeta(x)).sort((a,b)=>b.t-a.t);const hero=D.heroes.filter(h=>h.sid===s.id);
   return `<div class="hint">👨‍👩‍👦 هذه الصفحة لولي الأمر: يتابع منها تقدم ابنه في السور والقراءة والألعاب.</div>
   <div class="hero" style="background:linear-gradient(135deg,var(--orange),var(--coral))"><span class="big hero-ava">${heroSVG(s.name,true,POSES[hsh(String(s.name))%POSES.length])}</span><div style="flex:1"><h1>تقرير البطل ${esc(s.name)}</h1><p style="margin:4px 0 0">الصف الأول الابتدائي · ⭐ ${totalScore(s.id)} نقطة</p></div></div>
   <div class="stats">${[['📖',done.length+' / '+SL().length,'سور سمّعها','var(--grass)'],['⏳',left.length,'سور متبقية','var(--coral)'],['🎮',sc.length,'محاولة لعب','var(--grape)'],['🌟',hero.length,'تكريم في لوحة الأبطال','var(--sun)']].map(x=>`<div class="card stat"><span class="nav-ic" style="background:${x[3]}">${x[0]}</span><div><div class="n">${x[1]}</div><small class="muted">${x[2]}</small></div></div>`).join('')}</div>
@@ -2544,8 +2578,8 @@ async function startData(role){
 /* الملفات: التسجيلات والألعاب في Supabase Storage */
 function pathFor(k){if(String(k).startsWith('game_'))return ['games',k];if(String(k).startsWith('sheet_'))return ['games','sheets/'+k];if(String(k).startsWith('alb_'))return ['games','album/'+k];const s=(D.subs||[]).find(x=>x.id===k);const sid=s?s.sid:(me()?me().id:'x');return ['audio',sid+'/'+k]}
 const STORE={cache:new Map(),
-  async put(k,blob){const [b,p]=pathFor(k);const type=(String(k).startsWith('game_')||/html/i.test(blob.type||''))?'text/plain':((blob.type||'application/octet-stream').split(';')[0]);
-    const {error}=await sb.storage.from(b).upload(p,blob,{contentType:type,upsert:false});if(error)throw error;this.cache.set(k,blob)},
+  async put(k,blob,opt){const [b,p]=pathFor(k);const type=(String(k).startsWith('game_')||/html/i.test(blob.type||''))?'text/plain':((blob.type||'application/octet-stream').split(';')[0]);
+    const {error}=await sb.storage.from(b).upload(p,blob,Object.assign({contentType:type,upsert:false},opt&&opt.replace?{upsert:true,cacheControl:'60'}:{}));if(error)throw error;this.cache.set(k,blob)},
   async get(k){if(this.cache.has(k))return this.cache.get(k);const [b,p]=pathFor(k);const {data,error}=await sb.storage.from(b).download(p);if(error||!data)return undefined;this.cache.set(k,data);return data},
   async del(k){this.cache.delete(k);const [b,p]=pathFor(k);try{await sb.storage.from(b).remove([p])}catch(e){}}
 };
