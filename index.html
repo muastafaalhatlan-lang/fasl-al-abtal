@@ -384,6 +384,7 @@ td.c,th.c{text-align:center}
 .ava.ava-h svg{width:100%;height:100%}
 .hcard .ph svg{width:70%;height:90%}
 .act-row{cursor:pointer}
+.gf-edit{display:grid;gap:6px;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--sun) 16%,var(--surface));border:2px dashed color-mix(in srgb,var(--orange) 50%,transparent)}
 .pb-note{text-align:center;font-weight:800;border-radius:16px;padding:10px 14px;background:linear-gradient(135deg,#FFF7D6,#FDE68A);color:#78350F;box-shadow:0 0 0 2px #F59E0B inset}
 .pb-tot summary{cursor:pointer;font-weight:800}.pb-tot table{margin-top:8px}
 .dl-big.dl-say{border:0;cursor:pointer;position:relative;padding:0;background:transparent;-webkit-appearance:none;appearance:none}.dl-say small{position:absolute;bottom:4px;left:4px;font-size:18px}
@@ -1047,10 +1048,16 @@ function addGame(){form('🎮 إضافة لعبة جديدة',[{k:'title',label:
   if(v.ww){const w=wwEmbed(v.ww);if(!w)return 'هذا ليس رابط Wordwall صحيحاً';if(base.icon==='🎮')base.icon='🟣';D.games.push(Object.assign(base,w));save();toast(w.kind==='embed'?'✅ أُضيفت لعبة Wordwall وتفتح داخل المنصة':'أُضيفت. للعب داخل المنصة استخدم «كود التضمين» من Wordwall');return}
   if(!/^https:\/\//.test(v.url))return 'الرابط يجب أن يبدأ بـ https://';const w2=wwEmbed(v.url);D.games.push(Object.assign(base,w2||{kind:'link',url:v.url}));save();toast('تمت إضافة اللعبة')})}
 function editGame(id){const g=D.games.find(x=>x.id===id);if(!g)return;
-  form('✏️ تعديل اللعبة',[{k:'title',label:'اسم اللعبة',value:g.title},{k:'cat',label:'القسم',type:'select',options:catOpts(),value:gcatOf(g)},{k:'icon',label:'أيقونة اللعبة',value:g.icon},{k:'desc',label:'وصف قصير',value:g.desc||''},genBox('game'),{k:'cover',label:g.cover?'📁 ارفع صورة غلاف جديدة':'📁 ارفع صورة الغلاف',type:'file',accept:'image/*',paste:true},...(g.cover?[{k:'rm',label:'الغلاف الحالي',type:'select',options:[['','إبقاء الصورة'],['1','حذف الصورة واستخدام الأيقونة']]}]:[]),{k:'color',label:'لون البطاقة',type:'select',options:CNAMES,value:g.color}],async v=>{
+  const fileF=g.kind==='file'?[{k:'fh',type:'html',html:`<div class="gf-edit"><b>🧩 ملف اللعبة نفسها</b><small class="muted">لتعديل محتوى اللعبة: نزّل الملف، عدّله (أو أرسله لـ Claude مع التعديل المطلوب)، ثم ارفع النسخة الجديدة هنا. تبقى اللعبة في مكانها ونتائج الطلاب محفوظة.</small><button type="button" class="btn sun sm" onclick="gameDownload('${g.id}')">⬇️ تنزيل ملف اللعبة</button></div>`},{k:'gfile',label:'📁 استبدال ملف اللعبة بنسخة معدّلة (HTML)',type:'file',accept:'.html,.htm,text/html'}]:[];
+  form('✏️ تعديل اللعبة',[...fileF,{k:'title',label:'اسم اللعبة',value:g.title},{k:'cat',label:'القسم',type:'select',options:catOpts(),value:gcatOf(g)},{k:'icon',label:'أيقونة اللعبة',value:g.icon},{k:'desc',label:'وصف قصير',value:g.desc||''},genBox('game'),{k:'cover',label:g.cover?'📁 ارفع صورة غلاف جديدة':'📁 ارفع صورة الغلاف',type:'file',accept:'image/*',paste:true},...(g.cover?[{k:'rm',label:'الغلاف الحالي',type:'select',options:[['','إبقاء الصورة'],['1','حذف الصورة واستخدام الأيقونة']]}]:[]),{k:'color',label:'لون البطاقة',type:'select',options:CNAMES,value:g.color}],async v=>{
     if(!v.title)return 'اكتب اسم اللعبة';let cover=g.cover||'';if(v.rm==='1')cover='';
+    if(v.gfile){if(v.gfile.size>20e6)return 'الملف كبير جداً (الحد 20MB)';let txt='';try{txt=await v.gfile.text()}catch(e){return 'تعذّرت قراءة الملف'}
+      if(!/<html|<!doctype|<script|<body/i.test(txt))return 'هذا ليس ملف لعبة HTML';try{await STORE.put('game_'+g.id,new Blob([txt],{type:'text/html'}),{replace:true})}catch(e){return 'تعذّر رفع الملف، تحقق من الإنترنت'}
+      g.size=v.gfile.size;g.scores=/fasl-score/.test(txt);g.ver=(g.ver||1)+1;g.upd=Date.now()}
     if(v.cover){try{cover=await coverFrom(v.cover,560)}catch(e){return 'تعذّرت قراءة الصورة'}}
     Object.assign(g,{title:v.title,cat:v.cat,icon:v.icon||'🎮',desc:v.desc,cover,color:v.color||g.color});save();toast('تم حفظ اللعبة ✅')})}
+async function gameDownload(id){const g=D.games.find(x=>x.id===id);if(!g)return;toast('⏳ جارٍ تنزيل ملف اللعبة...');let b=null;try{b=await STORE.get('game_'+id)}catch(e){}
+  if(!b)return toast('تعذّر تنزيل الملف، تحقق من الإنترنت');const u=URL.createObjectURL(new Blob([b],{type:'text/html'}));const a=document.createElement('a');a.href=u;a.download=(g.title||'game').replace(/[\\/:*?"<>|]/g,'')+'.html';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
 function manageCats(){const cats=gcats();
   modal(`<div class="modal-h"><h3>🗂️ أقسام الألعاب</h3><button class="icon-btn" onclick="closeLayer()" aria-label="إغلاق">✖️</button></div>
   <p class="muted" style="margin:0">اسحب القسم من ⠿ لترتيبه، أو استخدم الأسهم، وغيّر الاسم من ✏️.</p>
@@ -2544,8 +2551,8 @@ async function startData(role){
 /* الملفات: التسجيلات والألعاب في Supabase Storage */
 function pathFor(k){if(String(k).startsWith('game_'))return ['games',k];if(String(k).startsWith('sheet_'))return ['games','sheets/'+k];if(String(k).startsWith('alb_'))return ['games','album/'+k];const s=(D.subs||[]).find(x=>x.id===k);const sid=s?s.sid:(me()?me().id:'x');return ['audio',sid+'/'+k]}
 const STORE={cache:new Map(),
-  async put(k,blob){const [b,p]=pathFor(k);const type=(String(k).startsWith('game_')||/html/i.test(blob.type||''))?'text/plain':((blob.type||'application/octet-stream').split(';')[0]);
-    const {error}=await sb.storage.from(b).upload(p,blob,{contentType:type,upsert:false});if(error)throw error;this.cache.set(k,blob)},
+  async put(k,blob,opt){const [b,p]=pathFor(k);const type=(String(k).startsWith('game_')||/html/i.test(blob.type||''))?'text/plain':((blob.type||'application/octet-stream').split(';')[0]);
+    const {error}=await sb.storage.from(b).upload(p,blob,Object.assign({contentType:type,upsert:false},opt&&opt.replace?{upsert:true,cacheControl:'60'}:{}));if(error)throw error;this.cache.set(k,blob)},
   async get(k){if(this.cache.has(k))return this.cache.get(k);const [b,p]=pathFor(k);const {data,error}=await sb.storage.from(b).download(p);if(error||!data)return undefined;this.cache.set(k,data);return data},
   async del(k){this.cache.delete(k);const [b,p]=pathFor(k);try{await sb.storage.from(b).remove([p])}catch(e){}}
 };
