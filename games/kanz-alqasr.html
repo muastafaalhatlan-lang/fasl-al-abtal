@@ -639,7 +639,7 @@ const VOICE_BASE='https://muastafaalhatlan-lang.github.io/fasl-al-abtal/voice/ka
 /* تُشغَّل بعنصر صوت عادي (لا يحتاج إذن CORS، ويعمل في الآيفون حتى مع زر الصامت لأن نوع الجلسة «تشغيل») */
 const VA=new Audio(); VA.preload='auto'; try{ VA.setAttribute('playsinline',''); }catch(e){}
 const SILENT='data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
-let vSeq=0, vUnlocked=false; const VPRE=new Map();
+let vSeq=0, vUnlocked=false, vOk=false; const VPRE=new Map();
 function unlockVoice(){
   try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
   if(vUnlocked) return; vUnlocked=true;
@@ -660,9 +660,11 @@ function ttsSpeak(text){
 function stopVoice(){ vSeq++; VA.onended=null; VA.onerror=null; try{ VA.pause(); }catch(e){} try{ speechSynthesis.cancel(); }catch(e){} }
 function sayClips(texts){
   stopVoice(); const my=vSeq; let i=0;
-  const fail=()=>{ if(my!==vSeq) return; vSeq++; VA.onended=null; VA.onerror=null; ttsSpeak(texts.slice(Math.max(0,i-1)).join('، ')); };
+  // مقطع ناقص: يُتخطّى بصمت (لا نخلط صوت الجهاز مع ريان). صوت الجهاز فقط إن لم يعمل أي مقطع مسجّل أبدًا (مثلًا بلا إنترنت)
+  const fail=()=>{ if(my!==vSeq) return; VA.onended=null; VA.onerror=null;
+    if(vOk) return setTimeout(next,50); vSeq++; ttsSpeak(texts.slice(Math.max(0,i-1)).join('، ')); };
   const next=()=>{ if(my!==vSeq || i>=texts.length) return; const t=texts[i++];
-    VA.onended=()=>setTimeout(next,150); VA.onerror=fail;
+    VA.onended=()=>{ vOk=true; setTimeout(next,150); }; VA.onplaying=()=>{ vOk=true; }; VA.onerror=fail;
     VA.src=vUrl(t); try{ const p=VA.play(); if(p&&p.catch) p.catch(err=>{ if(err&&err.name==='AbortError') return; fail(); }); }catch(e){ fail(); } };
   next();
 }
