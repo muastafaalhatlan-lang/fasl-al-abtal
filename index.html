@@ -782,7 +782,7 @@ const ava=s=>s.photo?`<span class="ava"><img src="${s.photo}" alt=""></span>`:`<
 function status(sid,surah){const L=D.recs.filter(r=>r.sid===sid&&r.surah===surah).map(r=>({t:r.t,st:r.status}));(D.subs||[]).forEach(x=>{const a=(D.assign||[]).find(a=>a.id===x.aid);if(a&&a.surah===surah&&x.sid===sid)L.push({t:x.ratedAt||x.t,st:!x.rating?'new':x.rating==='weak'?'rep':'ok'})});const r=L.sort((a,b)=>b.t-a.t)[0];return r?r.st:null}
 const isMeta=x=>x.kind==='react'||x.kind==='trophy';
 function totalScore(sid){return D.scores.filter(x=>x.sid===sid&&!isMeta(x)).reduce((a,b)=>a+b.score,0)}
-function closeLayer(){if(typeof cleanupRec==='function')cleanupRec();try{if(typeof gfFlush==='function')gfFlush()}catch(e){}$('#layer').innerHTML='';if(typeof SYNC!=='undefined'&&SYNC.dirtyRender&&S.session){SYNC.dirtyRender=false;render()}}
+function closeLayer(){try{if(typeof storySay==='function')storySay('')}catch(e){}if(typeof cleanupRec==='function')cleanupRec();try{if(typeof gfFlush==='function')gfFlush()}catch(e){}$('#layer').innerHTML='';if(typeof SYNC!=='undefined'&&SYNC.dirtyRender&&S.session){SYNC.dirtyRender=false;render()}}
 function modal(html,wide){$('#layer').innerHTML=`<div class="modal-bg" onclick="if(event.target===this)closeLayer()"><div class="modal ${wide?'wide':''}" role="dialog">${html}</div></div>`}
 function confirmBox(msg,fn){window._cf=fn;modal(`<h3>${esc(msg)}</h3><div class="row"><button class="btn coral" onclick="closeLayer();_cf()">نعم، احذف</button><button class="btn ghost" onclick="closeLayer()">إلغاء</button></div>`)}
 /* نموذج عام: fields=[{k,label,type,options,value,ph}] */
@@ -1846,16 +1846,58 @@ function addVideo(pre){const opts=ALL_L.map(x=>[x.l,`${x.l} — ${x.u.name}`]);
   form('🎬 إضافة فيديو حرف',[{k:'letter',label:'الحرف',type:'select',options:opts,value:pre||'م'},{k:'title',label:'عنوان الفيديو (اختياري)'},{k:'url',label:'رابط يوتيوب أو تيك توك',type:'url',ph:'https://youtube.com/...'}],
   v=>{if(!v.url||!/^https:\/\//.test(v.url))return 'أدخل رابطاً صحيحاً يبدأ بـ https://';D.videos.push({id:uid(),letter:v.letter,title:v.title||('كتابة حرف '+LNAME[v.letter]),url:v.url});save();toast('أُضيف الفيديو 🎬')})}
 
+/*<STORY-SEED>*/
+/* قصص إثرائية جاهزة تُضاف تلقائياً عند فتح المعلم لقسم الإثراء. الصفحات: [الرسمة، النص]، الأسئلة والأنشطة: [السؤال، [الصحيحة، خطأ، خطأ]]
+   الرواية بصوت «سلامة» في voice/stories/<vkey>.mp3 — بعد تعديل أي نص سجّل بـ node tools/voice-stories.js */
+const SEED_STORIES=[
+ {id:'st_ard',title:'الْأَرْضُ هِيَ الْكَنْزُ',cover:'🌾',voice:true,src:'لغتي – الصف الأول: درس «الأرض»',
+  pages:[
+   ['👨‍🌾🏡🌾','كَانَ فِي الْقَرْيَةِ فَلَّاحٌ طَيِّبٌ، لَهُ أَرْضٌ وَاسِعَةٌ، وَأَرْبَعَةُ أَبْنَاءٍ.'],
+   ['👨‍🌾💬👦','جَمَعَ الْفَلَّاحُ أَبْنَاءَهُ الْأَرْبَعَةَ، وَقَالَ لَهُمْ: تَرَكْتُ لَكُمْ فِي هَذِهِ الْأَرْضِ كَنْزًا كَبِيرًا، فَابْحَثُوا عَنْهُ.'],
+   ['👦⛏️🟫','خَرَجَ الْأَبْنَاءُ، وَحَمَلَ كُلُّ وَاحِدٍ مِنْهُمْ فَأْسَهُ، وَبَدَأَ يَنْكُشُ الْأَرْضَ؛ لِيَبْحَثَ عَنِ الْكَنْزِ.'],
+   ['😕🕳️','حَفَرُوا وَحَفَرُوا، وَلَكِنَّهُمْ لَمْ يَجِدُوا شَيْئًا.'],
+   ['👦💬👨‍🌾','رَجَعُوا إِلَى أَبِيهِمْ، وَقَالُوا: لَمْ نَجِدْ كَنْزًا فِي الْأَرْضِ يَا أَبِي.'],
+   ['👨‍🌾😊🌱','ابْتَسَمَ الْأَبُ، وَقَالَ: الْأَرْضُ هِيَ الْكَنْزُ؛ حَافِظُوا عَلَيْهَا، وَازْرَعُوهَا، وَسَتُعْطِيكُمْ خَيْرَاتٍ كَثِيرَةً.'],
+   ['🌱💧☀️','زَرَعَ الْأَبْنَاءُ الْأَرْضَ، وَسَقَوْهَا بِالْمَاءِ كُلَّ يَوْمٍ.'],
+   ['🌾🍅🌴','فَأَعْطَتْهُمُ الْأَرْضُ قَمْحًا وَخُضَارًا وَتَمْرًا كَثِيرًا، فَفَرِحُوا وَقَالُوا: صَدَقَ أَبُونَا، الْأَرْضُ كَنْزٌ عَظِيمٌ!']],
+  qs:[
+   ['كَمْ عَدَدُ أَبْنَاءِ الْفَلَّاحِ؟',['👦👦👦👦 أَرْبَعَةٌ','👦👦👦 ثَلَاثَةٌ','👦👦 اثْنَانِ']],
+   ['مَاذَا قَالَ الْفَلَّاحُ لِأَبْنَائِهِ؟',['💰 تَرَكْتُ لَكُمْ كَنْزًا فِي الْأَرْضِ','🏠 ابْنُوا بَيْتًا كَبِيرًا','🐑 اشْتَرُوا خِرَافًا']],
+   ['مَاذَا عَمِلَ الْأَبْنَاءُ بَعْدَ أَنْ خَرَجُوا مِنْ عِنْدِ أَبِيهِمْ؟',['⛏️ نَكَشُوا الْأَرْضَ بِالْفَأْسِ','⚽ لَعِبُوا بِالْكُرَةِ','😴 نَامُوا']],
+   ['مَاذَا قَالَ الْأَبْنَاءُ عِنْدَمَا رَجَعُوا لِأَبِيهِمْ؟',['😕 لَمْ نَجِدْ كَنْزًا فِي الْأَرْضِ','😃 وَجَدْنَا الذَّهَبَ','💎 وَجَدْنَا جَوَاهِرَ']],
+   ['مَاذَا تُعْطِينَا الْأَرْضُ عِنْدَمَا نَزْرَعُهَا؟',['🌾🍅 خَيْرَاتٍ كَثِيرَةً','🧸 أَلْعَابًا','🚗 سَيَّارَاتٍ']],
+   ['نُفَكِّرُ: مَاذَا كَانَ الْفَلَّاحُ يَقْصِدُ بِالْكَنْزِ؟',['🌾 الْأَرْضَ وَزِرَاعَتَهَا','💰 صُنْدُوقًا مِنَ الذَّهَبِ','🏠 بَيْتًا جَدِيدًا']],
+   ['نُفَكِّرُ: كَيْفَ نُحَافِظُ عَلَى الْأَرْضِ؟',['🌱 نَزْرَعُهَا وَلَا نَرْمِي فِيهَا النُّفَايَاتِ','🗑️ نَرْمِي فِيهَا النُّفَايَاتِ','🔥 نُشْعِلُ فِيهَا النَّارَ']]],
+  acts:[
+   ['كَلِمَةُ «فَأْسٌ» فِيهَا حَرْفُ:',['س','ش'],'كَلِمَةُ فَأْسٌ، فِيهَا حَرْفُ السِّينِ، أَمْ حَرْفُ الشِّينِ؟'],
+   ['كَلِمَةُ «يَنْكُشُ» فِيهَا حَرْفُ:',['ش','س'],'كَلِمَةُ يَنْكُشُ، فِيهَا حَرْفُ السِّينِ، أَمْ حَرْفُ الشِّينِ؟'],
+   ['كَلِمَةُ «ابْتَسَمَ» فِيهَا حَرْفُ:',['س','ش'],'كَلِمَةُ ابْتَسَمَ، فِيهَا حَرْفُ السِّينِ، أَمْ حَرْفُ الشِّينِ؟'],
+   ['كَلِمَةُ «مِشْمِشٌ» فِيهَا حَرْفُ:',['ش','س'],'كَلِمَةُ مِشْمِش، فِيهَا حَرْفُ السِّينِ، أَمْ حَرْفُ الشِّينِ؟'],
+   ['اسْتَمِعْ وَأَكْمِلِ الْكَلِمَةَ: ـيْفٌ ☀️',['صَـ','ضَـ','سَـ'],'اسْتَمِعْ إِلَى كَلِمَةِ: صَيْفٌ. أَيُّ حَرْفٍ يَنْقُصُهَا فِي أَوَّلِهَا؟'],
+   ['اسْتَمِعْ وَأَكْمِلِ الْكَلِمَةَ: يَرْقُـ 💃',['ـصُ','ـضُ','ـسُ'],'اسْتَمِعْ إِلَى كَلِمَةِ: يَرْقُصُ. أَيُّ حَرْفٍ يَنْقُصُهَا فِي آخِرِهَا؟'],
+   ['أَيُّ كَلِمَةٍ فِيهَا حَرْفُ (ض)؟',['🌍 أَرْضٌ','طَلَبَ','الصَّغِيرُ'],'أَيُّ كَلِمَةٍ فِيهَا حَرْفُ الضَّادِ؟'],
+   ['أَيُّ كَلِمَةٍ فِيهَا حَرْفُ (ضـ)؟',['🐸 ضِفْدَعٌ','طَلَبَ','الصَّغِيرُ'],'وَالْآنَ: أَيُّ كَلِمَةٍ تَبْدَأُ بِحَرْفِ الضَّادِ؟'],
+   ['كَمْ حَرْفًا فِي كَلِمَةِ «كَنْزٌ»؟',['٣ ثَلَاثَةُ حُرُوفٍ','٤ أَرْبَعَةُ حُرُوفٍ','٢ حَرْفَانِ']]]}
+];
+/*</STORY-SEED>*/
+function seedStories(){if(SYNC.role!=='admin'&&!isAdmin())return;let ch=false;
+  SEED_STORIES.forEach(x=>{const k='_seed_'+x.id;if(D.custom&&D.custom[k])return;if(!(D.stories||[]).some(st=>st.id===x.id)){D.stories.unshift(JSON.parse(JSON.stringify(x)));ch=true}D.custom=Object.assign({},D.custom||{},{[k]:true});ch=true});
+  if(ch)save()}
+/* رواية القصة بصوت مسجّل (القصص التي فيها voice:true) */
+const vkey=t=>{t=String(t).normalize('NFC').trim();let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')};
+let STA=null;
+function storySay(t){try{if(STA){STA.pause();STA=null}if(!t)return;STA=new Audio('voice/stories/'+vkey(t)+'.mp3');STA.play().catch(()=>{})}catch(e){}}
+function storySayBtn(t){return `<button class="btn sm ghost st-say" onclick="storySay(this.dataset.t)" data-t="${esc(t)}" aria-label="استمع">🔊 استمع</button>`}
 /* Enrichment */
 function vEnrich(){
-  const s=me();fixStories();fixStoryQs();if(s){let ch=false;(D.subs||[]).forEach(x=>{if(x.sid===s.id&&String(x.aid).startsWith('r_')&&x.rating&&!x.seen){x.seen=true;ch=true}});if(ch)save()}const starOnly=!!(D.custom&&D.custom._enrich_star);
+  const s=me();fixStories();fixStoryQs();seedStories();if(s){let ch=false;(D.subs||[]).forEach(x=>{if(x.sid===s.id&&String(x.aid).startsWith('r_')&&x.rating&&!x.seen){x.seen=true;ch=true}});if(ch)save()}const starOnly=!!(D.custom&&D.custom._enrich_star);
   if(s&&starOnly&&!s.star)return `<div class="card lock"><div class="emoji">🔒📚</div><h2>هذه القائمة للأبطال المتميزين</h2><p class="muted">استمر في اللعب والتسميع، وسيفتحها لك المعلم قريباً ⭐</p></div>`;
   return `${s?readerCard(s):''}<div class="sec-head"><p class="muted" style="margin:0">اقرأ القصة، وأجب عن أسئلتها، واجمع النجوم ⭐</p>${adminBar('إضافة قصة','addStory()')}</div>
   ${isAdmin()?`<div class="hint row" style="justify-content:space-between">${starOnly?`🔒 القسم للطلاب المتميزين فقط (${D.students.filter(x=>x.star).length} طالب)`:'🌍 القسم مفتوح لجميع الطلاب'}<button class="btn sm ghost" onclick="D.custom=Object.assign({},D.custom||{},{_enrich_star:${starOnly?'false':'true'}});save();render()">${starOnly?'🌍 افتحه للجميع':'🔒 اجعله للمتميزين فقط'}</button></div>`:''}
   ${isAdmin()?readAdminPanel():''}
   <div class="grid">${D.stories.map(st=>{const rd=s&&readsOf(s.id).get(st.id),rs=s&&readSub(s.id,st.id);return `<div class="gcard st-card" style="--gc:var(--teal)">
     <button class="gc-cover ${st.img?'has-img':''}" onclick="readStory('${st.id}',0)" aria-label="اقرأ ${esc(st.title)}">${st.img?`<img src="${st.img}" alt="">`:`<span class="gc-rays"></span><span class="gc-spark s1">✨</span><span class="gc-scene"><span class="gc-floor"></span><span class="gc-emoji">${esc(st.cover||'📕')}</span></span>`}<span class="gc-play">📖</span></button>
-    <div class="gc-body"><h4 class="st-t">${esc(st.title)}</h4><small class="muted">${st.pages.length} صفحات${st.qs&&st.qs.length?' · '+st.qs.length+' أسئلة':''}</small>
+    <div class="gc-body"><h4 class="st-t">${esc(st.title)}</h4><small class="muted">${st.pages.length} صفحات${st.qs&&st.qs.length?' · '+st.qs.length+' أسئلة':''}${st.acts&&st.acts.length?' · '+st.acts.length+' أنشطة':''}${st.voice?' · 🔊':''}</small>
     ${rd?`<span class="pill ok">✅ قرأتها${rd.max>1?' · ⭐ '+rd.score+'/'+rd.max:''}</span>`:''}${rs?(rs.rating?`<span class="stamp ${RATING[rs.rating].c}" style="font-size:14px;padding:1px 8px">🎙️ ${RATING[rs.rating].e} ${RATING[rs.rating].t}</span>`:'<span class="pill warn">🎙️ قراءتك عند المعلم</span>'):''}
     <div class="row"><button class="btn sm" style="background:var(--teal)" onclick="readStory('${st.id}',0)">اقرأ القصة</button>${s&&(!rs||rs.rating==='weak')?`<button class="btn sm coral" data-sfx onclick="sfx('open');${rs?`mySubDelThen('${rs.id}','r_${st.id}')`:`openRec('r_${st.id}')`}">🎙️ اقرأ لي</button>`:''}${isAdmin()?`<button class="btn sm ghost" onclick="editStory('${st.id}')">✏️ تعديل</button>`:''}${delBtn(`confirmBox('حذف القصة؟',()=>{D.stories=D.stories.filter(s=>s.id!=='${st.id}');save();render()})`)}</div></div></div>`}).join('')}</div>`;
 }
@@ -1881,14 +1923,15 @@ const nextRank=n=>RANKS.find(r=>n<r.n)||null;
 const readSub=(sid,stId)=>(D.subs||[]).filter(x=>x.sid===sid&&x.aid==='r_'+stId).sort((a,b)=>b.t-a.t)[0];
 /* بعد آخر صفحة */
 let SQ=null;
-function finishStory(id){const st=D.stories.find(x=>x.id===id);if(!st)return;if(st.qs&&st.qs.length){SQ={id,i:0,score:0,order:st.qs.map(q=>{const o=q[1].map((t,k)=>({t,ok:k===0}));return o.sort(()=>Math.random()-.5)})};return quizStep()}completeStory(id,0,0)}
-function quizStep(){const st=D.stories.find(x=>x.id===SQ.id);const q=st.qs[SQ.i];const opts=SQ.order[SQ.i];SQ.lock=false;
-  modal(`<div class="modal-h"><h3>🧠 أسئلة القصة</h3><button class="icon-btn" onclick="closeLayer()" aria-label="إغلاق">✖️</button></div>
-  <div class="progress"><i style="width:${SQ.i/st.qs.length*100}%"></i></div><div class="row" style="justify-content:space-between"><small class="muted">سؤال ${SQ.i+1} من ${st.qs.length}</small><b>⭐ ${SQ.score}</b></div>
-  <div class="game-q st-q">${esc(q[0])}</div><div class="qz-opts">${opts.map((o,k)=>`<button class="game-opt qz-opt" onclick="quizPick(${k},this)"><span>${esc(o.t)}</span></button>`).join('')}</div>`)}
+const storyQs=st=>(st.qs||[]).concat(st.acts||[]);
+function finishStory(id){const st=D.stories.find(x=>x.id===id);if(!st)return;storySay('');if(storyQs(st).length){SQ={id,i:0,score:0,order:storyQs(st).map(q=>{const o=q[1].map((t,k)=>({t,ok:k===0}));return o.sort(()=>Math.random()-.5)})};return quizStep()}completeStory(id,0,0)}
+function quizStep(){const st=D.stories.find(x=>x.id===SQ.id);const all=storyQs(st),q=all[SQ.i];const opts=SQ.order[SQ.i];SQ.lock=false;const act=SQ.i>=(st.qs||[]).length;
+  modal(`<div class="modal-h"><h3>${act?'✏️ أنشطة لغوية':'🧠 أسئلة الفهم'}</h3><button class="icon-btn" onclick="closeLayer()" aria-label="إغلاق">✖️</button></div>
+  <div class="progress"><i style="width:${SQ.i/all.length*100}%"></i></div><div class="row" style="justify-content:space-between"><small class="muted">${act?'نشاط':'سؤال'} ${SQ.i+1} من ${all.length}</small><b>⭐ ${SQ.score}</b></div>
+  <div class="game-q st-q">${esc(q[0])}</div>${st.voice?`<div class="row" style="justify-content:center">${storySayBtn(q[2]||q[0])}</div>`:''}<div class="qz-opts">${opts.map((o,k)=>`<button class="game-opt qz-opt" onclick="quizPick(${k},this)"><span>${esc(o.t)}</span></button>`).join('')}</div>`);if(st.voice)storySay(q[2]||q[0])}
 function quizPick(k,el){if(SQ.lock)return;SQ.lock=true;const opts=SQ.order[SQ.i];const right=opts.findIndex(o=>o.ok);document.querySelectorAll('.qz-opt')[right].classList.add('good');
   if(opts[k].ok){SQ.score++;sfx('good')}else{el.classList.add('wrong');sfx('weak')}
-  SQ.i++;const st=D.stories.find(x=>x.id===SQ.id);setTimeout(()=>{SQ.i<st.qs.length?quizStep():completeStory(SQ.id,SQ.score,st.qs.length)},900)}
+  SQ.i++;const st=D.stories.find(x=>x.id===SQ.id),n=storyQs(st).length;setTimeout(()=>{SQ.i<n?quizStep():completeStory(SQ.id,SQ.score,n)},900)}
 function completeStory(id,score,max){const st=D.stories.find(x=>x.id===id);const s=me();let newRank=null;
   if(s){const before=readsOf(s.id).size;D.scores.push({id:uid(),sid:s.id,gid:id,score:max?score:1,max:max||1,kind:'story',t:Date.now()});const after=readsOf(s.id).size;
     if(after>before){const r=RANKS.find(r=>r.n===after);if(r)newRank=r}save()}
@@ -1936,8 +1979,8 @@ function reportReading(s){const m=readsOf(s.id),n=m.size,r=rankOf(n);const qz=[.
 function parsePages(t){return String(t||'').split(/\n+/).map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.indexOf('|');return i>=0?[l.slice(0,i).trim(),l.slice(i+1).trim()]:['',l]}).filter(x=>x[1])}
 function readStory(id,p){const st=D.stories.find(x=>x.id===id);const pg=st.pages[p];
   modal(`<div class="modal-h"><h3>${esc(st.title)}</h3><button class="icon-btn" onclick="closeLayer()" aria-label="إغلاق">✖️</button></div>
-  <div class="story">${pg[0]?`<div class="scene">${esc(pg[0])}</div>`:st.img?`<img class="story-img" src="${st.img}" alt="">`:`<div class="scene">${esc(st.cover||'📖')}</div>`}<p>${esc(pg[1])}</p><div class="dots">${st.pages.map((_,i)=>`<i class="${i===p?'on':''}"></i>`).join('')}</div>
-  <div class="row">${p>0?`<button class="btn ghost" onclick="readStory('${id}',${p-1})">→ السابق</button>`:''}${p<st.pages.length-1?`<button class="btn" onclick="readStory('${id}',${p+1})">التالي ←</button>`:`<button class="btn green" onclick="finishStory('${id}')">انتهت القصة 🎉</button>`}</div></div>`)}
+  <div class="story">${pg[0]?`<div class="scene">${esc(pg[0])}</div>`:st.img?`<img class="story-img" src="${st.img}" alt="">`:`<div class="scene">${esc(st.cover||'📖')}</div>`}<p>${esc(pg[1])}</p>${st.voice?storySayBtn(pg[1]):''}<div class="dots">${st.pages.map((_,i)=>`<i class="${i===p?'on':''}"></i>`).join('')}</div>
+  <div class="row">${p>0?`<button class="btn ghost" onclick="readStory('${id}',${p-1})">→ السابق</button>`:''}${p<st.pages.length-1?`<button class="btn" onclick="readStory('${id}',${p+1})">التالي ←</button>`:`<button class="btn green" onclick="finishStory('${id}')">انتهت القصة 🎉</button>`}</div></div>`);if(st.voice)storySay(pg[1])}
 function addStory(){form('إضافة قصة مصوّرة',[{k:'title',label:'عنوان القصة (بالتشكيل)'},genBox('story'),{k:'cover',label:'رمز الغلاف',value:'📕'},{k:'img',label:'صورة الغلاف (اختياري)',type:'file',accept:'image/*',paste:true},{k:'pages',label:'الصفحات بالتشكيل الكامل حتى آخر حرف: كل سطر صفحة، بصيغة: الرسمة | النص',type:'textarea',rows:6,ph:'🐢🌳 | خرجت السلحفاة إلى الغابة\n🐢🐇 | قابلت الأرنب'},{k:'qs',label:'🧠 أسئلة الفهم (اختياري): كل سطر سؤال بصيغة: السؤال | الإجابة الصحيحة | خطأ | خطأ',type:'textarea',rows:4,ph:'مَاذَا يُحِبُّ الْأَرْنَبُ؟ | 🥕 الْجَزَرَ | 🍎 التُّفَّاحَ | 🍌 الْمَوْزَ'}],async v=>{const pages=parsePages(v.pages);if(!v.title||!pages.length)return 'أضف العنوان وصفحة واحدة على الأقل';D.stories.unshift({id:uid(),title:v.title,cover:v.cover||'📕',img:v.img?await coverFrom(v.img,640):'',qs:parseQs(v.qs),pages});save();toast('أُضيفت القصة')})}
 
 /* Heroes */
