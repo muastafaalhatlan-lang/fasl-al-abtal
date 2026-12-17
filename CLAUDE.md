@@ -40,6 +40,7 @@
 
 ## الأصوات
 - ElevenLabs: صوت المنصة الافتراضي في `voice/voice.json`؛ الأسماء بصوت Josh `TxGEqnHWrfWFTfGW9XjX`؛ الأذكار بصوت George `JBFqnCBsd6RMkjVDRZzb`. «أخلاقي وعاداتي» بصوت «عبودي» `ExbaioxEQ6CmfDa8ipTU` في `voice/values/` (النصوص في `tools/values-voice.json`، التسجيل بـ `node tools/voice-values.js`). أصوات الحروف بحركاتها بصوت «ريان» في `voice/letters/` (`tools/letters-voice.json`، `node tools/voice-letters.js`).
+- قصص الإثراء الجاهزة: `SEED_STORIES` بين `/*<STORY-SEED>*/` في index.html (تُضاف تلقائياً عند فتح المعلم لقسم الإثراء، مع أسئلة فهم `qs` وأنشطة لغوية `acts`؛ العنصر الثالث في السؤال نص منطوق بديل). الرواية بصوت «سلامة» `0pDT8WvJXiBq0hxYB2Cp` في `voice/stories/` وتُسجَّل بـ `node tools/voice-stories.js` (تحقق من النطق بـ scribe_v1).
 - مفتاح ElevenLabs لا يُكتب في الكود؛ يُضاف كبيانات اعتماد لبيئة الجلسة (يحقنه الوسيط في الطلبات إلى api.elevenlabs.io).
 
 ## خصوصية
