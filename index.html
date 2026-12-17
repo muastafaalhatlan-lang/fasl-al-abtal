@@ -536,6 +536,8 @@ tr.st-blocked td{background:color-mix(in srgb,var(--coral) 10%,transparent)}tr.s
 .story{display:grid;gap:14px;justify-items:center;text-align:center}
 .story .scene{font-size:96px;line-height:1.1;min-height:120px}
 .story p{font-size:27px;font-family:var(--f-display);max-width:30ch;margin:0;line-height:2.1}
+.stw{border-bottom:5px solid transparent;border-radius:2px;padding-bottom:2px;transition:border-color .12s,background .12s}.stw.on{border-bottom-color:#f59e0b;background:rgba(245,158,11,.14)}
+.st-read.on{background:#fff7e6;border-color:#f59e0b}
 .st-t{line-height:1.9!important}
 .dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--sky)}
 .np-head{position:sticky;top:-12px;background:var(--surface);z-index:2;padding:4px 0}.np-x{width:40px;height:40px;font-size:18px}
@@ -1850,7 +1852,8 @@ function addVideo(pre){const opts=ALL_L.map(x=>[x.l,`${x.l} — ${x.u.name}`]);
 /* قصص إثرائية جاهزة تُضاف تلقائياً عند فتح المعلم لقسم الإثراء. الصفحات: [الرسمة، النص]، الأسئلة والأنشطة: [السؤال، [الصحيحة، خطأ، خطأ]]
    الرواية بصوت «سلامة» في voice/stories/<vkey>.mp3 — بعد تعديل أي نص سجّل بـ node tools/voice-stories.js */
 const SEED_STORIES=[
- {id:'st_ard',title:'الْأَرْضُ هِيَ الْكَنْزُ',cover:'🌾',voice:true,src:'لغتي – الصف الأول: درس «الأرض»',
+ {id:'st_ard',title:'الْأَرْضُ هِيَ الْكَنْزُ',cover:'🌾',voice:true,img:'img/stories/ard-1.webp',
+  pimg:{0:'img/stories/ard-1.webp',2:'img/stories/ard-2.webp',6:'img/stories/ard-3.webp'},src:'لغتي – الصف الأول: درس «الأرض»',
   pages:[
    ['👨‍🌾🏡🌾','كَانَ فِي الْقَرْيَةِ فَلَّاحٌ طَيِّبٌ، لَهُ أَرْضٌ وَاسِعَةٌ، وَأَرْبَعَةُ أَبْنَاءٍ.'],
    ['👨‍🌾💬👦','جَمَعَ الْفَلَّاحُ أَبْنَاءَهُ الْأَرْبَعَةَ، وَقَالَ لَهُمْ: تَرَكْتُ لَكُمْ فِي هَذِهِ الْأَرْضِ كَنْزًا كَبِيرًا، فَابْحَثُوا عَنْهُ.'],
@@ -1880,13 +1883,27 @@ const SEED_STORIES=[
    ['كَمْ حَرْفًا فِي كَلِمَةِ «كَنْزٌ»؟',['٣ ثَلَاثَةُ حُرُوفٍ','٤ أَرْبَعَةُ حُرُوفٍ','٢ حَرْفَانِ']]]}
 ];
 /*</STORY-SEED>*/
+/* صور القصص الجاهزة تُقرأ من SEED_STORIES وقت العرض (لا تُحفظ في قاعدة البيانات) */
+const seedOf=st=>SEED_STORIES.find(x=>x.id===st.id)||{};
+const stCover=st=>st.img||seedOf(st).img||'';
+const stPageImg=(st,p)=>(seedOf(st).pimg||{})[p]||'';
 function seedStories(){if(SYNC.role!=='admin'&&!isAdmin())return;let ch=false;
   SEED_STORIES.forEach(x=>{const k='_seed_'+x.id;if(D.custom&&D.custom[k])return;if(!(D.stories||[]).some(st=>st.id===x.id)){D.stories.unshift(JSON.parse(JSON.stringify(x)));ch=true}D.custom=Object.assign({},D.custom||{},{[k]:true});ch=true});
   if(ch)save()}
 /* رواية القصة بصوت مسجّل (القصص التي فيها voice:true) */
 const vkey=t=>{t=String(t).normalize('NFC').trim();let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')};
 let STA=null;
-function storySay(t){try{if(STA){STA.pause();STA=null}if(!t)return;STA=new Audio('voice/stories/'+vkey(t)+'.mp3');STA.play().catch(()=>{})}catch(e){}}
+/* توقيت كلمات الرواية (voice/stories/align.json — يُنشأ بـ node tools/voice-stories-align.js) لوضع خط تحت الكلمة المقروءة */
+let STAL=null;function stAlign(){if(STAL)return;STAL={};fetch('voice/stories/align.json').then(r=>r.ok?r.json():{}).then(j=>{STAL=j||{}}).catch(()=>{})}
+function stMark(box,i){if(!box)return;box.querySelectorAll('.stw.on').forEach(e=>e.classList.remove('on'));if(i>=0){const e=box.querySelector('.stw[data-i="'+i+'"]');if(e)e.classList.add('on')}}
+function storySay(t,box){try{if(STA){STA.pause();STA.onended=null;STA=null}document.querySelectorAll('.stw.on').forEach(e=>e.classList.remove('on'));document.querySelectorAll('.st-read.on').forEach(e=>e.classList.remove('on'));if(!t)return;
+  const a=STA=new Audio('voice/stories/'+vkey(t)+'.mp3');a.play().catch(()=>{});if(!box)return;
+  const btn=box.parentNode&&box.parentNode.querySelector('.st-read');if(btn)btn.classList.add('on');
+  const al=(STAL||{})[vkey(t)],n=box.querySelectorAll('.stw').length;
+  const tick=()=>{if(STA!==a)return;if(a.ended){stMark(box,-1);if(btn)btn.classList.remove('on');return}
+    let i=-1;if(al&&al.t){for(let k=0;k<al.t.length;k++)if(a.currentTime+0.05>=al.t[k])i=k}else if(a.duration&&!a.paused)i=Math.min(n-1,Math.floor(a.currentTime/a.duration*n));
+    if(a.paused&&!a.currentTime)i=-1;stMark(box,i);requestAnimationFrame(tick)};requestAnimationFrame(tick)}catch(e){}}
+function storyWords(t){return t.split(/\s+/).map((w,i)=>`<span class="stw" data-i="${i}">${esc(w)}</span>`).join(' ')}
 function storySayBtn(t){return `<button class="btn sm ghost st-say" onclick="storySay(this.dataset.t)" data-t="${esc(t)}" aria-label="استمع">🔊 استمع</button>`}
 /* Enrichment */
 function vEnrich(){
@@ -1896,7 +1913,7 @@ function vEnrich(){
   ${isAdmin()?`<div class="hint row" style="justify-content:space-between">${starOnly?`🔒 القسم للطلاب المتميزين فقط (${D.students.filter(x=>x.star).length} طالب)`:'🌍 القسم مفتوح لجميع الطلاب'}<button class="btn sm ghost" onclick="D.custom=Object.assign({},D.custom||{},{_enrich_star:${starOnly?'false':'true'}});save();render()">${starOnly?'🌍 افتحه للجميع':'🔒 اجعله للمتميزين فقط'}</button></div>`:''}
   ${isAdmin()?readAdminPanel():''}
   <div class="grid">${D.stories.map(st=>{const rd=s&&readsOf(s.id).get(st.id),rs=s&&readSub(s.id,st.id);return `<div class="gcard st-card" style="--gc:var(--teal)">
-    <button class="gc-cover ${st.img?'has-img':''}" onclick="readStory('${st.id}',0)" aria-label="اقرأ ${esc(st.title)}">${st.img?`<img src="${st.img}" alt="">`:`<span class="gc-rays"></span><span class="gc-spark s1">✨</span><span class="gc-scene"><span class="gc-floor"></span><span class="gc-emoji">${esc(st.cover||'📕')}</span></span>`}<span class="gc-play">📖</span></button>
+    <button class="gc-cover ${stCover(st)?'has-img':''}" onclick="readStory('${st.id}',0)" aria-label="اقرأ ${esc(st.title)}">${stCover(st)?`<img src="${stCover(st)}" alt="">`:`<span class="gc-rays"></span><span class="gc-spark s1">✨</span><span class="gc-scene"><span class="gc-floor"></span><span class="gc-emoji">${esc(st.cover||'📕')}</span></span>`}<span class="gc-play">📖</span></button>
     <div class="gc-body"><h4 class="st-t">${esc(st.title)}</h4><small class="muted">${st.pages.length} صفحات${st.qs&&st.qs.length?' · '+st.qs.length+' أسئلة':''}${st.acts&&st.acts.length?' · '+st.acts.length+' أنشطة':''}${st.voice?' · 🔊':''}</small>
     ${rd?`<span class="pill ok">✅ قرأتها${rd.max>1?' · ⭐ '+rd.score+'/'+rd.max:''}</span>`:''}${rs?(rs.rating?`<span class="stamp ${RATING[rs.rating].c}" style="font-size:14px;padding:1px 8px">🎙️ ${RATING[rs.rating].e} ${RATING[rs.rating].t}</span>`:'<span class="pill warn">🎙️ قراءتك عند المعلم</span>'):''}
     <div class="row"><button class="btn sm" style="background:var(--teal)" onclick="readStory('${st.id}',0)">اقرأ القصة</button>${s&&(!rs||rs.rating==='weak')?`<button class="btn sm coral" data-sfx onclick="sfx('open');${rs?`mySubDelThen('${rs.id}','r_${st.id}')`:`openRec('r_${st.id}')`}">🎙️ اقرأ لي</button>`:''}${isAdmin()?`<button class="btn sm ghost" onclick="editStory('${st.id}')">✏️ تعديل</button>`:''}${delBtn(`confirmBox('حذف القصة؟',()=>{D.stories=D.stories.filter(s=>s.id!=='${st.id}');save();render()})`)}</div></div></div>`}).join('')}</div>`;
@@ -1979,8 +1996,8 @@ function reportReading(s){const m=readsOf(s.id),n=m.size,r=rankOf(n);const qz=[.
 function parsePages(t){return String(t||'').split(/\n+/).map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.indexOf('|');return i>=0?[l.slice(0,i).trim(),l.slice(i+1).trim()]:['',l]}).filter(x=>x[1])}
 function readStory(id,p){const st=D.stories.find(x=>x.id===id);const pg=st.pages[p];
   modal(`<div class="modal-h"><h3>${esc(st.title)}</h3><button class="icon-btn" onclick="closeLayer()" aria-label="إغلاق">✖️</button></div>
-  <div class="story">${pg[0]?`<div class="scene">${esc(pg[0])}</div>`:st.img?`<img class="story-img" src="${st.img}" alt="">`:`<div class="scene">${esc(st.cover||'📖')}</div>`}<p>${esc(pg[1])}</p>${st.voice?storySayBtn(pg[1]):''}<div class="dots">${st.pages.map((_,i)=>`<i class="${i===p?'on':''}"></i>`).join('')}</div>
-  <div class="row">${p>0?`<button class="btn ghost" onclick="readStory('${id}',${p-1})">→ السابق</button>`:''}${p<st.pages.length-1?`<button class="btn" onclick="readStory('${id}',${p+1})">التالي ←</button>`:`<button class="btn green" onclick="finishStory('${id}')">انتهت القصة 🎉</button>`}</div></div>`);if(st.voice)storySay(pg[1])}
+  <div class="story">${stPageImg(st,p)?`<img class="story-img" src="${stPageImg(st,p)}" alt="">`:pg[0]?`<div class="scene">${esc(pg[0])}</div>`:st.img?`<img class="story-img" src="${st.img}" alt="">`:`<div class="scene">${esc(st.cover||'📖')}</div>`}${st.voice?`<p class="st-words">${storyWords(pg[1])}</p><button class="btn sm ghost st-read" onclick="this.classList.contains('on')?storySay(''):storySay(this.dataset.t,this.parentNode.querySelector('.st-words'))" data-t="${esc(pg[1])}" aria-label="اقرأ لي">🔊 اقرأ لي يا سلامة</button>`:`<p>${esc(pg[1])}</p>`}<div class="dots">${st.pages.map((_,i)=>`<i class="${i===p?'on':''}"></i>`).join('')}</div>
+  <div class="row">${p>0?`<button class="btn ghost" onclick="readStory('${id}',${p-1})">→ السابق</button>`:''}${p<st.pages.length-1?`<button class="btn" onclick="readStory('${id}',${p+1})">التالي ←</button>`:`<button class="btn green" onclick="finishStory('${id}')">انتهت القصة 🎉</button>`}</div></div>`);storySay('');if(st.voice)stAlign()}
 function addStory(){form('إضافة قصة مصوّرة',[{k:'title',label:'عنوان القصة (بالتشكيل)'},genBox('story'),{k:'cover',label:'رمز الغلاف',value:'📕'},{k:'img',label:'صورة الغلاف (اختياري)',type:'file',accept:'image/*',paste:true},{k:'pages',label:'الصفحات بالتشكيل الكامل حتى آخر حرف: كل سطر صفحة، بصيغة: الرسمة | النص',type:'textarea',rows:6,ph:'🐢🌳 | خرجت السلحفاة إلى الغابة\n🐢🐇 | قابلت الأرنب'},{k:'qs',label:'🧠 أسئلة الفهم (اختياري): كل سطر سؤال بصيغة: السؤال | الإجابة الصحيحة | خطأ | خطأ',type:'textarea',rows:4,ph:'مَاذَا يُحِبُّ الْأَرْنَبُ؟ | 🥕 الْجَزَرَ | 🍎 التُّفَّاحَ | 🍌 الْمَوْزَ'}],async v=>{const pages=parsePages(v.pages);if(!v.title||!pages.length)return 'أضف العنوان وصفحة واحدة على الأقل';D.stories.unshift({id:uid(),title:v.title,cover:v.cover||'📕',img:v.img?await coverFrom(v.img,640):'',qs:parseQs(v.qs),pages});save();toast('أُضيفت القصة')})}
 
 /* Heroes */
