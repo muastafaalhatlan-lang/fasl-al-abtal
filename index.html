@@ -932,6 +932,11 @@ function leaderboard(){
   ${rows.map((r,i)=>`<tr ${me()&&r.s.id===me().id?'style="background:color-mix(in srgb,var(--sun) 20%,transparent)"':''}><td>${i+1}</td><td><div class="row">${ava(r.s)}${esc(r.s.name)}</div></td><td class="c"><b>${r.p}</b></td><td class="c">${r.n}</td></tr>`).join('')}</tbody></table></div>`;
 }
 /* لوحة أبطال «المهمة الأسطورية»: لكل طالب أفضل نتيجة في كل عالم (التفصيل «… (n/5)») ووقت إكمال العوالم الخمسة */
+/* لوحة أبطال عامة لألعاب الصفحات (أفضل نتيجة لكل طالب، ثم الأسرع): ترسل {name,sc,mx,sec,st,me} */
+function bestBoard(gid){const by={},meId=me()?me().id:null;
+  D.scores.filter(x=>x.gid===gid&&x.sid&&x.kind!=='trophy').forEach(x=>{const m=/(\d+):(\d+)/.exec(x.detail||''),sec=m?(+m[1])*60+(+m[2]):99999,st=((x.detail||'').match(/⭐/g)||[]).length;
+    const r=by[x.sid];if(!r||x.score>r.sc||(x.score===r.sc&&sec<r.sec))by[x.sid]={sc:x.score,mx:x.max,sec,st}});
+  return D.students.filter(s=>by[s.id]).map(s=>Object.assign({name:s.name,me:s.id===meId},by[s.id])).sort((a,b)=>b.sc-a.sc||a.sec-b.sec)}
 function advBoard(gid){const by={},meId=me()?me().id:null;
   D.scores.filter(x=>x.gid===gid&&x.sid).sort((a,b)=>a.t-b.t).forEach(x=>{const m=/\((\d)\/5\)/.exec(x.detail||'');if(!m)return;const w=+m[1];if(w<1||w>5)return;
     const r=by[x.sid]||(by[x.sid]={best:{},t:0});r.best[w]=Math.max(r.best[w]||0,Math.min(5,x.score));if(!r.t&&Object.keys(r.best).length===5)r.t=x.t});
@@ -1140,7 +1145,7 @@ window.addEventListener('message',e=>{
     if(!d.auto)GF.explicit=true;else if(GF.explicit)return;if(GF.ans.length>=150)return;GF.ans.push(gfAnsClean(d));
     const m=$('#gfMsg');if(m&&!me())m.textContent=`وضع المعلم: ${d.ok?'✅':'❌'} «${String(d.a||'').slice(0,30)}» (لا تُحفظ)`;return}
   if(d&&(d.type==='fasl-trophy'||d.type==='fasl-trophy-req')&&GF.frame&&GF.frame.isConnected&&e.source===GF.frame.contentWindow){trophyMsg(d);return}
-  if(d&&d.type==='fasl-board-req'&&GF.frame&&GF.frame.isConnected&&e.source===GF.frame.contentWindow){try{GF.frame.contentWindow.postMessage({type:'fasl-board',rows:advBoard(GF.gid)},'*')}catch(_){}return}
+  if(d&&d.type==='fasl-board-req'&&GF.frame&&GF.frame.isConnected&&e.source===GF.frame.contentWindow){try{GF.frame.contentWindow.postMessage({type:'fasl-board',rows:GF.url==='adventure.html'?advBoard(GF.gid):bestBoard(GF.gid)},'*')}catch(_){}return}
   if(!d||d.type!=='fasl-score'||!GF.frame||!GF.frame.isConnected||e.source!==GF.frame.contentWindow)return;
   const sc=Math.round(+d.score),mx=Math.round(+d.max);if(!isFinite(sc)||!isFinite(mx)||mx<1||mx>1000||sc<0||sc>mx)return;
   if(Date.now()-GF.last<1500)return;GF.last=Date.now();
@@ -2349,6 +2354,7 @@ function migrate(d){
   d.menus=d.menus.filter(m=>m.type!=='portal');d.notifs.forEach(n=>{if(n.go==='portal')n.go='quran'});
   if(!d._v3){d._v3=1;d.recs=d.recs.filter(r=>r.status!=='new');d.notifs=d.notifs.filter(n=>!/^🎙️ تسجيل جديد/.test(n.text))}
   if(!d._bike4){d._bike4=1;let b=d.games.find(g=>g.url==='bike.html');if(!b){b={id:'g4',title:'سباق الكلمات',icon:'🚲',kind:'link',url:'bike.html',color:'var(--coral)'};d.games.push(b)}b.cat='action';b.kind='page';b.title='سباق الكلمات';b.icon='🚲';b.desc='للصف الأول: اقرأ وركّب وحلّل الكلمات وأنت تقود، وحدك أو مع أصدقائك'}
+  if(!d._rivo1){d._rivo1=1;if(!d.games.find(g=>g.url==='rivo.html'))d.games.push({id:'rivo',title:'مغامرة ريفو – لغتي',icon:'🦊',desc:'اجرِ واقفز مع الثعلب ريفو في ثلاثة عوالم، وأجب عن أسئلة الحروف والحركات والمدود والكلمات، وكن بطل الفصل!',kind:'page',url:'rivo.html',cover:'img/rivo/card.webp',color:'var(--sky)',cat:'lang'})}
   if(!d._adv2){d._adv2=1;const g=d.games.find(g=>g.url==='adventure.html');if(g&&!g.cover)g.cover='img/adventure/card.webp'}
   if(!d._adv1){d._adv1=1;if(!d.games.find(g=>g.url==='adventure.html'))d.games.push({id:'adventure',title:'المهمة الأسطورية – أبطال القراءة',icon:'📖',desc:'مغامرة فهم قرائي: استمع إلى قصص العوالم الخمسة بصوت ريان، وأجب عن الأسئلة، واجمع البلورات لتنقذ كتاب المعرفة',kind:'page',url:'adventure.html',cover:'img/adventure/card.webp',color:'var(--grape)',cat:'lang'})}
   if(!d._island1){d._island1=1;if(!d.games.find(g=>g.url==='island.html'))d.games.push({id:'island',title:'جزيرة الحروف',icon:'🏝️',desc:'ثلاثية الأبعاد: احملوا الحروف وركّبوا الكلمات وافتحوا الجسور معاً، على جهاز واحد أو كل واحد بجهازه',kind:'page',url:'island.html',color:'var(--teal)',cat:'smart'})}
