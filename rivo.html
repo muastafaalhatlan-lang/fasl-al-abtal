@@ -523,6 +523,9 @@ function buildLevel(i) {
   });
   lv.qcoins = S.q.map((c, k) => ({ x: c.x, y: c.y, k, got: false, id: QB[i].questions[k].id }));
   lv.gate = { x: S.gateX, y: GY - 130, w: 84, h: 130, open: false };
+  // قلب المكافأة: فوق أعلى منصة، لا يُلتقط إلا بالقفزة الثانية
+  { const hp = lv.plats.filter(p => p.kind !== 'bridge').concat(lv.plats).reduce((a, p) => (!a || p.y < a.y ? p : a), null);
+    lv.bonus = hp ? { x: hp.x + hp.w / 2, y: Math.max(60, hp.y - 215), got: false } : null; }
   // عملات صغيرة تلقائية
   const coins = [], surf = [...lv.ground.map(g => ({ x: g.x, w: g.w, y: GY })), ...lv.plats];
   surf.forEach(s => {
@@ -601,7 +604,7 @@ function startScreen() {
       <span>الْقَفْزُ: <kbd>Space</kbd> أَوْ <kbd>↑</kbd></span>
       <span>إِيقَافٌ مُؤَقَّتٌ: <kbd>P</kbd></span>
     </div>
-    <p>🦊 يَسْتَطِيعُ رِيفُو الْقَفْزَ مَرَّتَيْنِ فِي الْهَوَاءِ: اِضْغَطْ زِرَّ الْقَفْزِ مَرَّةً ثَانِيَةً!</p>
+    <p>🦊 يَسْتَطِيعُ رِيفُو الْقَفْزَ مَرَّتَيْنِ فِي الْهَوَاءِ: اِضْغَطْ زِرَّ الْقَفْزِ مَرَّةً ثَانِيَةً! ❤️ فِي كُلِّ مَرْحَلَةٍ قَلْبٌ مُخْتَبِئٌ فِي الْأَعْلَى، اِجْمَعْهُ مُكَافَأَةً.</p>
     <p>♥♥♥ لَدَيْكَ ثَلَاثَةُ قُلُوبٍ • كُلُّ إِجَابَةٍ صَحِيحَةٍ = 100 نُقْطَةٍ • أَجِبْ عَنِ الْأَسْئِلَةِ الْخَمْسَةِ لِتَفْتَحَ بَوَّابَةَ النِّهَايَةِ.</p>
     <div class="rot">لِشَاشَةٍ أَكْبَرَ أَدِرِ الْجَوَّالَ أَوِ اضْغَطْ: <button class="btn rotbtn" data-rot="1">🔄 قَلْبُ الشَّاشَةِ</button></div>
     <div><button class="btn" id="bStart">اِبْدَأِ الْمُغَامَرَةَ</button><button class="btn alt" id="bStartMute">اِبْدَأْ بِدُونِ صَوْتٍ</button><button class="btn alt" id="bHeroes">🏆 لَوْحَةُ الْأَبْطَالِ</button></div>
@@ -973,6 +976,10 @@ function update(dt) {
   updateWorld(dt); updateMovers(dt); updatePlayer(dt); updateEnemies(dt);
   const pr = { x: P.x + 4, y: P.y + 4, w: P.w - 8, h: P.h - 6 };
   // عملات صغيرة
+  const bh = L.bonus; if (bh && !bh.got && Math.abs(bh.x - (P.x + P.w / 2)) < 30 && Math.abs(bh.y - (P.y + P.h / 2)) < 40) { bh.got = true;
+    burst(bh.x, bh.y, '#ff5a7a', 22, 220); burst(bh.x, bh.y, '#ffffff', 10, 150); tone(660, .12, 'sine', .07); setTimeout(() => tone(880, .12, 'sine', .07), 110); setTimeout(() => tone(1175, .2, 'sine', .07), 220);
+    if (G.hearts < 3) { G.hearts++; updateHUD(); const hs = document.querySelectorAll('#hHearts .h'); const h = hs[G.hearts - 1]; if (h) { h.classList.remove('pop'); void h.offsetWidth; h.classList.add('pop'); } toast('❤️ رَائِعٌ! حَصَلْتَ عَلَى قَلْبٍ إِضَافِيٍّ', 2200); }
+    else { G.coins += 5; $('#hCoins').textContent = G.coins; toast('❤️ قُلُوبُكَ مُمْتَلِئَةٌ — مُكَافَأَةُ 5 عُمُلَاتٍ!', 2200); } }
   for (const c of L.coins) if (!c.got && Math.abs(c.x - (P.x + P.w / 2)) < 26 && Math.abs(c.y - (P.y + P.h / 2)) < 36) { c.got = true; G.coins++; SFX.coin(); burst(c.x, c.y, '#ffd75e', 5, 120); $('#hCoins').textContent = G.coins; }
   // عملات الأسئلة
   for (const q of L.qcoins) if (!q.got && Math.abs(q.x - (P.x + P.w / 2)) < 34 && Math.abs(q.y - (P.y + P.h / 2)) < 44) { openQuestion(q); return; }
@@ -1106,6 +1113,15 @@ function drawSpike(s, t) {
     ctx.beginPath(); ctx.moveTo(bx, s.base); ctx.lineTo(bx + w / 2, s.base - 26); ctx.lineTo(bx + w, s.base); ctx.fill();
     ctx.fillStyle = '#ff5470'; ctx.beginPath(); ctx.moveTo(bx + w / 2 - 3, s.base - 18); ctx.lineTo(bx + w / 2, s.base - 26); ctx.lineTo(bx + w / 2 + 3, s.base - 18); ctx.fill();
   }
+}
+function drawBonusHeart(x, y, A) {
+  const s = 1 + Math.sin(A * 5) * .08; ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  const g = ctx.createRadialGradient(0, 0, 4, 0, 0, 40); g.addColorStop(0, 'rgba(255,120,150,.55)'); g.addColorStop(1, 'rgba(255,120,150,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 40, 0, TAU); ctx.fill();
+  const heart = () => { ctx.beginPath(); ctx.moveTo(0, 16); ctx.bezierCurveTo(-26, -2, -16, -24, 0, -11); ctx.bezierCurveTo(16, -24, 26, -2, 0, 16); ctx.closePath(); };
+  heart(); ctx.fillStyle = '#ff4d73'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.beginPath(); ctx.ellipse(-8, -8, 4.5, 3, -.6, 0, TAU); ctx.fill();
+  for (let k = 0; k < 3; k++) { const a = A * 2 + k * TAU / 3; ctx.fillStyle = '#ffe08a'; ctx.globalAlpha = .6 + .4 * Math.sin(A * 6 + k); ctx.beginPath(); ctx.arc(Math.cos(a) * 30, Math.sin(a) * 30, 2.5, 0, TAU); ctx.fill(); }
+  ctx.restore();
 }
 function drawCoin(x, y, r, spin, isQ) {
   ctx.save(); ctx.translate(x, y);
@@ -1260,6 +1276,7 @@ function drawWorld() {
   L.movers.forEach(m => drawMover(m, t));
   L.spikes.forEach(s => drawSpike(s, t));
   drawGate(L.gate);
+  if (L.bonus && !L.bonus.got) { const bx = L.bonus.x - cam.x; if (bx > -40 && bx < W + 40) drawBonusHeart(bx, L.bonus.y + Math.sin(G.anim * 2.6) * 6, G.anim); }
   L.coins.forEach(c => { if (!c.got) { const x = c.x - cam.x; if (x > -20 && x < W + 20) drawCoin(x, c.y + Math.sin(G.anim * 3 + c.x * .02) * 3, 11, G.anim * 4 + c.x * .05, false); } });
   L.qcoins.forEach(c => { if (!c.got) { const x = c.x - cam.x; if (x > -60 && x < W + 60) drawCoin(x, c.y + Math.sin(G.anim * 2.4 + c.k) * 5, 22, 0, true); } });
   L.enemies.forEach(e => drawEnemy(e, t));
