@@ -156,7 +156,7 @@ const PAPER={
 const SAY={  // ما يُقرأ بصوت الجهاز عند الضغط على 🔊
   s1:'اكتب الحروف التالية بالأصوات القصيرة والطويلة وفق المثال',s2:'حلل الكلمات التالية إلى مقاطع وأصوات',s3:'صل الكلمة بالصورة المناسبة',
   s4:'حوط الحرف المشترك بين الكلمات',s5:'رتب الحروف لتكوين كلمات ذات معنى. اسحب كل حرف إلى مكانه',s6:'رتب الكلمات لتكوين جملة مفيدة. اسحب الكلمات بالترتيب',
-  s7:'صنف الكلمات وفق الحرف الأول. اسحب كل كلمة إلى حرفها',q2:'انسخ الجملة التالية بخط جميل',q3a:'ضع دائرة على اسم الإشارة المناسب لكل صورة',q3b:'اختر الاسم المناسب للصورة التالية',q4:'اكتب ما يملى عليك'};
+  s7:'صنف الكلمات وفق الحرف الأول. اسحب كل كلمة إلى حرفها',q2:'انسخ الجملة التالية بخط جميل',q3a:'ضع دائرة على اسم الإشارة المناسب لكل صورة',q3b:'اختر الاسم المناسب للصورة التالية. اسحب الاسم إلى صورته',q4:'اكتب ما يملى عليك'};
 const LNAME={'ب':'بَاءٌ','م':'مِيمٌ','ق':'قَافٌ'};
 const VNAME={'َ':'مَعَ الْفَتْحَةِ','ُ':'مَعَ الضَّمَّةِ','ِ':'مَعَ الْكَسْرَةِ','َا':'مَعَ الْمَدِّ بِالْأَلِفِ','ُو':'مَعَ الْمَدِّ بِالْوَاوِ','ِي':'مَعَ الْمَدِّ بِالْيَاءِ'};
 const HN={'َ':'فتحة','ُ':'ضمة','ِ':'كسرة','':'بلا حركة'};
@@ -251,8 +251,8 @@ function build(){const P=PAPER,s1=P.s1;
   <div class="ph">١ : ضع دائرة على اسم الإشارة المناسب لكل صورة: ${snd(SAY.q3a)}</div>
   <div class="wrapq"><div class="c two">${P.q3a.items.map((it,i)=>`<div class="it"><img src="${img(it.img)}" alt=""><div class="demo arw" data-d="${item('q3a_'+i,'q3a','اسم الإشارة للصورة '+(i+1),it.a)}"><button data-a="هَذَا">هَذَا</button> - <button data-a="هَذِهِ">هَذِهِ</button></div></div>`).join('')}</div></div>
   <div class="ph">٢ : اختر الاسم المناسب للصورة التالية: ${snd(SAY.q3b)}</div>
-  <div class="big">${P.q3b.names.join(' - ')}</div>
-  <div class="wrapq"><div class="c three">${P.q3b.items.map((it,i)=>`<div class="it"><img src="${img(it.img)}" alt=""><div class="bx"><div class="w" data-id="${item('q3b_'+i,'q3b','الاسم المناسب: … '+bare(it.v),it.a.map(bare).join(' أو '))}" data-kind="word" data-names="${i}" data-model="${esc(P.q3b.names.join(' - '))}" data-say2="${esc('اكْتُبِ الِاسْمَ الْمُنَاسِبَ: '+it.v)}"><span class="dots">.........</span></div><span class="arw">${it.v}</span></div></div>`).join('')}</div></div>
+  <div class="bank big" data-g="q3b" style="text-align:center">${P.q3b.names.map(n=>tile(n)).join(' ')}</div>
+  <div class="wrapq"><div class="c three">${P.q3b.items.map((it,i)=>`<div class="it"><img src="${img(it.img)}" alt=""><div class="bx">${(item('q3b_'+i,'q3b','الاسم المناسب: … '+bare(it.v),it.a.map(bare).join(' أو ')),'')}<div class="slot wide" data-g="q3b" data-it="q3b_${i}"></div><span class="arw">${it.v}</span></div></div>`).join('')}</div></div>
 
   <div class="sep"></div>
   <div class="qh"><div class="t">السؤال الرابع: ( الإملاء الاختباري ) <button class="dbtn" id="dGo">▶ ابدأ الإملاء</button></div></div>
@@ -275,6 +275,7 @@ function ddCheck(g){const P=PAPER;
   if(g.startsWith('s5_')){const i=+g.slice(3),v=$$(`.slot[data-g="${g}"]`).map(x=>{const t=x.querySelector('.tl');return t?t.dataset.v:''});
     $(`[data-j="${g}"]`).textContent=v.every(Boolean)?v.join(''):'';IT[g].redo=true;if(v.every(Boolean))setRes(g,v.join('|')===P.s5.items[i].join('|'),v.join(''),1);else IT[g].ok=null}
   if(g==='s6'){const v=$$('.slot[data-g="s6"]').map(x=>{const t=x.querySelector('.tl');return t?t.dataset.v:''});IT.s6.redo=true;if(v.every(Boolean))setRes('s6',v.join(' ')===P.s6.ans,v.join(' '),1);else IT.s6.ok=null}
+  if(g==='q3b')$$('.slot[data-g="q3b"]').forEach(x=>{const t=x.querySelector('.tl'),id=x.dataset.it,it=P.q3b.items[+id.slice(4)];IT[id].redo=true;if(t)setRes(id,it.a.includes(t.dataset.v),bare(t.dataset.v),1);else IT[id].ok=null});
   if(g==='s7')$$('.slot[data-g="s7"]').forEach(x=>{const t=x.querySelector('.tl'),id=x.dataset.it;IT[id].redo=true;if(t)setRes(id,bare(t.dataset.v)[0]===x.dataset.bin,bare(t.dataset.v),1);else IT[id].ok=null})}
 function slotAt(e,t){const el=document.elementFromPoint(e.clientX,e.clientY),s=el&&el.closest('.slot');return s&&s.dataset.g===t.dataset.home?s:null}
 function wireDnd(){$$('.bank[data-g] .tl').forEach(t=>t.dataset.home=t.closest('[data-g]').dataset.g);
