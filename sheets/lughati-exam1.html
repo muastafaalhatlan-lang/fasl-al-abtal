@@ -103,6 +103,18 @@ td,th{border:1.5px solid #000;padding:4px 6px}
 .toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#1d2b4a;color:#fff;padding:10px 18px;border-radius:14px;z-index:40;opacity:0;transition:.25s;pointer-events:none}
 .toast.on{opacity:1}
 .shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+/* السحب والإفلات */
+.bank{min-height:56px}.dz{padding:6px}
+.tl{display:inline-block;font-family:var(--ar);font-size:24px;background:#fff;border:2px solid #333;border-radius:10px;padding:2px 12px;margin:3px;min-width:44px;cursor:grab;touch-action:none;box-shadow:0 3px 0 #999}
+.tl.sel{background:#fff4c2;border-color:#e0a800}
+.tl.ghost{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,-60%) scale(1.15);box-shadow:0 8px 18px #0004;margin:0}
+.tl.hide{opacity:.25}
+.slots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.slot{min-width:52px;min-height:46px;border:2px dashed #888;border-radius:10px;display:flex;align-items:center;justify-content:center;background:#fafafa}
+.slot.wide{min-width:110px}.slot.hl{border-color:#e0a800;background:#fff8d6}
+.slot .tl{margin:0}
+.joined{min-height:30px;font-size:26px;color:#1b3a8a;margin-top:4px}
+.dash{margin:0 2px}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 </style>
 </head>
@@ -134,8 +146,8 @@ const PAPER={
   s3:{pics:['chest','door','star'],words:[['بَـابُ','door'],['نَـجْمَـةُ','star'],['صُـنْـدُوقَ','chest']],pts:2},
   s4:{rows:[{l:'ط',ws:['طَبْلُ','بَطَّةُ','مُحِيطُ','لَوْحَ']},{l:'ف',ws:['فَأْرُ','لَفَتَ','صُوفَ','نِصْفَ']}],pts:2},
   s5:{items:[['بَ','لَ','دُ'],['سَ','بَ','حَ'],['نِ','مْ','رُ'],['قُ','رِ','أ']],pts:4},
-  s6:{show:'نُورَةَ – مُرَتَّبٌ – فَصْلُ',ans:'فَصْلُ نُورَةَ مُرَتَّبٌ',pts:2},
-  s7:{show:'قَمَرُ ، زَحَمَ ، قَلْبُ ، زُجَاجُ',bins:[['ز',['زَحَمَ','زُجَاجُ']],['ق',['قَمَرُ','قَلْبُ']]],pts:2},
+  s6:{show:'نُورَةَ – مُرَتَّبٌ – فَصْلُ',words:['نُورَةَ','مُرَتَّبٌ','فَصْلُ'],ans:'فَصْلُ نُورَةَ مُرَتَّبٌ',pts:2},
+  s7:{show:'قَمَرُ ، زَحَمَ ، قَلْبُ ، زُجَاجُ',words:['قَمَرُ','زَحَمَ','قَلْبُ','زُجَاجُ'],bins:[['ز',['زَحَمَ','زُجَاجُ']],['ق',['قَمَرُ','قَلْبُ']]],pts:2},
   q2:{words:['زَارَ','مَازِنٌ','مَدِينَةَ','جُدَّةَ'],pts:5},
   q3a:{items:[{img:'butterfly',a:'هَذِهِ'},{img:'elephant',a:'هَذَا'}],pts:2},
   q3b:{names:['مَرْيَمُ','سَعْدُ','يَاسِرُ'],items:[{img:'boy',v:'يَلْعَبُ',a:['سَعْدُ','يَاسِرُ']},{img:'woman',v:'تَخِيطُ',a:['مَرْيَمُ']},{img:'man',v:'يَقْرَأُ',a:['سَعْدُ','يَاسِرُ']}],pts:3},
@@ -143,8 +155,8 @@ const PAPER={
 };
 const SAY={  // ما يُقرأ بصوت الجهاز عند الضغط على 🔊
   s1:'اكتب الحروف التالية بالأصوات القصيرة والطويلة وفق المثال',s2:'حلل الكلمات التالية إلى مقاطع وأصوات',s3:'صل الكلمة بالصورة المناسبة',
-  s4:'حوط الحرف المشترك بين الكلمات',s5:'رتب الحروف المدروسة لتكوين كلمات ذات معنى، ثم اكتبها',s6:'رتب الكلمات لتكوين جملة مفيدة، ثم اكتبها',
-  s7:'صنف الكلمات وفق الحرف الأول',q2:'انسخ الجملة التالية بخط جميل',q3a:'ضع دائرة على اسم الإشارة المناسب لكل صورة',q3b:'اختر الاسم المناسب للصورة التالية',q4:'اكتب ما يملى عليك'};
+  s4:'حوط الحرف المشترك بين الكلمات',s5:'رتب الحروف لتكوين كلمات ذات معنى. اسحب كل حرف إلى مكانه',s6:'رتب الكلمات لتكوين جملة مفيدة. اسحب الكلمات بالترتيب',
+  s7:'صنف الكلمات وفق الحرف الأول. اسحب كل كلمة إلى حرفها',q2:'انسخ الجملة التالية بخط جميل',q3a:'ضع دائرة على اسم الإشارة المناسب لكل صورة',q3b:'اختر الاسم المناسب للصورة التالية',q4:'اكتب ما يملى عليك'};
 const LNAME={'ب':'بَاءٌ','م':'مِيمٌ','ق':'قَافٌ'};
 const VNAME={'َ':'مَعَ الْفَتْحَةِ','ُ':'مَعَ الضَّمَّةِ','ِ':'مَعَ الْكَسْرَةِ','َا':'مَعَ الْمَدِّ بِالْأَلِفِ','ُو':'مَعَ الْمَدِّ بِالْوَاوِ','ِي':'مَعَ الْمَدِّ بِالْيَاءِ'};
 const HN={'َ':'فتحة','ُ':'ضمة','ِ':'كسرة','':'بلا حركة'};
@@ -216,15 +228,16 @@ function build(){const P=PAPER,s1=P.s1;
       if(has)item('s4_'+ri+'_'+wi,'s4','حوّط '+r.l+' في «'+bare(w)+'»',r.l);return `<td class="cw arw" data-k="${ri}_${wi}" ${has?'':'data-no="1"'}>${letterSpans(w)}</td>`}).join('')}</tr>`).join('')}</table></div></div>
 
   <div class="ph">فقرة ( ٥ ) : رتب الحروف المدروسة لتكوين كلمات ذات معنى ثم اكتبها: ${snd(SAY.s5)}</div>
-  <div class="wrapq"><div class="c"><table class="full tc" style="table-layout:fixed"><tr>${P.s5.items.map(t=>`<td class="arw" style="height:44px">${t.join('&nbsp;&nbsp; ')}</td>`).join('')}</tr>
-    <tr>${P.s5.items.map((t,i)=>wcell(item('s5_'+i,'s5','رتّب واكتب: '+t.join(' '),bare(t.join(''))),`data-kind="word" data-t="${t.join('')}" data-model="${esc(t.join('  '))}" data-say2="رتب الحروف واكتب الكلمة"`)).join('')}</tr></table></div></div>
+  <div class="wrapq"><div class="c"><table class="full tc" style="table-layout:fixed"><tr>${P.s5.items.map((t,i)=>`<td class="bank" data-g="s5_${i}">${[...t].reverse().map(l=>tile(l)).join('')}</td>`).join('')}</tr>
+    <tr>${P.s5.items.map((t,i)=>(item('s5_'+i,'s5','رتّب الحروف: '+t.join(' '),bare(t.join(''))),`<td class="dz"><div class="slots">${t.map(()=>`<div class="slot" data-g="s5_${i}"></div>`).join('')}</div><div class="joined arw" data-j="s5_${i}"></div></td>`)).join('')}</tr></table></div></div>
 
   <div class="ph">فقرة ( ٦ ) : رتب الكلمات لتكوين جملة مفيدة، ثم اكتبها: ${snd(SAY.s6)}</div>
-  <div class="wrapq"><div class="c"><table class="full tc"><tr><td class="arw" style="height:44px">${P.s6.show}</td></tr><tr>${wcell(item('s6','s6','رتّب الجملة: '+bare(P.s6.show),bare(P.s6.ans)),`data-kind="word" data-t="${P.s6.ans}" data-model="${esc(P.s6.show)}" data-say2="رتب الكلمات واكتب الجملة"`)}</tr></table></div></div>
+  <div class="wrapq"><div class="c"><table class="full tc"><tr><td class="bank" data-g="s6">${P.s6.words.map(w=>tile(w)).join(' ')}</td></tr>
+    <tr><td class="dz">${(item('s6','s6','رتّب الجملة: '+bare(P.s6.show),bare(P.s6.ans)),'')}<div class="slots">${P.s6.words.map(()=>`<div class="slot wide" data-g="s6"></div>`).join('')}</div></td></tr></table></div></div>
 
   <div class="ph">فقرة ( ٧ ) : صنف الكلمات وفق الحرف الأول: ${snd(SAY.s7)}</div>
-  <div class="wrapq"><div class="c"><table class="full tc"><tr><td colspan="3" class="arw" style="height:44px">${P.s7.show}</td></tr><tr class="g"><th style="width:18%">الحرف</th><th colspan="2">الكلمات</th></tr>
-    ${P.s7.bins.map(([l,ws],bi)=>`<tr><td class="arw">${l}</td>${ws.map((_,j)=>wcell(item('s7_'+bi+'_'+j,'s7','صنّف: كلمة تبدأ بـ '+l,ws.map(bare).join(' أو ')),`data-kind="word" data-set="${bi}" data-model="${esc(P.s7.show)}" data-say2="${esc('اكْتُبْ كَلِمَةً تَبْدَأُ بِحَرْفِ '+(l==='ز'?'الزَّايِ':'الْقَافِ'))}"`)).join('')}</tr>`).join('')}</table></div></div>
+  <div class="wrapq"><div class="c"><table class="full tc"><tr><td colspan="3" class="bank" data-g="s7">${P.s7.words.map(w=>tile(w)).join(' ')}</td></tr><tr class="g"><th style="width:18%">الحرف</th><th colspan="2">الكلمات</th></tr>
+    ${P.s7.bins.map(([l],bi)=>`<tr><td class="arw">${l}</td>${[0,1].map(j=>(item('s7_'+bi+'_'+j,'s7','صنّف: كلمة تبدأ بـ '+l,P.s7.words.filter(w=>bare(w)[0]===l).map(bare).join(' أو ')),`<td class="dz"><div class="slot wide" data-g="s7" data-bin="${l}" data-it="s7_${bi}_${j}"></div></td>`)).join('')}</tr>`).join('')}</table></div></div>
 
   <div class="sep thin"></div>
   <div class="qh"><div><div class="t">السؤال الثاني: ( النسخ )</div><div style="margin-top:8px;font-size:15px;display:flex;align-items:center;gap:8px">انسخ الجملة التالية بخط جميل: ${snd(SAY.q2)}</div></div></div>
@@ -252,6 +265,30 @@ function build(){const P=PAPER,s1=P.s1;
   <div class="end">انتهت الأسئلة .. أتمنى لكم التوفيق يا أبطال<small>انتهى والله ولي التوفيق</small></div>
   <button class="submit" id="submit">✅ سلّم الاختبار</button>
   </div>`;wire()}
+
+/* ---------------- السحب والإفلات (فقرات ٥ و٦ و٧) ---------------- */
+const tile=v=>`<span class="tl" data-v="${esc(v)}">${v}</span>`;
+let DSEL=null;
+function placeTile(t,slot){if(slot){const old=slot.querySelector('.tl');if(old&&old!==t)$(`.bank[data-g="${old.dataset.home}"]`).appendChild(old);slot.appendChild(t)}
+  else $(`.bank[data-g="${t.dataset.home}"]`).appendChild(t);ddCheck(t.dataset.home)}
+function ddCheck(g){const P=PAPER;
+  if(g.startsWith('s5_')){const i=+g.slice(3),v=$$(`.slot[data-g="${g}"]`).map(x=>{const t=x.querySelector('.tl');return t?t.dataset.v:''});
+    $(`[data-j="${g}"]`).textContent=v.every(Boolean)?v.join(''):'';IT[g].redo=true;if(v.every(Boolean))setRes(g,v.join('|')===P.s5.items[i].join('|'),v.join(''),1);else IT[g].ok=null}
+  if(g==='s6'){const v=$$('.slot[data-g="s6"]').map(x=>{const t=x.querySelector('.tl');return t?t.dataset.v:''});IT.s6.redo=true;if(v.every(Boolean))setRes('s6',v.join(' ')===P.s6.ans,v.join(' '),1);else IT.s6.ok=null}
+  if(g==='s7')$$('.slot[data-g="s7"]').forEach(x=>{const t=x.querySelector('.tl'),id=x.dataset.it;IT[id].redo=true;if(t)setRes(id,bare(t.dataset.v)[0]===x.dataset.bin,bare(t.dataset.v),1);else IT[id].ok=null})}
+function slotAt(e,t){const el=document.elementFromPoint(e.clientX,e.clientY),s=el&&el.closest('.slot');return s&&s.dataset.g===t.dataset.home?s:null}
+function wireDnd(){$$('.bank[data-g] .tl').forEach(t=>t.dataset.home=t.closest('[data-g]').dataset.g);
+  let drag=null;
+  document.addEventListener('pointerdown',e=>{const t=e.target.closest('.tl');if(!t||t.classList.contains('ghost')||SUBMITTED||PAD.opts)return;e.preventDefault();drag={t,x:e.clientX,y:e.clientY,moved:false,gh:null,id:e.pointerId}});
+  document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;e.preventDefault();
+    if(!drag.moved){drag.moved=true;drag.gh=drag.t.cloneNode(true);drag.gh.classList.add('ghost');document.body.appendChild(drag.gh);drag.t.classList.add('hide');if(DSEL)DSEL.classList.remove('sel');DSEL=null}
+    drag.gh.style.left=e.clientX+'px';drag.gh.style.top=e.clientY+'px';$$('.slot.hl').forEach(x=>x.classList.remove('hl'));const s=slotAt(e,drag.t);if(s)s.classList.add('hl')},{passive:false});
+  const end=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;$$('.slot.hl').forEach(x=>x.classList.remove('hl'));
+    if(!d.moved){// ضغطة: تختار البطاقة، أو تعيدها إن كانت في خانة
+      if(d.t.parentElement.classList.contains('slot')){placeTile(d.t,null);return}speakTTS(bare(d.t.dataset.v));if(DSEL)DSEL.classList.remove('sel');DSEL=DSEL===d.t?null:d.t;if(DSEL)DSEL.classList.add('sel');return}
+    d.gh.parentNode.removeChild(d.gh);d.t.classList.remove('hide');const s=slotAt(e,d.t);if(s){placeTile(d.t,s);sfx(1)}else if(d.t.parentElement.classList.contains('slot'))placeTile(d.t,null)};
+  document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
+  document.addEventListener('click',e=>{const s=e.target.closest('.slot');if(!s||!DSEL||e.target.closest('.tl'))return;if(s.dataset.g!==DSEL.dataset.home)return toast('ضعها في مكانها من نفس الفقرة');placeTile(DSEL,s);DSEL.classList.remove('sel');DSEL=null;sfx(1)})}
 
 /* ---------------- التفاعل على الورقة ---------------- */
 function putInk(cell,thumb,ok,redo){cell.classList.remove('now','ok','no');cell.classList.add(ok?'ok':'no');if(!redo)cell.classList.add('lock');cell.innerHTML=(thumb?`<img class="ink" src="${thumb}" alt="">`:'⏰')+`<span class="mk">${ok?'✅':'❌'}</span>`}
@@ -284,7 +321,7 @@ function wire(){
     else{sfx(0);setTimeout(()=>sp.classList.remove('ring'),600)}}));
   // اسم الإشارة
   $$('.demo').forEach(d=>d.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b||SUBMITTED||d.dataset.done)return;d.dataset.done=1;const ok=b.dataset.a===IT[d.dataset.d].right;b.classList.add('ring');if(ok)b.classList.add('ok');ok?praise():sfx(0);setRes(d.dataset.d,ok,b.dataset.a,1)}));
-  $('#dGo').onclick=dictStart;$('#submit').onclick=submit}
+  wireDnd();$('#dGo').onclick=dictStart;$('#submit').onclick=submit}
 function line(a,b,ok){const mw=$('#mt').getBoundingClientRect(),A=a.getBoundingClientRect(),B=b.getBoundingClientRect();
   const p=document.createElementNS('http://www.w3.org/2000/svg','line');p.setAttribute('x1',A.left+A.width/2-mw.left);p.setAttribute('y1',A.top-mw.top);p.setAttribute('x2',B.left+B.width/2-mw.left);p.setAttribute('y2',B.bottom-mw.top);
   p.setAttribute('stroke',ok?'#1b3a8a':'#d93a2b');p.setAttribute('stroke-width','4');p.setAttribute('stroke-linecap','round');$('#mtl').appendChild(p);if(!ok)setTimeout(()=>p.remove(),700)}
