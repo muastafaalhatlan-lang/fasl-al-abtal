@@ -180,7 +180,7 @@ function secItems(sec){return Object.values(IT).filter(x=>x.sec===sec)}
 function secPts(sec){const its=secItems(sec);if(!its.length)return 0;
   if(sec==='q4')return its.reduce((p,x,i)=>p+(x.ok?(i<6?1:4/3):0),0);   // ٦ أصوات بدرجة، و٣ كلمات بالباقي
   return its.filter(x=>x.ok).length*PAPER[sec].pts/its.length}
-function setRes(id,ok,a,tries){const x=IT[id];if(!x||x.ok!==null)return;x.ok=!!ok;post({type:'fasl-answer',q:x.q,a:String(a||'').slice(0,60),ok:!!ok,right:x.right,tries:tries||1});updBoxes()}
+function setRes(id,ok,a,tries){const x=IT[id];if(!x||(x.ok!==null&&!x.redo))return;x.ok=!!ok;x.a=a;x.tries=(x.tries||0)+(tries||1);updBoxes()}
 const fmtN=n=>{n=Math.round(n*10)/10;return String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d])};
 function updBoxes(){$$('[data-got]').forEach(b=>{const k=b.dataset.got,its=k==='Q1'?['s1','s2','s3','s4','s5','s6','s7']:k==='Q3'?['q3a','q3b']:[k];
   const any=its.some(s=>secItems(s).some(x=>x.ok!==null));b.textContent=any?fmtN(its.reduce((a,s)=>a+secPts(s),0)):''})}
@@ -254,19 +254,21 @@ function build(){const P=PAPER,s1=P.s1;
   </div>`;wire()}
 
 /* ---------------- التفاعل على الورقة ---------------- */
-function putInk(cell,thumb,ok){cell.classList.remove('now');cell.classList.add(ok?'ok':'no','lock');cell.innerHTML=(thumb?`<img class="ink" src="${thumb}" alt="">`:'⏰')+`<span class="mk">${ok?'✅':'❌'}</span>`}
-const S7USED=[[],[]],NAMESUSED=[];
+function putInk(cell,thumb,ok,redo){cell.classList.remove('now','ok','no');cell.classList.add(ok?'ok':'no');if(!redo)cell.classList.add('lock');cell.innerHTML=(thumb?`<img class="ink" src="${thumb}" alt="">`:'⏰')+`<span class="mk">${ok?'✅':'❌'}</span>`}
+const S7USED=[[],[]],NAMESUSED=[],CELL={};   // CELL[id] = {strokes, m} آخر كتابة للخانة
 function wire(){
   // خانات الكتابة بالإصبع
   document.addEventListener('click',e=>{const c=e.target.closest('.w[data-id]');if(!c||c.classList.contains('lock')||SUBMITTED||PAD.opts)return;const id=c.dataset.id,x=IT[id];
+    const redo=/^s\d/.test(id);if(redo)IT[id].redo=true;const prev=CELL[id];
+    if(prev&&prev.m){const u=c.dataset.set!=null?S7USED[+c.dataset.set]:c.dataset.names!=null?NAMESUSED:null;if(u&&u.includes(prev.m))u.splice(u.indexOf(prev.m),1)}
     let targets=[c.dataset.t],kind=c.dataset.kind;
     if(c.dataset.set!=null){const bi=+c.dataset.set;targets=PAPER.s7.bins[bi][1].filter(w=>!S7USED[bi].includes(w))}
     if(c.dataset.names!=null)targets=PAPER.q3b.items[+c.dataset.names].a.filter(n=>!NAMESUSED.includes(n));
     if(kind==='copy'){kind='word';targets=[PAPER.q2.words.join(' ')]}
     $$('.w.now').forEach(z=>z.classList.remove('now'));c.classList.add('now');
-    openPad({q:x.q.replace(/\s*\(.*\)/,''),say:c.dataset.say2,model:c.dataset.model||'',targets,kind,multi:id==='q2'?PAPER.q2.words:null,
-      done:(ok,thumb,read,tries,m)=>{putInk(c,thumb,ok);if(ok&&m&&c.dataset.set!=null)S7USED[+c.dataset.set].push(m);if(ok&&m&&c.dataset.names!=null)NAMESUSED.push(m);setRes(id,ok,read,tries)},
-      cancel:()=>c.classList.remove('now')})});
+    openPad({q:x.q.replace(/\s*\(.*\)/,''),say:c.dataset.say2,model:c.dataset.model||'',targets,kind,multi:id==='q2'?PAPER.q2.words:null,redo,easy:redo,strokes:prev&&prev.strokes,
+      done:(ok,thumb,read,tries,m,st)=>{putInk(c,thumb,ok,redo);CELL[id]={strokes:st,m:ok?m:null};if(ok&&m&&c.dataset.set!=null)S7USED[+c.dataset.set].push(m);if(ok&&m&&c.dataset.names!=null)NAMESUSED.push(m);setRes(id,ok,read,tries)},
+      cancel:()=>{c.classList.remove('now');if(prev&&prev.m){const u=c.dataset.set!=null?S7USED[+c.dataset.set]:c.dataset.names!=null?NAMESUSED:null;if(u&&IT[id].ok)u.push(prev.m)}}})});
   // وصل
   let sel=null;const miss={};$('#mt').addEventListener('click',e=>{if(SUBMITTED)return;const w=e.target.closest('[data-mw]'),p=e.target.closest('[data-p]');
     if(w&&!w.classList.contains('okb')){$$('#mt .sel').forEach(z=>z.classList.remove('sel'));w.classList.add('sel');sel=w;speakTTS(bare(w.textContent));return}
@@ -299,7 +301,8 @@ function dictNext(){const cells=$$('.w[data-d^="q4_"]');DK++;const c=cells[DK];i
 /* ---------------- التسليم ---------------- */
 function submit(){if(SUBMITTED)return;if(PAD.opts)return;const left=Object.entries(IT).filter(([,x])=>x.ok===null);
   if(left.length&&!submit.warned){submit.warned=1;toast('بقي '+left.length+' سؤالاً بلا إجابة — اضغط «سلّم» مرة أخرى للتأكيد');return}
-  left.forEach(([id])=>setRes(id,false,'لم يُجب',0));SUBMITTED=true;const tot=Math.round(total()),sec=Math.round((Date.now()-T0)/1000),mm=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
+  left.forEach(([id])=>{setRes(id,false,'لم يُجب',0);IT[id].tries=0});SUBMITTED=true;closePad();
+  Object.values(IT).forEach(x=>post({type:'fasl-answer',q:x.q,a:String(x.a||'').slice(0,60),ok:!!x.ok,right:x.right,tries:x.tries||1}));const tot=Math.round(total()),sec=Math.round((Date.now()-T0)/1000),mm=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
   const pct=tot/40,stars=pct>=.9?3:pct>=.7?2:pct>=.4?1:0;
   post({type:'fasl-score',score:tot,max:40,detail:'⏱ '+mm+' • '+'⭐'.repeat(stars)});
   $('#submit').disabled=true;$('#submit').textContent='تم التسليم ✔ أحسنت يا بطل';
@@ -309,7 +312,7 @@ function confetti(){const c=$('#confetti'),x=c.getContext('2d');c.width=innerWid
 
 /* ---------------- لوحة الكتابة بالإصبع ---------------- */
 const PAD={strokes:[],cur:null,opts:null,dpr:1,W:0,H:0,g:100,tries:0,busy:0,tm:0};
-function openPad(o){clearInterval(PAD.tm);PAD.opts=o;PAD.strokes=[];PAD.tries=0;PAD.busy=0;$('#padTime').className='timer';$('#pad').classList.add('on');
+function openPad(o){clearInterval(PAD.tm);PAD.opts=o;PAD.wrong=null;PAD.strokes=o.strokes?JSON.parse(JSON.stringify(o.strokes)):[];PAD.tries=0;PAD.busy=0;$('#padTime').className='timer';$('#pad').classList.add('on');
   $('#padQ').textContent=o.q||'اكتب بإصبعك';$('#padModel').textContent=o.model||'';$('#padModel').style.display=o.model?'':'none';$('#padX').style.display=o.noClose?'none':'';
   $('#padFb').textContent='';$('#padFb').className='fb';$('#padSay').dataset.say=o.say||'';$('#padSay').style.visibility=o.say?'':'hidden';$('#padOk').disabled=false;
   requestAnimationFrame(()=>{sizePad();const p=o.say?say(o.say):Promise.resolve();if(o.time)p.then(()=>{if(PAD.opts===o)startTimer(o)})})}
@@ -331,12 +334,13 @@ function drawInk(){const c=$('#cvInk'),x=c.getContext('2d');x.setTransform(PAD.d
   c.addEventListener('pointermove',e=>{if(!PAD.cur||e.pointerId!==PAD.pid)return;e.preventDefault();const ev=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const q of ev){const [x,y]=pt(q),s=PAD.cur,n=s.x.length-1;if(Math.hypot(x-s.x[n],y-s.y[n])<3)continue;s.x.push(s.x[n]*.45+x*.55);s.y.push(s.y[n]*.45+y*.55);s.t.push(Date.now())}drawInk()});
   const up=e=>{if(PAD.cur&&e.pointerId!==PAD.pid)return;PAD.cur=null};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
   $('#padUndo').onclick=()=>{PAD.strokes.pop();drawInk()};$('#padClear').onclick=()=>{PAD.strokes=[];drawInk();$('#padFb').textContent=''};
-  $('#padX').onclick=()=>{const o=PAD.opts;closePad();o&&o.cancel&&o.cancel()};$('#padOk').onclick=padCheck})();
+  $('#padX').onclick=()=>{const o=PAD.opts;if(o&&o.redo&&PAD.wrong&&PAD.strokes.length){const r=PAD.wrong,thumb=inkThumb(),st=JSON.parse(JSON.stringify(PAD.strokes));closePad();o.done(false,thumb,r.read,PAD.tries,null,st);return}closePad();o&&o.cancel&&o.cancel()};$('#padOk').onclick=padCheck})();
 async function padCheck(){const o=PAD.opts;if(!o||PAD.busy)return;if(!PAD.strokes.length){toast('اكتب بإصبعك أولاً ✍️');return}
   const fb=$('#padFb');fb.className='fb';fb.textContent='⏳ أقرأ ما كتبت...';$('#padOk').disabled=true;PAD.busy=1;if(o.once)clearInterval(PAD.tm);
   let r;try{r=await gradeInk(PAD.strokes,o)}catch(e){r={ok:false,read:''}}PAD.busy=0;$('#padOk').disabled=false;PAD.tries++;
-  const fin=(ok,delay)=>{const thumb=inkThumb(),tries=PAD.tries;setTimeout(()=>{closePad();o.done(ok,thumb,r.read,tries,r.match)},delay)};
+  const fin=(ok,delay)=>{const thumb=inkThumb(),tries=PAD.tries,st=JSON.parse(JSON.stringify(PAD.strokes));setTimeout(()=>{closePad();o.done(ok,thumb,r.read,tries,r.match,st)},delay)};
   if(r.ok){fb.className='fb ok';fb.textContent='✅ أحسنت';praise();return fin(true,900)}
+  if(o.redo){PAD.wrong=r;fb.className='fb no';fb.textContent='🤔 '+(r.hint||'')+' — امسح وعدّل ثم اضغط «انتهيت»، أو ✖ للخروج والعودة لاحقاً';sfx(0);speakTTS('حاول مرة أخرى');return}
   if(PAD.tries<2&&!o.once){fb.className='fb no';fb.textContent='🤔 '+(r.hint||'حاول مرة أخرى')+' — لديك محاولة ثانية';sfx(0);speakTTS('حاول مرة أخرى');return}
   fb.className='fb no';fb.textContent='';sfx(0);fin(false,o.once?700:1200)}
 function inkThumb(){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;PAD.strokes.forEach(s=>s.x.forEach((v,i)=>{x0=Math.min(x0,v);x1=Math.max(x1,v);y0=Math.min(y0,s.y[i]);y1=Math.max(y1,s.y[i])}));
@@ -350,7 +354,7 @@ function inkThumb(){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;PAD.strokes.forEach(s=>s.x
 function sInfo(s){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,len=0;for(let i=0;i<s.x.length;i++){x0=Math.min(x0,s.x[i]);x1=Math.max(x1,s.x[i]);y0=Math.min(y0,s.y[i]);y1=Math.max(y1,s.y[i]);if(i)len+=Math.hypot(s.x[i]-s.x[i-1],s.y[i]-s.y[i-1])}
   const n=s.x.length-1,ch=Math.hypot(s.x[n]-s.x[0],s.y[n]-s.y[0]);return {s,x0,y0,x1,y1,w:x1-x0,h:y1-y0,m:Math.max(x1-x0,y1-y0),len,ch,cx:(x0+x1)/2,cy:(y0+y1)/2}}
 function splitInk(strokes){const g=PAD.g||100,I=strokes.map(sInfo),big=Math.max(...I.map(a=>a.m));
-  I.forEach(a=>{a.kind=a.m<g*.17&&a.len<g*.4?'dot':(a.m<g*.7&&a.m<big*.8&&I.length>1)?'mark':'body'});
+  I.forEach(a=>{a.kind=a.m<g*.17&&a.len<g*.4?'dot':(a.m<g*.8&&a.m<big*.85&&I.length>1)?'mark':'body'});
   if(!I.some(a=>a.kind==='body'))I.reduce((p,a)=>a.m>p.m?a:p).kind='body';
   const body=I.filter(a=>a.kind==='body');
   I.filter(a=>a.kind==='mark').forEach(a=>{const ov=body.filter(b=>a.x1>=b.x0-g*.15&&a.x0<=b.x1+g*.15);if(!ov.length){a.kind='body';return}
@@ -365,7 +369,7 @@ async function recognize(strokes){if(navigator.onLine===false)throw new Error('o
   try{const body={options:'enable_pre_space',requests:[{writing_guide:{writing_area_width:Math.round(PAD.W),writing_area_height:Math.round(PAD.H)},ink:strokes.map(s=>[s.x.map(Math.round),s.y.map(Math.round),s.t.map(t=>t-strokes[0].t[0])]),language:'ar',max_num_results:10,max_completions:0}]};
     const r=await fetch('https://inputtools.google.com/request?ime=handwriting&app=translate&dbg=1&cs=1&oe=UTF-8',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctl.signal});
     const j=await r.json();if(j[0]!=='SUCCESS')throw new Error('fail');return (j[1][0][1]||[]).map(String)}finally{clearTimeout(tm)}}
-function near(a,b){if(b.length<4||Math.abs(a.length-b.length)>1)return false;let i=0,j=0,e=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++e>1)return false;if(a.length>b.length)i++;else if(a.length<b.length)j++;else{i++;j++}}return e+(a.length-i)+(b.length-j)<=1}
+function near(a,b,any){if(b.length<(any?3:4)||Math.abs(a.length-b.length)>1)return false;let i=0,j=0,e=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++e>1)return false;if(a.length>b.length)i++;else if(a.length<b.length)j++;else{i++;j++}}return e+(a.length-i)+(b.length-j)<=1}
 const TAN={'ً':'َ','ٌ':'ُ','ٍ':'ِ'};
 const sylAlts=t=>{const L=bare(t)[0];return [L,L+'ا',L+'و',L+'ي']};
 async function gradeInk(strokes,o){const I=splitInk(strokes),core=I.filter(a=>a.kind!=='mark').map(a=>a.s),targets=o.targets.filter(Boolean);let cands=null;
@@ -376,15 +380,19 @@ async function gradeInk(strokes,o){const I=splitInk(strokes),core=I.filter(a=>a.
     else{const r=shapeMatch(core,ws.join(' '),[]);best=r.ok?ws.length:0;read='(بلا إنترنت)'}
     return {ok:best>=ws.length-1,read,hint:'اكتب الجملة كاملة بوضوح'}}
   let match=null,read='';
-  if(cands&&cands.length){const nc=cands.map(norm);read=cands[0]||'';match=targets.find(t=>o.kind==='syl'?nc.some(c=>sylOk(c,t)):nc.some(c=>wordOk(c,norm(t))))||null}
-  else{for(const t of targets){const alts=o.kind==='syl'?sylAlts(t):targets;if(shapeMatch(core,t,alts).ok||(o.kind==='syl'&&shapeMatch(core,norm(t)[0]+'ـ'+norm(t).slice(1),alts).ok)){match=t;break}}read=match?bare(match):'(شكل مختلف)'}
+  if(cands&&cands.length){const nc=cands.map(norm);read=cands[0]||'';match=targets.find(t=>o.kind==='syl'?nc.some(c=>sylOk(c,t,o.easy)):nc.some(c=>wordOk(c,norm(t),o.easy)))||null}
+  else{for(const t of targets){const alts=o.kind==='syl'?sylAlts(t):targets;if(shapeMatch(core,t,alts,o.easy).ok||(o.kind==='syl'&&shapeMatch(core,norm(t)[0]+'ـ'+norm(t).slice(1),alts,o.easy).ok)){match=t;break}}read=match?bare(match):'(شكل مختلف)'}
   if(o.kind!=='syl')return {ok:!!match,read,match,hint:'اكتب الكلمة كاملة بوضوح'};
-  const m=(targets[0].match(/[ًٌٍَُِ]/)||[''])[0],want=TAN[m]||m,hs=harakaOf(I),hOk=!want||hs.includes(want);
+  const m=(targets[0].match(/[ًٌٍَُِ]/)||[''])[0],want=TAN[m]||m;let hs=harakaOf(I);if(o.easy&&hs.length&&hs[0]!=='ِ')hs=['َ','ُ'];const hOk=!want||hs.includes(want);
   return {ok:!!match&&hOk,read:bare(read)+(hs.length?' + '+hs.map(h=>HN[h]).join('/'):''),match,hint:!match?'اكتب الحرف بشكل أوضح':!hs.length?'لا تنسَ الحركة':'انتبه للحركة'}}
 // الصوت: يكفي أن يبدأ المقروء بالحرف (م أو مـ أو ما…)، وفي الصوت الطويل يجب أن يأتي حرف المد بعده
-function sylOk(c,t){const L=norm(t)[0],V=norm(t).slice(1);if(!c||rasm(c[0])!==rasm(L))return false;if(c[0]!==L&&c.length>2)return false;return !V||c.slice(1,3).includes(V)}
+function sylOk(c,t,easy){const L=norm(t)[0],V=norm(t).slice(1);if(!c)return false;
+  if(easy){const i=[...c.slice(0,2)].findIndex(ch=>ch===L||rasm(ch)===rasm(L)||(LIKE[L]||'').includes(ch));if(i<0)return false;return !V||c.slice(i+1).includes(V)||(V==='ا'&&/[لا]/.test(c.slice(i+1)))}
+  if(rasm(c[0])!==rasm(L))return false;if(c[0]!==L&&c.length>2)return false;return !V||c.slice(1,3).includes(V)}
+// أشكال يقرؤها جهاز التعرف أحياناً بدل حرف الطفل (مثل مـ تُقرأ هـ)
+const LIKE={'م':'هةحجع','ق':'فو','ب':'تثنيى'};
 // الكلمة: مطابقة، أو خطأ في النقاط فقط، أو حرف واحد مختلف في كلمة من ٤ أحرف فأكثر
-function wordOk(c,t){if(c===t)return true;if(rasm(c)===rasm(t))return true;return t.length>=4&&near(c,t)}
+function wordOk(c,t,easy){if(c===t)return true;if(rasm(c)===rasm(t))return true;if(easy&&t.length>=3&&near(c,t,1))return true;return t.length>=4&&near(c,t)}
 /* بديل بلا إنترنت: مقارنة شكل الخط بالإجابات المحتملة (رسم الحروف بلا نقاط) */
 const RASM={'ب':'ٮ','ت':'ٮ','ث':'ٮ','ن':'ں','ي':'ى','ج':'ح','خ':'ح','ذ':'د','ز':'ر','ش':'س','ض':'ص','ظ':'ط','غ':'ع','ف':'ڡ','ق':'ٯ','ة':'ه','أ':'ا','إ':'ا','آ':'ا'};
 function rasm(t){const a=[...bare(t)];return a.map((c,i)=>('نيفق'.includes(c)&&i<a.length-1&&a[i+1]!==' ')?'ٮ':(RASM[c]||c)).join('')}
@@ -399,9 +407,9 @@ function dtf(g){const N=GN,d=new Float32Array(N*N);for(let i=0;i<N*N;i++)d[i]=g[
 function gdist(A,B){const da=dtf(A.g),db=dtf(B.g);let p=0,np=0,r=0,nr=0;for(let i=0;i<GN*GN;i++){if(A.g[i]){p+=Math.min(db[i],8);np++}if(B.g[i]){r+=Math.min(da[i],8);nr++}}return (p/np+r/nr)/2+Math.abs(Math.log(A.ar/B.ar))*.8}
 function textGrid(t){return gridOf((x,c)=>{x.font='700 90px ExamNaskh, serif';x.direction='rtl';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#000';x.fillText(t,c.width/2,c.height/2)})}
 function inkGrid(strokes){const use=strokes.filter(s=>sInfo(s).m>=(PAD.g||100)*.17),S=use.length?use:strokes;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;S.forEach(s=>s.x.forEach((v,i)=>{x0=Math.min(x0,v);x1=Math.max(x1,v);y0=Math.min(y0,s.y[i]);y1=Math.max(y1,s.y[i])}));
-  const k=Math.min(380/Math.max(1,x1-x0),150/Math.max(1,y1-y0));return gridOf((x,c)=>{x.lineCap=x.lineJoin='round';x.strokeStyle='#000';x.translate(c.width/2,c.height/2);x.scale(k,k);x.translate(-(x0+x1)/2,-(y0+y1)/2);x.lineWidth=9/k;S.forEach(s=>strokePath(x,s))})}
-function shapeMatch(strokes,t,alts){const A=inkGrid(strokes);if(!A)return {ok:false};const T=rasm(t),others=[...new Set(alts.map(rasm))].filter(a=>a!==T);
-  const dt=gdist(A,textGrid(T)),best=Math.min(dt,...others.map(a=>gdist(A,textGrid(a))));return {ok:dt<3.8&&dt<=best*1.2}}
+  const k0=0,k=Math.min(380/Math.max(1,x1-x0),150/Math.max(1,y1-y0));return gridOf((x,c)=>{x.lineCap=x.lineJoin='round';x.strokeStyle='#000';x.translate(c.width/2,c.height/2);x.scale(k,k);x.translate(-(x0+x1)/2,-(y0+y1)/2);x.lineWidth=9/k;S.forEach(s=>strokePath(x,s))})}
+function shapeMatch(strokes,t,alts,easy){const A=inkGrid(strokes);if(!A)return {ok:false};const T=rasm(t),others=[...new Set(alts.map(rasm))].filter(a=>a!==T);
+  const dt=gdist(A,textGrid(T)),best=Math.min(dt,...others.map(a=>gdist(A,textGrid(a))));return {ok:dt<(easy?4.6:3.8)&&dt<=best*(easy?1.35:1.2)}}
 
 /* ---------------- البدء ---------------- */
 build();
