@@ -172,7 +172,11 @@ const inPlatform=(()=>{try{return window.parent!==window}catch(e){return true}})
 function post(m){if(inPlatform)try{parent.postMessage(m,'*')}catch(e){}}
 
 /* ---------------- الصوت: الإملاء مسجّل، والباقي بصوت الجهاز ---------------- */
-const AU=new Audio();let auTok=0;
+const AU=new Audio();AU.setAttribute('playsinline','');let auTok=0,AU_OK=false;
+const SILENT='data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//NwwAAAAAAAAAAAAEluZm8AAAAPAAAACAAAA/oAR0dHR0dHR0dHR0dHYmJiYmJiYmJiYmJifHx8fHx8fHx8fHx8fJaWlpaWlpaWlpaWlrGxsbGxsbGxsbGxsbHLy8vLy8vLy8vLy8vl5eXl5eXl5eXl5eXl////////////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQC1AAAAAAAAAP6yysejgAAAAAAAAAAAAAAAAD/80DEAAAAA0gAAAAATEFNRTMuMTAwVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsRbAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NAxKQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80LEowAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80DEpAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsSjAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==';
+// iPhone/iPad: الصوت يُفتح بأول لمسة، فنشغّل مقطعاً صامتاً ونهيّئ صوت الجهاز
+function unlockAudio(){if(AU_OK)return;AU_OK=true;try{AU.src=SILENT;const p=AU.play();if(p&&p.catch)p.catch(()=>{AU_OK=false})}catch(e){AU_OK=false}try{if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}}
+document.addEventListener('pointerdown',unlockAudio,true);document.addEventListener('touchend',unlockAudio,true);
 function speakTTS(t){return new Promise(r=>{try{if(!window.speechSynthesis)return r();speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=.8;
   const v=speechSynthesis.getVoices().find(v=>/^ar/i.test(v.lang));if(v)u.voice=v;u.onend=u.onerror=()=>r();speechSynthesis.speak(u);setTimeout(r,9000)}catch(e){r()}})}
 function playOne(t){return new Promise(res=>{const src=ASSETS.aud[vkey(t)];if(!src)return speakTTS(t).then(res);let done=false;const fin=()=>{if(!done){done=true;res()}};
@@ -353,7 +357,8 @@ const PAD={strokes:[],cur:null,opts:null,dpr:1,W:0,H:0,g:100,tries:0,busy:0,tm:0
 function openPad(o){clearInterval(PAD.tm);PAD.opts=o;PAD.wrong=null;PAD.strokes=o.strokes?JSON.parse(JSON.stringify(o.strokes)):[];PAD.tries=0;PAD.busy=0;$('#padTime').className='timer';$('#pad').classList.add('on');
   $('#padQ').textContent=o.q||'اكتب بإصبعك';$('#padModel').textContent=o.model||'';$('#padModel').style.display=o.model?'':'none';$('#padX').style.display=o.noClose?'none':'';
   $('#padFb').textContent='';$('#padFb').className='fb';$('#padSay').dataset.say=o.say||'';$('#padSay').style.visibility=o.say?'':'hidden';$('#padOk').disabled=false;
-  requestAnimationFrame(()=>{sizePad();const p=o.say?say(o.say):Promise.resolve();if(o.time)p.then(()=>{if(PAD.opts===o)startTimer(o)})})}
+  const p=o.say?say(o.say):Promise.resolve();   // يبدأ الصوت فوراً داخل لمسة الطالب
+  requestAnimationFrame(sizePad);if(o.time)p.then(()=>{if(PAD.opts===o)startTimer(o)})}
 function closePad(){clearInterval(PAD.tm);$('#pad').classList.remove('on');PAD.opts=null}
 function startTimer(o){const tEl=$('#padTime'),T=o.time,t0=Date.now();tEl.classList.add('on');
   const tick=()=>{if(PAD.opts!==o)return clearInterval(PAD.tm);const left=Math.max(0,T-(Date.now()-t0)/1000);tEl.style.setProperty('--p',left/T);tEl.innerHTML='<b>'+Math.ceil(left)+'</b>';tEl.classList.toggle('low',left<=3);
@@ -452,7 +457,7 @@ function shapeMatch(strokes,t,alts,easy){const A=inkGrid(strokes);if(!A)return {
 /* ---------------- البدء ---------------- */
 build();
 document.body.insertAdjacentHTML('beforeend',`<div class="start" id="start"><div class="in"><h2>✍️ اختبار لغتي التفاعلي</h2><p>اضغط على أي خانة فارغة واكتب بإصبعك 👆<br>اضغط 🔊 لتسمع السؤال<br>وفي الإملاء اضغط «ابدأ الإملاء» واستمع جيداً 🎧</p><button class="submit" id="go">ابدأ ▶</button></div></div>`);
-$('#go').onclick=()=>{AU.src='data:audio/mpeg;base64,';AU.play().catch(()=>{});$('#start').remove();speakTTS('عزيزي الطالب: أجب مستعيناً بالله على الأسئلة التالية')};
+$('#go').onclick=()=>{unlockAudio();$('#start').remove();speakTTS('عزيزي الطالب: أجب مستعيناً بالله على الأسئلة التالية')};
 </script>
 </body>
 </html>
