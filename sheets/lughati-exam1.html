@@ -323,13 +323,13 @@ function sizePad(){const b=$('#cv').getBoundingClientRect(),dpr=Math.min(2,windo
   const x=$('#cvBg').getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);const H=b.height,top=H*.24,base=H*.66,low=H*.86;PAD.g=base-top;
   const ln=(y,c,d)=>{x.beginPath();x.setLineDash(d||[]);x.strokeStyle=c;x.lineWidth=2.5;x.moveTo(16,y);x.lineTo(b.width-16,y);x.stroke()};
   ln(top,'#8fd3a6');ln((top+base)/2,'#9cc7e8',[10,8]);ln(base,'#ef8f86');ln(low,'#b9b2d6');x.setLineDash([]);drawInk()}
-const LW=()=>Math.max(6,PAD.g*.075);
+const LW=()=>Math.max(9,PAD.g*.1);
 function strokePath(x,s){x.beginPath();s.x.forEach((v,i)=>i?x.lineTo(v,s.y[i]):x.moveTo(v,s.y[i]));if(s.x.length===1)x.lineTo(s.x[0]+.1,s.y[0]);x.stroke()}
 function drawInk(){const c=$('#cvInk'),x=c.getContext('2d');x.setTransform(PAD.dpr,0,0,PAD.dpr,0,0);x.clearRect(0,0,PAD.W,PAD.H);x.lineCap=x.lineJoin='round';x.strokeStyle='#1b3a8a';x.lineWidth=LW();PAD.strokes.forEach(s=>strokePath(x,s))}
 (function(){const c=$('#cvInk');const pt=e=>{const r=c.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
-  c.addEventListener('pointerdown',e=>{e.preventDefault();if(PAD.busy)return;c.setPointerCapture&&c.setPointerCapture(e.pointerId);const [x,y]=pt(e);PAD.cur={x:[x],y:[y],t:[Date.now()]};PAD.strokes.push(PAD.cur);drawInk()});
-  c.addEventListener('pointermove',e=>{if(!PAD.cur)return;e.preventDefault();const ev=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const q of ev){const [x,y]=pt(q),s=PAD.cur,n=s.x.length-1;if(Math.hypot(x-s.x[n],y-s.y[n])<1.5)continue;s.x.push(x);s.y.push(y);s.t.push(Date.now())}drawInk()});
-  const up=()=>{PAD.cur=null};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+  c.addEventListener('pointerdown',e=>{e.preventDefault();if(PAD.busy||PAD.cur)return;PAD.pid=e.pointerId;c.setPointerCapture&&c.setPointerCapture(e.pointerId);const [x,y]=pt(e);PAD.cur={x:[x],y:[y],t:[Date.now()]};PAD.strokes.push(PAD.cur);drawInk()});
+  c.addEventListener('pointermove',e=>{if(!PAD.cur||e.pointerId!==PAD.pid)return;e.preventDefault();const ev=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const q of ev){const [x,y]=pt(q),s=PAD.cur,n=s.x.length-1;if(Math.hypot(x-s.x[n],y-s.y[n])<3)continue;s.x.push(s.x[n]*.45+x*.55);s.y.push(s.y[n]*.45+y*.55);s.t.push(Date.now())}drawInk()});
+  const up=e=>{if(PAD.cur&&e.pointerId!==PAD.pid)return;PAD.cur=null};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
   $('#padUndo').onclick=()=>{PAD.strokes.pop();drawInk()};$('#padClear').onclick=()=>{PAD.strokes=[];drawInk();$('#padFb').textContent=''};
   $('#padX').onclick=()=>{const o=PAD.opts;closePad();o&&o.cancel&&o.cancel()};$('#padOk').onclick=padCheck})();
 async function padCheck(){const o=PAD.opts;if(!o||PAD.busy)return;if(!PAD.strokes.length){toast('اكتب بإصبعك أولاً ✍️');return}
@@ -350,35 +350,41 @@ function inkThumb(){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;PAD.strokes.forEach(s=>s.x
 function sInfo(s){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,len=0;for(let i=0;i<s.x.length;i++){x0=Math.min(x0,s.x[i]);x1=Math.max(x1,s.x[i]);y0=Math.min(y0,s.y[i]);y1=Math.max(y1,s.y[i]);if(i)len+=Math.hypot(s.x[i]-s.x[i-1],s.y[i]-s.y[i-1])}
   const n=s.x.length-1,ch=Math.hypot(s.x[n]-s.x[0],s.y[n]-s.y[0]);return {s,x0,y0,x1,y1,w:x1-x0,h:y1-y0,m:Math.max(x1-x0,y1-y0),len,ch,cx:(x0+x1)/2,cy:(y0+y1)/2}}
 function splitInk(strokes){const g=PAD.g||100,I=strokes.map(sInfo),big=Math.max(...I.map(a=>a.m));
-  I.forEach(a=>{a.kind=a.m<g*.17&&a.len<g*.4?'dot':(a.m<g*.5&&a.m<big*.75&&I.length>1)?'mark':'body'});
+  I.forEach(a=>{a.kind=a.m<g*.17&&a.len<g*.4?'dot':(a.m<g*.7&&a.m<big*.8&&I.length>1)?'mark':'body'});
   if(!I.some(a=>a.kind==='body'))I.reduce((p,a)=>a.m>p.m?a:p).kind='body';
   const body=I.filter(a=>a.kind==='body');
   I.filter(a=>a.kind==='mark').forEach(a=>{const ov=body.filter(b=>a.x1>=b.x0-g*.15&&a.x0<=b.x1+g*.15);if(!ov.length){a.kind='body';return}
     const y0=Math.min(...ov.map(b=>b.y0)),y1=Math.max(...ov.map(b=>b.y1)),mid=(y0+y1)/2;
     if(a.cy>y0+g*.08&&a.cy<y1-g*.08&&a.h>g*.3){a.kind='body';return}
-    a.pos=a.cy<mid?'up':'down';a.shape=(a.ch/(a.len||1)>.72||a.len<g*.22)?'line':'curl'});
+    a.pos=a.cy<mid?'up':'down';a.r=a.ch/(a.len||1)});
   return I}
-function harakaOf(I){const ms=I.filter(a=>a.kind==='mark');if(!ms.length)return '';const m=ms.sort((a,b)=>b.cx-a.cx)[0];if(m.pos==='down')return 'ِ';return m.shape==='curl'?'ُ':'َ'}
+// تُعيد الحركات المحتملة: الفتحة خط فوق، الضمة منحنية فوق، الكسرة تحت. الشكل المتردد بين الفتحة والضمة يُقبل للاثنتين
+function harakaOf(I){const ms=I.filter(a=>a.kind==='mark');if(!ms.length)return [];const m=ms.sort((a,b)=>b.cx-a.cx)[0];if(m.pos==='down')return ['ِ'];
+  const r=m.r,sq=m.w/(m.h||1);const out=[];if(r>.55)out.push('َ');if(r<.85||(sq<1.4&&m.len>m.m*1.3))out.push('ُ');return out.length?out:['َ','ُ']}
 async function recognize(strokes){if(navigator.onLine===false)throw new Error('offline');const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),6000);
   try{const body={options:'enable_pre_space',requests:[{writing_guide:{writing_area_width:Math.round(PAD.W),writing_area_height:Math.round(PAD.H)},ink:strokes.map(s=>[s.x.map(Math.round),s.y.map(Math.round),s.t.map(t=>t-strokes[0].t[0])]),language:'ar',max_num_results:10,max_completions:0}]};
     const r=await fetch('https://inputtools.google.com/request?ime=handwriting&app=translate&dbg=1&cs=1&oe=UTF-8',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctl.signal});
     const j=await r.json();if(j[0]!=='SUCCESS')throw new Error('fail');return (j[1][0][1]||[]).map(String)}finally{clearTimeout(tm)}}
-function near(a,b){if(b.length<5||Math.abs(a.length-b.length)>1)return false;let i=0,j=0,e=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++e>1)return false;if(a.length>b.length)i++;else if(a.length<b.length)j++;else{i++;j++}}return e+(a.length-i)+(b.length-j)<=1}
+function near(a,b){if(b.length<4||Math.abs(a.length-b.length)>1)return false;let i=0,j=0,e=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++e>1)return false;if(a.length>b.length)i++;else if(a.length<b.length)j++;else{i++;j++}}return e+(a.length-i)+(b.length-j)<=1}
 const TAN={'ً':'َ','ٌ':'ُ','ٍ':'ِ'};
 const sylAlts=t=>{const L=bare(t)[0];return [L,L+'ا',L+'و',L+'ي']};
 async function gradeInk(strokes,o){const I=splitInk(strokes),core=I.filter(a=>a.kind!=='mark').map(a=>a.s),targets=o.targets.filter(Boolean);let cands=null;
-  try{const [a,b]=await Promise.all([recognize(core),recognize(strokes).catch(()=>[])]);cands=[...a.slice(0,8),...b.slice(0,5)]}catch(e){cands=null}
+  try{const [a,b]=await Promise.all([recognize(core),recognize(strokes).catch(()=>[])]);cands=[...a,...b]}catch(e){cands=null}
   if(o.multi){// النسخ: صحيحة إن كُتبت الجملة (يُسمح بخطأ في كلمة واحدة)
     const ws=o.multi.map(norm);let best=0,read='';
     if(cands&&cands.length){for(const c of cands){const cw=bare(c).split(/\s+/).map(norm),n=ws.filter(w=>cw.includes(w)).length;if(n>best){best=n;read=c}}if(cands.some(c=>norm(c)===ws.join('')))best=ws.length;read=read||cands[0]}
     else{const r=shapeMatch(core,ws.join(' '),[]);best=r.ok?ws.length:0;read='(بلا إنترنت)'}
     return {ok:best>=ws.length-1,read,hint:'اكتب الجملة كاملة بوضوح'}}
   let match=null,read='';
-  if(cands&&cands.length){const nc=cands.map(norm);read=cands[0]||'';match=targets.find(t=>nc.includes(norm(t))||(o.kind!=='syl'&&nc.some(c=>near(c,norm(t)))))||null}
-  else{for(const t of targets){if(shapeMatch(core,t,o.kind==='syl'?sylAlts(t):targets).ok){match=t;break}}read=match?bare(match):'(شكل مختلف)'}
+  if(cands&&cands.length){const nc=cands.map(norm);read=cands[0]||'';match=targets.find(t=>o.kind==='syl'?nc.some(c=>sylOk(c,t)):nc.some(c=>wordOk(c,norm(t))))||null}
+  else{for(const t of targets){const alts=o.kind==='syl'?sylAlts(t):targets;if(shapeMatch(core,t,alts).ok||(o.kind==='syl'&&shapeMatch(core,norm(t)[0]+'ـ'+norm(t).slice(1),alts).ok)){match=t;break}}read=match?bare(match):'(شكل مختلف)'}
   if(o.kind!=='syl')return {ok:!!match,read,match,hint:'اكتب الكلمة كاملة بوضوح'};
-  const m=(targets[0].match(/[ًٌٍَُِ]/)||[''])[0],want=TAN[m]||m,h=harakaOf(I);
-  return {ok:!!match&&h===want,read:bare(read)+(h?' + '+HN[h]:''),match,hint:!match?'اكتب الحرف بشكل أوضح':!h?'لا تنسَ الحركة':'انتبه للحركة'}}
+  const m=(targets[0].match(/[ًٌٍَُِ]/)||[''])[0],want=TAN[m]||m,hs=harakaOf(I),hOk=!want||hs.includes(want);
+  return {ok:!!match&&hOk,read:bare(read)+(hs.length?' + '+hs.map(h=>HN[h]).join('/'):''),match,hint:!match?'اكتب الحرف بشكل أوضح':!hs.length?'لا تنسَ الحركة':'انتبه للحركة'}}
+// الصوت: يكفي أن يبدأ المقروء بالحرف (م أو مـ أو ما…)، وفي الصوت الطويل يجب أن يأتي حرف المد بعده
+function sylOk(c,t){const L=norm(t)[0],V=norm(t).slice(1);if(!c||rasm(c[0])!==rasm(L))return false;if(c[0]!==L&&c.length>2)return false;return !V||c.slice(1,3).includes(V)}
+// الكلمة: مطابقة، أو خطأ في النقاط فقط، أو حرف واحد مختلف في كلمة من ٤ أحرف فأكثر
+function wordOk(c,t){if(c===t)return true;if(rasm(c)===rasm(t))return true;return t.length>=4&&near(c,t)}
 /* بديل بلا إنترنت: مقارنة شكل الخط بالإجابات المحتملة (رسم الحروف بلا نقاط) */
 const RASM={'ب':'ٮ','ت':'ٮ','ث':'ٮ','ن':'ں','ي':'ى','ج':'ح','خ':'ح','ذ':'د','ز':'ر','ش':'س','ض':'ص','ظ':'ط','غ':'ع','ف':'ڡ','ق':'ٯ','ة':'ه','أ':'ا','إ':'ا','آ':'ا'};
 function rasm(t){const a=[...bare(t)];return a.map((c,i)=>('نيفق'.includes(c)&&i<a.length-1&&a[i+1]!==' ')?'ٮ':(RASM[c]||c)).join('')}
@@ -395,7 +401,7 @@ function textGrid(t){return gridOf((x,c)=>{x.font='700 90px ExamNaskh, serif';x.
 function inkGrid(strokes){const use=strokes.filter(s=>sInfo(s).m>=(PAD.g||100)*.17),S=use.length?use:strokes;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;S.forEach(s=>s.x.forEach((v,i)=>{x0=Math.min(x0,v);x1=Math.max(x1,v);y0=Math.min(y0,s.y[i]);y1=Math.max(y1,s.y[i])}));
   const k=Math.min(380/Math.max(1,x1-x0),150/Math.max(1,y1-y0));return gridOf((x,c)=>{x.lineCap=x.lineJoin='round';x.strokeStyle='#000';x.translate(c.width/2,c.height/2);x.scale(k,k);x.translate(-(x0+x1)/2,-(y0+y1)/2);x.lineWidth=9/k;S.forEach(s=>strokePath(x,s))})}
 function shapeMatch(strokes,t,alts){const A=inkGrid(strokes);if(!A)return {ok:false};const T=rasm(t),others=[...new Set(alts.map(rasm))].filter(a=>a!==T);
-  const dt=gdist(A,textGrid(T)),best=Math.min(dt,...others.map(a=>gdist(A,textGrid(a))));return {ok:dt<3.2&&dt<=best*1.12}}
+  const dt=gdist(A,textGrid(T)),best=Math.min(dt,...others.map(a=>gdist(A,textGrid(a))));return {ok:dt<3.8&&dt<=best*1.2}}
 
 /* ---------------- البدء ---------------- */
 build();
