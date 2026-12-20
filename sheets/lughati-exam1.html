@@ -194,55 +194,55 @@ const NOJOIN='اأإآدذرزوؤة';
 function letterSpans(w){const cs=clusters(w),Z='\u200d';return cs.map((c,i)=>{const pj=i>0&&!NOJOIN.includes(cs[i-1][0]),nj=i<cs.length-1&&!NOJOIN.includes(c[0]);return `<span data-i="${i}">${pj?Z:''}${c}${nj?Z:''}</span>`}).join('')}
 function build(){const P=PAPER,s1=P.s1;
   $('#app').innerHTML=`<div class="page" id="p1">
-  <div class="qh"><div class="t">السؤال الأول:</div>${box(20,'Q1')}</div>
+  <div class="qh"><div class="t">السؤال الأول:</div></div>
 
   <div class="ph">فقرة ( ١ ) : اكتب الحروف التالية بالأصوات القصيرة والطويلة وفق المثال التالي: ${snd(SAY.s1)}</div>
   <div class="wrapq"><div class="c"><table class="full tc"><tr class="g"><th>الحرف</th><th colspan="3">الأصوات القصيرة</th><th colspan="3">الأصوات الطويلة</th></tr>
     <tr><td class="g">مثال</td>${s1.cols.map(v=>`<td class="arw" data-say="${esc(LNAME[s1.ex]+' '+VNAME[v])}" style="cursor:pointer">${s1.ex+v}</td>`).join('')}</tr>
-    ${s1.rows.map(l=>`<tr><td class="g arw">${l}</td>${s1.cols.map(v=>wcell(item('s1_'+l+v,'s1','اكتب '+l+' '+VNAME[v].replace('مَعَ ','')+' ('+l+v+')',l+v),`data-kind="syl" data-t="${l+v}" data-say2="${esc(LNAME[l]+' '+VNAME[v])}"`)).join('')}</tr>`).join('')}</table></div>${box(6,'s1')}</div>
+    ${s1.rows.map(l=>`<tr><td class="g arw">${l}</td>${s1.cols.map(v=>wcell(item('s1_'+l+v,'s1','اكتب '+l+' '+VNAME[v].replace('مَعَ ','')+' ('+l+v+')',l+v),`data-kind="syl" data-t="${l+v}" data-say2="${esc(LNAME[l]+' '+VNAME[v])}"`)).join('')}</tr>`).join('')}</table></div></div>
 
   <div class="ph">فقرة ( ٢ ) : حلل الكلمات التالية إلى مقاطع وأصوات: ${snd(SAY.s2)}</div>
   <div class="wrapq"><div class="c"><table class="full tc"><tr class="g"><th style="width:25%">الكلمات</th><th colspan="3">التحليل</th></tr>
-    ${P.s2.items.map((it,i)=>`<tr><td class="arw" data-say="${esc(it.w)}" style="cursor:pointer">${it.w}</td>${it.parts.map((p,j)=>wcell(item('s2_'+i+'_'+j,'s2','حلّل «'+bare(it.w)+'»: المقطع '+(j+1)+' ('+p+')',p),`data-kind="syl" data-t="${p}" data-say2="${esc('الْمَقْطَعُ '+['الْأَوَّلُ','الثَّانِي','الثَّالِثُ'][j]+' مِنْ كَلِمَةِ '+it.w)}"`)).join('')}</tr>`).join('')}</table></div>${box(2,'s2')}</div>
+    ${P.s2.items.map((it,i)=>`<tr><td class="arw" data-say="${esc(it.w)}" style="cursor:pointer">${it.w}</td>${it.parts.map((p,j)=>wcell(item('s2_'+i+'_'+j,'s2','حلّل «'+bare(it.w)+'»: المقطع '+(j+1)+' ('+p+')',p),`data-kind="syl" data-t="${p}" data-say2="${esc('الْمَقْطَعُ '+['الْأَوَّلُ','الثَّانِي','الثَّالِثُ'][j]+' مِنْ كَلِمَةِ '+it.w)}"`)).join('')}</tr>`).join('')}</table></div></div>
 
   <div class="ph">فقرة ( ٣ ) : وصل الكلمة بالصورة المناسبة: ${snd(SAY.s3)}</div>
   <div class="wrapq"><div class="c mt" id="mt"><svg id="mtl"></svg><div class="pics">${P.s3.pics.map(p=>`<button data-p="${p}"><img src="${img(p)}" alt=""></button>`).join('')}</div>
-    <div class="wds">${P.s3.words.map(([w],i)=>(item('s3_'+i,'s3','صِل «'+bare(w)+'» بصورتها',bare(w)),`<button class="arw" data-mw="${i}">${w}</button>`)).join('')}</div></div>${box(2,'s3')}</div>
+    <div class="wds">${P.s3.words.map(([w],i)=>(item('s3_'+i,'s3','صِل «'+bare(w)+'» بصورتها',bare(w)),`<button class="arw" data-mw="${i}">${w}</button>`)).join('')}</div></div></div>
   </div>
 
   <div class="page" id="p2">
   <div class="ph">فقرة ( ٤ ) : حوط الحرف المشترك بين الكلمات: ${snd(SAY.s4)}</div>
   <div class="wrapq"><div class="c"><table class="full tc">${P.s4.rows.map((r,ri)=>`<tr><td class="g arw" style="width:12%">${r.l}</td>${r.ws.map((w,wi)=>{const has=clusters(w).some(c=>c[0]===r.l);
-      if(has)item('s4_'+ri+'_'+wi,'s4','حوّط '+r.l+' في «'+bare(w)+'»',r.l);return `<td class="cw arw" data-k="${ri}_${wi}" ${has?'':'data-no="1"'}>${letterSpans(w)}</td>`}).join('')}</tr>`).join('')}</table></div>${box(2,'s4')}</div>
+      if(has)item('s4_'+ri+'_'+wi,'s4','حوّط '+r.l+' في «'+bare(w)+'»',r.l);return `<td class="cw arw" data-k="${ri}_${wi}" ${has?'':'data-no="1"'}>${letterSpans(w)}</td>`}).join('')}</tr>`).join('')}</table></div></div>
 
   <div class="ph">فقرة ( ٥ ) : رتب الحروف المدروسة لتكوين كلمات ذات معنى ثم اكتبها: ${snd(SAY.s5)}</div>
   <div class="wrapq"><div class="c"><table class="full tc" style="table-layout:fixed"><tr>${P.s5.items.map(t=>`<td class="arw" style="height:44px">${t.join('&nbsp;&nbsp; ')}</td>`).join('')}</tr>
-    <tr>${P.s5.items.map((t,i)=>wcell(item('s5_'+i,'s5','رتّب واكتب: '+t.join(' '),bare(t.join(''))),`data-kind="word" data-t="${t.join('')}" data-model="${esc(t.join('  '))}" data-say2="رتب الحروف واكتب الكلمة"`)).join('')}</tr></table></div>${box(4,'s5')}</div>
+    <tr>${P.s5.items.map((t,i)=>wcell(item('s5_'+i,'s5','رتّب واكتب: '+t.join(' '),bare(t.join(''))),`data-kind="word" data-t="${t.join('')}" data-model="${esc(t.join('  '))}" data-say2="رتب الحروف واكتب الكلمة"`)).join('')}</tr></table></div></div>
 
   <div class="ph">فقرة ( ٦ ) : رتب الكلمات لتكوين جملة مفيدة، ثم اكتبها: ${snd(SAY.s6)}</div>
-  <div class="wrapq"><div class="c"><table class="full tc"><tr><td class="arw" style="height:44px">${P.s6.show}</td></tr><tr>${wcell(item('s6','s6','رتّب الجملة: '+bare(P.s6.show),bare(P.s6.ans)),`data-kind="word" data-t="${P.s6.ans}" data-model="${esc(P.s6.show)}" data-say2="رتب الكلمات واكتب الجملة"`)}</tr></table></div>${box(2,'s6')}</div>
+  <div class="wrapq"><div class="c"><table class="full tc"><tr><td class="arw" style="height:44px">${P.s6.show}</td></tr><tr>${wcell(item('s6','s6','رتّب الجملة: '+bare(P.s6.show),bare(P.s6.ans)),`data-kind="word" data-t="${P.s6.ans}" data-model="${esc(P.s6.show)}" data-say2="رتب الكلمات واكتب الجملة"`)}</tr></table></div></div>
 
   <div class="ph">فقرة ( ٧ ) : صنف الكلمات وفق الحرف الأول: ${snd(SAY.s7)}</div>
   <div class="wrapq"><div class="c"><table class="full tc"><tr><td colspan="3" class="arw" style="height:44px">${P.s7.show}</td></tr><tr class="g"><th style="width:18%">الحرف</th><th colspan="2">الكلمات</th></tr>
-    ${P.s7.bins.map(([l,ws],bi)=>`<tr><td class="arw">${l}</td>${ws.map((_,j)=>wcell(item('s7_'+bi+'_'+j,'s7','صنّف: كلمة تبدأ بـ '+l,ws.map(bare).join(' أو ')),`data-kind="word" data-set="${bi}" data-model="${esc(P.s7.show)}" data-say2="${esc('اكْتُبْ كَلِمَةً تَبْدَأُ بِحَرْفِ '+(l==='ز'?'الزَّايِ':'الْقَافِ'))}"`)).join('')}</tr>`).join('')}</table></div>${box(2,'s7')}</div>
+    ${P.s7.bins.map(([l,ws],bi)=>`<tr><td class="arw">${l}</td>${ws.map((_,j)=>wcell(item('s7_'+bi+'_'+j,'s7','صنّف: كلمة تبدأ بـ '+l,ws.map(bare).join(' أو ')),`data-kind="word" data-set="${bi}" data-model="${esc(P.s7.show)}" data-say2="${esc('اكْتُبْ كَلِمَةً تَبْدَأُ بِحَرْفِ '+(l==='ز'?'الزَّايِ':'الْقَافِ'))}"`)).join('')}</tr>`).join('')}</table></div></div>
 
   <div class="sep thin"></div>
-  <div class="qh"><div><div class="t">السؤال الثاني: ( النسخ )</div><div style="margin-top:8px;font-size:15px;display:flex;align-items:center;gap:8px">انسخ الجملة التالية بخط جميل: ${snd(SAY.q2)}</div></div>${box(5,'q2')}</div>
+  <div class="qh"><div><div class="t">السؤال الثاني: ( النسخ )</div><div style="margin-top:8px;font-size:15px;display:flex;align-items:center;gap:8px">انسخ الجملة التالية بخط جميل: ${snd(SAY.q2)}</div></div></div>
   <div class="big">${P.q2.words.join(' ')}</div>
   <table style="width:100%;max-width:640px;margin:0 auto"><tr><td class="w" style="border:0;height:86px" data-id="${item('q2','q2','انسخ: '+bare(P.q2.words.join(' ')),bare(P.q2.words.join(' ')))}" data-kind="copy" data-model="${esc(P.q2.words.join(' '))}" data-say2="انسخ الجملة بخط جميل"><span class="lined"></span></td></tr></table>
   <div class="sep thin"></div>
   </div>
 
   <div class="page" id="p3">
-  <div class="qh"><div class="t">السؤال الثالث: ( التراكيب اللغوية )</div>${box(5,'Q3')}</div>
+  <div class="qh"><div class="t">السؤال الثالث: ( التراكيب اللغوية )</div></div>
   <div class="ph">١ : ضع دائرة على اسم الإشارة المناسب لكل صورة: ${snd(SAY.q3a)}</div>
-  <div class="wrapq"><div class="c two">${P.q3a.items.map((it,i)=>`<div class="it"><img src="${img(it.img)}" alt=""><div class="demo arw" data-d="${item('q3a_'+i,'q3a','اسم الإشارة للصورة '+(i+1),it.a)}"><button data-a="هَذَا">هَذَا</button> - <button data-a="هَذِهِ">هَذِهِ</button></div></div>`).join('')}</div>${box(2,'q3a')}</div>
+  <div class="wrapq"><div class="c two">${P.q3a.items.map((it,i)=>`<div class="it"><img src="${img(it.img)}" alt=""><div class="demo arw" data-d="${item('q3a_'+i,'q3a','اسم الإشارة للصورة '+(i+1),it.a)}"><button data-a="هَذَا">هَذَا</button> - <button data-a="هَذِهِ">هَذِهِ</button></div></div>`).join('')}</div></div>
   <div class="ph">٢ : اختر الاسم المناسب للصورة التالية: ${snd(SAY.q3b)}</div>
   <div class="big">${P.q3b.names.join(' - ')}</div>
-  <div class="wrapq"><div class="c three">${P.q3b.items.map((it,i)=>`<div class="it"><img src="${img(it.img)}" alt=""><div class="bx"><div class="w" data-id="${item('q3b_'+i,'q3b','الاسم المناسب: … '+bare(it.v),it.a.map(bare).join(' أو '))}" data-kind="word" data-names="${i}" data-model="${esc(P.q3b.names.join(' - '))}" data-say2="${esc('اكْتُبِ الِاسْمَ الْمُنَاسِبَ: '+it.v)}"><span class="dots">.........</span></div><span class="arw">${it.v}</span></div></div>`).join('')}</div>${box(3,'q3b')}</div>
+  <div class="wrapq"><div class="c three">${P.q3b.items.map((it,i)=>`<div class="it"><img src="${img(it.img)}" alt=""><div class="bx"><div class="w" data-id="${item('q3b_'+i,'q3b','الاسم المناسب: … '+bare(it.v),it.a.map(bare).join(' أو '))}" data-kind="word" data-names="${i}" data-model="${esc(P.q3b.names.join(' - '))}" data-say2="${esc('اكْتُبِ الِاسْمَ الْمُنَاسِبَ: '+it.v)}"><span class="dots">.........</span></div><span class="arw">${it.v}</span></div></div>`).join('')}</div></div>
 
   <div class="sep"></div>
-  <div class="qh"><div class="t">السؤال الرابع: ( الإملاء الاختباري ) <button class="dbtn" id="dGo">▶ ابدأ الإملاء</button></div>${box(10,'q4')}</div>
+  <div class="qh"><div class="t">السؤال الرابع: ( الإملاء الاختباري ) <button class="dbtn" id="dGo">▶ ابدأ الإملاء</button></div></div>
   <div class="ph">( ١ ) اكتب ما يُملى عليك: ${snd(SAY.q4)}</div>
   <table class="full tc"><tr><td class="g" style="width:20%">أصوات قصيرة</td>${EXAM.dict.short.map((t,i)=>`<td class="w lock" data-d="${item('q4_s'+i,'q4','إملاء صوت قصير: '+t,t)}"><span class="lined"></span></td>`).join('')}</tr>
     <tr><td class="g">أصوات طويلة</td>${EXAM.dict.long.map((t,i)=>`<td class="w lock" data-d="${item('q4_l'+i,'q4','إملاء صوت طويل: '+t,t)}"><span class="lined"></span></td>`).join('')}</tr></table>
@@ -302,7 +302,7 @@ function submit(){if(SUBMITTED)return;if(PAD.opts)return;const left=Object.entri
   left.forEach(([id])=>setRes(id,false,'لم يُجب',0));SUBMITTED=true;const tot=Math.round(total()),sec=Math.round((Date.now()-T0)/1000),mm=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
   const pct=tot/40,stars=pct>=.9?3:pct>=.7?2:pct>=.4?1:0;
   post({type:'fasl-score',score:tot,max:40,detail:'⏱ '+mm+' • '+'⭐'.repeat(stars)});
-  $('#submit').disabled=true;$('#submit').textContent='تم التسليم ✔ '+fmtN(tot)+' من ٤٠ '+'⭐'.repeat(stars);
+  $('#submit').disabled=true;$('#submit').textContent='تم التسليم ✔ أحسنت يا بطل';
   scrollTo({top:0,behavior:'smooth'});speakTTS('انتهت الأسئلة. أتمنى لكم التوفيق يا أبطال');if(stars)confetti()}
 function confetti(){const c=$('#confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;const P=Array.from({length:120},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,v:2+Math.random()*3,r:Math.random()*6.28,c:['#ffc53d','#ff7a59','#1f9d55','#2f7de1','#7d5bd6'][Math.floor(Math.random()*5)]}));let n=0;
   (function f(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.y+=p.v;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-5,-3,10,6);x.restore()});if(++n<260)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})()}
