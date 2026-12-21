@@ -449,6 +449,9 @@ function harakaOf(I,L){const bd=I.filter(a=>a.kind==='body');if(!bd.length)retur
   const ms=I.filter(a=>a.kind==='mark'),ups=ms.filter(a=>a.pos==='up'),downs=ms.filter(a=>a.pos==='down');
   const hi=arr=>arr.reduce((p,a)=>a.cy<p.cy?a:p);
   if(L&&DOTS_UP.includes(L)){const u=[...ups,...I.filter(a=>a.kind==='dot'&&a.cy<top+(bot-top)*.25)];
+    const need='شث'.includes(L)?3:'تق'.includes(L)?2:1,nd=u.filter(a=>a.kind==='dot').length;
+    if(!ups.length&&nd<=need)return downs.length?['ِ']:[];          // نقاط الحرف فقط، بلا حركة فوقه
+    if(ups.length&&nd>=need)return [hShape(hi(ups))];               // النقاط كاملة، فالخط فوقها حركة
     if(u.length>=2){const t=hi(u);return t.kind==='dot'?['َ','ُ']:[hShape(t)]}
     if(downs.length)return ['ِ'];return ups.length?[hShape(ups[0])]:[]}
   if(L&&'بجي'.includes(L)){if(ups.length)return [hShape(hi(ups))];return downs.length?['ِ']:[]}
@@ -460,10 +463,16 @@ async function recognize(strokes){if(navigator.onLine===false)throw new Error('o
     const j=await r.json();if(j[0]!=='SUCCESS')throw new Error('fail');return (j[1][0][1]||[]).map(String)}finally{clearTimeout(tm)}}
 function near(a,b,any){if(b.length<(any?3:4)||Math.abs(a.length-b.length)>1)return false;let i=0,j=0,e=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++e>1)return false;if(a.length>b.length)i++;else if(a.length<b.length)j++;else{i++;j++}}return e+(a.length-i)+(b.length-j)<=1}
 const TAN={'ً':'َ','ٌ':'ُ','ٍ':'ِ'};
+// بدون إنترنت: نقارن خط الطالب بالحرف المطلوب وبحروف أخرى، فلا يُقبل حرف مختلف أو خربشة
+const COMP=['ب','د','ر','ل','س','ن','ك','ع','ح','ف','ي','و','ص','ط','بـ','لـ','سـ','عـ','حـ','كـ','صـ','فـ'];
 const sylAlts=t=>{const L=bare(t)[0];return [L,L+'ا',L+'و',L+'ي']};
+function sylShape(core,t){const A=inkGrid(core);if(!A)return false;const n=norm(t),L=n[0],near=L+(LIKE[L]||''),R=rasm(L);
+  const same=Math.min(...[n,L+'ـ'+n.slice(1),L+'ــ'+n.slice(1)].map(f=>gdist(A,textGrid(rasmK(f))))),
+    comp=Math.min(...COMP.filter(c=>!near.includes(c[0])&&rasm(c[0])!==R).map(f=>gdist(A,textGrid(rasmK(f)))));
+  return same<4.6&&same<=comp*1.3}
 // نجرب قراءتين: رأس الحرف الملامس للذيل جزء من الحرف، ثم (إن لم تنجح) كل خط صغير حركة
 async function gradeInk(strokes,o){const A=splitInk(strokes),B=splitInk(strokes,true),allP=recognize(strokes).catch(()=>[]);
-  const r=await gradeInk1(strokes,o,A,allP);if(r.ok||o.multi||A.every((a,i)=>a.kind===B[i].kind))return r;
+  const r=await gradeInk1(strokes,o,A,allP);if(r.ok||o.multi||A.every((a,i)=>a.kind===B[i].kind)||!B.some(a=>a.kind==='body'&&a.h>(PAD.g||100)*.3))return r;
   const r2=await gradeInk1(strokes,o,B,Promise.resolve([]));return r2.ok?r2:r}
 async function gradeInk1(strokes,o,I,allP){const core=I.filter(a=>a.kind!=='mark').map(a=>a.s),targets=o.targets.filter(Boolean);let cands=null;
   try{const [a,b]=await Promise.all([recognize(core),allP]);cands=[...a,...b]}catch(e){cands=null}
@@ -474,7 +483,7 @@ async function gradeInk1(strokes,o,I,allP){const core=I.filter(a=>a.kind!=='mark
     return {ok:best>=ws.length-1,read,hint:'اكتب الجملة كاملة بوضوح'}}
   let match=null,read='';
   if(cands&&cands.length){const nc=cands.map(norm);read=cands[0]||'';match=targets.find(t=>o.kind==='syl'?nc.some(c=>sylOk(c,t,o.easy)):nc.some(c=>wordOk(c,norm(t),o.easy)))||null}
-  else{for(const t of targets){const alts=o.kind==='syl'?sylAlts(t):targets;if(shapeMatch(core,t,alts,o.easy).ok||(o.kind==='syl'&&shapeMatch(core,norm(t)[0]+'ـ'+norm(t).slice(1),alts,o.easy).ok)){match=t;break}}read=match?bare(match):'(شكل مختلف)'}
+  else{for(const t of targets){if(o.kind==='syl'?sylShape(core,t):shapeMatch(core,t,targets,o.easy).ok){match=t;break}}read=match?bare(match):'(شكل مختلف)'}
   if(o.kind!=='syl')return {ok:!!match,read,match,hint:'اكتب الكلمة كاملة بوضوح'};
   const m=(targets[0].match(/[ًٌٍَُِ]/)||[''])[0],want=TAN[m]||m;let hs=harakaOf(I,norm(targets[0])[0]);const hOk=!want||hs.includes(want);
   return {ok:!!match&&hOk,read:bare(read)+(hs.length?' + '+hs.map(h=>HN[h]).join('/'):''),match,hint:!match?'اكتب الحرف بشكل أوضح':!hs.length?'لا تنسَ الحركة':'انتبه للحركة'}}
@@ -501,7 +510,9 @@ function gdist(A,B){const da=dtf(A.g),db=dtf(B.g);let p=0,np=0,r=0,nr=0;for(let 
 function textGrid(t){return gridOf((x,c)=>{x.font='700 90px ExamNaskh, serif';x.direction='rtl';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#000';x.fillText(t,c.width/2,c.height/2)})}
 function inkGrid(strokes){const use=strokes.filter(s=>sInfo(s).m>=(PAD.g||100)*.17),S=use.length?use:strokes;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;S.forEach(s=>s.x.forEach((v,i)=>{x0=Math.min(x0,v);x1=Math.max(x1,v);y0=Math.min(y0,s.y[i]);y1=Math.max(y1,s.y[i])}));
   const k0=0,k=Math.min(380/Math.max(1,x1-x0),150/Math.max(1,y1-y0));return gridOf((x,c)=>{x.lineCap=x.lineJoin='round';x.strokeStyle='#000';x.translate(c.width/2,c.height/2);x.scale(k,k);x.translate(-(x0+x1)/2,-(y0+y1)/2);x.lineWidth=9/k;S.forEach(s=>strokePath(x,s))})}
-function shapeMatch(strokes,t,alts,easy){const A=inkGrid(strokes);if(!A)return {ok:false};const T=rasm(t),others=[...new Set(alts.map(rasm))].filter(a=>a!==T);
+// rasmK: مثل rasm لكنه يُبقي التطويل «ـ» ليُقارَن شكل الحرف في أول الكلمة (مـ شـ)
+const rasmK=t=>String(t).split('ـ').map(rasm).join('ـ');
+function shapeMatch(strokes,t,alts,easy){const A=inkGrid(strokes);if(!A)return {ok:false};const T=rasmK(t),others=[...new Set(alts.map(rasmK))].filter(a=>a!==T);
   const dt=gdist(A,textGrid(T)),best=Math.min(dt,...others.map(a=>gdist(A,textGrid(a))));return {ok:dt<(easy?4.6:3.8)&&dt<=best*(easy?1.35:1.2)}}
 
 /* ---------------- البدء ---------------- */
