@@ -350,9 +350,9 @@ function dictNext(){const cells=$$('.w[data-d^="q4_"]');DK++;const c=cells[DK];i
 function submit(){if(SUBMITTED)return;if(PAD.opts)return;const left=Object.entries(IT).filter(([,x])=>x.ok===null);
   if(left.length&&!submit.warned){submit.warned=1;toast('بقي '+left.length+' سؤالاً بلا إجابة — اضغط «سلّم» مرة أخرى للتأكيد');return}
   left.forEach(([id])=>{setRes(id,false,'لم يُجب',0);IT[id].tries=0});SUBMITTED=true;closePad();
-  Object.values(IT).forEach(x=>post({type:'fasl-answer',q:x.q,a:String(x.a||'').slice(0,60),ok:!!x.ok,right:x.right,tries:x.tries||1}));const tot=Math.round(total()),sec=Math.round((Date.now()-T0)/1000),mm=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
+  Object.values(IT).forEach(x=>post({type:'fasl-answer',q:x.q,a:String(x.a||'').slice(0,60),ok:!!x.ok,right:x.right,tries:x.tries||1}));const tot=intGrades().total,sec=Math.round((Date.now()-T0)/1000),mm=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
   const pct=tot/40,stars=pct>=.9?3:pct>=.7?2:pct>=.4?1:0;
-  post({type:'fasl-score',score:tot,max:40,detail:'⏱ '+mm+' • '+'⭐'.repeat(stars),parts:QS.map(q=>({t:q[0],s:Math.round(q[1].reduce((a,k)=>a+secPts(k),0)*10)/10,m:q[2]}))});
+  post({type:'fasl-score',score:tot,max:40,detail:'⏱ '+mm+' • '+'⭐'.repeat(stars),parts:(G=>QS.map((q,i)=>({t:q[0],s:G.q[i],m:q[2]})))(intGrades())});
   $('#submit').disabled=true;$('#submit').textContent='تم التسليم ✔ — صُحّحت الورقة';
   grade(tot);scrollTo({top:0,behavior:'smooth'});speakTTS('أحسنت يا بطل. حصلت على '+tot+' من أربعين');if(stars)confetti()}
 /* ---------------- التصحيح بعد التسليم: ✔ و ✘ على الورقة + درجة كل فقرة وكل سؤال ---------------- */
@@ -365,9 +365,14 @@ function itemEl(id){let m;
 const QS=[['السؤال الأول',['s1','s2','s3','s4','s5','s6','s7'],20],['السؤال الثاني',['q2'],5],['السؤال الثالث',['q3a','q3b'],5],['السؤال الرابع',['q4'],10]];
 const PH_SEC=['s1','s2','s3','s4','s5','s6','s7','q3a','q3b'];
 const secMax=k=>k==='q4'?10:PAPER[k].pts;
+/* درجات صحيحة بلا كسور: كل فقرة تُقرَّب لأقرب درجة، ولا تأخذ الدرجة كاملة إلا إذا كانت كل بنودها صحيحة؛
+   درجة السؤال = مجموع فقراته، والمجموع الكلي = مجموع الأسئلة */
+function intGrades(){const sec={};let tot=0;
+  const qs=QS.map(q=>q[1].reduce((a,k)=>{const its=secItems(k),mx=secMax(k),v=secPts(k),all=its.length&&its.every(x=>x.ok);let n=Math.round(v);if(!all&&n>=mx)n=mx-1;if(n<0)n=0;sec[k]=n;return a+n},0));
+  qs.forEach(n=>tot+=n);return {q:qs,sec,total:tot}}
 function grade(tot){document.body.classList.add('graded');
   Object.entries(IT).forEach(([id,x])=>{const el=itemEl(id);if(!el)return;el.classList.add(x.ok?'g-ok':'g-no');const mk=document.createElement('span');mk.className='pen '+(x.ok?'mok':'mno');mk.textContent=x.ok?'✔':'✘';el.appendChild(mk)});
-  const got=k=>fmtN(secPts(k)),qgot=q=>fmtN(q[1].reduce((a,k)=>a+secPts(k),0));
+  const G=intGrades(),got=k=>fmtN(G.sec[k]||0),qgot=q=>fmtN(G.q[QS.indexOf(q)]);
   $$('.ph').forEach((ph,i)=>{const k=PH_SEC[i];if(!k)return;ph.insertAdjacentHTML('beforeend',`<span class="gs">${got(k)} من ${fmtN(secMax(k))}</span>`)});
   $$('.qh').forEach((qh,i)=>{const q=QS[i];if(q)qh.insertAdjacentHTML('beforeend',`<div class="gq"><b>${qgot(q)}</b><span>${fmtN(q[2])}</span></div>`)});
   const rows=QS.map(q=>`<tr><td>${q[0]}</td><td><b>${qgot(q)}</b> من ${fmtN(q[2])}</td></tr>`).join('');
