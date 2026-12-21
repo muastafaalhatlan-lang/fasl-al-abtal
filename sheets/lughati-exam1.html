@@ -120,6 +120,21 @@ td,th{border:1.5px solid #000;padding:4px 6px}
 .slot.wide{min-width:110px}.slot.hl{border-color:#e0a800;background:#fff8d6}
 .slot .tl{margin:0}
 .joined{min-height:30px;font-size:26px;color:#1b3a8a;margin-top:4px}
+.hold{display:inline-block}
+/* فقرة ٥: مربعات متلاصقة، والحرف يأخذ شكله (أول/وسط/آخر) بالنقر */
+.slots.join{gap:0;flex-wrap:nowrap;direction:rtl}
+.slots.join .slot{flex:1 1 0;min-width:0;max-width:46px;border-radius:0;margin-inline-start:-2px;overflow:hidden}
+@media (max-width:700px){.slots.join .slot{min-height:40px}.slots.join .slot .tl{font-size:22px!important}.s5tip{font-size:11px}}
+.slots.join .slot:first-child{border-radius:0 10px 10px 0}.slots.join .slot:last-child{border-radius:10px 0 0 10px}
+.slots.join .slot.full{border-color:transparent;background:transparent}
+.slots.join .slot .tl{border:0;box-shadow:none;background:transparent;padding:0;margin:0;min-width:0;width:100%;font-size:32px;white-space:nowrap;display:flex;overflow:hidden;color:#111}
+.slots.join .slot{border-width:2px}.slots.join .slot.full{border:0;padding:2px}
+.slots.join .slot .tl{justify-content:center;align-items:baseline}.slots.join .slot .tl b{font-weight:inherit;flex:none}
+.slots.join .slot .tl i{font-style:normal;flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap}
+.slots.join .slot .tl[data-f="3"] i{direction:ltr}
+.tl.ph{visibility:visible;opacity:.25;border-style:dashed;box-shadow:none}
+.slots.join .slot .tl.sel{background:#fff4c2}
+.s5tip{font-size:13px;color:#777;margin-top:6px}
 .dash{margin:0 2px}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 </style>
@@ -161,7 +176,7 @@ const PAPER={
 };
 const SAY={  // ما يُقرأ بصوت الجهاز عند الضغط على 🔊
   s1:'اكتب الحروف التالية بالأصوات القصيرة والطويلة وفق المثال',s2:'حلل الكلمات التالية إلى مقاطع وأصوات',s3:'صل الكلمة بالصورة المناسبة',
-  s4:'حوط الحرف المشترك بين الكلمات',s5:'رتب الحروف لتكوين كلمات ذات معنى. اسحب كل حرف إلى مكانه',s6:'رتب الكلمات لتكوين جملة مفيدة. اسحب الكلمات بالترتيب',
+  s4:'حوط الحرف المشترك بين الكلمات',s5:'رتب الحروف لتكوين كلمات ذات معنى. اسحب كل حرف إلى مربعه، ثم اضغط على الحرف ليتغير شكله حتى تتصل الكلمة صحيحة',s6:'رتب الكلمات لتكوين جملة مفيدة. اسحب الكلمات بالترتيب',
   s7:'صنف الكلمات وفق الحرف الأول. اسحب كل كلمة إلى حرفها',q2:'انسخ الجملة التالية بخط جميل',q3a:'ضع دائرة على اسم الإشارة المناسب لكل صورة',q3b:'اختر الاسم المناسب للصورة التالية. اسحب الاسم إلى صورته',q4:'اكتب ما يملى عليك'};
 const LNAME={'ب':'بَاءٌ','م':'مِيمٌ','ق':'قَافٌ'};
 const VNAME={'َ':'مَعَ الْفَتْحَةِ','ُ':'مَعَ الضَّمَّةِ','ِ':'مَعَ الْكَسْرَةِ','َا':'مَعَ الْمَدِّ بِالْأَلِفِ','ُو':'مَعَ الْمَدِّ بِالْوَاوِ','ِي':'مَعَ الْمَدِّ بِالْيَاءِ'};
@@ -238,8 +253,8 @@ function build(){const P=PAPER,s1=P.s1;
       if(has)item('s4_'+ri+'_'+wi,'s4','حوّط '+r.l+' في «'+bare(w)+'»',r.l);return `<td class="cw arw" data-k="${ri}_${wi}" ${has?'':'data-no="1"'}>${letterSpans(w)}</td>`}).join('')}</tr>`).join('')}</table></div></div>
 
   <div class="ph">فقرة ( ٥ ) : رتب الحروف المدروسة لتكوين كلمات ذات معنى ثم اكتبها: ${snd(SAY.s5)}</div>
-  <div class="wrapq"><div class="c"><table class="full tc" style="table-layout:fixed"><tr>${P.s5.items.map((t,i)=>`<td class="bank" data-g="s5_${i}">${[...t].reverse().map(l=>tile(l)).join('')}</td>`).join('')}</tr>
-    <tr>${P.s5.items.map((t,i)=>(item('s5_'+i,'s5','رتّب الحروف: '+t.join(' '),bare(t.join(''))),`<td class="dz"><div class="slots">${t.map(()=>`<div class="slot" data-g="s5_${i}"></div>`).join('')}</div><div class="joined arw" data-j="s5_${i}"></div></td>`)).join('')}</tr></table></div></div>
+  <div class="wrapq"><div class="c"><table class="full tc" style="table-layout:fixed"><tr>${P.s5.items.map((t,i)=>`<td class="bank" data-g="s5_${i}">${t.map(l=>tile(l)).join('')}</td>`).join('')}</tr>
+    <tr>${P.s5.items.map((t,i)=>(item('s5_'+i,'s5','رتّب الحروف: '+t.join(' '),bare(t.join(''))),`<td class="dz"><div class="slots join">${t.map(()=>`<div class="slot" data-g="s5_${i}"></div>`).join('')}</div><div class="joined arw" data-j="s5_${i}"></div><div class="s5tip">👆 اضغط الحرف لتغيير شكله</div></td>`)).join('')}</tr></table></div></div>
 
   <div class="ph">فقرة ( ٦ ) : رتب الكلمات لتكوين جملة مفيدة، ثم اكتبها: ${snd(SAY.s6)}</div>
   <div class="wrapq"><div class="c"><table class="full tc"><tr><td class="bank" data-g="s6">${P.s6.words.map(w=>tile(w)).join(' ')}</td></tr>
@@ -278,17 +293,29 @@ function build(){const P=PAPER,s1=P.s1;
 
 /* ---------------- السحب والإفلات (فقرات ٥ و٦ و٧) ---------------- */
 const tile=v=>`<span class="tl" data-v="${esc(v)}">${v}</span>`;
+// أشكال الحرف: 0 منفصل، 1 أول الكلمة، 2 وسطها، 3 آخرها. الحروف التي لا تتصل بما بعدها (ا د ذ ر ز و) لها شكلان فقط
+const NOCON='اأإآدذرزوؤة',KSH='ـــ';
+const formsOf=v=>NOCON.includes(bare(v)[0])?[0,3]:[0,1,2,3];
+const formTxt=(v,f)=>f===1?v+KSH:f===2?KSH+v+KSH:f===3?KSH+v:v;
+function wantForms(t){return t.map((l,i)=>{const p=i>0&&!NOCON.includes(bare(t[i-1])[0]),n=i<t.length-1&&!NOCON.includes(bare(l)[0]);return p&&n?2:p?3:n?1:0})}
+const KL='<i>'+'ـ'.repeat(14)+'</i>';
+function setForm(t,f){const v=t.dataset.v;t.dataset.f=f;t.innerHTML=f===1?`<b>${v}ـ</b>${KL}`:f===2?`${KL}<b>ـ${v}ـ</b>${KL}`:f===3?`${KL}<b>ـ${v}</b>`:`<b>${v}</b>`}
 let DSEL=null;
-function placeTile(t,slot){if(slot){const old=slot.querySelector('.tl');if(old&&old!==t)$(`.bank[data-g="${old.dataset.home}"]`).appendChild(old);slot.appendChild(t)}
-  else $(`.bank[data-g="${t.dataset.home}"]`).appendChild(t);ddCheck(t.dataset.home)}
+// كل بطاقة لها مكان ثابت في البنك (كما في الورقة)، يبقى فارغاً حين تُسحب وتعود إليه
+function toBank(t){const h=t.hold;if(t.dataset.f!=null)setForm(t,0);if(h){h.innerHTML='';h.appendChild(t)}else $(`.bank[data-g="${t.dataset.home}"]`).appendChild(t)}
+function placeTile(t,slot){const from=t.parentElement;if(slot){const old=slot.querySelector('.tl');if(old&&old!==t)toBank(old);
+    if(t.hold&&from===t.hold)t.hold.insertAdjacentHTML('beforeend',`<span class="tl ph">${esc(t.textContent)}</span>`);slot.appendChild(t)}
+  else toBank(t);
+  $$('.slots.join .slot').forEach(x=>x.classList.toggle('full',!!x.querySelector('.tl')));ddCheck(t.dataset.home)}
 function ddCheck(g){const P=PAPER;
-  if(g.startsWith('s5_')){const i=+g.slice(3),v=$$(`.slot[data-g="${g}"]`).map(x=>{const t=x.querySelector('.tl');return t?t.dataset.v:''});
-    $(`[data-j="${g}"]`).textContent=v.every(Boolean)?v.join(''):'';IT[g].redo=true;if(v.every(Boolean))setRes(g,v.join('|')===P.s5.items[i].join('|'),v.join(''),1);else IT[g].ok=null}
+  if(g.startsWith('s5_')){const i=+g.slice(3),ts=$$(`.slot[data-g="${g}"]`).map(x=>x.querySelector('.tl')),w=P.s5.items[i],wf=wantForms(w);IT[g].redo=true;
+    if(ts.every(Boolean)){const ok=ts.every((t,j)=>t.dataset.v===w[j]&&+t.dataset.f===wf[j]);setRes(g,ok,ts.map(t=>formTxt(t.dataset.v,+t.dataset.f)).join(' '),1)}else IT[g].ok=null}
   if(g==='s6'){const v=$$('.slot[data-g="s6"]').map(x=>{const t=x.querySelector('.tl');return t?t.dataset.v:''});IT.s6.redo=true;if(v.every(Boolean))setRes('s6',v.join(' ')===P.s6.ans,v.join(' '),1);else IT.s6.ok=null}
   if(g==='q3b')$$('.slot[data-g="q3b"]').forEach(x=>{const t=x.querySelector('.tl'),id=x.dataset.it,it=P.q3b.items[+id.slice(4)];IT[id].redo=true;if(t)setRes(id,it.a.includes(t.dataset.v),bare(t.dataset.v),1);else IT[id].ok=null});
   if(g==='s7')$$('.slot[data-g="s7"]').forEach(x=>{const t=x.querySelector('.tl'),id=x.dataset.it;IT[id].redo=true;if(t)setRes(id,bare(t.dataset.v)[0]===x.dataset.bin,bare(t.dataset.v),1);else IT[id].ok=null})}
 function slotAt(e,t){const el=document.elementFromPoint(e.clientX,e.clientY),s=el&&el.closest('.slot');return s&&s.dataset.g===t.dataset.home?s:null}
-function wireDnd(){$$('.bank[data-g] .tl').forEach(t=>t.dataset.home=t.closest('[data-g]').dataset.g);
+function wireDnd(){$$('.bank[data-g] .tl').forEach(t=>{t.dataset.home=t.closest('[data-g]').dataset.g;const h=document.createElement('span');h.className='hold';t.replaceWith(h);h.appendChild(t);t.hold=h;
+    if(t.dataset.home.startsWith('s5_'))t.dataset.f=0});
   let drag=null;
   document.addEventListener('pointerdown',e=>{const t=e.target.closest('.tl');if(!t||t.classList.contains('ghost')||SUBMITTED||PAD.opts)return;e.preventDefault();drag={t,x:e.clientX,y:e.clientY,moved:false,gh:null,id:e.pointerId}});
   document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;e.preventDefault();
@@ -296,7 +323,7 @@ function wireDnd(){$$('.bank[data-g] .tl').forEach(t=>t.dataset.home=t.closest('
     drag.gh.style.left=e.clientX+'px';drag.gh.style.top=e.clientY+'px';$$('.slot.hl').forEach(x=>x.classList.remove('hl'));const s=slotAt(e,drag.t);if(s)s.classList.add('hl')},{passive:false});
   const end=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;$$('.slot.hl').forEach(x=>x.classList.remove('hl'));
     if(!d.moved){// ضغطة: تختار البطاقة، أو تعيدها إن كانت في خانة
-      if(d.t.parentElement.classList.contains('slot')){placeTile(d.t,null);return}speakTTS(bare(d.t.dataset.v));if(DSEL)DSEL.classList.remove('sel');DSEL=DSEL===d.t?null:d.t;if(DSEL)DSEL.classList.add('sel');return}
+      if(d.t.parentElement.classList.contains('slot')){if(d.t.dataset.f!=null){const fs=formsOf(d.t.dataset.v),k=(fs.indexOf(+d.t.dataset.f)+1)%fs.length;setForm(d.t,fs[k]);sfx(1);ddCheck(d.t.dataset.home);return}placeTile(d.t,null);return}speakTTS(bare(d.t.dataset.v));if(DSEL)DSEL.classList.remove('sel');DSEL=DSEL===d.t?null:d.t;if(DSEL)DSEL.classList.add('sel');return}
     d.gh.parentNode.removeChild(d.gh);d.t.classList.remove('hide');const s=slotAt(e,d.t);if(s){placeTile(d.t,s);sfx(1)}else if(d.t.parentElement.classList.contains('slot'))placeTile(d.t,null)};
   document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
   document.addEventListener('click',e=>{const s=e.target.closest('.slot');if(!s||!DSEL||e.target.closest('.tl'))return;if(s.dataset.g!==DSEL.dataset.home)return toast('ضعها في مكانها من نفس الفقرة');placeTile(DSEL,s);DSEL.classList.remove('sel');DSEL=null;sfx(1)})}
@@ -350,9 +377,9 @@ function dictNext(){const cells=$$('.w[data-d^="q4_"]');DK++;const c=cells[DK];i
 function submit(){if(SUBMITTED)return;if(PAD.opts)return;const left=Object.entries(IT).filter(([,x])=>x.ok===null);
   if(left.length&&!submit.warned){submit.warned=1;toast('بقي '+left.length+' سؤالاً بلا إجابة — اضغط «سلّم» مرة أخرى للتأكيد');return}
   left.forEach(([id])=>{setRes(id,false,'لم يُجب',0);IT[id].tries=0});SUBMITTED=true;closePad();
-  Object.values(IT).forEach(x=>post({type:'fasl-answer',q:x.q,a:String(x.a||'').slice(0,60),ok:!!x.ok,right:x.right,tries:x.tries||1}));const tot=Math.round(total()),sec=Math.round((Date.now()-T0)/1000),mm=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
+  Object.values(IT).forEach(x=>post({type:'fasl-answer',q:x.q,a:String(x.a||'').slice(0,60),ok:!!x.ok,right:x.right,tries:x.tries||1}));const tot=intGrades().total,sec=Math.round((Date.now()-T0)/1000),mm=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
   const pct=tot/40,stars=pct>=.9?3:pct>=.7?2:pct>=.4?1:0;
-  post({type:'fasl-score',score:tot,max:40,detail:'⏱ '+mm+' • '+'⭐'.repeat(stars),parts:QS.map(q=>({t:q[0],s:Math.round(q[1].reduce((a,k)=>a+secPts(k),0)*10)/10,m:q[2]}))});
+  post({type:'fasl-score',score:tot,max:40,detail:'⏱ '+mm+' • '+'⭐'.repeat(stars),parts:(G=>QS.map((q,i)=>({t:q[0],s:G.q[i],m:q[2]})))(intGrades())});
   $('#submit').disabled=true;$('#submit').textContent='تم التسليم ✔ — صُحّحت الورقة';
   grade(tot);scrollTo({top:0,behavior:'smooth'});speakTTS('أحسنت يا بطل. حصلت على '+tot+' من أربعين');if(stars)confetti()}
 /* ---------------- التصحيح بعد التسليم: ✔ و ✘ على الورقة + درجة كل فقرة وكل سؤال ---------------- */
@@ -365,9 +392,14 @@ function itemEl(id){let m;
 const QS=[['السؤال الأول',['s1','s2','s3','s4','s5','s6','s7'],20],['السؤال الثاني',['q2'],5],['السؤال الثالث',['q3a','q3b'],5],['السؤال الرابع',['q4'],10]];
 const PH_SEC=['s1','s2','s3','s4','s5','s6','s7','q3a','q3b'];
 const secMax=k=>k==='q4'?10:PAPER[k].pts;
+/* درجات صحيحة بلا كسور: كل فقرة تُقرَّب لأقرب درجة، ولا تأخذ الدرجة كاملة إلا إذا كانت كل بنودها صحيحة؛
+   درجة السؤال = مجموع فقراته، والمجموع الكلي = مجموع الأسئلة */
+function intGrades(){const sec={};let tot=0;
+  const qs=QS.map(q=>q[1].reduce((a,k)=>{const its=secItems(k),mx=secMax(k),v=secPts(k),all=its.length&&its.every(x=>x.ok);let n=Math.round(v);if(!all&&n>=mx)n=mx-1;if(n<0)n=0;sec[k]=n;return a+n},0));
+  qs.forEach(n=>tot+=n);return {q:qs,sec,total:tot}}
 function grade(tot){document.body.classList.add('graded');
   Object.entries(IT).forEach(([id,x])=>{const el=itemEl(id);if(!el)return;el.classList.add(x.ok?'g-ok':'g-no');const mk=document.createElement('span');mk.className='pen '+(x.ok?'mok':'mno');mk.textContent=x.ok?'✔':'✘';el.appendChild(mk)});
-  const got=k=>fmtN(secPts(k)),qgot=q=>fmtN(q[1].reduce((a,k)=>a+secPts(k),0));
+  const G=intGrades(),got=k=>fmtN(G.sec[k]||0),qgot=q=>fmtN(G.q[QS.indexOf(q)]);
   $$('.ph').forEach((ph,i)=>{const k=PH_SEC[i];if(!k)return;ph.insertAdjacentHTML('beforeend',`<span class="gs">${got(k)} من ${fmtN(secMax(k))}</span>`)});
   $$('.qh').forEach((qh,i)=>{const q=QS[i];if(q)qh.insertAdjacentHTML('beforeend',`<div class="gq"><b>${qgot(q)}</b><span>${fmtN(q[2])}</span></div>`)});
   const rows=QS.map(q=>`<tr><td>${q[0]}</td><td><b>${qgot(q)}</b> من ${fmtN(q[2])}</td></tr>`).join('');
@@ -419,44 +451,83 @@ function inkThumb(){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;PAD.strokes.forEach(s=>s.x
    3) في الأصوات (بَ بُ بِ…) نتحقق من الحركة: فتحة فوق، كسرة تحت، ضمة فوق ومنحنية. */
 function sInfo(s){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,len=0;for(let i=0;i<s.x.length;i++){x0=Math.min(x0,s.x[i]);x1=Math.max(x1,s.x[i]);y0=Math.min(y0,s.y[i]);y1=Math.max(y1,s.y[i]);if(i)len+=Math.hypot(s.x[i]-s.x[i-1],s.y[i]-s.y[i-1])}
   const n=s.x.length-1,ch=Math.hypot(s.x[n]-s.x[0],s.y[n]-s.y[0]);return {s,x0,y0,x1,y1,w:x1-x0,h:y1-y0,m:Math.max(x1-x0,y1-y0),len,ch,cx:(x0+x1)/2,cy:(y0+y1)/2}}
-function splitInk(strokes){const g=PAD.g||100,I=strokes.map(sInfo),big=Math.max(...I.map(a=>a.m));
+function splitInk(strokes,noTouch){const g=PAD.g||100,I=strokes.map(sInfo),big=Math.max(...I.map(a=>a.m));
   I.forEach(a=>{a.kind=a.m<g*.17&&a.len<g*.4?'dot':(a.m<g*.8&&a.m<big*.85&&I.length>1)?'mark':'body'});
   if(!I.some(a=>a.kind==='body'))I.reduce((p,a)=>a.m>p.m?a:p).kind='body';
+  const touch=(a,b)=>{const d=g*.08;if(a.x0>b.x1+d||b.x0>a.x1+d||a.y0>b.y1+d||b.y0>a.y1+d)return false;
+    for(let i=0;i<a.s.x.length;i++)for(let j=0;j<b.s.x.length;j++)if(Math.hypot(a.s.x[i]-b.s.x[j],a.s.y[i]-b.s.y[j])<d)return true;return false};
+  // خط مسطح طويل فوق الحرف أو تحته (فتحة أو كسرة عريضة) يبقى حركة وإن كان عريضاً
+  if(I.length>1){const main=I.filter(a=>a.kind!=='dot').reduce((p,a)=>a.h>p.h?a:p,I[0]);
+    I.forEach(a=>{if(a===main||a.kind!=='body'||a.h>g*.3||a.h>main.h*.6||I.some(b=>b!==a&&b.kind!=='dot'&&touch(a,b)))return;if(a.y1<main.y0+main.h*.3||a.y0>main.y1-main.h*.3)a.kind='mark'})}
   const body=I.filter(a=>a.kind==='body');
+  // رأس الحرف (مثل دائرة مـ) إذا رُسم منفصلاً ثم لمس الذيل فهو من الحرف وليس حركة
+  if(!noTouch)for(let k=0;k<3;k++)I.filter(a=>a.kind==='mark').forEach(a=>{if(I.some(b=>b.kind==='body'&&touch(a,b)&&(a.cy<b.y0+b.h*.3?(b.h<a.h*.7||(b.w<b.h*.5&&a.h>g*.15)):a.h<=g*.15?a.cy<=b.y1+g*.05:true)))a.kind='body'});
+  body.length=0;body.push(...I.filter(a=>a.kind==='body'));
   I.filter(a=>a.kind==='mark').forEach(a=>{const ov=body.filter(b=>a.x1>=b.x0-g*.15&&a.x0<=b.x1+g*.15);if(!ov.length){a.kind='body';return}
     const y0=Math.min(...ov.map(b=>b.y0)),y1=Math.max(...ov.map(b=>b.y1)),mid=(y0+y1)/2;
     if(a.cy>y0+g*.08&&a.cy<y1-g*.08&&a.h>g*.3){a.kind='body';return}
     a.pos=a.cy<mid?'up':'down';a.r=a.ch/(a.len||1)});
   return I}
-// تُعيد الحركات المحتملة: الفتحة خط فوق، الضمة منحنية فوق، الكسرة تحت. الشكل المتردد بين الفتحة والضمة يُقبل للاثنتين
-function harakaOf(I){const ms=I.filter(a=>a.kind==='mark');if(!ms.length)return [];const m=ms.sort((a,b)=>b.cx-a.cx)[0];if(m.pos==='down')return ['ِ'];
-  const r=m.r,sq=m.w/(m.h||1);const out=[];if(r>.55)out.push('َ');if(r<.85||(sq<1.4&&m.len>m.m*1.3))out.push('ُ');return out.length?out:['َ','ُ']}
+// الحركة: الكسرة تحت الحرف، والضمة فوقه ملتفة (رأس صغير وذيل)، والفتحة فوقه خط (مستقيم أو مائل أو منحنٍ قليلاً)
+const DOTS_UP='تثنشقفضظذزخغ';
+function hShape(m){const r=m.r,curl=m.len/(m.m||1),sq=m.w/(m.h||1);return (r<.6||curl>1.6||(sq<1.1&&curl>1.25))?'ُ':'َ'}
+// الحركة: نفرّق بين الحركة ونقاط الحرف المرسومة خطاً (ش ق ت… نقاطها فوق، ب ي ج نقاطها تحت)
+function harakaOf(I,L){const bd=I.filter(a=>a.kind==='body');if(!bd.length)return [];const top=Math.min(...bd.map(b=>b.y0)),bot=Math.max(...bd.map(b=>b.y1));
+  const ms=I.filter(a=>a.kind==='mark'),ups=ms.filter(a=>a.pos==='up'),downs=ms.filter(a=>a.pos==='down');
+  const hi=arr=>arr.reduce((p,a)=>a.cy<p.cy?a:p);
+  if(L&&DOTS_UP.includes(L)){const u=[...ups,...I.filter(a=>a.kind==='dot'&&a.cy<top+(bot-top)*.25)];
+    const need='شث'.includes(L)?3:'تق'.includes(L)?2:1,nd=u.filter(a=>a.kind==='dot').length;
+    if(!ups.length&&nd<=need)return downs.length?['ِ']:[];          // نقاط الحرف فقط، بلا حركة فوقه
+    if(ups.length&&nd>=need)return [hShape(hi(ups))];               // النقاط كاملة، فالخط فوقها حركة
+    if(u.length>=2){const t=hi(u);return t.kind==='dot'?['َ','ُ']:[hShape(t)]}
+    if(downs.length)return ['ِ'];return ups.length?[hShape(ups[0])]:[]}
+  if(L&&'بجي'.includes(L)){if(ups.length)return [hShape(hi(ups))];return downs.length?['ِ']:[]}
+  if(ups.length&&downs.length)return ['ِ',hShape(hi(ups))];
+  if(downs.length)return ['ِ'];return ups.length?[hShape(hi(ups))]:[]}
 async function recognize(strokes){if(navigator.onLine===false)throw new Error('offline');const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),6000);
   try{const body={options:'enable_pre_space',requests:[{writing_guide:{writing_area_width:Math.round(PAD.W),writing_area_height:Math.round(PAD.H)},ink:strokes.map(s=>[s.x.map(Math.round),s.y.map(Math.round),s.t.map(t=>t-strokes[0].t[0])]),language:'ar',max_num_results:10,max_completions:0}]};
     const r=await fetch('https://inputtools.google.com/request?ime=handwriting&app=translate&dbg=1&cs=1&oe=UTF-8',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctl.signal});
     const j=await r.json();if(j[0]!=='SUCCESS')throw new Error('fail');return (j[1][0][1]||[]).map(String)}finally{clearTimeout(tm)}}
+function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
 function near(a,b,any){if(b.length<(any?3:4)||Math.abs(a.length-b.length)>1)return false;let i=0,j=0,e=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++e>1)return false;if(a.length>b.length)i++;else if(a.length<b.length)j++;else{i++;j++}}return e+(a.length-i)+(b.length-j)<=1}
 const TAN={'ً':'َ','ٌ':'ُ','ٍ':'ِ'};
+// بدون إنترنت: نقارن خط الطالب بالحرف المطلوب وبحروف أخرى، فلا يُقبل حرف مختلف أو خربشة
+const COMP=['ب','د','ر','ل','س','ن','ك','ع','ح','ف','ي','و','ص','ط','بـ','لـ','سـ','عـ','حـ','كـ','صـ','فـ'];
 const sylAlts=t=>{const L=bare(t)[0];return [L,L+'ا',L+'و',L+'ي']};
-async function gradeInk(strokes,o){const I=splitInk(strokes),core=I.filter(a=>a.kind!=='mark').map(a=>a.s),targets=o.targets.filter(Boolean);let cands=null;
-  try{const [a,b]=await Promise.all([recognize(core),recognize(strokes).catch(()=>[])]);cands=[...a,...b]}catch(e){cands=null}
+function sylShape(core,t){const A=inkGrid(core);if(!A)return false;const n=norm(t),L=n[0],near=L+(LIKE[L]||''),R=rasm(L);
+  const same=Math.min(...[n,L+'ـ'+n.slice(1),L+'ــ'+n.slice(1),'ـ'+n,'ــ'+n,'ـ'+L+'ـ'+n.slice(1)].map(f=>gdist(A,textGrid(rasmK(f))))),
+    comp=Math.min(...[...COMP.filter(c=>!near.includes(c[0])&&rasm(c[0])!==R),...(n.length>1?[L,L+'ـ','ـ'+L]:[])].map(f=>gdist(A,textGrid(rasmK(f)))));
+  return same<4.6&&same<=comp*1.3}
+// نجرب قراءتين: رأس الحرف الملامس للذيل جزء من الحرف، ثم (إن لم تنجح) كل خط صغير حركة
+async function gradeInk(strokes,o){const A=splitInk(strokes),B=splitInk(strokes,true),allP=recognize(strokes).catch(()=>[]);
+  const r=await gradeInk1(strokes,o,A,allP);if(r.ok||o.multi||A.every((a,i)=>a.kind===B[i].kind)||!B.some(a=>a.kind==='body'&&a.h>(PAD.g||100)*.3))return r;
+  const r2=await gradeInk1(strokes,o,B,Promise.resolve([]));return r2.ok?r2:r}
+async function gradeInk1(strokes,o,I,allP){const core=I.filter(a=>a.kind!=='mark').map(a=>a.s),targets=o.targets.filter(Boolean);let cands=null;
+  try{const [a,b]=await Promise.all([recognize(core),allP]);cands=[...a,...b]}catch(e){cands=null}
   if(o.multi){// النسخ: صحيحة إن كُتبت الجملة (يُسمح بخطأ في كلمة واحدة)
     const ws=o.multi.map(norm);let best=0,read='';
-    if(cands&&cands.length){for(const c of cands){const cw=bare(c).split(/\s+/).map(norm),n=ws.filter(w=>cw.includes(w)).length;if(n>best){best=n;read=c}}if(cands.some(c=>norm(c)===ws.join('')))best=ws.length;read=read||cands[0]}
-    else{const r=shapeMatch(core,ws.join(' '),[]);best=r.ok?ws.length:0;read='(بلا إنترنت)'}
+    // الكلمة تُحسب إن قُرئت كما هي أو بخطأ في النقاط أو بحرف واحد مختلف؛ والجملة كلها تُقبل إن قاربت المطلوب
+    const wOk=(x,w)=>x===w||rasm(x)===rasm(w)||near(x,w,1),all=rasm(ws.join(''));
+    if(cands&&cands.length){for(const c of cands){const cw=bare(c).split(/\s+/).map(norm).filter(Boolean),n=ws.filter(w=>cw.some(x=>wOk(x,w))).length;if(n>best){best=n;read=c}
+        if(lev(rasm(norm(c)),all)<=Math.ceil(all.length*.3)){best=ws.length;read=c}}read=read||cands[0]}
+    else{// بلا إنترنت: نعدّ الكلمات المكتوبة (مجموعات الحبر المتباعدة) ونتأكد أن الطالب كتب سطراً كاملاً
+      const g=PAD.g||100,B=splitInk(core).filter(a=>a.kind==='body').sort((a,b)=>b.x1-a.x1);let n=0,edge=1e9;
+      B.forEach(a=>{if(a.x1<edge-g*.45)n++;edge=Math.min(edge,a.x0)});const wd=B.length?Math.max(...B.map(a=>a.x1))-Math.min(...B.map(a=>a.x0)):0;
+      best=(B.length>=ws.length*2&&wd>g*3.5&&n>=ws.length-1&&n<=ws.length*2)?ws.length:0;read='(بلا إنترنت)'}
     return {ok:best>=ws.length-1,read,hint:'اكتب الجملة كاملة بوضوح'}}
   let match=null,read='';
   if(cands&&cands.length){const nc=cands.map(norm);read=cands[0]||'';match=targets.find(t=>o.kind==='syl'?nc.some(c=>sylOk(c,t,o.easy)):nc.some(c=>wordOk(c,norm(t),o.easy)))||null}
-  else{for(const t of targets){const alts=o.kind==='syl'?sylAlts(t):targets;if(shapeMatch(core,t,alts,o.easy).ok||(o.kind==='syl'&&shapeMatch(core,norm(t)[0]+'ـ'+norm(t).slice(1),alts,o.easy).ok)){match=t;break}}read=match?bare(match):'(شكل مختلف)'}
+  else{for(const t of targets){if(o.kind==='syl'?sylShape(core,t):shapeMatch(core,t,targets,o.easy).ok){match=t;break}}read=match?bare(match):'(شكل مختلف)'}
   if(o.kind!=='syl')return {ok:!!match,read,match,hint:'اكتب الكلمة كاملة بوضوح'};
-  const m=(targets[0].match(/[ًٌٍَُِ]/)||[''])[0],want=TAN[m]||m;let hs=harakaOf(I);if(o.easy&&hs.length&&hs[0]!=='ِ')hs=['َ','ُ'];const hOk=!want||hs.includes(want);
+  const m=(targets[0].match(/[ًٌٍَُِ]/)||[''])[0],want=TAN[m]||m;let hs=harakaOf(I,norm(targets[0])[0]);const nt=norm(targets[0]),isLong=nt.length>1&&/[اوي]/.test(nt.slice(1));// الصوت الطويل (رو، ما، بي): حرف المد يكفي، والحركة إن كُتبت يجب أن تكون صحيحة
+  const hOk=!want||hs.includes(want)||(isLong&&!hs.length);
   return {ok:!!match&&hOk,read:bare(read)+(hs.length?' + '+hs.map(h=>HN[h]).join('/'):''),match,hint:!match?'اكتب الحرف بشكل أوضح':!hs.length?'لا تنسَ الحركة':'انتبه للحركة'}}
 // الصوت: يكفي أن يبدأ المقروء بالحرف (م أو مـ أو ما…)، وفي الصوت الطويل يجب أن يأتي حرف المد بعده
 function sylOk(c,t,easy){const L=norm(t)[0],V=norm(t).slice(1);if(!c)return false;
   if(easy){const i=[...c.slice(0,2)].findIndex(ch=>ch===L||rasm(ch)===rasm(L)||(LIKE[L]||'').includes(ch));if(i<0)return false;return !V||c.slice(i+1).includes(V)||(V==='ا'&&/[لا]/.test(c.slice(i+1)))}
   if(rasm(c[0])!==rasm(L))return false;if(c[0]!==L&&c.length>2)return false;return !V||c.slice(1,3).includes(V)}
 // أشكال يقرؤها جهاز التعرف أحياناً بدل حرف الطفل (مثل مـ تُقرأ هـ)
-const LIKE={'م':'هةحجع','ق':'فو','ب':'تثنيى'};
+const LIKE={'م':'هةحجعخصضطظوفقد','ق':'فوڡٯ','ب':'تثنيى','ش':'سثتنبيى','س':'شثتنبيى','ن':'بتثيى','د':'ذرز','ر':'زدو'};
 // الكلمة: مطابقة، أو خطأ في النقاط فقط، أو حرف واحد مختلف في كلمة من ٤ أحرف فأكثر
 function wordOk(c,t,easy){if(c===t)return true;if(rasm(c)===rasm(t))return true;if(easy&&t.length>=3&&near(c,t,1))return true;return t.length>=4&&near(c,t)}
 /* بديل بلا إنترنت: مقارنة شكل الخط بالإجابات المحتملة (رسم الحروف بلا نقاط) */
@@ -474,7 +545,9 @@ function gdist(A,B){const da=dtf(A.g),db=dtf(B.g);let p=0,np=0,r=0,nr=0;for(let 
 function textGrid(t){return gridOf((x,c)=>{x.font='700 90px ExamNaskh, serif';x.direction='rtl';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#000';x.fillText(t,c.width/2,c.height/2)})}
 function inkGrid(strokes){const use=strokes.filter(s=>sInfo(s).m>=(PAD.g||100)*.17),S=use.length?use:strokes;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;S.forEach(s=>s.x.forEach((v,i)=>{x0=Math.min(x0,v);x1=Math.max(x1,v);y0=Math.min(y0,s.y[i]);y1=Math.max(y1,s.y[i])}));
   const k0=0,k=Math.min(380/Math.max(1,x1-x0),150/Math.max(1,y1-y0));return gridOf((x,c)=>{x.lineCap=x.lineJoin='round';x.strokeStyle='#000';x.translate(c.width/2,c.height/2);x.scale(k,k);x.translate(-(x0+x1)/2,-(y0+y1)/2);x.lineWidth=9/k;S.forEach(s=>strokePath(x,s))})}
-function shapeMatch(strokes,t,alts,easy){const A=inkGrid(strokes);if(!A)return {ok:false};const T=rasm(t),others=[...new Set(alts.map(rasm))].filter(a=>a!==T);
+// rasmK: مثل rasm لكنه يُبقي التطويل «ـ» ليُقارَن شكل الحرف في أول الكلمة (مـ شـ)
+const rasmK=t=>String(t).split('ـ').map(rasm).join('ـ');
+function shapeMatch(strokes,t,alts,easy){const A=inkGrid(strokes);if(!A)return {ok:false};const T=rasmK(t),others=[...new Set(alts.map(rasmK))].filter(a=>a!==T);
   const dt=gdist(A,textGrid(T)),best=Math.min(dt,...others.map(a=>gdist(A,textGrid(a))));return {ok:dt<(easy?4.6:3.8)&&dt<=best*(easy?1.35:1.2)}}
 
 /* ---------------- البدء ---------------- */
