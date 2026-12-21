@@ -444,12 +444,16 @@ function splitInk(strokes,noTouch){const g=PAD.g||100,I=strokes.map(sInfo),big=M
 // الحركة: الكسرة تحت الحرف، والضمة فوقه ملتفة (رأس صغير وذيل)، والفتحة فوقه خط (مستقيم أو مائل أو منحنٍ قليلاً)
 const DOTS_UP='تثنشقفضظذزخغ';
 function hShape(m){const r=m.r,curl=m.len/(m.m||1),sq=m.w/(m.h||1);return (r<.6||curl>1.6||(sq<1.1&&curl>1.25))?'ُ':'َ'}
-function harakaOf(I,L){const ms=I.filter(a=>a.kind==='mark');
-  // حرف نقاطه فوقه (ش ق ت…): الطفل قد يرسم النقاط خطاً، فالحركة هي الأعلى بين ما فوق الحرف
-  if(L&&DOTS_UP.includes(L)){const bd=I.filter(a=>a.kind==='body');if(bd.length){const top=Math.min(...bd.map(b=>b.y0)),bot=Math.max(...bd.map(b=>b.y1));
-    const up=I.filter(a=>(a.kind==='mark'&&a.pos==='up')||(a.kind==='dot'&&a.cy<top+(bot-top)*.25));
-    if(up.length>=2&&!ms.some(a=>a.pos==='down')){const t=up.reduce((p,a)=>a.cy<p.cy?a:p);return t.kind==='dot'?['َ','ُ']:[hShape(t)]}}}
-  if(!ms.length)return [];const m=ms.sort((a,b)=>b.cx-a.cx)[0];if(m.pos==='down')return ['ِ'];return [hShape(m)]}
+// الحركة: نفرّق بين الحركة ونقاط الحرف المرسومة خطاً (ش ق ت… نقاطها فوق، ب ي ج نقاطها تحت)
+function harakaOf(I,L){const bd=I.filter(a=>a.kind==='body');if(!bd.length)return [];const top=Math.min(...bd.map(b=>b.y0)),bot=Math.max(...bd.map(b=>b.y1));
+  const ms=I.filter(a=>a.kind==='mark'),ups=ms.filter(a=>a.pos==='up'),downs=ms.filter(a=>a.pos==='down');
+  const hi=arr=>arr.reduce((p,a)=>a.cy<p.cy?a:p);
+  if(L&&DOTS_UP.includes(L)){const u=[...ups,...I.filter(a=>a.kind==='dot'&&a.cy<top+(bot-top)*.25)];
+    if(u.length>=2){const t=hi(u);return t.kind==='dot'?['َ','ُ']:[hShape(t)]}
+    if(downs.length)return ['ِ'];return ups.length?[hShape(ups[0])]:[]}
+  if(L&&'بجي'.includes(L)){if(ups.length)return [hShape(hi(ups))];return downs.length?['ِ']:[]}
+  if(ups.length&&downs.length)return ['ِ',hShape(hi(ups))];
+  if(downs.length)return ['ِ'];return ups.length?[hShape(hi(ups))]:[]}
 async function recognize(strokes){if(navigator.onLine===false)throw new Error('offline');const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),6000);
   try{const body={options:'enable_pre_space',requests:[{writing_guide:{writing_area_width:Math.round(PAD.W),writing_area_height:Math.round(PAD.H)},ink:strokes.map(s=>[s.x.map(Math.round),s.y.map(Math.round),s.t.map(t=>t-strokes[0].t[0])]),language:'ar',max_num_results:10,max_completions:0}]};
     const r=await fetch('https://inputtools.google.com/request?ime=handwriting&app=translate&dbg=1&cs=1&oe=UTF-8',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctl.signal});
@@ -479,7 +483,7 @@ function sylOk(c,t,easy){const L=norm(t)[0],V=norm(t).slice(1);if(!c)return fals
   if(easy){const i=[...c.slice(0,2)].findIndex(ch=>ch===L||rasm(ch)===rasm(L)||(LIKE[L]||'').includes(ch));if(i<0)return false;return !V||c.slice(i+1).includes(V)||(V==='ا'&&/[لا]/.test(c.slice(i+1)))}
   if(rasm(c[0])!==rasm(L))return false;if(c[0]!==L&&c.length>2)return false;return !V||c.slice(1,3).includes(V)}
 // أشكال يقرؤها جهاز التعرف أحياناً بدل حرف الطفل (مثل مـ تُقرأ هـ)
-const LIKE={'م':'هةحجع','ق':'فو','ب':'تثنيى'};
+const LIKE={'م':'هةحجعخصضطظوفقد','ق':'فوڡٯ','ب':'تثنيى','ش':'سثتنبيى','س':'شثتنبيى','ن':'بتثيى','د':'ذرز','ر':'زدو'};
 // الكلمة: مطابقة، أو خطأ في النقاط فقط، أو حرف واحد مختلف في كلمة من ٤ أحرف فأكثر
 function wordOk(c,t,easy){if(c===t)return true;if(rasm(c)===rasm(t))return true;if(easy&&t.length>=3&&near(c,t,1))return true;return t.length>=4&&near(c,t)}
 /* بديل بلا إنترنت: مقارنة شكل الخط بالإجابات المحتملة (رسم الحروف بلا نقاط) */
