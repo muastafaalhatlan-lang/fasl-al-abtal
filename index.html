@@ -581,6 +581,7 @@ tr.st-blocked td{background:color-mix(in srgb,var(--coral) 10%,transparent)}tr.s
 .sw{appearance:none;width:46px;height:26px;border-radius:99px;background:#CBD5E1;position:relative;cursor:pointer;transition:.2s;flex-shrink:0}
 .sw::after{content:'';position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .sw:checked{background:var(--grass)}.sw:checked::after{right:23px}
+.rp-pl{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.rp-parts td.y{background:#DCFCE7}.rp-parts td.n{background:#FEE2E2}
 #printSheet{display:none}
 @media print{body>*:not(#printSheet){display:none!important}#printSheet{display:grid!important;grid-template-columns:repeat(3,62mm);grid-auto-rows:88mm;gap:4mm;justify-content:center;padding:4mm 0}#printSheet img{width:62mm;height:88mm;border:1px dashed #bbb;break-inside:avoid}@page{size:A4;margin:8mm}}
 .qr-card .qr img,.qr-card .qr canvas{width:130px!important;height:130px!important}
@@ -1205,9 +1206,9 @@ window.addEventListener('message',e=>{
   if(Date.now()-GF.last<1500)return;GF.last=Date.now();
   const g=D.games.find(x=>x.id===GF.gid)||D.sheets.find(x=>x.id===GF.gid);const s=me();const m=$('#gfMsg');
   if(!s){if(m)m.textContent=`وضع المعلم: النتيجة ${sc}/${mx} (لا تُحفظ)`;return}
-  const det=typeof d.detail==='string'?d.detail.replace(/[<>]/g,'').slice(0,80):'';
+  const det=typeof d.detail==='string'?d.detail.replace(/[<>]/g,'').slice(0,80):'';const parts=gfParts(d.parts);
   const ansX=GF.sheet&&GF.ans&&GF.ans.length?{ans:GF.ans.slice(0,150),kind:'sheet',dur:Math.round((Date.now()-(GF.start||Date.now()))/1000)}:{};if(GF.sheet)GF.ans=[];
-  D.scores.push(Object.assign({id:uid(),sid:s.id,gid:GF.gid,score:sc,max:mx,t:Date.now()},det?{detail:det}:{},ansX));notify(`🎮 ${s.name} أنهى «${g?g.title:'لعبة'}»${det?' ('+det+')':''} بنتيجة ${sc}/${mx}`,'results');save();
+  D.scores.push(Object.assign({id:uid(),sid:s.id,gid:GF.gid,score:sc,max:mx,t:Date.now()},det?{detail:det}:{},parts?{parts}:{},ansX));notify(`🎮 ${s.name} أنهى «${g?g.title:'لعبة'}»${det?' ('+det+')':''} بنتيجة ${sc}/${mx}`,'results');save();
   if(m){m.textContent=`🌟 سُجّلت نتيجتك: ${sc} من ${mx}`;m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop')}sfx('good')});
 /* mini games */
 const WORDS=[['ب','بطة','🦆'],['ت','تفاحة','🍎'],['س','سمكة','🐟'],['ق','قطة','🐱'],['ش','شمس','☀️'],['ف','فيل','🐘'],['ج','جمل','🐫'],['م','موز','🍌'],['ن','نحلة','🐝'],['ك','كرة','⚽'],['ز','زرافة','🦒'],['ح','حصان','🐴']];
@@ -1293,6 +1294,17 @@ async function openSheet(id,dl){const x=D.sheets.find(s=>s.id===id);if(!x||!x.fi
   const w=window.open(u,'_blank');if(!w){const a=document.createElement('a');a.href=u;a.target='_blank';document.body.appendChild(a);a.click();a.remove()}setTimeout(()=>URL.revokeObjectURL(u),120000)}
 /* ---------- الكشف المفصل لأوراق العمل: كل طالب، كل سؤال، والفصل كاملاً ---------- */
 function rpPick(list,mode){if(!list.length)return null;const a=list.slice().sort((x,y)=>x.t-y.t);return mode==='last'?a[a.length-1]:mode==='best'?a.slice().sort((x,y)=>(y.score/y.max)-(x.score/x.max)||x.t-y.t)[0]:a[0]}
+/* درجات أجزاء الورقة (مثل: السؤال الأول 13.5 من 20) ترسلها الورقة في fasl-score كـ parts:[{t,s,m}] */
+function gfParts(a){if(!Array.isArray(a))return null;const o=a.slice(0,12).map(x=>({t:String(x&&x.t||'').replace(/[<>]/g,'').slice(0,40),s:Math.round((+(x&&x.s)||0)*10)/10,m:Math.round((+(x&&x.m)||0)*10)/10})).filter(x=>x.t&&isFinite(x.s)&&isFinite(x.m)&&x.m>0&&x.s>=0&&x.s<=x.m);return o.length?o:null}
+function rpPartNames(chosen){const out=[];[...chosen.values()].forEach(r=>(r.parts||[]).forEach(p=>{if(!out.some(o=>o.t===p.t))out.push({t:p.t,m:p.m})}));return out}
+const rpPartOf=(r,t)=>(r&&r.parts||[]).find(p=>p.t===t);
+const rpN=n=>String(Math.round(n*10)/10);
+function rpPartsTable(id,chosen,done){const P=rpPartNames(chosen);if(!P.length)return '';
+  const rows=done.map(s=>({s,r:chosen.get(s.id)})).sort((a,b)=>b.r.score/b.r.max-a.r.score/a.r.max);
+  const avg=t=>{const v=rows.map(x=>rpPartOf(x.r,t)).filter(Boolean);return v.length?pct(v.reduce((a,p)=>a+p.s,0),v.reduce((a,p)=>a+p.m,0)):0};
+  return `<h4>درجات الأسئلة</h4><div class="rp-mx-wrap"><table class="rp-t rp-parts"><thead><tr><th>الطالب</th>${P.map(p=>`<th class="c">${esc(p.t)}<br><small class="muted">من ${rpN(p.m)}</small></th>`).join('')}<th class="c">المجموع</th></tr></thead><tbody>
+    ${rows.map(x=>`<tr><td><a href="#" onclick="event.preventDefault();sheetReport('${id}',{tab:'student',sid:'${x.s.id}'})">${esc(x.s.name)}</a></td>${P.map(p=>{const v=rpPartOf(x.r,p.t);if(!v)return '<td class="c">—</td>';const q=pct(v.s,v.m);return `<td class="c ${q>=80?'y':q<50?'n':''}">${rpN(v.s)}</td>`}).join('')}<td class="c"><b>${x.r.score}/${x.r.max}</b></td></tr>`).join('')}
+    <tr class="rp-foot"><td>متوسط الفصل</td>${P.map(p=>`<td class="c">${avg(p.t)}%</td>`).join('')}<td class="c">${rows.length?pct(rows.reduce((a,x)=>a+x.r.score,0),rows.reduce((a,x)=>a+x.r.max,0)):0}%</td></tr></tbody></table></div>`}
 function rpFirst(r){const m=new Map();(r&&r.ans||[]).forEach(x=>{if(!m.has(x.q))m.set(x.q,{...x,tries:1});else m.get(x.q).tries++});return m}
 function rpData(id,mode){const recs=(D.scores||[]).filter(r=>r.gid===id);const by=new Map();recs.forEach(r=>{if(!by.has(r.sid))by.set(r.sid,[]);by.get(r.sid).push(r)});
   const chosen=new Map();by.forEach((l,sid)=>chosen.set(sid,rpPick(l,mode)));const qs=[];
@@ -1300,7 +1312,7 @@ function rpData(id,mode){const recs=(D.scores||[]).filter(r=>r.gid===id);const b
   return {recs,by,chosen,qs}}
 const pct=(a,b)=>b?Math.round(a/b*100):0;
 function sheetReport(id,opt){const x=D.sheets.find(s=>s.id===id);if(!x)return;const U=S.ui.rp=Object.assign({id,tab:'class',mode:'first',sid:''},S.ui.rp&&S.ui.rp.id===id?S.ui.rp:{},opt||{});
-  const {recs,by,chosen,qs}=rpData(id,U.mode);const st=D.students;const done=st.filter(s=>by.has(s.id)),notDone=st.filter(s=>!by.has(s.id));
+  const {recs,by,chosen,qs}=rpData(id,U.mode);const st=D.students;const PN=rpPartNames(chosen);const done=st.filter(s=>by.has(s.id)),notDone=st.filter(s=>!by.has(s.id));
   const avg=done.length?Math.round(done.reduce((a,s)=>{const r=chosen.get(s.id);return a+r.score/r.max},0)/done.length*100):0;
   const head=`<div class="modal-h"><h3>📊 ${esc(x.title)}</h3><button class="icon-btn" onclick="closeLayer()" aria-label="إغلاق">✖️</button></div>
   <div class="row rp-bar"><div class="tabs">${[['class','👥 الفصل كاملاً'],['student','👤 كل طالب'],['matrix','🔢 جدول الإجابات']].map(t=>`<button class="${U.tab===t[0]?'on':''}" onclick="sheetReport('${id}',{tab:'${t[0]}'})">${t[1]}</button>`).join('')}</div>
@@ -1317,23 +1329,24 @@ function sheetReport(id,opt){const x=D.sheets.find(s=>s.id===id);if(!x)return;co
         ${bad.length?`<div><b>أخطأ فيه:</b> ${bad.map(v=>`<a href="#" onclick="event.preventDefault();sheetReport('${id}',{tab:'student',sid:'${v.s.id}'})">${esc(v.s.name)}</a>`).join('، ')}</div>`:'<div>🎉 أجاب الجميع إجابة صحيحة</div>'}
         ${ok.length?`<div class="muted"><b>أصاب فيه:</b> ${ok.map(v=>esc(v.s.name)).join('، ')}</div>`:''}</div></details>`}).join('');
     const rank=done.map(s=>({s,r:chosen.get(s.id)})).sort((a,b)=>b.r.score/b.r.max-a.r.score/a.r.max);
-    body=stats+(qs.length?`<h4>تحليل الأسئلة <small class="muted">(اضغط على السؤال للتفاصيل — مرتبة كما في الورقة)</small></h4><div class="rp-qs">${rows}</div>`:`<p class="muted">هذه الورقة ترسل الدرجة فقط بدون تفاصيل الأسئلة.</p>`)+
+    body=stats+rpPartsTable(id,chosen,done)+(qs.length?`<h4>تحليل الأسئلة <small class="muted">(اضغط على السؤال للتفاصيل — مرتبة كما في الورقة)</small></h4><div class="rp-qs">${rows}</div>`:`<p class="muted">هذه الورقة ترسل الدرجة فقط بدون تفاصيل الأسئلة.</p>`)+
       `<h4>درجات الطلاب</h4><div class="rp-rank">${rank.map(v=>{const p=pct(v.r.score,v.r.max);return `<button class="rp-chip ${p>=80?'ok':p>=50?'warn':'bad'}" onclick="sheetReport('${id}',{tab:'student',sid:'${v.s.id}'})">${esc(v.s.name)} <b>${v.r.score}/${v.r.max}</b></button>`}).join('')}</div>
       ${notDone.length?`<h4>لم يحلّ بعد (${notDone.length})</h4><p class="muted">${notDone.map(s=>esc(s.name)).join('، ')}</p>`:''}`}
   else if(U.tab==='student'){const sid=U.sid&&by.has(U.sid)?U.sid:(done[0]||{}).id;const list=(by.get(sid)||[]).slice().sort((a,b)=>a.t-b.t);
     body=`<label class="f" style="max-width:340px">الطالب<select class="input" onchange="sheetReport('${id}',{sid:this.value})">${done.map(s=>`<option value="${s.id}" ${s.id===sid?'selected':''}>${esc(s.name)} — ${(by.get(s.id)||[]).length} محاولة</option>`).join('')}</select></label>`+
       list.map((r,k)=>{const m=rpFirst(r),p=pct(r.score,r.max);return `<div class="rp-att"><div class="row" style="justify-content:space-between"><b>المحاولة ${k+1} <small class="muted">${fmt(r.t)}${r.dur?` · ⏱️ ${Math.floor(r.dur/60)}:${String(r.dur%60).padStart(2,'0')}`:''}</small></b><span class="rp-p ${p>=80?'ok':p>=50?'warn':'bad'}">${r.score}/${r.max} · ${p}%</span></div>
+        ${r.parts&&r.parts.length?`<div class="rp-pl">${r.parts.map(q=>`<span class="pill">${esc(q.t)}: <b>${rpN(q.s)}</b> من ${rpN(q.m)}</span>`).join('')}</div>`:''}
         ${m.size?`<table class="rp-t"><thead><tr><th>#</th><th>السؤال</th><th>إجابة الطالب</th><th class="c">النتيجة</th></tr></thead><tbody>${[...m.values()].map((a,i)=>`<tr class="${a.ok?'':'rp-wrong'}"><td>${i+1}</td><td>${esc(a.q)}</td><td>${esc(a.a||'—')}${!a.ok&&a.r?`<br><small class="muted">الصحيحة: ${esc(a.r)}</small>`:''}${a.tries>1?`<br><small class="muted">🔁 حاول ${a.tries} مرات</small>`:''}</td><td class="c">${a.ok?'✅':'❌'}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">الدرجة فقط (لا توجد تفاصيل أسئلة لهذه المحاولة).</p>'}</div>`}).join('')}
-  else{body=stats+(qs.length?`<div class="rp-mx-wrap"><table class="rp-mx"><thead><tr><th>الطالب</th>${qs.map((q,i)=>`<th title="${esc(q)}">س${i+1}</th>`).join('')}<th>الدرجة</th></tr></thead><tbody>
-      ${st.map(s=>{const r=chosen.get(s.id);if(!r)return `<tr class="rp-none"><td>${esc(s.name)}</td>${qs.map(()=>'<td>—</td>').join('')}<td>لم يحل</td></tr>`;const m=rpFirst(r);
-        return `<tr><td><a href="#" onclick="event.preventDefault();sheetReport('${id}',{tab:'student',sid:'${s.id}'})">${esc(s.name)}</a></td>${qs.map(q=>{const a=m.get(q);return a?`<td class="${a.ok?'y':'n'}" title="${esc(a.a||'')}">${a.ok?'✓':'✗'}</td>`:'<td>—</td>'}).join('')}<td><b>${r.score}/${r.max}</b></td></tr>`}).join('')}
-      <tr class="rp-foot"><td>نسبة الإصابة</td>${qs.map(q=>{const res=done.map(s=>rpFirst(chosen.get(s.id)).get(q)).filter(Boolean);return `<td>${pct(res.filter(a=>a.ok).length,res.length)}%</td>`}).join('')}<td>${avg}%</td></tr></tbody></table></div>
+  else{body=stats+(qs.length?`<div class="rp-mx-wrap"><table class="rp-mx"><thead><tr><th>الطالب</th>${qs.map((q,i)=>`<th title="${esc(q)}">س${i+1}</th>`).join('')}${PN.map(p=>`<th>${esc(p.t)}</th>`).join('')}<th>الدرجة</th></tr></thead><tbody>
+      ${st.map(s=>{const r=chosen.get(s.id);if(!r)return `<tr class="rp-none"><td>${esc(s.name)}</td>${qs.map(()=>'<td>—</td>').join('')}${PN.map(()=>'<td>—</td>').join('')}<td>لم يحل</td></tr>`;const m=rpFirst(r);
+        return `<tr><td><a href="#" onclick="event.preventDefault();sheetReport('${id}',{tab:'student',sid:'${s.id}'})">${esc(s.name)}</a></td>${qs.map(q=>{const a=m.get(q);return a?`<td class="${a.ok?'y':'n'}" title="${esc(a.a||'')}">${a.ok?'✓':'✗'}</td>`:'<td>—</td>'}).join('')}${PN.map(p=>{const v=rpPartOf(r,p.t);return `<td><b>${v?rpN(v.s):'—'}</b></td>`}).join('')}<td><b>${r.score}/${r.max}</b></td></tr>`}).join('')}
+      <tr class="rp-foot"><td>نسبة الإصابة</td>${qs.map(q=>{const res=done.map(s=>rpFirst(chosen.get(s.id)).get(q)).filter(Boolean);return `<td>${pct(res.filter(a=>a.ok).length,res.length)}%</td>`}).join('')}${PN.map(p=>{const v=done.map(s=>rpPartOf(chosen.get(s.id),p.t)).filter(Boolean);return `<td>${v.length?pct(v.reduce((a,x)=>a+x.s,0),v.reduce((a,x)=>a+x.m,0)):0}%</td>`}).join('')}<td>${avg}%</td></tr></tbody></table></div>
       <div class="rp-legend">${qs.map((q,i)=>`<div><b>س${i+1}:</b> ${esc(q)}</div>`).join('')}</div>`:'<p class="muted">لا توجد تفاصيل أسئلة.</p>')}
   modal(`<div id="rpBox">${head}${body}</div>`,true)}
 function rpCSV(id){const x=D.sheets.find(s=>s.id===id),U=S.ui.rp||{mode:'first'};const {chosen,qs}=rpData(id,U.mode);const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
-  const rows=[['الطالب',...qs.map((t,i)=>'س'+(i+1)+': '+t),'الدرجة','من','النسبة','التاريخ']];
-  D.students.forEach(s=>{const r=chosen.get(s.id);if(!r)return rows.push([s.name,...qs.map(()=>''),'لم يحل','','','']);const m=rpFirst(r);
-    rows.push([s.name,...qs.map(t=>{const a=m.get(t);return a?(a.ok?'✓ ':'✗ ')+(a.a||''):''}),r.score,r.max,pct(r.score,r.max)+'%',new Date(r.t).toLocaleString('ar-SA-u-ca-gregory')])});
+  const PN=rpPartNames(chosen);const rows=[['الطالب',...qs.map((t,i)=>'س'+(i+1)+': '+t),...PN.map(p=>p.t+' (من '+rpN(p.m)+')'),'الدرجة','من','النسبة','التاريخ']];
+  D.students.forEach(s=>{const r=chosen.get(s.id);if(!r)return rows.push([s.name,...qs.map(()=>''),...PN.map(()=>''),'لم يحل','','','']);const m=rpFirst(r);
+    rows.push([s.name,...qs.map(t=>{const a=m.get(t);return a?(a.ok?'✓ ':'✗ ')+(a.a||''):''}),...PN.map(p=>{const v=rpPartOf(r,p.t);return v?v.s:''}),r.score,r.max,pct(r.score,r.max)+'%',new Date(r.t).toLocaleString('ar-SA-u-ca-gregory')])});
   const blob=new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`كشف-${x?x.title:'ورقة'}.csv`;document.body.appendChild(a);a.click();a.remove();toast('⬇️ نُزّل الكشف (يفتح في Excel)')}
 function rpPrint(){const b=document.getElementById('rpBox');if(!b)return;const w=window.open('','_blank');if(!w)return toast('اسمح بالنوافذ المنبثقة للطباعة');
   w.document.write(`<html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>الكشف المفصل</title><style>body{font-family:Tajawal,Arial,sans-serif;padding:16px;color:#111}button,select,.rp-bar,.icon-btn{display:none!important}details{display:block}details>*{display:block}summary{font-weight:700}table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid #ccc;padding:4px 6px;font-size:13px;text-align:center}.y{background:#DCFCE7}.n{background:#FEE2E2}.rp-wrong{background:#FEF2F2}.rp-stats{display:flex;gap:16px}</style></head><body>${b.innerHTML.replace(/<details/g,'<details open')}</body></html>`);w.document.close();setTimeout(()=>w.print(),300)}

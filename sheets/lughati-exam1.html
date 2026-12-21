@@ -352,7 +352,7 @@ function submit(){if(SUBMITTED)return;if(PAD.opts)return;const left=Object.entri
   left.forEach(([id])=>{setRes(id,false,'لم يُجب',0);IT[id].tries=0});SUBMITTED=true;closePad();
   Object.values(IT).forEach(x=>post({type:'fasl-answer',q:x.q,a:String(x.a||'').slice(0,60),ok:!!x.ok,right:x.right,tries:x.tries||1}));const tot=Math.round(total()),sec=Math.round((Date.now()-T0)/1000),mm=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
   const pct=tot/40,stars=pct>=.9?3:pct>=.7?2:pct>=.4?1:0;
-  post({type:'fasl-score',score:tot,max:40,detail:'⏱ '+mm+' • '+'⭐'.repeat(stars)});
+  post({type:'fasl-score',score:tot,max:40,detail:'⏱ '+mm+' • '+'⭐'.repeat(stars),parts:QS.map(q=>({t:q[0],s:Math.round(q[1].reduce((a,k)=>a+secPts(k),0)*10)/10,m:q[2]}))});
   $('#submit').disabled=true;$('#submit').textContent='تم التسليم ✔ — صُحّحت الورقة';
   grade(tot);scrollTo({top:0,behavior:'smooth'});speakTTS('أحسنت يا بطل. حصلت على '+tot+' من أربعين');if(stars)confetti()}
 /* ---------------- التصحيح بعد التسليم: ✔ و ✘ على الورقة + درجة كل فقرة وكل سؤال ---------------- */
