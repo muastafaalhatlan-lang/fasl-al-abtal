@@ -27,6 +27,12 @@ td,th{border:1.5px solid #000;padding:4px 6px}
 .sep{height:4px;background:var(--teal);margin:22px 0 16px}
 .sep.thin{height:3px;margin:16px 0 10px}
 .dear{text-align:center;font-size:16px;margin:0 0 14px}
+.mk{position:absolute;top:-6px;inset-inline-end:-6px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:900 17px/1 sans-serif;color:#fff;z-index:3;box-shadow:0 1px 3px rgba(0,0,0,.3);pointer-events:none}
+.graded #dGo{display:none}.mk.ok{background:#1f9d55}.mk.no{background:#d93025}
+.graded .g-ok,.graded .g-no{position:relative}.graded .g-ok{background:#eafaf0!important}.graded .g-no{background:#fdecea!important}
+.gs{margin-inline-start:auto;text-decoration:none;font-weight:800;color:#0b5;background:#eafaf0;border:2px solid #1f9d55;border-radius:10px;padding:1px 10px;white-space:nowrap}
+.gq{display:grid;border:2px solid #000;border-radius:8px;min-width:64px;text-align:center;font-weight:800;overflow:hidden}.gq b{color:#d93025;font-size:20px;border-bottom:2px solid #000;padding:2px 6px}.gq span{padding:2px 6px}
+.gcard{border:3px solid #1f9d55;border-radius:16px;padding:12px 14px;margin:8px auto 14px;max-width:640px;background:#f3fbf6;text-align:center}.gcard .gt{font-size:22px;margin-bottom:8px}.gcard .gt b{color:#d93025;font-size:28px}.gcard table td{padding:6px 10px;text-align:start}.gcard .gtot td{background:#ffe9a8;font-weight:800}.gcard p{margin:8px 0 0;font-size:14px}
 .qh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin:6px 0}
 .qh .t{font-size:18px;text-decoration:underline;text-underline-offset:5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .ph{font-size:14px;text-decoration:underline;text-underline-offset:4px;margin:16px 0 8px;display:flex;align-items:center;gap:8px}
@@ -347,8 +353,25 @@ function submit(){if(SUBMITTED)return;if(PAD.opts)return;const left=Object.entri
   Object.values(IT).forEach(x=>post({type:'fasl-answer',q:x.q,a:String(x.a||'').slice(0,60),ok:!!x.ok,right:x.right,tries:x.tries||1}));const tot=Math.round(total()),sec=Math.round((Date.now()-T0)/1000),mm=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
   const pct=tot/40,stars=pct>=.9?3:pct>=.7?2:pct>=.4?1:0;
   post({type:'fasl-score',score:tot,max:40,detail:'⏱ '+mm+' • '+'⭐'.repeat(stars)});
-  $('#submit').disabled=true;$('#submit').textContent='تم التسليم ✔ أحسنت يا بطل';
-  scrollTo({top:0,behavior:'smooth'});speakTTS('انتهت الأسئلة. أتمنى لكم التوفيق يا أبطال');if(stars)confetti()}
+  $('#submit').disabled=true;$('#submit').textContent='تم التسليم ✔ — صُحّحت الورقة';
+  grade(tot);scrollTo({top:0,behavior:'smooth'});speakTTS('أحسنت يا بطل. حصلت على '+tot+' من أربعين');if(stars)confetti()}
+/* ---------------- التصحيح بعد التسليم: ✔ و ✘ على الورقة + درجة كل فقرة وكل سؤال ---------------- */
+function itemEl(id){let m;
+  if(m=/^s3_(\d+)$/.exec(id))return $('[data-mw="'+m[1]+'"]');
+  if(m=/^s4_(\d+_\d+)$/.exec(id))return $('.cw[data-k="'+m[1]+'"]');
+  if(id==='s6'){const sl=$('.slot[data-g="s6"]');return sl&&sl.closest('td')}
+  if(/^s5_/.test(id)){const j=$('[data-j="'+id+'"]');return j&&j.closest('td')}
+  return $('[data-id="'+id+'"]')||$('[data-d="'+id+'"]')||$('[data-it="'+id+'"]')}
+const QS=[['السؤال الأول',['s1','s2','s3','s4','s5','s6','s7'],20],['السؤال الثاني',['q2'],5],['السؤال الثالث',['q3a','q3b'],5],['السؤال الرابع',['q4'],10]];
+const PH_SEC=['s1','s2','s3','s4','s5','s6','s7','q3a','q3b'];
+const secMax=k=>k==='q4'?10:PAPER[k].pts;
+function grade(tot){document.body.classList.add('graded');
+  Object.entries(IT).forEach(([id,x])=>{const el=itemEl(id);if(!el)return;el.classList.add(x.ok?'g-ok':'g-no');const mk=document.createElement('span');mk.className='mk '+(x.ok?'ok':'no');mk.textContent=x.ok?'✔':'✘';el.appendChild(mk)});
+  const got=k=>fmtN(secPts(k)),qgot=q=>fmtN(q[1].reduce((a,k)=>a+secPts(k),0));
+  $$('.ph').forEach((ph,i)=>{const k=PH_SEC[i];if(!k)return;ph.insertAdjacentHTML('beforeend',`<span class="gs">${got(k)} من ${fmtN(secMax(k))}</span>`)});
+  $$('.qh').forEach((qh,i)=>{const q=QS[i];if(q)qh.insertAdjacentHTML('beforeend',`<div class="gq"><b>${qgot(q)}</b><span>${fmtN(q[2])}</span></div>`)});
+  const rows=QS.map(q=>`<tr><td>${q[0]}</td><td><b>${qgot(q)}</b> من ${fmtN(q[2])}</td></tr>`).join('');
+  $('#app').insertAdjacentHTML('afterbegin',`<div class="gcard"><div class="gt">🌟 نتيجتك: <b>${fmtN(tot)}</b> من ${fmtN(40)}</div><table class="full">${rows}<tr class="gtot"><td>المجموع</td><td><b>${fmtN(tot)}</b> من ${fmtN(40)}</td></tr></table><p>✔ إجابة صحيحة &nbsp; ✘ إجابة تحتاج مراجعة</p></div>`)}
 function confetti(){const c=$('#confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;const P=Array.from({length:120},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,v:2+Math.random()*3,r:Math.random()*6.28,c:['#ffc53d','#ff7a59','#1f9d55','#2f7de1','#7d5bd6'][Math.floor(Math.random()*5)]}));let n=0;
   (function f(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.y+=p.v;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-5,-3,10,6);x.restore()});if(++n<260)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})()}
 
