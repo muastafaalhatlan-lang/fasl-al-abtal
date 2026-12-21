@@ -488,6 +488,7 @@ async function recognize(strokes){if(navigator.onLine===false)throw new Error('o
   try{const body={options:'enable_pre_space',requests:[{writing_guide:{writing_area_width:Math.round(PAD.W),writing_area_height:Math.round(PAD.H)},ink:strokes.map(s=>[s.x.map(Math.round),s.y.map(Math.round),s.t.map(t=>t-strokes[0].t[0])]),language:'ar',max_num_results:10,max_completions:0}]};
     const r=await fetch('https://inputtools.google.com/request?ime=handwriting&app=translate&dbg=1&cs=1&oe=UTF-8',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctl.signal});
     const j=await r.json();if(j[0]!=='SUCCESS')throw new Error('fail');return (j[1][0][1]||[]).map(String)}finally{clearTimeout(tm)}}
+function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
 function near(a,b,any){if(b.length<(any?3:4)||Math.abs(a.length-b.length)>1)return false;let i=0,j=0,e=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++e>1)return false;if(a.length>b.length)i++;else if(a.length<b.length)j++;else{i++;j++}}return e+(a.length-i)+(b.length-j)<=1}
 const TAN={'ً':'َ','ٌ':'ُ','ٍ':'ِ'};
 // بدون إنترنت: نقارن خط الطالب بالحرف المطلوب وبحروف أخرى، فلا يُقبل حرف مختلف أو خربشة
@@ -505,8 +506,14 @@ async function gradeInk1(strokes,o,I,allP){const core=I.filter(a=>a.kind!=='mark
   try{const [a,b]=await Promise.all([recognize(core),allP]);cands=[...a,...b]}catch(e){cands=null}
   if(o.multi){// النسخ: صحيحة إن كُتبت الجملة (يُسمح بخطأ في كلمة واحدة)
     const ws=o.multi.map(norm);let best=0,read='';
-    if(cands&&cands.length){for(const c of cands){const cw=bare(c).split(/\s+/).map(norm),n=ws.filter(w=>cw.includes(w)).length;if(n>best){best=n;read=c}}if(cands.some(c=>norm(c)===ws.join('')))best=ws.length;read=read||cands[0]}
-    else{const r=shapeMatch(core,ws.join(' '),[]);best=r.ok?ws.length:0;read='(بلا إنترنت)'}
+    // الكلمة تُحسب إن قُرئت كما هي أو بخطأ في النقاط أو بحرف واحد مختلف؛ والجملة كلها تُقبل إن قاربت المطلوب
+    const wOk=(x,w)=>x===w||rasm(x)===rasm(w)||near(x,w,1),all=rasm(ws.join(''));
+    if(cands&&cands.length){for(const c of cands){const cw=bare(c).split(/\s+/).map(norm).filter(Boolean),n=ws.filter(w=>cw.some(x=>wOk(x,w))).length;if(n>best){best=n;read=c}
+        if(lev(rasm(norm(c)),all)<=Math.ceil(all.length*.3)){best=ws.length;read=c}}read=read||cands[0]}
+    else{// بلا إنترنت: نعدّ الكلمات المكتوبة (مجموعات الحبر المتباعدة) ونتأكد أن الطالب كتب سطراً كاملاً
+      const g=PAD.g||100,B=splitInk(core).filter(a=>a.kind==='body').sort((a,b)=>b.x1-a.x1);let n=0,edge=1e9;
+      B.forEach(a=>{if(a.x1<edge-g*.45)n++;edge=Math.min(edge,a.x0)});const wd=B.length?Math.max(...B.map(a=>a.x1))-Math.min(...B.map(a=>a.x0)):0;
+      best=(B.length>=ws.length*2&&wd>g*3.5&&n>=ws.length-1&&n<=ws.length*2)?ws.length:0;read='(بلا إنترنت)'}
     return {ok:best>=ws.length-1,read,hint:'اكتب الجملة كاملة بوضوح'}}
   let match=null,read='';
   if(cands&&cands.length){const nc=cands.map(norm);read=cands[0]||'';match=targets.find(t=>o.kind==='syl'?nc.some(c=>sylOk(c,t,o.easy)):nc.some(c=>wordOk(c,norm(t),o.easy)))||null}
