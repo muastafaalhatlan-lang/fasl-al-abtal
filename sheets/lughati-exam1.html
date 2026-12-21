@@ -120,6 +120,21 @@ td,th{border:1.5px solid #000;padding:4px 6px}
 .slot.wide{min-width:110px}.slot.hl{border-color:#e0a800;background:#fff8d6}
 .slot .tl{margin:0}
 .joined{min-height:30px;font-size:26px;color:#1b3a8a;margin-top:4px}
+.hold{display:inline-block}
+/* فقرة ٥: مربعات متلاصقة، والحرف يأخذ شكله (أول/وسط/آخر) بالنقر */
+.slots.join{gap:0;flex-wrap:nowrap;direction:rtl}
+.slots.join .slot{flex:1 1 0;min-width:0;max-width:46px;border-radius:0;margin-inline-start:-2px;overflow:hidden}
+@media (max-width:700px){.slots.join .slot{min-height:40px}.slots.join .slot .tl{font-size:22px!important}.s5tip{font-size:11px}}
+.slots.join .slot:first-child{border-radius:0 10px 10px 0}.slots.join .slot:last-child{border-radius:10px 0 0 10px}
+.slots.join .slot.full{border-color:transparent;background:transparent}
+.slots.join .slot .tl{border:0;box-shadow:none;background:transparent;padding:0;margin:0;min-width:0;width:100%;font-size:32px;white-space:nowrap;display:flex;overflow:hidden;color:#111}
+.slots.join .slot{border-width:2px}.slots.join .slot.full{border:0;padding:2px}
+.slots.join .slot .tl{justify-content:center;align-items:baseline}.slots.join .slot .tl b{font-weight:inherit;flex:none}
+.slots.join .slot .tl i{font-style:normal;flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap}
+.slots.join .slot .tl[data-f="3"] i{direction:ltr}
+.tl.ph{visibility:visible;opacity:.25;border-style:dashed;box-shadow:none}
+.slots.join .slot .tl.sel{background:#fff4c2}
+.s5tip{font-size:13px;color:#777;margin-top:6px}
 .dash{margin:0 2px}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 </style>
@@ -161,7 +176,7 @@ const PAPER={
 };
 const SAY={  // ما يُقرأ بصوت الجهاز عند الضغط على 🔊
   s1:'اكتب الحروف التالية بالأصوات القصيرة والطويلة وفق المثال',s2:'حلل الكلمات التالية إلى مقاطع وأصوات',s3:'صل الكلمة بالصورة المناسبة',
-  s4:'حوط الحرف المشترك بين الكلمات',s5:'رتب الحروف لتكوين كلمات ذات معنى. اسحب كل حرف إلى مكانه',s6:'رتب الكلمات لتكوين جملة مفيدة. اسحب الكلمات بالترتيب',
+  s4:'حوط الحرف المشترك بين الكلمات',s5:'رتب الحروف لتكوين كلمات ذات معنى. اسحب كل حرف إلى مربعه، ثم اضغط على الحرف ليتغير شكله حتى تتصل الكلمة صحيحة',s6:'رتب الكلمات لتكوين جملة مفيدة. اسحب الكلمات بالترتيب',
   s7:'صنف الكلمات وفق الحرف الأول. اسحب كل كلمة إلى حرفها',q2:'انسخ الجملة التالية بخط جميل',q3a:'ضع دائرة على اسم الإشارة المناسب لكل صورة',q3b:'اختر الاسم المناسب للصورة التالية. اسحب الاسم إلى صورته',q4:'اكتب ما يملى عليك'};
 const LNAME={'ب':'بَاءٌ','م':'مِيمٌ','ق':'قَافٌ'};
 const VNAME={'َ':'مَعَ الْفَتْحَةِ','ُ':'مَعَ الضَّمَّةِ','ِ':'مَعَ الْكَسْرَةِ','َا':'مَعَ الْمَدِّ بِالْأَلِفِ','ُو':'مَعَ الْمَدِّ بِالْوَاوِ','ِي':'مَعَ الْمَدِّ بِالْيَاءِ'};
@@ -239,7 +254,7 @@ function build(){const P=PAPER,s1=P.s1;
 
   <div class="ph">فقرة ( ٥ ) : رتب الحروف المدروسة لتكوين كلمات ذات معنى ثم اكتبها: ${snd(SAY.s5)}</div>
   <div class="wrapq"><div class="c"><table class="full tc" style="table-layout:fixed"><tr>${P.s5.items.map((t,i)=>`<td class="bank" data-g="s5_${i}">${[...t].reverse().map(l=>tile(l)).join('')}</td>`).join('')}</tr>
-    <tr>${P.s5.items.map((t,i)=>(item('s5_'+i,'s5','رتّب الحروف: '+t.join(' '),bare(t.join(''))),`<td class="dz"><div class="slots">${t.map(()=>`<div class="slot" data-g="s5_${i}"></div>`).join('')}</div><div class="joined arw" data-j="s5_${i}"></div></td>`)).join('')}</tr></table></div></div>
+    <tr>${P.s5.items.map((t,i)=>(item('s5_'+i,'s5','رتّب الحروف: '+t.join(' '),bare(t.join(''))),`<td class="dz"><div class="slots join">${t.map(()=>`<div class="slot" data-g="s5_${i}"></div>`).join('')}</div><div class="joined arw" data-j="s5_${i}"></div><div class="s5tip">👆 اضغط الحرف لتغيير شكله</div></td>`)).join('')}</tr></table></div></div>
 
   <div class="ph">فقرة ( ٦ ) : رتب الكلمات لتكوين جملة مفيدة، ثم اكتبها: ${snd(SAY.s6)}</div>
   <div class="wrapq"><div class="c"><table class="full tc"><tr><td class="bank" data-g="s6">${P.s6.words.map(w=>tile(w)).join(' ')}</td></tr>
@@ -278,17 +293,29 @@ function build(){const P=PAPER,s1=P.s1;
 
 /* ---------------- السحب والإفلات (فقرات ٥ و٦ و٧) ---------------- */
 const tile=v=>`<span class="tl" data-v="${esc(v)}">${v}</span>`;
+// أشكال الحرف: 0 منفصل، 1 أول الكلمة، 2 وسطها، 3 آخرها. الحروف التي لا تتصل بما بعدها (ا د ذ ر ز و) لها شكلان فقط
+const NOCON='اأإآدذرزوؤة',KSH='ـــ';
+const formsOf=v=>NOCON.includes(bare(v)[0])?[0,3]:[0,1,2,3];
+const formTxt=(v,f)=>f===1?v+KSH:f===2?KSH+v+KSH:f===3?KSH+v:v;
+function wantForms(t){return t.map((l,i)=>{const p=i>0&&!NOCON.includes(bare(t[i-1])[0]),n=i<t.length-1&&!NOCON.includes(bare(l)[0]);return p&&n?2:p?3:n?1:0})}
+const KL='<i>'+'ـ'.repeat(14)+'</i>';
+function setForm(t,f){const v=t.dataset.v;t.dataset.f=f;t.innerHTML=f===1?`<b>${v}ـ</b>${KL}`:f===2?`${KL}<b>ـ${v}ـ</b>${KL}`:f===3?`${KL}<b>ـ${v}</b>`:`<b>${v}</b>`}
 let DSEL=null;
-function placeTile(t,slot){if(slot){const old=slot.querySelector('.tl');if(old&&old!==t)$(`.bank[data-g="${old.dataset.home}"]`).appendChild(old);slot.appendChild(t)}
-  else $(`.bank[data-g="${t.dataset.home}"]`).appendChild(t);ddCheck(t.dataset.home)}
+// كل بطاقة لها مكان ثابت في البنك (كما في الورقة)، يبقى فارغاً حين تُسحب وتعود إليه
+function toBank(t){const h=t.hold;if(t.dataset.f!=null)setForm(t,0);if(h){h.innerHTML='';h.appendChild(t)}else $(`.bank[data-g="${t.dataset.home}"]`).appendChild(t)}
+function placeTile(t,slot){const from=t.parentElement;if(slot){const old=slot.querySelector('.tl');if(old&&old!==t)toBank(old);
+    if(t.hold&&from===t.hold)t.hold.insertAdjacentHTML('beforeend',`<span class="tl ph">${esc(t.textContent)}</span>`);slot.appendChild(t)}
+  else toBank(t);
+  $$('.slots.join .slot').forEach(x=>x.classList.toggle('full',!!x.querySelector('.tl')));ddCheck(t.dataset.home)}
 function ddCheck(g){const P=PAPER;
-  if(g.startsWith('s5_')){const i=+g.slice(3),v=$$(`.slot[data-g="${g}"]`).map(x=>{const t=x.querySelector('.tl');return t?t.dataset.v:''});
-    $(`[data-j="${g}"]`).textContent=v.every(Boolean)?v.join(''):'';IT[g].redo=true;if(v.every(Boolean))setRes(g,v.join('|')===P.s5.items[i].join('|'),v.join(''),1);else IT[g].ok=null}
+  if(g.startsWith('s5_')){const i=+g.slice(3),ts=$$(`.slot[data-g="${g}"]`).map(x=>x.querySelector('.tl')),w=P.s5.items[i],wf=wantForms(w);IT[g].redo=true;
+    if(ts.every(Boolean)){const ok=ts.every((t,j)=>t.dataset.v===w[j]&&+t.dataset.f===wf[j]);setRes(g,ok,ts.map(t=>formTxt(t.dataset.v,+t.dataset.f)).join(' '),1)}else IT[g].ok=null}
   if(g==='s6'){const v=$$('.slot[data-g="s6"]').map(x=>{const t=x.querySelector('.tl');return t?t.dataset.v:''});IT.s6.redo=true;if(v.every(Boolean))setRes('s6',v.join(' ')===P.s6.ans,v.join(' '),1);else IT.s6.ok=null}
   if(g==='q3b')$$('.slot[data-g="q3b"]').forEach(x=>{const t=x.querySelector('.tl'),id=x.dataset.it,it=P.q3b.items[+id.slice(4)];IT[id].redo=true;if(t)setRes(id,it.a.includes(t.dataset.v),bare(t.dataset.v),1);else IT[id].ok=null});
   if(g==='s7')$$('.slot[data-g="s7"]').forEach(x=>{const t=x.querySelector('.tl'),id=x.dataset.it;IT[id].redo=true;if(t)setRes(id,bare(t.dataset.v)[0]===x.dataset.bin,bare(t.dataset.v),1);else IT[id].ok=null})}
 function slotAt(e,t){const el=document.elementFromPoint(e.clientX,e.clientY),s=el&&el.closest('.slot');return s&&s.dataset.g===t.dataset.home?s:null}
-function wireDnd(){$$('.bank[data-g] .tl').forEach(t=>t.dataset.home=t.closest('[data-g]').dataset.g);
+function wireDnd(){$$('.bank[data-g] .tl').forEach(t=>{t.dataset.home=t.closest('[data-g]').dataset.g;const h=document.createElement('span');h.className='hold';t.replaceWith(h);h.appendChild(t);t.hold=h;
+    if(t.dataset.home.startsWith('s5_'))t.dataset.f=0});
   let drag=null;
   document.addEventListener('pointerdown',e=>{const t=e.target.closest('.tl');if(!t||t.classList.contains('ghost')||SUBMITTED||PAD.opts)return;e.preventDefault();drag={t,x:e.clientX,y:e.clientY,moved:false,gh:null,id:e.pointerId}});
   document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;e.preventDefault();
@@ -296,7 +323,7 @@ function wireDnd(){$$('.bank[data-g] .tl').forEach(t=>t.dataset.home=t.closest('
     drag.gh.style.left=e.clientX+'px';drag.gh.style.top=e.clientY+'px';$$('.slot.hl').forEach(x=>x.classList.remove('hl'));const s=slotAt(e,drag.t);if(s)s.classList.add('hl')},{passive:false});
   const end=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;$$('.slot.hl').forEach(x=>x.classList.remove('hl'));
     if(!d.moved){// ضغطة: تختار البطاقة، أو تعيدها إن كانت في خانة
-      if(d.t.parentElement.classList.contains('slot')){placeTile(d.t,null);return}speakTTS(bare(d.t.dataset.v));if(DSEL)DSEL.classList.remove('sel');DSEL=DSEL===d.t?null:d.t;if(DSEL)DSEL.classList.add('sel');return}
+      if(d.t.parentElement.classList.contains('slot')){if(d.t.dataset.f!=null){const fs=formsOf(d.t.dataset.v),k=(fs.indexOf(+d.t.dataset.f)+1)%fs.length;setForm(d.t,fs[k]);sfx(1);ddCheck(d.t.dataset.home);return}placeTile(d.t,null);return}speakTTS(bare(d.t.dataset.v));if(DSEL)DSEL.classList.remove('sel');DSEL=DSEL===d.t?null:d.t;if(DSEL)DSEL.classList.add('sel');return}
     d.gh.parentNode.removeChild(d.gh);d.t.classList.remove('hide');const s=slotAt(e,d.t);if(s){placeTile(d.t,s);sfx(1)}else if(d.t.parentElement.classList.contains('slot'))placeTile(d.t,null)};
   document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
   document.addEventListener('click',e=>{const s=e.target.closest('.slot');if(!s||!DSEL||e.target.closest('.tl'))return;if(s.dataset.g!==DSEL.dataset.home)return toast('ضعها في مكانها من نفس الفقرة');placeTile(DSEL,s);DSEL.classList.remove('sel');DSEL=null;sfx(1)})}
