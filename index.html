@@ -267,6 +267,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .dl-big{font-family:var(--f-display);font-size:clamp(100px,30vw,140px);line-height:1.1;color:var(--coral);font-weight:800;text-shadow:0 6px 0 color-mix(in srgb,var(--coral) 30%,transparent);animation:bob 3s ease-in-out infinite}
 .dl-ex{display:grid;justify-items:center;background:var(--surface);border-radius:20px;padding:10px 18px;box-shadow:var(--shadow)}.dl-ex span{font-size:54px;line-height:1.1}.dl-ex b{font-family:var(--f-display);font-size:24px}
 .dl-name{text-align:center;font-family:var(--f-display);font-size:24px;font-weight:800}
+.dl-unit{border-color:color-mix(in srgb,var(--uc) 45%,transparent);background:linear-gradient(150deg,color-mix(in srgb,var(--uc) 22%,var(--surface)),color-mix(in srgb,var(--sun) 18%,var(--surface)))}
+.dl-unit .dl-ui{font-size:clamp(80px,22vw,110px);line-height:1.1;text-align:center;animation:bob 3s ease-in-out infinite}
+.dl-unit .dl-cover{border-radius:20px;overflow:hidden}.dl-unit .dl-cover img{width:100%;display:block}
+.dl-ul{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.dl-ul span{font-family:var(--f-display);font-size:34px;font-weight:800;min-width:58px;padding:4px 10px;border-radius:16px;background:var(--surface);color:var(--uc);text-align:center}
 .dl-msg{text-align:center;background:var(--surface);border-radius:14px;padding:8px 12px;font-weight:700}
 .dl-forms{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.dl-forms span{font-family:var(--f-display);font-size:34px;background:var(--surface);border-radius:14px;min-width:64px;text-align:center;padding:2px 8px}
 .dl-optl{font-family:var(--f-display);font-size:52px;line-height:1.2}
@@ -451,7 +456,7 @@ td.c,th.c{text-align:center}
 .dl-stars{text-align:center;font-weight:800;background:rgba(255,255,255,.7);border-radius:14px;padding:6px 10px}.dl-stars small{display:block;color:var(--muted);font-weight:700}
 .hunt-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.hunt-c{border:0;aspect-ratio:1;border-radius:18px;background:var(--surface-2);font-family:var(--f-display);font-size:clamp(28px,8vw,40px);cursor:pointer;box-shadow:0 3px 0 var(--line)}
 .hunt-c.ok{background:#DCFCE7;color:#166534;box-shadow:0 3px 0 #86EFAC}.hunt-c.shake{animation:hShake .35s}@keyframes hShake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-.jr-path{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:10px}.jr-st{position:relative;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);font-family:var(--f-display);font-size:24px;box-shadow:inset 0 0 0 2px var(--line)}
+.jr-path{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:10px}.jr-unit{grid-column:1/-1;font-weight:800;padding:4px 12px;border-radius:12px;background:color-mix(in srgb,var(--uc) 20%,var(--surface));margin-top:4px}.jr-st{position:relative;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);font-family:var(--f-display);font-size:24px;box-shadow:inset 0 0 0 2px var(--line)}
 .jr-st.ok{background:radial-gradient(circle,#FFF7D6,#FCD34D);box-shadow:0 0 0 3px #F59E0B}.jr-st.now{box-shadow:0 0 0 3px var(--sky);animation:hBob 2s ease-in-out infinite}.jr-st i{position:absolute;top:-8px;left:-4px;font-style:normal;font-size:16px}
 .ls-list{display:grid;gap:8px;padding:6px 10px}.ls-row{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border:1px solid rgba(233,181,48,.25);border-radius:16px;padding:6px 10px}
 .ls-row.top{background:rgba(233,181,48,.16)}.ls-rank{font-size:22px;min-width:28px;text-align:center;color:#FFE9A3;font-weight:800}.ls-av{width:42px;height:42px;border-radius:50%;overflow:hidden;background:#FFF6D6;flex-shrink:0;border:2px solid #E9B530}
@@ -1406,7 +1411,10 @@ function vLetters(){
   </section>`}).join('')}`;
 }
 /* ---------- حرف اليوم (يختاره المعلم) ---------- */
-const dayLetter=()=>{const d=D.custom&&D.custom._dayletter;return d&&LNAME[d.l]?d:null};
+const dayLetter=()=>{const d=D.custom&&D.custom._dayletter;return d&&!d.unit&&LNAME[d.l]?d:null};
+// «مدخل الوحدة»: يختاره المعلم بدل الحرف في أول يوم من كل وحدة، فيفصل بين الوحدات (لا تحدي ولا كلمات فيه)
+const UNITS=CURR.flatMap(s=>s.units.map((u,i)=>Object.assign({},u,{sem:s.sem,ord:['الأولى','الثانية','الثالثة'][i]||''})));
+const dayUnit=()=>{const d=D.custom&&D.custom._dayletter;const u=d&&d.unit&&UNITS.find(x=>x.name===d.unit);return u?Object.assign({},d,{u}):null};
 const dlDone=(sid,l)=>(D.scores||[]).filter(x=>x.sid===sid&&x.gid==='dl_'+l).sort((a,b)=>b.score-a.score)[0];
 const dlCount=sid=>new Set((D.scores||[]).filter(x=>x.sid===sid&&String(x.gid).startsWith('dl_')).map(x=>x.gid)).size;
 const DLW={"م": "مَوْز مَاء مَطَر مَدْرَسَة مَسْجِد مِفْتَاح مِلْعَقَة مِقَصّ مِشْط مُعَلِّم مِصْبَاح مَلِك مِظَلَّة مَوْجَة مِرْآة مَكْتَب مِلْح مَنْزِل مَزْرَعَة مَطْبَخ مِنْشَار مِيزَان مَوْزَة مِسْطَرَة مَرْكَب مَشْمَش مُحَمَّد مَرْيَم مَلْعَب", "ب": "بَطَّة بَاب بَيْت بَحْر بَقَرَة بَيْضَة بُرْتُقَال بَطِّيخ بِنْت بَالُون بِئْر بُسْتَان بَصَل بِسَاط بَطَل بَرْق بَرْد بَرِيد بَاص بَبَّغَاء بُومَة بِرْكَة بِنَاء بَلَح بَحَّار", "ل": "لَيْمُون لَيْل لَبَن لَحْم لُعْبَة لَوْن لَوْح لِسَان لُؤْلُؤ لِحْيَة لَقْلَق لُغَة لِبَاس لَيْث لَوْز لُقْمَة لَهَب", "د": "دُبّ دَار دَرْس دَفْتَر دَجَاجَة دُلْفِين دَرَّاجَة دُودَة دُمْيَة دَلْو دِيك دَوَاء دَم دُخَان دَرَج دَائِرَة دُكَّان دَبُّور", "ن": "نَحْلَة نَمِر نَار نَهْر نَجْمَة نَخْلَة نَظَّارَة نَافِذَة نَمْلَة نَعَامَة نُور نَبَات نَسْر نَعْنَاع نَوْم نَشِيد نَهَار نَجَّار نُقُود", "ر": "رِيشَة رُمَّان رَأْس رِجْل رَمْل رَسْم رَعْد رِيح رَغِيف رَاعِي رَاية رَصِيف رَجُل رُكْبَة رِسَالَة رَبِيع رِيَاضَة", "ص": "صَقْر صَحْن صُورَة صَابُون صَدِيق صُنْدُوق صَيَّاد صَحْرَاء صَبَاح صَفّ صَدَفَة صَخْرَة صَلَاة صُوف صَيْف صَارُوخ", "ف": "فِيل فَرَاشَة فَأْر فُسْتَان فَم فِنْجَان فُرْشَاة فَاكِهَة فَرَس فَجْر فِطْر فَطِيرَة فَارِس فَأْس فُلْفُل فِضَّة فَرِيق فَصْل", "س": "سَمَكَة سَيَّارَة سَاعَة سُلَّم سَرِير سَحَابَة سَمَاء سِكِّين سَلَّة سُكَّر سِرْوَال سَفِينَة سُلَحْفَاة سِنْجَاب سَبُّورَة سَجَّادَة سَيْف سُوق سَهْم سُور", "ق": "قِطَّة قَمَر قَلَم قَلْب قِرْد قَارِب قُبَّعَة قَصْر قِطَار قَمِيص قِدْر قِرْش قَهْوَة قَنْفَذ قُرْآن قِصَّة قَطْرَة قَوْس", "ت": "تُفَّاحَة تَمْر تَاج تِمْسَاح تَلْفَاز تِلْمِيذ تُرَاب تِين تُوت تَاجِر تَنُّور تَوْأَم تَذْكِرَة تَلّ", "ح": "حِصَان حَلِيب حَدِيقَة حَقِيبَة حُوت حَمَامَة حِذَاء حَجَر حَبْل حَلْوَى حَمَّام حَارِس حَصِير حَرْف حَطَب حِمَار حَبَّة", "أ": "أَرْنَب أَسَد أُمّ أَب أَخ أُخْت أَنْف أُذُن أَسْنَان أَرْز أَنَانَاس أَمِير أَمِيرَة أَشْجَار إِبْرِيق إِصْبَع إِبْرَة إِوَزَّة أَرْض أَزْهَار أَقْلَام إِنَاء أَحْمَد", "ط": "طَائِرَة طَاوِلَة طِفْل طَبِيب طَمَاطِم طَاوُوس طَبْل طَرِيق طَعَام طَبَق طَيْر طَالِب طَبَاشِير طَاقِيَّة طُوب", "ز": "زَرَافَة زَهْرَة زَيْتُون زَيْت زِرّ زُجَاج زَوْرَق زُبْدَة زِرَاعَة زَبِيب زَمِيل زَلَّاجَة زِينَة زُقَاق", "و": "وَرْدَة وَلَد وَجْه وَرَقَة وَطَن وَادِي وِسَادَة وَزَّة وَعْل وَقْت وُضُوء وَالِد وَالِدَة", "ج": "جَمَل جَزَر جَرَس جَبَل جِسْر جَرِيدَة جَوَّال جَدّ جَدَّة جَزِيرَة جُبْن جَنَاح جَرَّة جَامِعَة جِدَار جَرْو", "ش": "شَمْس شَجَرَة شَاي شُبَّاك شَمْعَة شَاطِئ شَارِع شَعْر شَوْكَة شَاحِنَة شِرَاع شَطِيرَة شَهْر شَال", "ض": "ضِفْدَع ضَوْء ضَيْف ضَبّ ضِرْس ضَبَاب ضَحِكَة ضَابِط ضِلْع", "ع": "عِنَب عَيْن عُصْفُور عَصِير عَلَم عَسَل عَرُوس عُشّ عَصَا عَنْكَبُوت عَجَلَة عَقْرَب عُلْبَة عَمّ عَمَّة عِيد عَالِم", "ك": "كُرَة كِتَاب كَلْب كُرْسِي كَعْكَة كَأْس كَهْف كَنْز كُوخ كَتِف كَفّ كَرَز كِيس كَنَب", "خ": "خَرُوف خُبْز خِيَار خَاتَم خَيْمَة خَزَانَة خَرِيطَة خَسّ خَيْط خَوْخ خَلِيج خَشَب", "ي": "يَد يَمَامَة يَقْطِين يَخْت يَاسَمِين يَوْم يَاقُوت يَمِين يَنْبُوع يُوسُف", "ذ": "ذُرَة ذِئْب ذَهَب ذَيْل ذُبَابَة ذِرَاع ذَقْن ذَكِيّ", "هـ": "هَدِيَّة هِلَال هَاتِف هَرَم هُدْهُد هَوَاء هِرَّة هَدَف", "ث": "ثَعْلَب ثَلْج ثَوْب ثَوْر ثُوم ثَمَرَة ثَلَّاجَة ثُعْبَان ثَعْلَبَة", "غ": "غَيْمَة غَزَال غُرَاب غَابَة غُرْفَة غِطَاء غَسَّالَة غُصْن غِذَاء غَوَّاص", "ظ": "ظَرْف ظِلّ ظُفْر ظَبْي ظَهْر ظُهْر ظَلَام"};
@@ -1472,8 +1480,18 @@ function journeyView(){const s=me(),d=dayLetter();const L=ALL_L.map(x=>x.l);cons
   const n=L.filter(done).length;
   modal(`<div class="modal-h"><h3>🗺️ رحلة الحروف</h3><button class="icon-btn" onclick="closeLayer()" aria-label="إغلاق">✖️</button></div>
   <p class="muted" style="margin:0">كل حرف تتقنه في «تحدي الحرف» يصير نجمة ذهبية ⭐ (أتقنت ${n} من ${L.length})</p>
-  <div class="jr-path">${L.map(l=>`<div class="jr-st ${done(l)?'ok':''} ${d&&d.l===l?'now':''}"><span>${l}</span>${done(l)?'<i>⭐</i>':d&&d.l===l?'<i>📍</i>':''}</div>`).join('')}</div>`,true)}
-function dayLetterCard(){const d=dayLetter(),s=me();
+  <div class="jr-path">${L.map(l=>`${UNITS.some(u=>u.letters[0]===l)?(u=>`<div class="jr-unit" style="--uc:${u.color}">${u.icon} ${u.name}</div>`)(UNITS.find(u=>u.letters[0]===l)):''}<div class="jr-st ${done(l)?'ok':''} ${d&&d.l===l?'now':''}"><span>${l}</span>${done(l)?'<i>⭐</i>':d&&d.l===l?'<i>📍</i>':''}</div>`).join('')}</div>`,true)}
+function dayUnitCard(du){const u=du.u,cv=D.custom&&D.custom['_ucover_'+u.name];
+  if(isAdmin())return `<div class="dl-card dl-admin dl-unit pop" style="--uc:${u.color}"><span class="dl-big" style="animation:none">${u.icon}</span><div style="flex:1;min-width:0"><small>حرف اليوم</small><b>مدخل وحدة ${u.name}</b><div class="muted">الوحدة ${u.ord} · ${u.sem} · حروفها: ${u.letters.join(' ')}</div>${du.msg?`<div class="muted">💬 ${esc(du.msg)}</div>`:''}</div><button class="btn sun" data-sfx onclick="sfx('open');pickDayLetter()">✏️ تغيير</button></div>`;
+  if(!me())return '';
+  return `<div class="dl-card dl-unit pop" style="--uc:${u.color}"><div class="dl-top"><span class="dl-tag">📘 مدخل الوحدة</span></div>
+    ${cv?`<div class="dl-cover"><img src="${cv}" alt="${u.name}"></div>`:`<div class="dl-ui">${u.icon}</div>`}
+    <div class="dl-name">وحدة ${u.name}</div><div class="muted" style="text-align:center">الوحدة ${u.ord} · ${u.sem}</div>
+    ${du.msg?`<div class="dl-msg">💬 ${esc(du.msg)}</div>`:''}
+    <div class="dl-msg">سنتعلّم في هذه الوحدة ${u.letters.length.toLocaleString('ar-SA')} حروف:</div>
+    <div class="dl-ul">${u.letters.map(l=>`<span>${l}</span>`).join('')}</div>
+    <div class="row" style="justify-content:center"><button class="btn ghost" data-sfx onclick="sfx('open');journeyView()">🗺️ رحلة الحروف</button></div></div>`}
+function dayLetterCard(){const d=dayLetter(),s=me();const du=dayUnit();if(du)return dayUnitCard(du);
   if(isAdmin())return `<div class="dl-card dl-admin pop">${d?`<span class="dl-big">${d.l}</span>`:'<span class="dl-big">🔤</span>'}<div style="flex:1;min-width:0"><small>حرف اليوم</small><b>${d?'حرف '+LNAME[d.l]:'لم تختر حرف اليوم بعد'}</b>${d&&d.msg?`<div class="muted">💬 ${esc(d.msg)}</div>`:''}
     ${d?`<div class="muted">أنهى التحدي: ${D.students.filter(x=>dlDone(x.id,d.l)).length} من ${D.students.length}</div>${dwAdmin(d)}`:''}</div><button class="btn sun" data-sfx onclick="sfx('open');pickDayLetter()">${d?'✏️ تغيير':'🔤 اختر الحرف'}</button></div>`;
   if(!s||!d)return '';const w=LWORD[d.l],f=lForms(d.l),done=dlDone(s.id,d.l);
@@ -1486,9 +1504,10 @@ function dayLetterCard(){const d=dayLetter(),s=me();
     ${dwCloud(d)}
     <div class="row" style="justify-content:center"><button class="btn coral" data-sfx onclick="sfx('open');S.view=(D.menus.find(m=>m.type==='letters')||{}).id||'home';S.ui={lt:'${d.l}'};render();scrollTo(0,0)">🎬 كيف أكتبه؟</button>${OFF('trace')?'':`<button class="btn" data-sfx onclick="sfx('open');traceLetter('${d.l}')">✍️ تتبّع الحرف</button>`}<button class="btn sun" data-sfx onclick="sfx('open');huntPlay()">🔍 صيّاد الحرف</button><button class="btn ghost" data-sfx onclick="sfx('open');journeyView()">🗺️ رحلة الحروف</button><button class="btn green" data-sfx onclick="sfx('open');dlPlay()">🎮 ${done?'العب مرة أخرى':'تحدي الحرف'}</button></div>
     <small class="muted" style="text-align:center">أتقنت ${dlCount(s.id)} من 28 حرفاً 🌟</small></div>`}
-function pickDayLetter(){const d=dayLetter();
-  form('🔤 اختر حرف اليوم',[{k:'l',label:'الحرف الذي ندرسه اليوم',type:'select',options:ALL_L.map(x=>[x.l,`${x.l} — حرف ${LNAME[x.l]} (${x.u.name})`]),value:d?d.l:'م'},{k:'msg',label:'رسالة قصيرة للطلاب (اختياري)',value:d&&d.msg||'',ph:'مثال: اكتب الحرف في دفترك ثلاث مرات ✏️'}],
-  v=>{D.custom=Object.assign({},D.custom||{},{_dayletter:{l:v.l,msg:v.msg,t:Date.now()}});save();sfx('ex');toast('🔤 حرف اليوم: '+LNAME[v.l])})}
+function pickDayLetter(){const d=dayLetter(),du=dayUnit();
+  const opts=UNITS.flatMap(u=>[['u:'+u.name,`📘 مدخل الوحدة — ${u.icon} ${u.name}`],...u.letters.map(l=>[l,`• ${l} — حرف ${LNAME[l]} (${u.name})`])]);
+  form('🔤 اختر حرف اليوم',[{k:'l',label:'الحرف الذي ندرسه اليوم (أو مدخل الوحدة في أول يوم منها)',type:'select',options:opts,value:du?'u:'+du.u.name:d?d.l:'u:'+UNITS[0].name},{k:'msg',label:'رسالة قصيرة للطلاب (اختياري)',value:(du||d||{}).msg||'',ph:'مثال: اكتب الحرف في دفترك ثلاث مرات ✏️'}],
+  v=>{const un=String(v.l).startsWith('u:')?v.l.slice(2):'';D.custom=Object.assign({},D.custom||{},{_dayletter:un?{l:'',unit:un,msg:v.msg,t:Date.now()}:{l:v.l,msg:v.msg,t:Date.now()}});save();sfx('ex');toast(un?'📘 مدخل وحدة '+un:'🔤 حرف اليوم: '+LNAME[v.l])})}
 let DLG=null;
 function dlPlay(){const d=dayLetter();if(!d)return;const l=d.l,others=ALL_L.map(x=>x.l).filter(x=>x!==l).sort(()=>Math.random()-.5);
   const opts=(right,wrong)=>[{t:right,ok:true},...wrong.map(t=>({t,ok:false}))].sort(()=>Math.random()-.5);
