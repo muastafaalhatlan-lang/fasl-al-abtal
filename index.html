@@ -342,6 +342,10 @@ html.st-lock,html.st-lock body{overflow:hidden;overscroll-behavior:none}
 @media (orientation:landscape) and (min-width:700px){.studio{grid-template-columns:minmax(0,1fr) min(250px,30vw);grid-template-rows:auto minmax(0,1fr)}.st-top{grid-column:1/-1}.st-stage{grid-row:2;grid-column:1}.st-tools{grid-row:2;grid-column:2;align-content:start;overflow-y:auto}
   .st-row{flex-wrap:wrap;overflow:visible;justify-content:center}.st-sizes,.st-pal,.st-stks{flex-wrap:wrap;justify-content:center;flex:1 1 100%}.st-tool{min-width:0;flex:1 1 calc(33% - 8px);height:64px}}
 @media (prefers-reduced-motion:reduce){.st-col.on{transform:none}}
+@media (orientation:landscape) and (max-height:540px){.studio{grid-template-columns:minmax(0,1fr) min(210px,30vw);grid-template-rows:auto minmax(0,1fr);gap:6px;padding:max(4px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+  .st-stage{grid-column:1;grid-row:1/-1}.st-top{grid-column:2;grid-row:1;flex-wrap:wrap;justify-content:center;gap:5px}.st-title{display:none}.st-ic{width:44px;height:44px;font-size:21px;border-radius:13px}.st-send{height:44px;flex:1 1 100%;font-size:18px}
+  .st-tools{grid-column:2;grid-row:2;align-content:start;overflow-y:auto;padding:6px;gap:6px}.st-row{flex-wrap:wrap;overflow:visible;justify-content:center;gap:5px}.st-sizes,.st-pal,.st-stks{flex-wrap:wrap;justify-content:center;flex:1 1 100%;gap:5px}
+  .st-tool{min-width:0;flex:1 1 calc(33% - 6px);height:54px;padding:1px}.st-tool span{font-size:23px}.st-tool small{font-size:11px}.st-sz{width:42px;height:42px}.st-col{width:36px;height:36px}.st-stkb{width:46px;height:46px;font-size:28px}}
 @media (max-width:520px){.st-ic{width:46px;height:46px;font-size:22px}.st-send{height:46px;padding:0 12px;font-size:18px}.st-tool{min-width:58px;height:60px}.st-tool span{font-size:26px}.st-col{width:42px;height:42px}}
 .qd-card{border-radius:22px;padding:16px;background:linear-gradient(150deg,color-mix(in srgb,var(--grape) 16%,var(--surface)),var(--surface));box-shadow:var(--shadow);display:grid;gap:10px}
 .qd-q{font-family:var(--f-display);font-size:22px;line-height:1.6}
@@ -1693,9 +1697,20 @@ function artOpen(pid,fresh){closeLayer();artClose(true);pid=pid||'';const p=artP
     <div class="st-stks">${ART_STK.map(e=>`<button class="st-stkb" data-s="${e}" onclick="ART.stk='${e}';artUI()">${e}</button>`).join('')}</div></div></div>`;
   document.body.appendChild(el);document.documentElement.classList.add('st-lock');ART.el=el;
   requestAnimationFrame(()=>artSetup(resume))}
-function artFit(){if(!ART||!ART.el)return;const st=$('#stStage'),cv=$('#stCv');if(!st||!cv)return;const sw=st.clientWidth,sh=st.clientHeight;const k=Math.min(sw/ART.W,sh/ART.H);cv.style.width=Math.floor(ART.W*k)+'px';cv.style.height=Math.floor(ART.H*k)+'px'}
-async function artSetup(resume){const st=$('#stStage');if(!ART||!st)return;const a=Math.max(.72,Math.min(1.45,(st.clientWidth||400)/(st.clientHeight||300)));const L=1100;
-  ART.W=a>=1?L:Math.round(L*a);ART.H=a>=1?Math.round(L/a):L;const c=$('#stP'),l=$('#stL');[c,l].forEach(x=>{x.width=ART.W;x.height=ART.H});
+const artAsp=st=>Math.max(.5,Math.min(2.2,(st.clientWidth||400)/(st.clientHeight||300)));
+const artDims=a=>{const L=1100;return a>=1?[L,Math.round(L/a)]:[Math.round(L*a),L]};
+function artFit(){if(!ART||!ART.el||!ART.W)return;const st=$('#stStage'),cv=$('#stCv');if(!st||!cv)return;const sw=st.clientWidth,sh=st.clientHeight;
+  /* عند قلب الجوال: اللوحة تأخذ شكل الشاشة الجديد وتملؤها، والرسمة تُنقل كما هي إلى الوسط */
+  const a=artAsp(st),cur=ART.W/ART.H;if(Math.abs(Math.log(a/cur))>.18){clearTimeout(ART.rt);ART.rt=setTimeout(()=>artReshape(a),220)}
+  const k=Math.min(sw/ART.W,sh/ART.H);cv.style.width=Math.floor(ART.W*k)+'px';cv.style.height=Math.floor(ART.H*k)+'px'}
+/* مقياس صفحة التلوين داخل اللوحة: نستعمله لتبقى الألوان فوق نفس الأجزاء بعد قلب الجوال */
+function artUnit(W,H){const p=artPage(ART.pid);if(!p)return 0;return p.l?Math.min(H*.78,W*.62):Math.min(W*.94/400,H*.94/300)}
+async function artReshape(a){if(!ART||!ART.c)return;const st=$('#stStage');if(st)a=artAsp(st);const [W,H]=artDims(a);if(W===ART.W&&H===ART.H)return;
+  const t=document.createElement('canvas');t.width=ART.W;t.height=ART.H;t.getContext('2d').drawImage(ART.c,0,0);const oW=ART.W,oH=ART.H;
+  ART.W=W;ART.H=H;[ART.c,ART.l].forEach(x=>{x.width=W;x.height=H});ART.x.lineCap='round';ART.x.lineJoin='round';ART.pats={};
+  if(ART.drawn){const u=artUnit(oW,oH),k=u?artUnit(W,H)/u:Math.min(W/oW,H/oH);ART.x.drawImage(t,(W-oW*k)/2,(H-oH*k)/2,oW*k,oH*k)}
+  ART.hist=[];ART.redo=[];artFit();await artLines();artDraftSave()}
+async function artSetup(resume){const st=$('#stStage');if(!ART||!st)return;[ART.W,ART.H]=artDims(artAsp(st));const c=$('#stP'),l=$('#stL');[c,l].forEach(x=>{x.width=ART.W;x.height=ART.H});
   ART.c=c;ART.x=c.getContext('2d',{willReadFrequently:true});ART.l=l;ART.lx=l.getContext('2d',{willReadFrequently:true});ART.x.lineCap='round';ART.x.lineJoin='round';
   artFit();ART.ro=new ResizeObserver(artFit);ART.ro.observe(st);artUI();artPointer();
   await artLines();
