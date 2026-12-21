@@ -213,6 +213,7 @@ body:not(.teacher) .teach{display:none!important}
 .kstar:active{transform:scale(.95)}
 .star-pop{position:absolute;inset:0;display:grid;place-items:center;font-size:34px;animation:starpop .7s ease-out forwards;pointer-events:none}
 @keyframes starpop{0%{transform:scale(.4);opacity:1}100%{transform:translateY(-40px) scale(1.5);opacity:0}}
+.artw-b{display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:center}.artw-b img{max-width:min(100%,420px);max-height:300px;border-radius:16px;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.12)}.artw-b b{font-size:clamp(22px,3vw,34px)}
 .champs{background:linear-gradient(135deg,color-mix(in srgb,var(--sun) 16%,var(--surface)),var(--surface))!important}
 .champ-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:18px 28px;padding:30px 0 6px}
 .champ{display:grid;justify-items:center;gap:4px;text-align:center}
@@ -690,11 +691,11 @@ function toggleFull(){try{document.fullscreenElement?document.exitFullscreen():d
 /* ---------- التبويبات ---------- */
 const TABS=[
   // «#عنوان» يرسم عنوان قسم بعرض اللوحة يجمع البطاقات التي بعده
-  {id:'home',t:'اللوحة',i:'🏠',cards:['periods','champs','heroes','pick','tasks','stars','groups','tidy','move','#🤫 الهدوء','birds','traffic','voice']},
+  {id:'home',t:'اللوحة',i:'🏠',cards:['periods','champs','artweek','heroes','pick','tasks','stars','groups','tidy','move','#🤫 الهدوء','birds','traffic','voice']},
   {id:'class',t:'الصف',i:'👥',cards:['heroes','pick','groups']},
   {id:'calm',t:'الهدوء',i:'🤫',cards:['#🤫 الهدوء','birds','traffic','voice']},
   {id:'act',t:'أنشطة',i:'🧠',cards:['tidy','move','breath','question','feel','timer']},
-  {id:'all',t:'كل الأدوات',i:'🧰',cards:['periods','champs','heroes','pick','groups','tasks','stars','tidy','move','breath','timer','question','feel','#🤫 الهدوء','birds','traffic','voice']}
+  {id:'all',t:'كل الأدوات',i:'🧰',cards:['periods','champs','artweek','heroes','pick','groups','tasks','stars','tidy','move','breath','timer','question','feel','#🤫 الهدوء','birds','traffic','voice']}
 ];
 function renderTabs(){$('#tabs').innerHTML=TABS.map(t=>`<button class="tab ${S.tab===t.id?'on':''}" role="tab" aria-selected="${S.tab===t.id}" onclick="S.tab='${t.id}';save();render()"><span>${t.i}</span>${t.t}</button>`).join('')}
 
@@ -764,6 +765,8 @@ stars(){
     <div class="row"><button class="btn sun big" style="flex:1" onclick="addStar()">＋ نجمة</button><button class="btn ghost" onclick="undoStar()" ${S.stars?'':'disabled'}>↶ تراجع</button></div>
     <div class="row teach flex"><label class="chk">الهدف <input type="number" class="input" style="width:90px" min="1" max="100" value="${S.goal}" onchange="S.goal=Math.max(1,Math.min(100,+this.value||10));save();render()"></label><button class="btn ghost sm" onclick="if(confirm('تصفير نجوم الحصة؟')){S.stars=0;S.starLog=[];save();render()}">↺ إعادة الضبط</button></div>`)
 },
+artweek(){const w=window.ARTW;if(!w||!w.img)return '';
+  return `<section class="card wide artw" style="--c:var(--sun)" data-card="artweek"><div class="card-h"><span class="ic">🎨</span><h2>رسمة الأسبوع</h2></div><div class="artw-b"><img src="${w.img}" alt="رسمة الأسبوع"><b>🏆 ${esc(w.name||'')}</b></div></section>`},
 champs(){
   const f=(S.featured&&S.featured.names||[]).filter(n=>S.names.includes(n));
   if(!f.length)return teacher?`<section class="card wide" style="--c:var(--sun)" data-card="champs"><div class="card-h"><span class="ic">🏆</span><h2>أبطال الأسبوع</h2></div><p class="note" style="margin:0">لم تختر أبطال الأسبوع بعد. امنح الطلاب نجوماً خلال الأسبوع، ثم اضغط «اختر أبطال الأسبوع».</p><button class="btn sun" onclick="openChamps()">🏆 اختر أبطال الأسبوع</button></section>`:'';
@@ -2117,13 +2120,16 @@ async function cloudInit(){try{if(!window.supabase||!window.supabase.createClien
   const {data,error}=await CL.sb.from('docs').select('data').eq('col','mboard').eq('id','state').maybeSingle();if(error)throw error;CL.ok=true;
   if(data&&data.data&&(data.data._t||0)>(S._t||0)){const photos=S.photos,psig=S._photoSig;S=Object.assign(structuredClone(DEF),data.data,{photos:photos||{},_photoSig:psig||{}});try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}attDaily();weekCheck();applyLook();render()}
   else if(!data||!data.data||(data.data._t||0)<(S._t||0))cloudSave();
-  const sd=document.getElementById('syncDot');if(sd)sd.textContent='☁️ محفوظة في حسابك';syncLog('اتصلت بحساب المعلم')}catch(e){console.warn('mboard cloud',e);syncLog('خطأ في الاتصال بالحساب: '+(e&&e.message||e))}finally{BOOTING=false}}
+  artWeekPull();const sd=document.getElementById('syncDot');if(sd)sd.textContent='☁️ محفوظة في حسابك';syncLog('اتصلت بحساب المعلم')}catch(e){console.warn('mboard cloud',e);syncLog('خطأ في الاتصال بالحساب: '+(e&&e.message||e))}finally{BOOTING=false}}
 // جهازان مفتوحان (الجوال وشاشة الفصل): نجلب آخر نسخة من الحساب عند العودة للصفحة وكل دقيقة
 async function cloudPull(){if(!CL.ok||document.hidden||picking||document.querySelector('.sheet,.att-panel,#attOv,#tidyOv'))return;try{
   // توفير: نسأل أولاً عن وقت آخر تعديل فقط، ونجلب الحالة كاملة إذا تغيّرت
   const {data:meta}=await CL.sb.from('docs').select('updated_at').eq('col','mboard').eq('id','state').maybeSingle();if(!meta||meta.updated_at===CL.lastAt)return;
   const {data}=await CL.sb.from('docs').select('data,updated_at').eq('col','mboard').eq('id','state').maybeSingle();if(data)CL.lastAt=data.updated_at;
   if(data&&data.data&&(data.data._t||0)>(S._t||0)){const photos=S.photos,psig=S._photoSig;S=Object.assign(structuredClone(DEF),data.data,{photos:photos||{},_photoSig:psig||{}});try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}attDaily();weekCheck();applyLook();render()}}catch(e){}}
+// رسمة الأسبوع من مرسم الأبطال في المنصة (custom/_artWeek)
+async function artWeekPull(){if(!CL.sb)return;try{const {data}=await CL.sb.from('docs').select('data').eq('col','custom').eq('id','_artWeek').maybeSingle();const w=data&&data.data&&data.data.v||null;const sig=w?w.id+':'+w.t:'';if(sig!==(window.ARTW_SIG||'')){window.ARTW=w;window.ARTW_SIG=sig;render()}}catch(e){}}
+setInterval(()=>{if(CL.ok&&!document.hidden)artWeekPull()},120000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)cloudPull().then(()=>photoSync())});setInterval(()=>cloudPull().then(()=>photoSync()),60000);
 
 /* ---------- صور الطلاب في حساب المعلم: تُرفع إلى المخزن الخاص بالمعلم وتُجلب على بقية الأجهزة ---------- */
