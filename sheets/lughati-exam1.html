@@ -467,7 +467,7 @@ const TAN={'ً':'َ','ٌ':'ُ','ٍ':'ِ'};
 const COMP=['ب','د','ر','ل','س','ن','ك','ع','ح','ف','ي','و','ص','ط','بـ','لـ','سـ','عـ','حـ','كـ','صـ','فـ'];
 const sylAlts=t=>{const L=bare(t)[0];return [L,L+'ا',L+'و',L+'ي']};
 function sylShape(core,t){const A=inkGrid(core);if(!A)return false;const n=norm(t),L=n[0],near=L+(LIKE[L]||''),R=rasm(L);
-  const same=Math.min(...[n,L+'ـ'+n.slice(1),L+'ــ'+n.slice(1)].map(f=>gdist(A,textGrid(rasmK(f))))),
+  const same=Math.min(...[n,L+'ـ'+n.slice(1),L+'ــ'+n.slice(1),'ـ'+n,'ــ'+n,'ـ'+L+'ـ'+n.slice(1)].map(f=>gdist(A,textGrid(rasmK(f))))),
     comp=Math.min(...[...COMP.filter(c=>!near.includes(c[0])&&rasm(c[0])!==R),...(n.length>1?[L,L+'ـ','ـ'+L]:[])].map(f=>gdist(A,textGrid(rasmK(f)))));
   return same<4.6&&same<=comp*1.3}
 // نجرب قراءتين: رأس الحرف الملامس للذيل جزء من الحرف، ثم (إن لم تنجح) كل خط صغير حركة
