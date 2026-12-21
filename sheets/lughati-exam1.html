@@ -253,7 +253,7 @@ function build(){const P=PAPER,s1=P.s1;
       if(has)item('s4_'+ri+'_'+wi,'s4','حوّط '+r.l+' في «'+bare(w)+'»',r.l);return `<td class="cw arw" data-k="${ri}_${wi}" ${has?'':'data-no="1"'}>${letterSpans(w)}</td>`}).join('')}</tr>`).join('')}</table></div></div>
 
   <div class="ph">فقرة ( ٥ ) : رتب الحروف المدروسة لتكوين كلمات ذات معنى ثم اكتبها: ${snd(SAY.s5)}</div>
-  <div class="wrapq"><div class="c"><table class="full tc" style="table-layout:fixed"><tr>${P.s5.items.map((t,i)=>`<td class="bank" data-g="s5_${i}">${[...t].reverse().map(l=>tile(l)).join('')}</td>`).join('')}</tr>
+  <div class="wrapq"><div class="c"><table class="full tc" style="table-layout:fixed"><tr>${P.s5.items.map((t,i)=>`<td class="bank" data-g="s5_${i}">${t.map(l=>tile(l)).join('')}</td>`).join('')}</tr>
     <tr>${P.s5.items.map((t,i)=>(item('s5_'+i,'s5','رتّب الحروف: '+t.join(' '),bare(t.join(''))),`<td class="dz"><div class="slots join">${t.map(()=>`<div class="slot" data-g="s5_${i}"></div>`).join('')}</div><div class="joined arw" data-j="s5_${i}"></div><div class="s5tip">👆 اضغط الحرف لتغيير شكله</div></td>`)).join('')}</tr></table></div></div>
 
   <div class="ph">فقرة ( ٦ ) : رتب الكلمات لتكوين جملة مفيدة، ثم اكتبها: ${snd(SAY.s6)}</div>
