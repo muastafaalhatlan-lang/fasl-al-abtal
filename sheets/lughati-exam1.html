@@ -468,7 +468,7 @@ const COMP=['ب','د','ر','ل','س','ن','ك','ع','ح','ف','ي','و','ص','ط
 const sylAlts=t=>{const L=bare(t)[0];return [L,L+'ا',L+'و',L+'ي']};
 function sylShape(core,t){const A=inkGrid(core);if(!A)return false;const n=norm(t),L=n[0],near=L+(LIKE[L]||''),R=rasm(L);
   const same=Math.min(...[n,L+'ـ'+n.slice(1),L+'ــ'+n.slice(1)].map(f=>gdist(A,textGrid(rasmK(f))))),
-    comp=Math.min(...COMP.filter(c=>!near.includes(c[0])&&rasm(c[0])!==R).map(f=>gdist(A,textGrid(rasmK(f)))));
+    comp=Math.min(...[...COMP.filter(c=>!near.includes(c[0])&&rasm(c[0])!==R),...(n.length>1?[L,L+'ـ','ـ'+L]:[])].map(f=>gdist(A,textGrid(rasmK(f)))));
   return same<4.6&&same<=comp*1.3}
 // نجرب قراءتين: رأس الحرف الملامس للذيل جزء من الحرف، ثم (إن لم تنجح) كل خط صغير حركة
 async function gradeInk(strokes,o){const A=splitInk(strokes),B=splitInk(strokes,true),allP=recognize(strokes).catch(()=>[]);
@@ -485,7 +485,8 @@ async function gradeInk1(strokes,o,I,allP){const core=I.filter(a=>a.kind!=='mark
   if(cands&&cands.length){const nc=cands.map(norm);read=cands[0]||'';match=targets.find(t=>o.kind==='syl'?nc.some(c=>sylOk(c,t,o.easy)):nc.some(c=>wordOk(c,norm(t),o.easy)))||null}
   else{for(const t of targets){if(o.kind==='syl'?sylShape(core,t):shapeMatch(core,t,targets,o.easy).ok){match=t;break}}read=match?bare(match):'(شكل مختلف)'}
   if(o.kind!=='syl')return {ok:!!match,read,match,hint:'اكتب الكلمة كاملة بوضوح'};
-  const m=(targets[0].match(/[ًٌٍَُِ]/)||[''])[0],want=TAN[m]||m;let hs=harakaOf(I,norm(targets[0])[0]);const hOk=!want||hs.includes(want);
+  const m=(targets[0].match(/[ًٌٍَُِ]/)||[''])[0],want=TAN[m]||m;let hs=harakaOf(I,norm(targets[0])[0]);const nt=norm(targets[0]),isLong=nt.length>1&&/[اوي]/.test(nt.slice(1));// الصوت الطويل (رو، ما، بي): حرف المد يكفي، والحركة إن كُتبت يجب أن تكون صحيحة
+  const hOk=!want||hs.includes(want)||(isLong&&!hs.length);
   return {ok:!!match&&hOk,read:bare(read)+(hs.length?' + '+hs.map(h=>HN[h]).join('/'):''),match,hint:!match?'اكتب الحرف بشكل أوضح':!hs.length?'لا تنسَ الحركة':'انتبه للحركة'}}
 // الصوت: يكفي أن يبدأ المقروء بالحرف (م أو مـ أو ما…)، وفي الصوت الطويل يجب أن يأتي حرف المد بعده
 function sylOk(c,t,easy){const L=norm(t)[0],V=norm(t).slice(1);if(!c)return false;
