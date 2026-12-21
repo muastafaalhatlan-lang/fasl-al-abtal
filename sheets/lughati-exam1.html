@@ -424,21 +424,32 @@ function inkThumb(){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;PAD.strokes.forEach(s=>s.x
    3) في الأصوات (بَ بُ بِ…) نتحقق من الحركة: فتحة فوق، كسرة تحت، ضمة فوق ومنحنية. */
 function sInfo(s){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,len=0;for(let i=0;i<s.x.length;i++){x0=Math.min(x0,s.x[i]);x1=Math.max(x1,s.x[i]);y0=Math.min(y0,s.y[i]);y1=Math.max(y1,s.y[i]);if(i)len+=Math.hypot(s.x[i]-s.x[i-1],s.y[i]-s.y[i-1])}
   const n=s.x.length-1,ch=Math.hypot(s.x[n]-s.x[0],s.y[n]-s.y[0]);return {s,x0,y0,x1,y1,w:x1-x0,h:y1-y0,m:Math.max(x1-x0,y1-y0),len,ch,cx:(x0+x1)/2,cy:(y0+y1)/2}}
-function splitInk(strokes){const g=PAD.g||100,I=strokes.map(sInfo),big=Math.max(...I.map(a=>a.m));
+function splitInk(strokes,noTouch){const g=PAD.g||100,I=strokes.map(sInfo),big=Math.max(...I.map(a=>a.m));
   I.forEach(a=>{a.kind=a.m<g*.17&&a.len<g*.4?'dot':(a.m<g*.8&&a.m<big*.85&&I.length>1)?'mark':'body'});
   if(!I.some(a=>a.kind==='body'))I.reduce((p,a)=>a.m>p.m?a:p).kind='body';
+  const touch=(a,b)=>{const d=g*.08;if(a.x0>b.x1+d||b.x0>a.x1+d||a.y0>b.y1+d||b.y0>a.y1+d)return false;
+    for(let i=0;i<a.s.x.length;i++)for(let j=0;j<b.s.x.length;j++)if(Math.hypot(a.s.x[i]-b.s.x[j],a.s.y[i]-b.s.y[j])<d)return true;return false};
   // خط مسطح طويل فوق الحرف أو تحته (فتحة أو كسرة عريضة) يبقى حركة وإن كان عريضاً
   if(I.length>1){const main=I.filter(a=>a.kind!=='dot').reduce((p,a)=>a.h>p.h?a:p,I[0]);
-    I.forEach(a=>{if(a===main||a.kind!=='body'||a.h>g*.3||a.h>main.h*.6)return;if(a.y1<main.y0+main.h*.3||a.y0>main.y1-main.h*.3)a.kind='mark'})}
+    I.forEach(a=>{if(a===main||a.kind!=='body'||a.h>g*.3||a.h>main.h*.6||I.some(b=>b!==a&&b.kind!=='dot'&&touch(a,b)))return;if(a.y1<main.y0+main.h*.3||a.y0>main.y1-main.h*.3)a.kind='mark'})}
   const body=I.filter(a=>a.kind==='body');
+  // رأس الحرف (مثل دائرة مـ) إذا رُسم منفصلاً ثم لمس الذيل فهو من الحرف وليس حركة
+  if(!noTouch)for(let k=0;k<3;k++)I.filter(a=>a.kind==='mark').forEach(a=>{if(I.some(b=>b.kind==='body'&&touch(a,b)&&(a.cy<b.y0+b.h*.3?(b.h<a.h*.7||(b.w<b.h*.5&&a.h>g*.15)):a.h<=g*.15?a.cy<=b.y1+g*.05:true)))a.kind='body'});
+  body.length=0;body.push(...I.filter(a=>a.kind==='body'));
   I.filter(a=>a.kind==='mark').forEach(a=>{const ov=body.filter(b=>a.x1>=b.x0-g*.15&&a.x0<=b.x1+g*.15);if(!ov.length){a.kind='body';return}
     const y0=Math.min(...ov.map(b=>b.y0)),y1=Math.max(...ov.map(b=>b.y1)),mid=(y0+y1)/2;
     if(a.cy>y0+g*.08&&a.cy<y1-g*.08&&a.h>g*.3){a.kind='body';return}
     a.pos=a.cy<mid?'up':'down';a.r=a.ch/(a.len||1)});
   return I}
 // الحركة: الكسرة تحت الحرف، والضمة فوقه ملتفة (رأس صغير وذيل)، والفتحة فوقه خط (مستقيم أو مائل أو منحنٍ قليلاً)
-function harakaOf(I){const ms=I.filter(a=>a.kind==='mark');if(!ms.length)return [];const m=ms.sort((a,b)=>b.cx-a.cx)[0];if(m.pos==='down')return ['ِ'];
-  const r=m.r,curl=m.len/(m.m||1),sq=m.w/(m.h||1);return (r<.6||curl>1.6||(sq<1.1&&curl>1.25))?['ُ']:['َ']}
+const DOTS_UP='تثنشقفضظذزخغ';
+function hShape(m){const r=m.r,curl=m.len/(m.m||1),sq=m.w/(m.h||1);return (r<.6||curl>1.6||(sq<1.1&&curl>1.25))?'ُ':'َ'}
+function harakaOf(I,L){const ms=I.filter(a=>a.kind==='mark');
+  // حرف نقاطه فوقه (ش ق ت…): الطفل قد يرسم النقاط خطاً، فالحركة هي الأعلى بين ما فوق الحرف
+  if(L&&DOTS_UP.includes(L)){const bd=I.filter(a=>a.kind==='body');if(bd.length){const top=Math.min(...bd.map(b=>b.y0)),bot=Math.max(...bd.map(b=>b.y1));
+    const up=I.filter(a=>(a.kind==='mark'&&a.pos==='up')||(a.kind==='dot'&&a.cy<top+(bot-top)*.25));
+    if(up.length>=2&&!ms.some(a=>a.pos==='down')){const t=up.reduce((p,a)=>a.cy<p.cy?a:p);return t.kind==='dot'?['َ','ُ']:[hShape(t)]}}}
+  if(!ms.length)return [];const m=ms.sort((a,b)=>b.cx-a.cx)[0];if(m.pos==='down')return ['ِ'];return [hShape(m)]}
 async function recognize(strokes){if(navigator.onLine===false)throw new Error('offline');const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),6000);
   try{const body={options:'enable_pre_space',requests:[{writing_guide:{writing_area_width:Math.round(PAD.W),writing_area_height:Math.round(PAD.H)},ink:strokes.map(s=>[s.x.map(Math.round),s.y.map(Math.round),s.t.map(t=>t-strokes[0].t[0])]),language:'ar',max_num_results:10,max_completions:0}]};
     const r=await fetch('https://inputtools.google.com/request?ime=handwriting&app=translate&dbg=1&cs=1&oe=UTF-8',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctl.signal});
@@ -446,8 +457,12 @@ async function recognize(strokes){if(navigator.onLine===false)throw new Error('o
 function near(a,b,any){if(b.length<(any?3:4)||Math.abs(a.length-b.length)>1)return false;let i=0,j=0,e=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++e>1)return false;if(a.length>b.length)i++;else if(a.length<b.length)j++;else{i++;j++}}return e+(a.length-i)+(b.length-j)<=1}
 const TAN={'ً':'َ','ٌ':'ُ','ٍ':'ِ'};
 const sylAlts=t=>{const L=bare(t)[0];return [L,L+'ا',L+'و',L+'ي']};
-async function gradeInk(strokes,o){const I=splitInk(strokes),core=I.filter(a=>a.kind!=='mark').map(a=>a.s),targets=o.targets.filter(Boolean);let cands=null;
-  try{const [a,b]=await Promise.all([recognize(core),recognize(strokes).catch(()=>[])]);cands=[...a,...b]}catch(e){cands=null}
+// نجرب قراءتين: رأس الحرف الملامس للذيل جزء من الحرف، ثم (إن لم تنجح) كل خط صغير حركة
+async function gradeInk(strokes,o){const A=splitInk(strokes),B=splitInk(strokes,true),allP=recognize(strokes).catch(()=>[]);
+  const r=await gradeInk1(strokes,o,A,allP);if(r.ok||o.multi||A.every((a,i)=>a.kind===B[i].kind))return r;
+  const r2=await gradeInk1(strokes,o,B,Promise.resolve([]));return r2.ok?r2:r}
+async function gradeInk1(strokes,o,I,allP){const core=I.filter(a=>a.kind!=='mark').map(a=>a.s),targets=o.targets.filter(Boolean);let cands=null;
+  try{const [a,b]=await Promise.all([recognize(core),allP]);cands=[...a,...b]}catch(e){cands=null}
   if(o.multi){// النسخ: صحيحة إن كُتبت الجملة (يُسمح بخطأ في كلمة واحدة)
     const ws=o.multi.map(norm);let best=0,read='';
     if(cands&&cands.length){for(const c of cands){const cw=bare(c).split(/\s+/).map(norm),n=ws.filter(w=>cw.includes(w)).length;if(n>best){best=n;read=c}}if(cands.some(c=>norm(c)===ws.join('')))best=ws.length;read=read||cands[0]}
@@ -457,7 +472,7 @@ async function gradeInk(strokes,o){const I=splitInk(strokes),core=I.filter(a=>a.
   if(cands&&cands.length){const nc=cands.map(norm);read=cands[0]||'';match=targets.find(t=>o.kind==='syl'?nc.some(c=>sylOk(c,t,o.easy)):nc.some(c=>wordOk(c,norm(t),o.easy)))||null}
   else{for(const t of targets){const alts=o.kind==='syl'?sylAlts(t):targets;if(shapeMatch(core,t,alts,o.easy).ok||(o.kind==='syl'&&shapeMatch(core,norm(t)[0]+'ـ'+norm(t).slice(1),alts,o.easy).ok)){match=t;break}}read=match?bare(match):'(شكل مختلف)'}
   if(o.kind!=='syl')return {ok:!!match,read,match,hint:'اكتب الكلمة كاملة بوضوح'};
-  const m=(targets[0].match(/[ًٌٍَُِ]/)||[''])[0],want=TAN[m]||m;let hs=harakaOf(I);const hOk=!want||hs.includes(want);
+  const m=(targets[0].match(/[ًٌٍَُِ]/)||[''])[0],want=TAN[m]||m;let hs=harakaOf(I,norm(targets[0])[0]);const hOk=!want||hs.includes(want);
   return {ok:!!match&&hOk,read:bare(read)+(hs.length?' + '+hs.map(h=>HN[h]).join('/'):''),match,hint:!match?'اكتب الحرف بشكل أوضح':!hs.length?'لا تنسَ الحركة':'انتبه للحركة'}}
 // الصوت: يكفي أن يبدأ المقروء بالحرف (م أو مـ أو ما…)، وفي الصوت الطويل يجب أن يأتي حرف المد بعده
 function sylOk(c,t,easy){const L=norm(t)[0],V=norm(t).slice(1);if(!c)return false;
