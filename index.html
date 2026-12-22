@@ -285,6 +285,85 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .dl-forms{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.dl-forms span{font-family:var(--f-display);font-size:34px;background:var(--surface);border-radius:14px;min-width:64px;text-align:center;padding:2px 8px}
 .dl-optl{font-family:var(--f-display);font-size:52px;line-height:1.2}
 .fl-card{border-radius:26px;padding:16px;background:linear-gradient(150deg,color-mix(in srgb,var(--pink) 18%,var(--surface)),color-mix(in srgb,var(--sky) 14%,var(--surface)));box-shadow:var(--shadow);display:grid;gap:12px}
+/* 🐣 بطلي الصغير + 🔥 سلسلة الأيام */
+.pt-card{position:relative;display:grid;grid-template-columns:auto 1fr;gap:14px 18px;align-items:center;padding:16px;border-radius:28px;
+  background:radial-gradient(120% 140% at 100% 0%,color-mix(in srgb,var(--sun) 26%,var(--surface)) 0%,color-mix(in srgb,var(--sky) 12%,var(--surface)) 55%,var(--surface) 100%);
+  box-shadow:0 10px 28px -14px color-mix(in srgb,var(--sky) 55%,transparent),0 2px 6px color-mix(in srgb,var(--ink) 8%,transparent);border:1px solid color-mix(in srgb,var(--sun) 30%,var(--line));overflow:hidden}
+.pt-card.sk-only{grid-template-columns:1fr}
+.pt-pic{position:relative;width:clamp(128px,34vw,172px);aspect-ratio:1;border:0;padding:0;border-radius:30px;overflow:hidden;cursor:pointer;background:#cfe4fb;
+  box-shadow:0 14px 26px -12px color-mix(in srgb,var(--sky) 70%,transparent),0 0 0 4px color-mix(in srgb,#fff 85%,transparent),0 0 0 6px color-mix(in srgb,var(--sun) 55%,transparent);transition:transform .35s cubic-bezier(.2,.9,.3,1.3)}
+.pt-pic img{width:100%;height:100%;object-fit:cover;display:block;transform-origin:50% 88%;animation:ptBreath 3.6s ease-in-out infinite}
+.pt-pic.st0 img{animation:ptWobble 2.8s ease-in-out infinite}
+.pt-pic:hover{transform:translateY(-3px) rotate(-1.5deg)}.pt-pic:active{transform:scale(.96)}
+.pt-pic::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(160deg,rgba(255,255,255,.38),transparent 38%);pointer-events:none}
+.pt-lv{position:absolute;bottom:8px;inset-inline-start:8px;z-index:1;font:800 13px/1 var(--f-display);padding:6px 9px;border-radius:999px;background:color-mix(in srgb,var(--ink) 72%,transparent);color:#fff}
+@keyframes ptBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.035) translateY(-2px)}}
+@keyframes ptWobble{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-5deg)}82%{transform:rotate(4deg)}88%{transform:rotate(-2deg)}94%{transform:rotate(1deg)}}
+.pt-b{display:grid;gap:8px;min-width:0}.pt-b h3{font-size:clamp(20px,5vw,25px)}.pt-b p{margin:0;color:var(--muted);font-weight:700}
+.pt-stn{justify-self:start;font:800 14px/1 var(--f-display);padding:7px 12px;border-radius:999px;background:color-mix(in srgb,var(--grape) 15%,var(--surface));color:color-mix(in srgb,var(--grape) 80%,var(--ink))}
+.pt-bar{height:16px;border-radius:999px;background:color-mix(in srgb,var(--ink) 9%,var(--surface));overflow:hidden;box-shadow:inset 0 2px 3px color-mix(in srgb,var(--ink) 12%,transparent)}
+.pt-bar i{display:block;height:100%;min-width:16px;border-radius:inherit;background:linear-gradient(180deg,color-mix(in srgb,#fff 35%,var(--grass)),var(--grass) 60%,color-mix(in srgb,var(--ink) 12%,var(--grass)));transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.pt-left{font-size:15px}.pt-left b{color:var(--ink)}.pt-acts{gap:8px;flex-wrap:wrap}
+.pt-sk{grid-column:1/-1;border-top:1px dashed color-mix(in srgb,var(--sun) 45%,var(--line));padding-top:12px}
+.sk-row{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center}
+.sk-num{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:6px;align-items:center}
+.sk-num b{font:800 34px/1 var(--f-display);font-variant-numeric:tabular-nums;color:var(--ink)}.sk-num small{grid-column:1/-1;font-weight:800;color:var(--muted);font-size:12px}
+.sk-flame{font-size:30px;line-height:1;display:inline-block;filter:drop-shadow(0 4px 6px color-mix(in srgb,var(--orange) 55%,transparent));animation:skFlick 1.8s ease-in-out infinite;transform-origin:50% 90%}
+.sk-flame.cold{filter:grayscale(1) opacity(.45);animation:none}.sk-flame.big{font-size:84px;justify-self:center}
+@keyframes skFlick{0%,100%{transform:scale(1) rotate(0)}30%{transform:scale(1.08,1.12) rotate(-3deg)}60%{transform:scale(.97,1.04) rotate(2deg)}}
+.sk-week{display:flex;gap:6px;justify-content:flex-start}
+.sk-week span{display:grid;justify-items:center;gap:3px}.sk-week i{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-size:18px;background:color-mix(in srgb,var(--ink) 7%,var(--surface));box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--ink) 9%,transparent)}
+.sk-week .on i{background:linear-gradient(180deg,color-mix(in srgb,#fff 30%,var(--sun)),var(--orange));box-shadow:0 4px 10px -4px var(--orange)}
+.sk-week .td i{outline:2.5px solid var(--sky);outline-offset:2px}.sk-week .off i{background:color-mix(in srgb,var(--teal) 16%,var(--surface))}
+.sk-week small{font-size:11px;font-weight:800;color:var(--muted)}
+.sk-hint{grid-column:1/-1;margin:0;font-weight:700;color:var(--muted);font-size:14px}.sk-goal{margin-top:-2px}.sk-goal b{color:var(--ink)}.sk-zero{font:800 15px/1.2 var(--f-display)!important;color:var(--ink)!important;grid-column:2!important}
+.pt-new{grid-template-columns:auto 1fr}
+.pt-eggs{position:relative;width:clamp(124px,32vw,160px);aspect-ratio:1;border:0;background:none;padding:0;cursor:pointer}
+.pt-eggs img{position:absolute;width:62%;aspect-ratio:1;border-radius:22px;object-fit:cover;box-shadow:0 10px 18px -10px color-mix(in srgb,var(--sky) 80%,transparent),0 0 0 3px #fff;animation:ptWobble 3s ease-in-out infinite;animation-delay:calc(var(--i)*.45s)}
+.pt-eggs img:nth-child(1){inset-inline-start:0;top:4%;rotate:-8deg}.pt-eggs img:nth-child(2){inset-inline-end:0;top:0;rotate:7deg}.pt-eggs img:nth-child(3){inset-inline-start:19%;bottom:0;z-index:1}
+/* نافذة الاختيار */
+.pt-pick{display:grid;gap:10px;text-align:center}.pt-pick p{margin:0}
+.pt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px;margin:6px 0 4px}
+.pt-opt{display:grid;gap:6px;justify-items:center;padding:8px 6px 10px;border-radius:24px;border:2px solid var(--line);background:var(--surface);cursor:pointer;transition:transform .25s cubic-bezier(.2,.9,.3,1.4),border-color .2s}
+.pt-opt b{font:800 15px/1.2 var(--f-display)}
+.pt-ow{position:relative;width:100%;aspect-ratio:1;border-radius:18px;overflow:hidden;background:#cfe4fb}
+.pt-ow img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}
+.pt-ow .pt-peek{opacity:0;transform:scale(.85)}
+.pt-opt:hover,.pt-opt:focus-visible{transform:translateY(-4px);border-color:var(--sun)}
+.pt-opt:hover .pt-peek,.pt-opt:focus-visible .pt-peek{opacity:1;transform:scale(1)}
+.pt-opt.on{border-color:var(--grass);box-shadow:0 0 0 3px color-mix(in srgb,var(--grass) 30%,transparent)}
+/* رحلة البطل */
+.pt-jr{display:grid;gap:10px;text-align:center}.pt-jr p{margin:0}
+.pt-steps{list-style:none;margin:6px 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.pt-steps li{display:grid;gap:4px;justify-items:center}.pt-steps b{font:800 14px/1.2 var(--f-display)}.pt-steps small{color:var(--muted);font-weight:700;font-size:12px}
+.pt-sp{position:relative;width:100%;aspect-ratio:1;border-radius:20px;overflow:hidden;background:#cfe4fb;box-shadow:0 8px 16px -10px color-mix(in srgb,var(--sky) 80%,transparent)}
+.pt-sp img{width:100%;height:100%;object-fit:cover;display:block}
+.pt-steps .lock img{filter:brightness(0) opacity(.22) blur(1px)}.pt-steps .lock .pt-sp{background:color-mix(in srgb,var(--ink) 10%,var(--surface))}
+.pt-sp em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:26px}
+.pt-steps .now .pt-sp{box-shadow:0 0 0 3px var(--sun),0 10px 22px -8px var(--orange)}
+@media (max-width:520px){.pt-steps{grid-template-columns:repeat(2,1fr)}}
+/* الاحتفال */
+.pt-cel{position:relative;display:grid;gap:10px;justify-items:center;text-align:center;padding-top:6px;overflow:hidden}.pt-cel p{margin:0;font-weight:700;color:var(--muted)}.pt-cel h2{font-size:28px}
+.pt-burst{position:absolute;inset:-40% -40% auto;height:160%;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--sun) 32%,transparent) 0 10deg,transparent 10deg 24deg);mask:radial-gradient(circle,#000 18%,transparent 62%);animation:ptSpin 14s linear infinite;pointer-events:none;z-index:0}
+.pt-burst.sk{background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--orange) 30%,transparent) 0 10deg,transparent 10deg 24deg)}
+.pt-cel>*:not(.pt-burst){position:relative;z-index:1}
+.pt-cel-pics{position:relative;width:min(240px,64vw);aspect-ratio:1}
+.pt-cel-pics img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:32px;box-shadow:0 18px 34px -14px var(--sky),0 0 0 5px #fff}
+.pt-cel-new{animation:ptPop .9s cubic-bezier(.2,.9,.3,1.35) both;animation-delay:.55s}
+.pt-cel-old{animation:ptCrack .7s ease-in both}
+@keyframes ptSpin{to{transform:rotate(1turn)}}
+@keyframes ptPop{0%{opacity:0;transform:scale(.4) rotate(-8deg)}100%{opacity:1;transform:scale(1)}}
+@keyframes ptCrack{0%{transform:none}20%{transform:rotate(-6deg)}40%{transform:rotate(6deg)}60%{transform:rotate(-4deg) scale(1.04)}100%{opacity:0;transform:scale(1.25);filter:brightness(1.8)}}
+/* لوحة المعلم */
+.pt-admin summary{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;list-style:none}.pt-admin summary::-webkit-details-marker{display:none}
+.pt-agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin-top:12px}
+.pt-ac{display:grid;justify-items:center;gap:3px;padding:6px;border-radius:18px;border:1px solid var(--line);background:var(--surface-2);cursor:pointer}.pt-ac:disabled{cursor:default;opacity:.75}
+.pt-ac span{width:64px;height:64px;border-radius:16px;overflow:hidden;display:grid;place-items:center;background:#cfe4fb}.pt-ac span img{width:100%;height:100%;object-fit:cover}.pt-ac i{font-style:normal;font-size:30px;filter:grayscale(.6)}
+.pt-ac b{font:800 13px/1.2 var(--f-display)}.pt-ac small{font-size:11px;color:var(--muted);font-weight:700}
+.pt-hol{display:grid;gap:8px;margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}.pt-hol h4{margin:0;font-family:var(--f-display)}
+.pt-hol>.btn{justify-self:start}
+@media (max-width:460px){.pt-card{grid-template-columns:1fr;justify-items:center;text-align:center}.pt-b{justify-items:center}.pt-stn{justify-self:center}.pt-bar{width:100%}.pt-acts{justify-content:center}.sk-row{grid-template-columns:1fr;justify-items:center}.sk-week{justify-content:center}}
+@media (prefers-reduced-motion:reduce){.pt-pic img,.pt-eggs img,.sk-flame,.pt-burst,.pt-cel-new,.pt-cel-old{animation:none!important}.pt-cel-old{display:none}}
 .fl-card h3{font-size:22px}
 .fl-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .fl-opt{border:3px solid transparent;border-radius:18px;background:var(--surface);padding:8px 4px;display:grid;justify-items:center;gap:2px;box-shadow:0 4px 0 color-mix(in srgb,var(--fc) 30%,transparent);transition:transform .15s}
@@ -972,16 +1051,19 @@ function vHome(){
     ${OFF('dayletter')?'':dayLetterCard()}
     ${OFF('qday')?'':qdayCard()}
     ${OFF('feel')?'':feelAdmin()}
+    ${petAdmin()}
     ${dsHint()}<div class="grid tiles" data-dsg="menus">${tiles()}</div>
     <div class="card"><div class="sec-head"><h3>آخر الإشعارات</h3><button class="btn sm ghost" onclick="toggleNotif()">عرض الكل</button></div>
     <div class="sec-list" style="margin-top:10px">${D.notifs.slice(0,4).map(n=>`<div class="sec-li"><span class="k">🔔</span><div>${esc(n.text)}<br><small class="muted">${fmt(n.t)}</small></div></div>`).join('')||'<p class="muted">لا شيء جديد</p>'}</div></div>`;
   }
   const s=me();const done=SL().filter(x=>status(s.id,x)==='ok').length;
   if(!OFF('feel')&&!feelOf(s.id))afterRender.push(feelGate);
+  afterRender.push(petTick);
   const nS=SL().length,pc=nS?Math.round(done/nS*100):0;
   return `${teacherNote()}${OFF('feel')?'':feelCard()}<div class="hero hero-st"><span class="big hero-ava">${heroSVG(s.name,true,POSES[hsh(String(s.name))%POSES.length])}</span><div class="hs-b"><h1>أهلاً يا بطل ${esc(s.name.split(' ')[0])}! 👋</h1>
     <div class="hs-chips"><span>⭐ ${totalScore(s.id)} نقطة</span><span>📖 ${done} من ${nS} سورة</span></div>
     ${nS?`<div class="hs-prog" title="رحلتي في التسميع"><i style="width:${pc}%"></i></div>`:''}</div></div>
+  ${petCard()}
   <h3 class="home-h">🧭 أقسامي</h3>
   <div class="grid tiles tiles-st">${tiles()}<button class="tile" onclick="go('report')"><span class="nav-ic" style="background:var(--orange)">👨‍👩‍👦</span>تقرير ولي الأمر</button></div>
   ${OFF('ann')?'':annCard()}
@@ -2005,7 +2087,104 @@ function ensureMenusV3(d){const add=[{id:'art',type:'art',title:'مرسم الأ
   add.forEach(m=>{if(!d.menus.some(x=>x.type===m.type))d.menus.push(m)});return d}
 
 /* ---------- إظهار وإخفاء الأنشطة ---------- */
-const ACTS=[['dayletter','🔤 حرف اليوم'],['qday','❓ سؤال اليوم'],['feel','💛 صندوق المشاعر'],['ann','📌 إعلانات الفصل'],['trace','✍️ تتبّع الحروف'],['val','🌟 خُلق الأسبوع'],['habit','✅ عاداتي اليومية'],['thx','💐 بطاقات الشكر'],['task','🏠 مهمة البيت'],['pray','🕌 عدّاد الصلاة']];
+/* ---------- 🐣 بطلي الصغير + 🔥 سلسلة الأيام ----------
+   كل طالب يختار بيضة (gstore[sid+':pet'] = {a: الحيوان, t: وقت الاختيار, st: أعلى مرحلة وصلها}).
+   تكبر مع كل نشاط ينجزه بعد الاختيار: كل نشاط مختلف في اليوم = خطوة (إعادة نفس اللعبة في نفس اليوم لا تُحسب مرتين).
+   المرحلة لا تنزل أبداً حتى لو حُذفت نتائج. الصور في img/pets/<a>-<0..3>.webp (tools/pet-crop.py).
+   سلسلة الأيام: أيام دراسية متتالية (الأحد–الخميس) نفّذ فيها الطالب نشاطاً؛ الجمعة والسبت والإجازات لا تقطعها.
+   الإجازات: مواعيد «🏖️ إجازة» في التقويم + فترات CX('_hol') = [{id,a,b,n}]. كؤوس عند ٥ و١٠ و٢٠ يوماً. */
+const PETS=[['falcon','الصقر','🦅'],['lion','الأسد','🦁'],['horse','الحصان العربي','🐎'],['tiger','النمر','🐯'],['cheetah','الفهد','🐆'],['wolf','الذئب','🐺'],
+  ['bear','الدب العملاق','🐻'],['elephant','الفيل','🐘'],['dino','الديناصور','🦖'],['dolphin','الدلفين','🐬'],['panda','الباندا','🐼'],['cat','القطة','🐱']];
+const PET_ST=[{n:'بيضة سحرية',at:0},{n:'صغير لطيف',at:3},{n:'يافع نشيط',at:12},{n:'بطل عظيم',at:30}];
+const petImg=(a,st)=>`img/pets/${a}-${st}.webp`;
+const petInfo=a=>PETS.find(p=>p[0]===a);
+const petOf=sid=>{const v=(D.gstore||{})[sid+':pet'];return v&&petInfo(v.a)?v:null};
+const arN=n=>Number(n).toLocaleString('ar-SA');
+const PET_GS=/:(val|habit|task|salah|dw):/;
+/* كل الأنشطة: [مفتاح فريد في اليوم, اليوم, الوقت] */
+function actsOf(sid){const out=[],gs=D.gstore||{};
+  (D.scores||[]).forEach(x=>{if(x.sid===sid&&!isMeta(x)&&x.t)out.push([x.gid+'|'+todayKeyOf(x.t),x.t])});
+  (D.subs||[]).forEach(x=>{if(x.sid===sid&&!x.inclass&&x.t)out.push(['sub:'+x.aid+'|'+todayKeyOf(x.t),x.t])});
+  Object.keys(gs).forEach(k=>{if(!k.startsWith(sid+':')||!PET_GS.test(k))return;const v=gs[k];if(v&&v.t)out.push([k.split(':')[1]+'|'+todayKeyOf(v.t),v.t])});
+  return out}
+const todayKeyOf=t=>dayStr(new Date(t));
+function petXP(sid){const p=petOf(sid);if(!p)return 0;const seen=new Set();actsOf(sid).forEach(([k,t])=>{if(t>=p.t)seen.add(k)});return seen.size}
+const stageFor=xp=>PET_ST.reduce((s,x,i)=>xp>=x.at?i:s,0);
+function petStage(sid){const p=petOf(sid);if(!p)return 0;return Math.max(p.st||0,stageFor(petXP(sid)))}
+/* الأيام الدراسية والإجازات */
+function holidaySet(){const s=new Set();(CX('_cal')||[]).forEach(e=>{if(e&&e.icon==='🏖️'&&e.date)s.add(e.date)});
+  (CX('_hol')||[]).forEach(h=>{if(!h||!h.a)return;const a=new Date(h.a+'T12:00'),b=new Date((h.b||h.a)+'T12:00');for(let d=new Date(a),i=0;d<=b&&i<120;d.setDate(d.getDate()+1),i++)s.add(dayStr(d))});return s}
+const isSchoolDay=(d,hol)=>{const w=d.getDay();return w!==5&&w!==6&&!hol.has(dayStr(d))};
+function streakOf(sid){const days=new Set(actsOf(sid).map(([,t])=>todayKeyOf(t))),hol=holidaySet();
+  let n=0,todayDone=false;const d=new Date();d.setHours(12,0,0,0);
+  for(let i=0;i<400;i++,d.setDate(d.getDate()-1)){if(!isSchoolDay(d,hol))continue;const k=dayStr(d);
+    if(days.has(k)){n++;if(i===0)todayDone=true}else if(i===0)continue;else break}
+  return {n,todayDone,school:isSchoolDay(new Date(),hol)}}
+/* أيام هذا الأسبوع الدراسي (الأحد–الخميس) للعرض */
+function weekStrip(sid){const days=new Set(actsOf(sid).map(([,t])=>todayKeyOf(t))),hol=holidaySet(),now=new Date();now.setHours(12,0,0,0);
+  const sun=new Date(now);sun.setDate(now.getDate()-((now.getDay()+7)%7));const names=['أحد','اثنين','ثلاثاء','أربعاء','خميس'],tk=dayStr(now);
+  return names.map((nm,i)=>{const d=new Date(sun);d.setDate(sun.getDate()+i);const k=dayStr(d);return {nm,on:days.has(k),today:k===tk,off:hol.has(k),future:k>tk}})}
+const STREAK_TR=[[5,'b','٥ أيام متتالية'],[10,'s','١٠ أيام متتالية'],[20,'g','٢٠ يوماً متتالية']];
+/* بعد الرسم فقط (لا كتابة داخل vHome): حفظ المرحلة الجديدة، والاحتفال بالفقس، وكؤوس السلسلة */
+function petTick(){const s=me();if(!s||isAdmin()||!SYNC.ready)return;
+  if(!OFF('streak')){const st=streakOf(s.id);STREAK_TR.forEach(([n,tier,name])=>{const tr='streak'+n;
+    if(st.n>=n&&!(D.scores||[]).some(x=>x.kind==='trophy'&&x.sid===s.id&&x.gid==='streak'&&x.tr===tr)){
+      D.scores.push({id:uid(),sid:s.id,gid:'streak',score:0,max:1,kind:'trophy',tr,tn:'🔥 '+name,tier,ic:'🔥',t:Date.now()});
+      notify(`🔥 ${s.name} حصل على كأس ${TIER_NAME[tier]}: ${name}`,'results');save();
+      PETQ.push({k:'streak',n,tier,name})}})}
+  if(!OFF('pet')){const p=petOf(s.id);if(p){const now=petStage(s.id);if(now>(p.st||0)){
+    D.gstore=Object.assign({},D.gstore||{},{[s.id+':pet']:Object.assign({},p,{st:now,up:Date.now()})});save();PETQ.push({k:'grow',a:p.a,st:now})}}}
+  petShowQ()}
+const PETQ=[];
+function petShowQ(){if(!PETQ.length)return;const l=document.getElementById('layer');if(l&&l.innerHTML)return setTimeout(petShowQ,1500);
+  const e=PETQ.shift();if(e.k==='grow')petCelebrate(e.a,e.st);else streakCelebrate(e)}
+function petCelebrate(a,st){const p=petInfo(a);if(!p)return;const first=st===1;
+  modal(`<div class="pt-cel"><div class="pt-burst" aria-hidden="true"></div>
+    <div class="pt-cel-pics">${first?`<img class="pt-cel-old" src="${petImg(a,0)}" alt="">`:''}<img class="pt-cel-new" src="${petImg(a,st)}" alt="${esc(p[1])}"></div>
+    <h2>${first?`🐣 فقست بيضتك!`:`🎉 كبر ${esc(p[1])}!`}</h2>
+    <p>${first?`خرج ${esc(p[1])} الصغير. أنجز أنشطة أكثر ليكبر.`:`صار الآن <b>${PET_ST[st].n}</b>${st===3?'. أنت بطل حقيقي! 🏆':'. واصل يا بطل!'}`}</p>
+    <button class="btn green" data-sfx onclick="closeLayer();petShowQ()">رائع! 💪</button></div>`);
+  try{sfx('crack');setTimeout(()=>sfx('ex'),380)}catch(_){}confetti(st===3?140:90)}
+function streakCelebrate(e){modal(`<div class="pt-cel"><div class="pt-burst sk" aria-hidden="true"></div><div class="sk-flame big" aria-hidden="true">🔥</div>
+  <h2>${esc(e.name)}!</h2><p>حصلت على كأس ${TIER_NAME[e.tier]} ${TIER_ICO[e.tier]} وتجدها في خزانة الكؤوس.</p>
+  <button class="btn sun" data-sfx onclick="closeLayer();petShowQ()">شكراً! 🙌</button></div>`);try{sfx('ex')}catch(_){}confetti(80)}
+/* بطاقة الصفحة الرئيسية للطالب */
+function petCard(){const s=me();if(!s)return '';const showPet=!OFF('pet'),showSk=!OFF('streak');if(!showPet&&!showSk)return '';
+  const sk=showSk?streakOf(s.id):null,ws=showSk?weekStrip(s.id):[];
+  const skHtml=showSk?`<div class="sk-row"><div class="sk-num"><span class="sk-flame ${sk.n?'':'cold'}" aria-hidden="true">🔥</span>${sk.n?`<b>${arN(sk.n)}</b><small>${sk.n===1?'يوم واحد':sk.n===2?'يومان متتاليان':sk.n<=10?'أيام متتالية':'يوماً متتالياً'}</small>`:'<small class="sk-zero">ابدأ سلسلتك اليوم</small>'}</div>
+    <div class="sk-week" aria-label="أيام هذا الأسبوع">${ws.map(w=>`<span class="${w.on?'on':''} ${w.today?'td':''} ${w.off?'off':''}" title="${w.off?'إجازة':w.nm}"><i>${w.off?'🏖️':w.on?'🔥':''}</i><small>${w.nm}</small></span>`).join('')}</div>
+    <p class="sk-hint">${!sk.school?'اليوم إجازة 🏖️ سلسلتك محفوظة':sk.todayDone?'✅ أنجزت نشاط اليوم':'أنجز نشاطاً اليوم لتكبر سلسلتك'}</p>${(()=>{const nx=STREAK_TR.find(t=>sk.n<t[0]),l=nx?nx[0]-sk.n:0;return nx?`<p class="sk-hint sk-goal">${TIER_ICO[nx[1]]} باقي <b><bdi>${arN(l)}</bdi> ${l===1?'يوم':l===2?'يومان':l<=10?'أيام':'يوماً'}</b> على الكأس ${TIER_NAME[nx[1]]}</p>`:'<p class="sk-hint sk-goal">🏆 جمعت كل كؤوس السلسلة!</p>'})()}</div>`:'';
+  if(!showPet)return `<section class="pt-card sk-only">${skHtml}</section>`;
+  const p=petOf(s.id);
+  if(!p)return `<section class="pt-card pt-new"><button class="pt-eggs" onclick="petPick()" aria-label="اختر بيضتك">${['lion','dolphin','tiger'].map((a,i)=>`<img src="${petImg(a,0)}" alt="" style="--i:${i}" loading="lazy" decoding="async">`).join('')}</button>
+    <div class="pt-b"><h3>🐣 بطلي الصغير</h3><p>اختر بيضتك السحرية، وكل نشاط تنجزه يكبّرها حتى تصير بطلاً عظيماً!</p><button class="btn green" data-sfx onclick="sfx('open');petPick()">🥚 اختر بيضتك</button></div>${skHtml?`<div class="pt-sk">${skHtml}</div>`:''}</section>`;
+  const info=petInfo(p.a),st=petStage(s.id),xp=petXP(s.id),nx=PET_ST[st+1],from=PET_ST[st].at,pc=nx?Math.max(0,Math.min(100,Math.round((xp-from)/(nx.at-from)*100))):100,left=nx?Math.max(0,nx.at-xp):0;
+  return `<section class="pt-card"><button class="pt-pic st${st}" onclick="petJourney()" aria-label="رحلة ${esc(info[1])}"><img src="${petImg(p.a,st)}" alt="${esc(info[1])} — ${PET_ST[st].n}" decoding="async"><span class="pt-lv">${arN(st+1)}/٤</span></button>
+    <div class="pt-b"><h3>${info[2]} ${esc(info[1])}</h3><span class="pt-stn">${PET_ST[st].n}</span>
+      <div class="pt-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pc}"><i style="width:${pc}%"></i></div>
+      <p class="pt-left">${nx?`${st===0?'🐣 يفقس':'⬆️ يكبر'} بعد <b><bdi>${arN(left)}</bdi> ${left===1?'نشاط':left===2?'نشاطين':left<=10?'أنشطة':'نشاطاً'}</b>`:'🏆 وصل إلى أعلى مرحلة!'}</p>
+      <div class="row pt-acts"><button class="btn sm ghost" onclick="petJourney()">🗺️ رحلة بطلي</button>${st===0?`<button class="btn sm ghost" onclick="petPick()">🔄 غيّر البيضة</button>`:''}</div></div>
+    ${skHtml?`<div class="pt-sk">${skHtml}</div>`:''}</section>`}
+function petPick(){const s=me();if(!s)return;const cur=petOf(s.id);if(cur&&petStage(s.id)>0)return toast('فقست بيضتك، لا يمكن تغييرها الآن 🐣');
+  modal(`<div class="pt-pick"><h2>🥚 اختر بيضتك السحرية</h2><p class="muted">اضغط على البيضة التي تحبها</p>
+    <div class="pt-grid">${PETS.map(([a,n,e])=>`<button class="pt-opt ${cur&&cur.a===a?'on':''}" data-sfx onclick="petChoose('${a}')"><span class="pt-ow"><img src="${petImg(a,0)}" alt="" loading="lazy" decoding="async"><img class="pt-peek" src="${petImg(a,3)}" alt="" loading="lazy" decoding="async"></span><b>${e} ${esc(n)}</b></button>`).join('')}</div>
+    <button class="btn ghost sm" onclick="closeLayer()">لاحقاً</button></div>`,true)}
+function petChoose(a){const s=me();if(!s||!petInfo(a))return;const cur=petOf(s.id);if(cur&&petStage(s.id)>0)return;
+  D.gstore=Object.assign({},D.gstore||{},{[s.id+':pet']:{a,t:cur?cur.t:Date.now(),st:0}});save();closeLayer();try{sfx('good')}catch(_){}
+  toast(`🥚 بيضة ${petInfo(a)[1]} لك! أنجز ${arN(PET_ST[1].at)} أنشطة لتفقس`);render()}
+function petJourney(sid){const s=sid?stu(sid):me();if(!s)return;const p=petOf(s.id);if(!p)return;const info=petInfo(p.a),st=petStage(s.id),xp=petXP(s.id);
+  modal(`<div class="pt-jr"><h2>🗺️ رحلة ${esc(info[1])}</h2><p class="muted">${sid?esc(s.name)+' · ':''}${xp?`أنجزت <bdi>${arN(xp)}</bdi> ${xp===1?'نشاطاً واحداً':xp===2?'نشاطين':xp<=10?'أنشطة':'نشاطاً'} حتى الآن`:'لم تبدأ الأنشطة بعد، كل نشاط خطوة!'}</p>
+    <ol class="pt-steps">${PET_ST.map((x,i)=>`<li class="${i<=st?'got':'lock'} ${i===st?'now':''}"><span class="pt-sp"><img src="${petImg(p.a,i)}" alt="${i<=st?esc(x.n):''}" loading="lazy" decoding="async">${i>st?'<em aria-hidden="true">🔒</em>':''}</span><b>${x.n}</b><small>${i===0?'البداية':i<=st?'✔ وصلت':`بعد <bdi>${arN(x.at)}</bdi> نشاطاً`}</small></li>`).join('')}</ol>
+    <button class="btn green" onclick="closeLayer()">حسناً</button></div>`,true)}
+/* لوحة المعلم: حيوانات الفصل والإجازات */
+function petAdmin(){if(OFF('pet')&&OFF('streak'))return '';const rows=D.students.map(s=>({s,p:petOf(s.id),st:petStage(s.id),sk:streakOf(s.id).n}));const hol=(CX('_hol')||[]);
+  const has=rows.filter(r=>r.p).length;
+  return `<details class="card pt-admin"><summary><h3>🐣 بطلي الصغير و🔥 سلسلة الأيام</h3><small class="muted">اختار ${arN(has)} من ${arN(D.students.length)} بيضتهم</small></summary>
+    <div class="pt-agrid">${rows.map(r=>`<button class="pt-ac" onclick="${r.p?`petJourney('${r.s.id}')`:''}" ${r.p?'':'disabled'}><span>${r.p?`<img src="${petImg(r.p.a,r.st)}" alt="" loading="lazy" decoding="async">`:'<i>🥚</i>'}</span><b>${esc(r.s.name.split(' ')[0])}</b><small>${r.p?PET_ST[r.st].n:'لم يختر'}${OFF('streak')||!r.sk?'':` · 🔥<bdi>${arN(r.sk)}</bdi>`}</small></button>`).join('')}</div>
+    <div class="pt-hol"><h4>🏖️ الإجازات (لا تنقطع فيها سلسلة الأيام)</h4><small class="muted">الجمعة والسبت محسوبة تلقائياً، وكذلك مواعيد «🏖️ إجازة» في التقويم.</small>
+      ${hol.map(h=>`<div class="sec-li"><span class="k">🏖️</span><div><b>${esc(h.n||'إجازة')}</b><br><small class="muted"><bdi>${esc(h.a)}</bdi>${h.b&&h.b!==h.a?` ← <bdi>${esc(h.b)}</bdi>`:''}</small></div><button class="btn sm ghost" onclick="setCX('_hol',(CX('_hol')||[]).filter(x=>x.id!=='${h.id}'));render()" aria-label="حذف">🗑️</button></div>`).join('')}
+      <button class="btn sm green" onclick="window.form('🏖️ إجازة جديدة',[{k:'n',label:'الاسم',ph:'إجازة منتصف الفصل'},{k:'a',label:'من',type:'date',value:todayKey()},{k:'b',label:'إلى',type:'date',value:todayKey()}],v=>{if(!v.a)return 'اختر التاريخ';const b=v.b&&v.b>=v.a?v.b:v.a;setCX('_hol',[...(CX('_hol')||[]),{id:uid(),n:v.n||'إجازة',a:v.a,b}].slice(-30))})">＋ إضافة إجازة</button></div></details>`}
+const ACTS=[['pet','🐣 بطلي الصغير'],['streak','🔥 سلسلة الأيام'],['dayletter','🔤 حرف اليوم'],['qday','❓ سؤال اليوم'],['feel','💛 صندوق المشاعر'],['ann','📌 إعلانات الفصل'],['trace','✍️ تتبّع الحروف'],['val','🌟 خُلق الأسبوع'],['habit','✅ عاداتي اليومية'],['thx','💐 بطاقات الشكر'],['task','🏠 مهمة البيت'],['pray','🕌 عدّاد الصلاة']];
 const OFF=k=>!!((CX('_off')||{})[k]);
 function toggleAct(k){const o=Object.assign({},CX('_off')||{});o[k]=!o[k];setCX('_off',o);sfx(o[k]?'tap':'good');render()}
 function actsPanel(){return `<div class="card"><h3>⚙️ الأنشطة</h3><p class="muted" style="margin:4px 0 10px">أوقف أي نشاط لا تريده فيختفي من الموقع، وأعده متى شئت.</p>
@@ -2515,7 +2694,8 @@ const SFX={
   ex:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.2,'triangle',.12,i*.08)),
   good:()=>[523,659,784].forEach((f,i)=>tone(f,.18,'triangle',.12,i*.1)),
   weak:()=>{tone(392,.22,'sine',.12);tone(349,.32,'sine',.1,.2)},
-  msg:()=>{tone(988,.08,'sine',.12);tone(1319,.14,'sine',.1,.07)}
+  msg:()=>{tone(988,.08,'sine',.12);tone(1319,.14,'sine',.1,.07)},
+  crack:()=>{tone(2400,.03,'square',.05);tone(1700,.04,'square',.05,.07);tone(2900,.03,'square',.045,.15);tone(1300,.05,'square',.05,.24)}
 };
 function sfx(n){if(muted)return;try{SFX[n]&&SFX[n]()}catch(e){}}
 function toggleMute(){muted=!muted;try{localStorage.setItem(KEY+'_mute',muted?'1':'0')}catch(e){}if(!muted)sfx('open');render()}
