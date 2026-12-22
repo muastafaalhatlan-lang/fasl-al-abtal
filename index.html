@@ -285,6 +285,19 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .dl-forms{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.dl-forms span{font-family:var(--f-display);font-size:34px;background:var(--surface);border-radius:14px;min-width:64px;text-align:center;padding:2px 8px}
 .dl-optl{font-family:var(--f-display);font-size:52px;line-height:1.2}
 .fl-card{border-radius:26px;padding:16px;background:linear-gradient(150deg,color-mix(in srgb,var(--pink) 18%,var(--surface)),color-mix(in srgb,var(--sky) 14%,var(--surface)));box-shadow:var(--shadow);display:grid;gap:12px}
+/* 👀 الكلمات السريعة */
+.fw-art{position:relative;width:130px;height:130px;border-radius:38px;display:grid;place-items:center;transform:rotate(3deg);background:radial-gradient(circle at 30% 25%,#fff,color-mix(in srgb,var(--orange) 30%,#fff) 55%,color-mix(in srgb,var(--orange) 60%,#fff));box-shadow:inset 0 -10px 18px -8px color-mix(in srgb,var(--orange) 70%,transparent),0 18px 32px -16px var(--orange)}
+.fw-art span{font-size:72px;filter:drop-shadow(0 8px 6px rgba(0,0,0,.2));animation:bob 3s ease-in-out infinite}.fw-art i{position:absolute;top:-12px;left:-10px;font-size:48px;font-style:normal;filter:drop-shadow(0 0 10px #ffd84a);animation:fwZap 1.6s ease-in-out infinite}
+.fw-art.win{background:radial-gradient(circle at 30% 25%,#fff,color-mix(in srgb,var(--sun) 45%,#fff) 55%,var(--sun))}@keyframes fwZap{50%{transform:scale(1.15) rotate(-10deg)}}
+.fw-card{width:100%;max-width:420px;height:clamp(150px,36vw,190px);border-radius:28px;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#2b2f6b,#141634 75%);box-shadow:0 18px 34px -16px #141634,inset 0 0 0 4px rgba(255,255,255,.06);overflow:hidden}
+.fw-cd{font:900 72px/1 var(--f-display);color:#ffd84a;animation:ptPop .4s cubic-bezier(.3,1.6,.5,1)}.fw-eye{font-size:64px;animation:ptPop .4s}
+.fw-w{font:900 clamp(52px,15vw,84px)/1.4 var(--f-display);color:#fff;text-shadow:0 0 24px rgba(255,216,74,.55)}.fw-card.show .fw-w{animation:fwIn .18s ease-out}.fw-card.done{background:radial-gradient(circle at 50% 40%,#fff,#fff6d8)}.fw-card.done .fw-w{color:var(--ink);text-shadow:none}.fw-w .dw-red{color:var(--coral)}
+@keyframes fwIn{from{opacity:0;transform:scale(.85)}}
+.fw-ch{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:460px;min-height:20px}
+.fw-opt{padding:14px 6px;border-radius:20px;border:3px solid color-mix(in srgb,var(--orange) 40%,var(--line));background:linear-gradient(180deg,#fff,color-mix(in srgb,var(--orange) 10%,#fff));box-shadow:0 6px 0 color-mix(in srgb,var(--orange) 40%,var(--line));font:900 clamp(26px,7.4vw,38px)/1.4 var(--f-display);color:var(--ink);cursor:pointer;animation:ptPop .35s cubic-bezier(.3,1.6,.5,1) both}
+.fw-opt:nth-child(2){animation-delay:.06s}.fw-opt:nth-child(3){animation-delay:.12s}.fw-opt:active{transform:translateY(4px);box-shadow:0 2px 0 color-mix(in srgb,var(--orange) 40%,var(--line))}
+.fw-opt.right{border-color:var(--grass);background:color-mix(in srgb,var(--grass) 18%,#fff);box-shadow:0 6px 0 color-mix(in srgb,var(--grass) 55%,#000)}.fw-opt.wrong{border-color:var(--coral);opacity:.6;animation:rkShake .45s}
+@media (prefers-reduced-motion:reduce){.fw-art span,.fw-art i,.fw-cd,.fw-opt,.fw-card .fw-w{animation:none!important}}
 /* 🌙 مختبر الحركات */
 .hk-box{display:grid;gap:12px;justify-items:center;text-align:center;padding:4px 2px}.hk-box h2{margin:0;font-size:clamp(24px,6vw,32px)}.hk-h{margin:4px 0 -4px;font-size:16px;color:var(--muted)}
 .hk-lab{--hc:var(--grape);position:relative;width:150px;height:150px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#2b2f6b,#141634 70%);box-shadow:0 0 0 6px color-mix(in srgb,var(--grape) 30%,transparent),0 18px 34px -14px #141634,inset 0 -14px 30px -10px color-mix(in srgb,var(--hc) 60%,transparent)}
@@ -1638,7 +1651,7 @@ const LVN={"م": "mim", "ب": "ba", "ل": "lam", "د": "dal", "ن": "nun", "ر":
 let LA=null;function letterSay(l){try{if(!LA)LA=new Audio();LA.pause();LA.src='voice/letters/l_'+(LVN[l]||'ba')+'.mp3';LA.play().catch(()=>{})}catch(e){}}
 const HARAKAT=l=>{const b=l==='هـ'?'ه':l;return l==='أ'?['أَ','أُ','إِ']:[b+'َ',b+'ُ',b+'ِ']};
 const SIMILAR={'ب':'تثني','ت':'بثن','ث':'بتن','ج':'حخ','ح':'جخ','خ':'جح','د':'ذر','ذ':'دز','ر':'زود','ز':'رذ','س':'شص','ش':'سص','ص':'ضس','ض':'صط','ط':'ظض','ظ':'طض','ع':'غف','غ':'عف','ف':'قغ','ق':'فك','ك':'لق','ل':'كد','م':'نو','ن':'بتي','هـ':'مو','و':'رز','ي':'بنت','أ':'لد'};
-const letterStars=(sid,d)=>(D.scores||[]).filter(x=>x.sid===sid&&!isMeta(x)&&(x.t||0)>=(d.t||0)&&['dl_','tr_','dw_','dh_','dc_','rk_','hk_'].some(p=>String(x.gid)===p+d.l)).reduce((a,x)=>a+(+x.score||0),0);
+const letterStars=(sid,d)=>(D.scores||[]).filter(x=>x.sid===sid&&!isMeta(x)&&(x.t||0)>=(d.t||0)&&['dl_','tr_','dw_','dh_','dc_','rk_','hk_','fw_'].some(p=>String(x.gid)===p+d.l)).reduce((a,x)=>a+(+x.score||0),0);
 let HUNT=null;
 function huntPlay(){const d=dayLetter();if(!d)return;const l=d.l,tf=lForms(l),sim=[...(SIMILAR[l]||'بت')];
   const cells=[];for(let i=0;i<6;i++)cells.push({t:tf[i%tf.length],ok:true});for(let i=0;i<10;i++){const o=sim[i%sim.length];const f=lForms(o);cells.push({t:f[(i*3)%f.length],ok:false})}
@@ -1680,7 +1693,7 @@ function dayLetterCard(){const d=dayLetter(),s=me();const du=dayUnit();if(du)ret
     <div class="dl-forms">${f.map(x=>`<span>${x}</span>`).join('')}</div>
     <div class="dl-stars">⭐ نجومك في حرف ${d.l}: <b>${letterStars(s.id,d)}</b> <small>كل إجابة صحيحة = نجمة ⭐</small></div>
     ${dwCloud(d)}
-    <div class="row" style="justify-content:center"><button class="btn coral" data-sfx onclick="sfx('open');S.view=(D.menus.find(m=>m.type==='letters')||{}).id||'home';S.ui={lt:'${d.l}'};render();scrollTo(0,0)">🎬 كيف أكتبه؟</button>${OFF('trace')?'':`<button class="btn" data-sfx onclick="sfx('open');traceLetter('${d.l}')">✍️ تتبّع الحرف</button>`}<button class="btn sun" data-sfx onclick="sfx('open');huntPlay()">🔍 صيّاد الحرف</button>${OFF('dict')?'':`<button class="btn grape" data-sfx onclick="sfx('open');dcOpen()">✍️ إملاء اليوم${dcDone(s.id,d.l)?' ✅':''}</button>`}${OFF('build')?'':`<button class="btn" style="background:var(--sky)" data-sfx onclick="sfx('open');rkOpen()">🧩 ركّب الكلمة${rkDone(s.id,d.l)?' ✅':''}</button>`}${OFF('hlab')?'':`<button class="btn" style="background:var(--grape)" data-sfx onclick="sfx('open');hkOpen()">🌙 مختبر الحركات${hkDone(s.id,d.l)?' ✅':''}</button>`}<button class="btn ghost" data-sfx onclick="sfx('open');journeyView()">🗺️ رحلة الحروف</button><button class="btn green" data-sfx onclick="sfx('open');dlPlay()">🎮 ${done?'العب مرة أخرى':'تحدي الحرف'}</button></div>
+    <div class="row" style="justify-content:center"><button class="btn coral" data-sfx onclick="sfx('open');S.view=(D.menus.find(m=>m.type==='letters')||{}).id||'home';S.ui={lt:'${d.l}'};render();scrollTo(0,0)">🎬 كيف أكتبه؟</button>${OFF('trace')?'':`<button class="btn" data-sfx onclick="sfx('open');traceLetter('${d.l}')">✍️ تتبّع الحرف</button>`}<button class="btn sun" data-sfx onclick="sfx('open');huntPlay()">🔍 صيّاد الحرف</button>${OFF('dict')?'':`<button class="btn grape" data-sfx onclick="sfx('open');dcOpen()">✍️ إملاء اليوم${dcDone(s.id,d.l)?' ✅':''}</button>`}${OFF('build')?'':`<button class="btn" style="background:var(--sky)" data-sfx onclick="sfx('open');rkOpen()">🧩 ركّب الكلمة${rkDone(s.id,d.l)?' ✅':''}</button>`}${OFF('hlab')?'':`<button class="btn" style="background:var(--grape)" data-sfx onclick="sfx('open');hkOpen()">🌙 مختبر الحركات${hkDone(s.id,d.l)?' ✅':''}</button>`}${OFF('flash')?'':`<button class="btn" style="background:var(--orange)" data-sfx onclick="sfx('open');fwOpen()">👀 الكلمات السريعة${fwDone(s.id,d.l)?' ✅':''}</button>`}<button class="btn ghost" data-sfx onclick="sfx('open');journeyView()">🗺️ رحلة الحروف</button><button class="btn green" data-sfx onclick="sfx('open');dlPlay()">🎮 ${done?'العب مرة أخرى':'تحدي الحرف'}</button></div>
     <small class="muted" style="text-align:center">أتقنت ${dlCount(s.id)} من 28 حرفاً 🌟</small></div>`}
 function pickDayLetter(){const d=dayLetter(),du=dayUnit();
   const opts=UNITS.flatMap(u=>[['u:'+u.name,`📘 مدخل الوحدة — ${u.icon} ${u.name}`],...u.letters.map(l=>[l,`• ${l} — حرف ${LNAME[l]} (${u.name})`])]);
@@ -2449,7 +2462,46 @@ function hkEnd(){const s=me(),n=HK.rs.length,k=HK.stars;
     <div class="dc-stars hk-stars">${HK.rs.map((_,i)=>`<span class="${i<k?'':'off'}">⭐</span>`).join('')}</div>
     <p class="dc-sub">نجحت في <b>${k?arN(k):'صفر'}</b> من <b>${arN(n)}</b> تجارب من أول مرة</p>
     <div class="row dc-act"><button class="btn ghost" data-sfx onclick="hkOpen()">🔁 العب مرة أخرى</button><button class="btn green" data-sfx onclick="closeLayer();render()">تم 👍</button></div></div>`,true)}
-const ACTS=[['hlab','🌙 مختبر الحركات'],['build','🧩 ركّب الكلمة'],['dict','✍️ إملاء اليوم'],['mmsg','📣 رسالة الصباح'],['pet','🐣 بطلي الصغير'],['streak','🔥 سلسلة الأيام'],['dayletter','🔤 حرف اليوم'],['qday','❓ سؤال اليوم'],['feel','💛 صندوق المشاعر'],['ann','📌 إعلانات الفصل'],['trace','✍️ تتبّع الحروف'],['val','🌟 خُلق الأسبوع'],['habit','✅ عاداتي اليومية'],['thx','💐 بطاقات الشكر'],['task','🏠 مهمة البيت'],['pray','🕌 عدّاد الصلاة']];
+/* ---------- 👀 الكلمات السريعة ----------
+   تظهر الكلمة لمحة سريعة ثم تختفي، والطالب يختار ما رآه من ٣ كلمات متشابهة. كلما أصاب قصرت اللمحة (٢٫٥ ث ← ٠٫٧ ث).
+   ١٠ كلمات: ٦ من حرف اليوم و٤ من حروف سبقته. الصوت من voice/dict (سلامة). النتيجة gid 'fw_'+الحرف، kind 'flash'. */
+const FW={};
+const fwDone=(sid,l)=>(D.scores||[]).filter(x=>x.sid===sid&&x.gid==='fw_'+l&&todayKeyOf(x.t)===todayKey())[0];
+const fwPool=l=>[...new Set(String(DLW[l]||'').split(' ').filter(Boolean))].filter(w=>dcOkW(w)&&dwKey(w).length>=2&&dwKey(w).length<=4);
+function fwRounds(sid,d){const L=ALL_L.map(x=>x.l),prev=L.slice(0,Math.max(0,L.indexOf(d.l)));let r=hsh('fw'+sid+todayKey()+d.l)||1;const rnd=()=>(r=(r*1103515245+12345)>>>0)/4294967296;
+  const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const own=mix(fwPool(d.l)),old=mix(prev.flatMap(fwPool)),words=[...own.slice(0,prev.length?6:10),...old.slice(0,4)];while(words.length<10&&own.length>words.length)words.push(own[words.length]);
+  const all=[...new Set([...own,...old,...mix(L.flatMap(fwPool))])];
+  return mix(words.slice(0,10)).map(w=>{const k=dwKey(w),n=k.length;const sim=all.filter(x=>dwKey(x)!==k).map(x=>{const y=dwKey(x);let s=Math.abs(y.length-n)*2+(y[0]===k[0]?0:3);for(let i=0;i<Math.min(n,y.length);i++)if(y[i]!==k[i])s++;return [s+rnd(),x]}).sort((a,b)=>a[0]-b[0]).slice(0,2).map(x=>x[1]);
+    return {w,ch:mix([w,...sim])}})}
+function fwOpen(){const d=dayLetter(),s=me();if(!d||!s)return;const rs=fwRounds(s.id,d);if(rs.length<3)return toast('لا توجد كلمات كافية لهذا الحرف بعد');
+  Object.assign(FW,{l:d.l,rs,i:0,ok:0,T:2500,best:1e9,run:0,miss:[]});
+  modal(`<div class="dc-box"><div class="fw-art" aria-hidden="true"><span>👀</span><i>⚡</i></div><h2>الكلمات السريعة</h2>
+    <p class="dc-sub">تظهر كلمة <b>لمحة سريعة</b> ثم تختفي!<br>ركّز جيداً، ثم اختر الكلمة التي رأيتها.</p><p class="dc-q">كلما أصبت، صارت اللمحة أسرع ⚡</p>
+    <div class="row dc-act"><button class="btn green" data-sfx onclick="fwStep()">👀 أنا جاهز!</button></div></div>`,true)}
+const fwSec=t=>(t/1000).toLocaleString('ar-SA',{maximumFractionDigits:1}).replace('٫','.');
+function fwStep(){if(FW.i>=FW.rs.length)return fwEnd();const r=FW.rs[FW.i],tok=FW.tok=Math.random();
+  modal(`<div class="dc-box fw-box"><div class="dc-top"><div class="dc-dots">${FW.rs.map((_,i)=>`<i class="${i<FW.i?(FW.miss.includes(i)?'no':'ok'):i===FW.i?'now':''}"></i>`).join('')}</div><small>⚡ اللمحة: ${fwSec(FW.T)} ثانية</small></div>
+    <div class="fw-card" id="fwCard"><span class="fw-cd">٣</span></div><p class="dc-q" id="fwQ">👀 ركّز…</p><div class="fw-ch" id="fwCh"></div></div>`,true);
+  const card=$('#fwCard'),seq=['٣','٢','١'];let n=0;sfx('tap');
+  const tick=setInterval(()=>{if(FW.tok!==tok)return clearInterval(tick);n++;if(n<3){card.innerHTML=`<span class="fw-cd">${seq[n]}</span>`;sfx('tap');return}clearInterval(tick);
+    card.innerHTML=`<b class="fw-w">${esc(r.w)}</b>`;card.classList.add('show');sfx('beep');
+    setTimeout(()=>{if(FW.tok!==tok)return;card.classList.remove('show');card.innerHTML='<span class="fw-eye">❓</span>';$('#fwQ').textContent='ماذا رأيت؟ اختر الكلمة 👇';
+      $('#fwCh').innerHTML=r.ch.map((w,i)=>`<button class="fw-opt" data-sfx onclick="fwPick(${i},this)">${esc(w)}</button>`).join('')},FW.T)},450)}
+function fwPick(i,el){const r=FW.rs[FW.i];if(FW.lock)return;FW.lock=1;const ok=r.ch[i]===r.w;document.querySelectorAll('.fw-opt').forEach((b,j)=>{b.disabled=true;if(r.ch[j]===r.w)b.classList.add('right')});
+  const card=$('#fwCard');card.innerHTML=`<b class="fw-w">${dwMark(r.w,FW.l)}</b>`;card.classList.add('show','done');setTimeout(()=>dcSay(r.w),150);
+  if(ok){FW.ok++;FW.run++;FW.best=Math.min(FW.best,FW.T);sfx('good');confetti(22);$('#fwQ').textContent=['أحسنت! 👀','عين الصقر! 🦅','سريع كالبرق! ⚡','رائع!'][FW.i%4];FW.T=Math.max(700,FW.T-350)}
+  else{el.classList.add('wrong');FW.miss.push(FW.i);FW.run=0;sfx('weak');$('#fwQ').textContent='لا بأس! هذه هي الكلمة 👆 اقرأها معي';FW.T=Math.min(2500,FW.T+300)}
+  setTimeout(()=>{FW.lock=0;FW.i++;fwStep()},ok?1700:2600)}
+function fwEnd(){const s=me(),n=FW.rs.length,k=FW.ok,best=FW.best<1e9?FW.best:0;
+  if(s){D.scores.push({id:uid(),sid:s.id,gid:'fw_'+FW.l,score:k,max:n,kind:'flash',detail:best?'⚡ أسرع لمحة: '+fwSec(best)+' ث':'',t:Date.now()});save()}
+  confetti(k===n?110:60);sfx(k>=n-1?'ex':'good');
+  modal(`<div class="dc-box dc-end"><div class="fw-art win" aria-hidden="true"><span>🦅</span><i>⚡</i></div><h2>${k===n?'عين الصقر! 🎉':k>=n*.7?'قارئ سريع! 👏':'أحسنت يا بطل!'}</h2>
+    <div class="dc-stars hk-stars">${FW.rs.map((_,i)=>`<span class="${FW.miss.includes(i)?'off':''}">⭐</span>`).join('')}</div>
+    <p class="dc-sub">عرفت <b>${k?arN(k):'صفر'}</b> من <b>${arN(n)}</b> كلمات${best?`<br>⚡ أسرع لمحة قرأتها: <b>${fwSec(best)} ثانية</b>`:''}</p>
+    <div class="dc-list">${FW.rs.map((r,i)=>`<button class="${FW.miss.includes(i)?'no':'ok'}" onclick="dcSay('${r.w}')">🔊 ${esc(r.w)}</button>`).join('')}</div>
+    <div class="row dc-act"><button class="btn ghost" data-sfx onclick="fwOpen()">🔁 العب مرة أخرى</button><button class="btn green" data-sfx onclick="closeLayer();render()">تم 👍</button></div></div>`,true)}
+const ACTS=[['flash','👀 الكلمات السريعة'],['hlab','🌙 مختبر الحركات'],['build','🧩 ركّب الكلمة'],['dict','✍️ إملاء اليوم'],['mmsg','📣 رسالة الصباح'],['pet','🐣 بطلي الصغير'],['streak','🔥 سلسلة الأيام'],['dayletter','🔤 حرف اليوم'],['qday','❓ سؤال اليوم'],['feel','💛 صندوق المشاعر'],['ann','📌 إعلانات الفصل'],['trace','✍️ تتبّع الحروف'],['val','🌟 خُلق الأسبوع'],['habit','✅ عاداتي اليومية'],['thx','💐 بطاقات الشكر'],['task','🏠 مهمة البيت'],['pray','🕌 عدّاد الصلاة']];
 const OFF=k=>!!((CX('_off')||{})[k]);
 function toggleAct(k){const o=Object.assign({},CX('_off')||{});o[k]=!o[k];setCX('_off',o);sfx(o[k]?'tap':'good');render()}
 function actsPanel(){return `<div class="card"><h3>⚙️ الأنشطة</h3><p class="muted" style="margin:4px 0 10px">أوقف أي نشاط لا تريده فيختفي من الموقع، وأعده متى شئت.</p>
@@ -2873,7 +2925,7 @@ function vResults(){
   const sc=D.scores.filter(x=>!isMeta(x)).sort((a,b)=>b.t-a.t);
   return `<div class="card"><h3>📊 نتائج الألعاب</h3><p class="muted" style="margin:4px 0 0">كل محاولة لعب يقوم بها الطالب تظهر هنا مباشرة.</p></div>
   <div class="card tbl-wrap"><table><thead><tr><th>الطالب</th><th>اللعبة</th><th class="c">النتيجة</th><th>الوقت</th></tr></thead><tbody>
-  ${sc.map(x=>{const g=D.games.find(g=>g.id===x.gid)||D.sheets.find(g=>g.id===x.gid)||(D.stories||[]).find(g=>g.id===x.gid)||(String(x.gid).startsWith('dl_')?{title:'🔤 تحدي حرف '+String(x.gid).slice(3)}:String(x.gid).startsWith('tr_')?{title:'✍️ تتبّع حرف '+String(x.gid).slice(3)}:String(x.gid).startsWith('dc_')?{title:'✍️ إملاء حرف '+String(x.gid).slice(3)}:String(x.gid).startsWith('rk_')?{title:'🧩 ركّب الكلمة — حرف '+String(x.gid).slice(3)}:String(x.gid).startsWith('hk_')?{title:'🌙 مختبر الحركات — حرف '+String(x.gid).slice(3)}:String(x.gid).startsWith('qd_')?{title:'❓ سؤال اليوم'}:String(x.gid).startsWith('mb_')?{title:'☀️ نجوم اللوحة الصباحية'}:{title:'—'});const p=x.score/x.max;return `<tr><td>${esc(stu(x.sid).name)}</td><td>${esc(g.title)}${x.detail?`<br><small class="muted">${esc(x.detail)}</small>`:''}</td><td class="c"><span class="pill ${p>=.8?'ok':p>=.5?'warn':'bad'}">${x.score}/${x.max}</span></td><td>${fmt(x.t)}</td></tr>`}).join('')}</tbody></table></div>
+  ${sc.map(x=>{const g=D.games.find(g=>g.id===x.gid)||D.sheets.find(g=>g.id===x.gid)||(D.stories||[]).find(g=>g.id===x.gid)||(String(x.gid).startsWith('dl_')?{title:'🔤 تحدي حرف '+String(x.gid).slice(3)}:String(x.gid).startsWith('tr_')?{title:'✍️ تتبّع حرف '+String(x.gid).slice(3)}:String(x.gid).startsWith('dc_')?{title:'✍️ إملاء حرف '+String(x.gid).slice(3)}:String(x.gid).startsWith('rk_')?{title:'🧩 ركّب الكلمة — حرف '+String(x.gid).slice(3)}:String(x.gid).startsWith('hk_')?{title:'🌙 مختبر الحركات — حرف '+String(x.gid).slice(3)}:String(x.gid).startsWith('fw_')?{title:'👀 الكلمات السريعة — حرف '+String(x.gid).slice(3)}:String(x.gid).startsWith('qd_')?{title:'❓ سؤال اليوم'}:String(x.gid).startsWith('mb_')?{title:'☀️ نجوم اللوحة الصباحية'}:{title:'—'});const p=x.score/x.max;return `<tr><td>${esc(stu(x.sid).name)}</td><td>${esc(g.title)}${x.detail?`<br><small class="muted">${esc(x.detail)}</small>`:''}</td><td class="c"><span class="pill ${p>=.8?'ok':p>=.5?'warn':'bad'}">${x.score}/${x.max}</span></td><td>${fmt(x.t)}</td></tr>`}).join('')}</tbody></table></div>
   <div class="card"><h3>🏆 المتصدرون</h3></div>${leaderboard()}`;
 }
 
