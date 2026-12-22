@@ -285,6 +285,43 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .dl-forms{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.dl-forms span{font-family:var(--f-display);font-size:34px;background:var(--surface);border-radius:14px;min-width:64px;text-align:center;padding:2px 8px}
 .dl-optl{font-family:var(--f-display);font-size:52px;line-height:1.2}
 .fl-card{border-radius:26px;padding:16px;background:linear-gradient(150deg,color-mix(in srgb,var(--pink) 18%,var(--surface)),color-mix(in srgb,var(--sky) 14%,var(--surface)));box-shadow:var(--shadow);display:grid;gap:12px}
+/* 🎁 صندوق المفاجأة */
+.bx-card{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;width:100%;padding:12px 14px;border-radius:24px;text-align:start;font:inherit;color:var(--ink);border:1px solid color-mix(in srgb,var(--grape) 35%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,var(--grape) 18%,var(--surface)),color-mix(in srgb,var(--sun) 16%,var(--surface)))}
+.bx-card.ready{cursor:pointer;box-shadow:0 0 0 3px color-mix(in srgb,var(--sun) 55%,transparent),0 12px 26px -14px var(--grape);animation:bxGlow 2.2s ease-in-out infinite}
+@keyframes bxGlow{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--sun) 35%,transparent),0 14px 30px -12px var(--grape)}}
+.bx-pic{position:relative;width:70px;height:70px;display:grid;place-items:center}.bx-pic .bx-im{width:70px;height:70px;object-fit:contain;border-radius:18px}.bx-card.ready .bx-pic{animation:bxWig 1.8s ease-in-out infinite}
+.bx-card.lock .bx-im{filter:saturate(.35) brightness(.95);opacity:.75}.bx-pic>i{position:absolute;bottom:-4px;left:-4px;font-style:normal;font-size:26px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
+@keyframes bxWig{0%,70%,100%{transform:none}75%{transform:rotate(-8deg)}80%{transform:rotate(7deg)}85%{transform:rotate(-5deg)}90%{transform:rotate(3deg)}}
+.bx-b{display:grid;gap:3px;min-width:0}.bx-b small{font-weight:800;font-size:13px;color:color-mix(in srgb,var(--grape) 65%,var(--ink))}.bx-b b{font:800 clamp(15px,4vw,18px)/1.4 var(--f-display)}
+.bx-prog{display:flex;gap:6px}.bx-prog i{width:14px;height:14px;border-radius:50%;background:var(--line)}.bx-prog i.on{background:var(--grass);box-shadow:0 0 0 3px color-mix(in srgb,var(--grass) 25%,transparent)}
+.bx-go{padding:10px 18px;border-radius:999px;background:var(--sun);color:#3a2a00;font-weight:900;box-shadow:0 5px 0 color-mix(in srgb,var(--orange) 70%,#000)}
+.bx-mini{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-size:36px;background:radial-gradient(circle at 35% 30%,#fff,color-mix(in srgb,var(--sun) 40%,#fff));box-shadow:0 6px 14px -8px var(--orange)}
+.bx-emo{display:grid;place-items:center;font-size:56px}.bx-emo.bx-im{width:70px;height:70px}
+.bx-stage{position:relative;display:grid;justify-items:center;gap:10px;padding:10px 0 4px;min-height:420px;align-content:center;overflow:hidden;border-radius:24px;background:radial-gradient(circle at 50% 42%,#fee3b4,#fff3dc 45%,#fff 80%)}
+.bx-rays{position:absolute;inset:-40%;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--sun) 45%,transparent) 0 10deg,transparent 10deg 22deg);opacity:0;transition:opacity .5s;animation:bxSpin 14s linear infinite;pointer-events:none}
+.bx-stage.open .bx-rays{opacity:.8}@keyframes bxSpin{to{transform:rotate(360deg)}}
+.bx-big{position:relative;z-index:1;border:0;background:none;cursor:pointer;padding:0;width:min(280px,70vw);aspect-ratio:1;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}.bx-big .bx-im{width:100%;height:100%;object-fit:contain;-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 52%,transparent 71%);mask-image:radial-gradient(circle at 50% 50%,#000 52%,transparent 71%)}.bx-big .bx-emo{font-size:180px}
+.bx-big.shake1{animation:bxShake .5s}.bx-big.shake2{animation:bxShake2 .6s}.bx-stage.open .bx-big{animation:bxPop .7s cubic-bezier(.3,1.6,.5,1);cursor:default}
+@keyframes bxShake{20%{transform:rotate(-7deg) scale(1.03)}40%{transform:rotate(6deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(2deg)}}
+@keyframes bxShake2{15%{transform:rotate(-11deg) scale(1.08)}30%{transform:rotate(10deg) scale(1.08)}45%{transform:rotate(-9deg) scale(1.1)}60%{transform:rotate(8deg) scale(1.1)}80%{transform:rotate(-3deg)}}
+@keyframes bxPop{0%{transform:scale(.85)}50%{transform:scale(1.15)}}
+.bx-hint{position:relative;z-index:1;margin:0;font-weight:900;font-size:19px}.bx-taps{position:relative;z-index:1;display:flex;gap:10px}.bx-taps i{width:18px;height:18px;border-radius:50%;background:var(--line)}.bx-taps i.on{background:var(--sun);box-shadow:0 0 0 4px color-mix(in srgb,var(--sun) 35%,transparent)}
+.bx-stage.open .bx-taps{display:none}
+.bx-prize{position:absolute;inset:0;z-index:2;display:grid;align-content:center;justify-items:center;gap:8px;padding:16px;text-align:center;background:color-mix(in srgb,#fff 78%,transparent);backdrop-filter:blur(3px);animation:fwIn .4s ease-out}
+.bx-prize h2{margin:0;font-size:clamp(26px,7vw,34px)}.bx-prize>small{font-weight:900;color:var(--muted)}
+.bx-stk{width:150px;height:150px;border-radius:40px;display:grid;place-items:center;background:radial-gradient(circle at 35% 28%,#fff,#eef3ff 60%,#d9e3f7);border:5px solid #fff;box-shadow:0 0 0 4px #c9d4ea,0 20px 34px -14px rgba(40,60,120,.5);animation:ptPop .6s cubic-bezier(.3,1.6,.5,1)}
+.bx-stk span{font-size:96px;filter:drop-shadow(0 10px 8px rgba(0,0,0,.22))}
+.r1 .bx-stk{background:radial-gradient(circle at 35% 28%,#fff,#e7f1ff 55%,#9fc4ff);box-shadow:0 0 0 4px #5b9dff,0 0 30px #8fbcff,0 20px 34px -14px rgba(40,90,200,.6)}
+.r2 .bx-stk{background:radial-gradient(circle at 35% 28%,#fff,#fff4cf 55%,#ffcf4a);box-shadow:0 0 0 4px #f2a900,0 0 44px #ffd54a,0 20px 34px -14px rgba(200,140,0,.6);animation:ptPop .6s cubic-bezier(.3,1.6,.5,1),bxLeg 2s ease-in-out .6s infinite}
+.r3 .bx-stk{background:radial-gradient(circle at 35% 28%,#fff,#ffe9f0 55%,#ff9bbd);box-shadow:0 0 0 4px var(--coral),0 0 38px #ffb0c8}
+@keyframes bxLeg{50%{box-shadow:0 0 0 6px #f2a900,0 0 70px #ffd54a}}
+.bx-album{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px;width:100%}
+.bx-slot{display:grid;justify-items:center;gap:2px;padding:10px 4px 8px;border-radius:20px;background:radial-gradient(circle at 35% 25%,#fff,#eef3ff 70%);border:3px solid #dfe7f6}.bx-slot span{font-size:42px;filter:drop-shadow(0 5px 4px rgba(0,0,0,.18))}.bx-slot small{font-weight:800;font-size:12px;color:var(--muted)}
+.bx-slot.r1{border-color:#8fbcff;background:radial-gradient(circle at 35% 25%,#fff,#e3eeff 70%)}.bx-slot.r2{border-color:#ffcf4a;background:radial-gradient(circle at 35% 25%,#fff,#fff2c4 70%);box-shadow:0 0 16px -4px #ffd54a}
+.bx-slot.off{filter:grayscale(1);opacity:.45;box-shadow:none}.bx-slot.off span{font-size:34px;filter:none}
+.bx-admin h4{margin:12px 0 6px}
+@media (max-width:460px){.bx-card{grid-template-columns:auto 1fr}.bx-card>.btn,.bx-go{grid-column:1/-1;justify-self:center}}
+@media (prefers-reduced-motion:reduce){.bx-card,.bx-pic,.bx-rays,.bx-big,.bx-stk{animation:none!important}}
 /* 👀 الكلمات السريعة */
 .fw-art{position:relative;width:130px;height:130px;border-radius:38px;display:grid;place-items:center;transform:rotate(3deg);background:radial-gradient(circle at 30% 25%,#fff,color-mix(in srgb,var(--orange) 30%,#fff) 55%,color-mix(in srgb,var(--orange) 60%,#fff));box-shadow:inset 0 -10px 18px -8px color-mix(in srgb,var(--orange) 70%,transparent),0 18px 32px -16px var(--orange)}
 .fw-art span{font-size:72px;filter:drop-shadow(0 8px 6px rgba(0,0,0,.2));animation:bob 3s ease-in-out infinite}.fw-art i{position:absolute;top:-12px;left:-10px;font-size:48px;font-style:normal;filter:drop-shadow(0 0 10px #ffd84a);animation:fwZap 1.6s ease-in-out infinite}
@@ -1140,6 +1177,7 @@ function vHome(){
     ${OFF('qday')?'':qdayCard()}
     ${OFF('feel')?'':feelAdmin()}
     ${petAdmin()}
+    ${boxAdmin()}
     ${dsHint()}<div class="grid tiles" data-dsg="menus">${tiles()}</div>
     <div class="card"><div class="sec-head"><h3>آخر الإشعارات</h3><button class="btn sm ghost" onclick="toggleNotif()">عرض الكل</button></div>
     <div class="sec-list" style="margin-top:10px">${D.notifs.slice(0,4).map(n=>`<div class="sec-li"><span class="k">🔔</span><div>${esc(n.text)}<br><small class="muted">${fmt(n.t)}</small></div></div>`).join('')||'<p class="muted">لا شيء جديد</p>'}</div></div>`;
@@ -1154,6 +1192,7 @@ function vHome(){
     ${nS?`<div class="hs-prog" title="رحلتي في التسميع"><i style="width:${pc}%"></i></div>`:''}</div></div>
   ${mmCard()}
   ${petCard()}
+  ${boxCard()}
   <h3 class="home-h">🧭 أقسامي</h3>
   <div class="grid tiles tiles-st">${tiles()}<button class="tile" onclick="go('report')"><span class="nav-ic" style="background:var(--orange)">👨‍👩‍👦</span>تقرير ولي الأمر</button></div>
   ${OFF('ann')?'':annCard()}
@@ -2501,7 +2540,64 @@ function fwEnd(){const s=me(),n=FW.rs.length,k=FW.ok,best=FW.best<1e9?FW.best:0;
     <p class="dc-sub">عرفت <b>${k?arN(k):'صفر'}</b> من <b>${arN(n)}</b> كلمات${best?`<br>⚡ أسرع لمحة قرأتها: <b>${fwSec(best)} ثانية</b>`:''}</p>
     <div class="dc-list">${FW.rs.map((r,i)=>`<button class="${FW.miss.includes(i)?'no':'ok'}" onclick="dcSay('${r.w}')">🔊 ${esc(r.w)}</button>`).join('')}</div>
     <div class="row dc-act"><button class="btn ghost" data-sfx onclick="fwOpen()">🔁 العب مرة أخرى</button><button class="btn green" data-sfx onclick="closeLayer();render()">تم 👍</button></div></div>`,true)}
-const ACTS=[['flash','👀 الكلمات السريعة'],['hlab','🌙 مختبر الحركات'],['build','🧩 ركّب الكلمة'],['dict','✍️ إملاء اليوم'],['mmsg','📣 رسالة الصباح'],['pet','🐣 بطلي الصغير'],['streak','🔥 سلسلة الأيام'],['dayletter','🔤 حرف اليوم'],['qday','❓ سؤال اليوم'],['feel','💛 صندوق المشاعر'],['ann','📌 إعلانات الفصل'],['trace','✍️ تتبّع الحروف'],['val','🌟 خُلق الأسبوع'],['habit','✅ عاداتي اليومية'],['thx','💐 بطاقات الشكر'],['task','🏠 مهمة البيت'],['pray','🕌 عدّاد الصلاة']];
+/* ---------- 🎁 صندوق المفاجأة ----------
+   يُفتح مرة في اليوم بعد أن يُكمل الطالب CX('_boxNeed') (افتراضياً ٣) أنشطة مختلفة اليوم (نفس عدّ actsOf في «بطلي الصغير»).
+   يضغط الصندوق ٣ مرات فينفتح: ملصق لألبومه (٢٤ ملصقاً: عادي/نادر/أسطوري) أو — بنسبة CX('_boxPct')٪ — امتياز من المعلم
+   (CX('_boxPr')، مثل قائد الطابور) فيصل إشعار للمعلم، ويظهر في لوحته ليمنحه. الحفظ: gstore[sid+':box:'+اليوم]={t,k:'st'|'pr',id,txt,ico,done}. */
+const BOX_ST=[['lion','🦁','الأسد الشجاع',0],['rocket','🚀','الصاروخ',0],['rainbow','🌈','قوس قزح',0],['star','⭐','النجمة',0],['book','📚','الكتب',0],['pencil','✏️','القلم',0],['sun','☀️','الشمس',0],['tree','🌴','النخلة',0],['camel','🐫','الجمل',0],['fish','🐠','السمكة',0],['bee','🐝','النحلة',0],['apple','🍎','التفاحة',0],
+  ['falcon','🦅','الصقر',1],['moon','🌙','الهلال',1],['crown','👑','التاج',1],['dolphin','🐬','الدلفين',1],['castle','🏰','القصر',1],['medal','🏅','الميدالية',1],['unicorn','🦄','الحصان السحري',1],['planet','🪐','الكوكب',1],
+  ['trophy','🏆','كأس الأبطال',2],['gem','💎','الجوهرة',2],['dragon','🐉','التنين',2],['kaaba','🕋','الكعبة',2]];
+const BOX_RN=['عادي','نادر ✨','أسطوري 🌟'],BOX_W=[70,25,5];
+const BOX_DEF_PR=[['👑','قائد الطابور ليوم'],['🪑','تختار مقعدك ليوم'],['🎨','وقت رسم إضافي'],['📖','تختار قصة الفصل'],['🧑‍🏫','مساعد المعلم ليوم']];
+const boxPrizes=()=>{const p=CX('_boxPr');return Array.isArray(p)?p:BOX_DEF_PR.map(([ico,t],i)=>({id:'d'+i,ico,t,on:true}))};
+const boxNeed=()=>Math.max(1,+(CX('_boxNeed')||3)),boxPct=()=>{const v=CX('_boxPct');return v==null?20:Math.max(0,Math.min(100,+v))};
+const boxKey=(sid,d)=>sid+':box:'+(d||todayKey());
+const boxToday=sid=>(D.gstore||{})[boxKey(sid)];
+const boxActs=sid=>new Set(actsOf(sid).filter(([,t])=>todayKeyOf(t)===todayKey()).map(x=>x[0])).size;
+const boxAll=sid=>Object.keys(D.gstore||{}).filter(k=>k.startsWith(sid+':box:')).map(k=>D.gstore[k]).filter(Boolean);
+const boxAlbum=sid=>new Set(boxAll(sid).filter(x=>x.k==='st').map(x=>x.id));
+const BOX_IMG='img/box/closed.webp',BOX_IMG2='img/box/open.webp';
+const boxPic=(src,cls)=>`<img class="${cls||''}" src="${src}" alt="" decoding="async" onerror="this.outerHTML='<span class=\\'bx-emo ${cls||''}\\'>🎁</span>'">`;
+function boxCard(){const s=me();if(!s||OFF('box'))return '';const got=boxToday(s.id),need=boxNeed(),n=boxActs(s.id),al=boxAlbum(s.id).size;
+  if(got){const it=got.k==='pr'?{ico:got.ico,n:got.txt}:(()=>{const x=BOX_ST.find(z=>z[0]===got.id)||BOX_ST[0];return {ico:x[1],n:x[2]}})();
+    return `<section class="bx-card done"><span class="bx-mini">${it.ico}</span><div class="bx-b"><small>🎁 مفاجأة اليوم</small><b>${esc(it.n)}</b><small class="muted">عُد غداً لصندوق جديد ✨</small></div><button class="btn sm ghost" data-sfx onclick="boxAlbumView()">📒 ألبومي <bdi>${arN(al)}/${arN(BOX_ST.length)}</bdi></button></section>`}
+  if(n<need)return `<section class="bx-card lock"><span class="bx-pic">${boxPic(BOX_IMG,'bx-im')}<i>🔒</i></span><div class="bx-b"><small>🎁 صندوق المفاجأة</small><b>أكمل ${arN(need)} أنشطة اليوم لتفتحه</b>
+    <div class="bx-prog">${Array.from({length:need},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div></div><button class="btn sm ghost" data-sfx onclick="boxAlbumView()">📒 <bdi>${arN(al)}/${arN(BOX_ST.length)}</bdi></button></section>`;
+  return `<button class="bx-card ready" data-sfx onclick="boxOpen()"><span class="bx-pic">${boxPic(BOX_IMG,'bx-im')}</span><div class="bx-b"><small>🎁 صندوق المفاجأة</small><b>صندوقك جاهز! افتحه الآن ✨</b><small class="muted">أنهيت ${arN(n)} أنشطة اليوم 👏</small></div><span class="bx-go">افتح</span></button>`}
+const BX={taps:0};
+function boxOpen(){const s=me();if(!s||boxToday(s.id)||boxActs(s.id)<boxNeed())return;BX.taps=0;sfx('open');
+  modal(`<div class="bx-stage" id="bxStage"><div class="bx-rays" aria-hidden="true"></div><button class="bx-big" id="bxBig" onclick="boxTap()" aria-label="اضغط الصندوق">${boxPic(BOX_IMG,'bx-im')}</button>
+    <p class="bx-hint" id="bxHint">اضغط الصندوق ٣ مرات! 👆</p><div class="bx-taps" id="bxTaps"><i></i><i></i><i></i></div></div>`,true)}
+function boxPick(sid){let r=hsh('bx'+sid+todayKey())||1;const rnd=()=>(r=(r*1103515245+12345)>>>0)/4294967296;
+  const pr=boxPrizes().filter(p=>p.on);if(pr.length&&rnd()*100<boxPct()){const p=pr[Math.floor(rnd()*pr.length)];return {k:'pr',id:p.id,txt:p.t,ico:p.ico}}
+  const have=boxAlbum(sid);for(let t=0;t<3;t++){let x=rnd()*100,rar=x<BOX_W[2]?2:x<BOX_W[2]+BOX_W[1]?1:0;const c=BOX_ST.filter(z=>z[3]===rar),fresh=c.filter(z=>!have.has(z[0]));const pool=fresh.length?fresh:t<2?null:c;if(pool)return {k:'st',id:pool[Math.floor(rnd()*pool.length)][0]}}
+  const left=BOX_ST.filter(z=>!have.has(z[0]));return {k:'st',id:(left.length?left:BOX_ST)[Math.floor(rnd()*(left.length||BOX_ST.length))][0]}}
+function boxTap(){const s=me();if(!s||BX.taps>=3)return;BX.taps++;const big=$('#bxBig'),h=$('#bxHint');document.querySelectorAll('#bxTaps i').forEach((x,i)=>x.classList.toggle('on',i<BX.taps));
+  if(big){big.classList.remove('shake1','shake2');void big.offsetWidth;big.classList.add(BX.taps<2?'shake1':'shake2')}tone(500+BX.taps*180,.12,'triangle',.12);
+  if(BX.taps<3){if(h)h.textContent=['','يتحرك! 😮 مرة أخرى…','أوشك أن يُفتح! 🤩 مرة أخيرة!'][BX.taps];return}
+  const p=boxPick(s.id);D.gstore=D.gstore||{};D.gstore[boxKey(s.id)]=Object.assign({t:Date.now()},p);
+  if(p.k==='pr')notify(`🎁 ${s.name} ربح من صندوق المفاجأة: ${p.ico} ${p.txt}`,'home');save();
+  const st=$('#bxStage');if(st)st.classList.add('open');if(h)h.textContent='';
+  setTimeout(()=>{if(big)big.innerHTML=boxPic(BOX_IMG2,'bx-im');sfx('ex');confetti(130)},380);
+  setTimeout(()=>boxReveal(p),1200)}
+function boxReveal(p){const s=me();const st=p.k==='st'?BOX_ST.find(z=>z[0]===p.id):null,rar=st?st[3]:3,al=boxAlbum(s.id).size;
+  if(rar>=1)setTimeout(()=>confetti(90),500);
+  const st0=$('#bxStage');if(!st0)return;st0.insertAdjacentHTML('beforeend',`<div class="bx-prize r${rar}"><div class="bx-stk"><span>${st?st[1]:p.ico}</span></div>
+    <small>${st?'ملصق '+BOX_RN[rar]:'🌟 امتياز من معلمك!'}</small><h2>${esc(st?st[2]:p.txt)}</h2>
+    <p class="dc-sub">${st?`أُضيف إلى ألبومك 📒 (<bdi>${arN(al)}/${arN(BOX_ST.length)}</bdi>)`:'أخبرتُ معلمك، وسيمنحك جائزتك 💛'}</p>
+    <div class="row dc-act"><button class="btn ghost" data-sfx onclick="boxAlbumView()">📒 ألبومي</button><button class="btn green" data-sfx onclick="closeLayer();render()">رائع! 🎉</button></div></div>`)}
+function boxAlbumView(sid){sid=sid||(me()||{}).id;if(!sid)return;const have=boxAlbum(sid),n=have.size;
+  modal(`<div class="dc-box"><h2>📒 ألبوم الملصقات</h2><p class="dc-sub">جمعت <b>${n?arN(n):'صفر'}</b> من <b>${arN(BOX_ST.length)}</b> ملصقاً — افتح صندوق المفاجأة كل يوم لتجمع المزيد!</p>
+    <div class="bx-album">${BOX_ST.map(z=>have.has(z[0])?`<div class="bx-slot r${z[3]}"><span>${z[1]}</span><small>${z[2]}</small></div>`:`<div class="bx-slot off r${z[3]}"><span>❔</span><small>${['عادي','نادر','أسطوري'][z[3]]}</small></div>`).join('')}</div>
+    <div class="row dc-act"><button class="btn green" data-sfx onclick="closeLayer()">تم 👍</button></div></div>`,true)}
+function boxAdmin(){if(OFF('box'))return '';const gs=D.gstore||{},pend=[];Object.keys(gs).forEach(k=>{const m=k.match(/^(.+):box:(\d{4}-\d{2}-\d{2})$/);const v=gs[k];if(m&&v&&v.k==='pr'&&!v.done)pend.push({k,sid:m[1],d:m[2],v})});pend.sort((a,b)=>b.v.t-a.v.t);
+  const today=D.students.filter(s=>boxToday(s.id)).length,pr=boxPrizes();
+  return `<details class="card bx-admin"${pend.length?' open':''}><summary><h3>🎁 صندوق المفاجأة</h3><small class="muted">فتحه اليوم ${arN(today)} من ${arN(D.students.length)}${pend.length?` · <b style="color:var(--coral)">${arN(pend.length)} امتياز ينتظر منك</b>`:''}</small></summary>
+    ${pend.length?`<h4>🌟 امتيازات ربحها الطلاب (امنحها ثم اضغط ✔)</h4>${pend.map(x=>`<div class="sec-li"><span class="k">${x.v.ico||'🎁'}</span><div><b>${esc(stu(x.sid).name)}</b> — ${esc(x.v.txt||'')}<br><small class="muted"><bdi>${esc(x.d)}</bdi></small></div><button class="btn sm green" onclick="D.gstore['${x.k}']=Object.assign({},D.gstore['${x.k}'],{done:true});save();render()">✔ مُنحت</button></div>`).join('')}`:''}
+    <h4>⚙️ الإعدادات</h4><div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn sm ghost" onclick="window.form('🎁 متى يُفتح الصندوق؟',[{k:'n',label:'عدد الأنشطة المطلوبة في اليوم',value:String(boxNeed())},{k:'p',label:'نسبة ربح امتياز من المعلم ٪ (والباقي ملصقات)',value:String(boxPct())}],v=>{const n=parseInt(v.n),p=parseInt(v.p);if(!(n>=1&&n<=10))return 'العدد من ١ إلى ١٠';setCX('_boxNeed',n);setCX('_boxPct',p>=0&&p<=100?p:20)})">🔢 يُفتح بعد ${arN(boxNeed())} أنشطة · الامتياز ${arN(boxPct())}٪</button></div>
+    <h4>🌟 امتيازات المعلم</h4>${pr.map(p=>`<div class="sec-li"><span class="k">${p.ico}</span><div>${esc(p.t)}</div><button class="btn sm ${p.on?'green':'ghost'}" onclick="setCX('_boxPr',boxPrizes().map(x=>x.id==='${p.id}'?Object.assign({},x,{on:!x.on}):x));render()">${p.on?'مفعّل':'متوقف'}</button><button class="btn sm ghost" aria-label="حذف" onclick="setCX('_boxPr',boxPrizes().filter(x=>x.id!=='${p.id}'));render()">🗑️</button></div>`).join('')}
+    <button class="btn sm green" onclick="window.form('🌟 امتياز جديد',[{k:'ico',label:'رمز',value:'🎁'},{k:'t',label:'الامتياز',ph:'يجلس بجانب صديقه ليوم'}],v=>{if(!v.t)return 'اكتب الامتياز';setCX('_boxPr',[...boxPrizes(),{id:uid(),ico:v.ico||'🎁',t:v.t,on:true}])})">＋ إضافة امتياز</button></details>`}
+const ACTS=[['box','🎁 صندوق المفاجأة'],['flash','👀 الكلمات السريعة'],['hlab','🌙 مختبر الحركات'],['build','🧩 ركّب الكلمة'],['dict','✍️ إملاء اليوم'],['mmsg','📣 رسالة الصباح'],['pet','🐣 بطلي الصغير'],['streak','🔥 سلسلة الأيام'],['dayletter','🔤 حرف اليوم'],['qday','❓ سؤال اليوم'],['feel','💛 صندوق المشاعر'],['ann','📌 إعلانات الفصل'],['trace','✍️ تتبّع الحروف'],['val','🌟 خُلق الأسبوع'],['habit','✅ عاداتي اليومية'],['thx','💐 بطاقات الشكر'],['task','🏠 مهمة البيت'],['pray','🕌 عدّاد الصلاة']];
 const OFF=k=>!!((CX('_off')||{})[k]);
 function toggleAct(k){const o=Object.assign({},CX('_off')||{});o[k]=!o[k];setCX('_off',o);sfx(o[k]?'tap':'good');render()}
 function actsPanel(){return `<div class="card"><h3>⚙️ الأنشطة</h3><p class="muted" style="margin:4px 0 10px">أوقف أي نشاط لا تريده فيختفي من الموقع، وأعده متى شئت.</p>
