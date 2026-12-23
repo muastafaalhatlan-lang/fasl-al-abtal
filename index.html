@@ -378,7 +378,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .rk-slot:first-child{border-radius:0 18px 18px 0;margin-inline-start:0}.rk-slot:last-child{border-radius:18px 0 0 18px}.rk-slot:only-child{border-radius:18px}
 .rk-slot.full{border-style:solid;border-color:color-mix(in srgb,var(--sky) 30%,var(--line));background:#fff}
 .rk-slot.form{background:color-mix(in srgb,var(--orange) 18%,#fff);border-color:var(--orange);animation:rkShake .45s}
-.rk-in{display:flex;width:100%;justify-content:center;align-items:baseline;white-space:nowrap;overflow:hidden}.rk-in b{font-weight:inherit;flex:none}.rk-in i{font-style:normal;flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap}.rk-in[data-f="3"] i{direction:ltr}
+.rk-in{display:flex;width:100%;justify-content:center;align-items:baseline;white-space:nowrap;overflow:hidden;line-height:1.7;margin-top:-.12em}.rk-in b{font-weight:inherit;flex:none}.rk-in i{font-style:normal;flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap}.rk-in[data-f="3"] i{direction:ltr}
 .rk-slots.done .rk-slot{cursor:default;border-color:color-mix(in srgb,var(--grass) 45%,var(--line));background:color-mix(in srgb,var(--grass) 8%,#fff)}
 .rk-tip{margin:0;font-weight:800;color:var(--muted);font-size:14px}.rk-msg{min-height:24px;font-weight:800;color:var(--muted)}.rk-msg.ok{color:color-mix(in srgb,var(--grass) 70%,var(--ink))}.rk-msg.no{color:var(--coral)}
 .rk-eq{font-size:26px}@keyframes rkShake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
@@ -2427,8 +2427,8 @@ function dcEnd(){const s=me(),n=DC.words.length,ok=DC.ok;
     <div class="dc-list">${DC.words.map((w,i)=>`<button class="${DC.miss.includes(i)?'no':'ok'}" onclick="dcSay('${w}')">${DC.miss.includes(i)?'✘':'✔'} ${esc(w)}</button>`).join('')}</div>
     <div class="row dc-act"><button class="btn ghost" data-sfx onclick="dcOpen()">🔁 إملاء جديد</button><button class="btn green" data-sfx onclick="try{DC.a&&DC.a.pause()}catch(e){};closeLayer();render()">تم 👍</button></div></div>`,true)}
 /* ---------- 🧩 ركّب الكلمة (مثل فقرة ٥ في اختبار لغتي) ----------
-   خمس كلمات من حرف اليوم. البطاقات تُظهر الحرف منفصلاً، وهي ثابتة في أماكنها (يبقى مكانها باهتاً حين تُنقل).
-   الطالب يضغط البطاقة فتنزل إلى أول مربع فارغ (المربعات متلاصقة)، ثم يضغط الحرف في المربع ليتغيّر شكله: منفصل ← أول ← وسط ← آخر
+   خمس كلمات من حرف اليوم (فيها حرف متصل على الأقل). الحروف مرتّبة: البطاقات في الأعلى تُظهرها منفصلة، وتحتها المربعات المتلاصقة
+   وفيها الحروف بالترتيب بشكلها المنفصل. الطالب يضغط الحرف في المربع ليتغيّر شكله: منفصل ← أول ← وسط ← آخر
    (الحروف التي لا تتصل بما بعدها: منفصل/آخر فقط). الإجابة صحيحة بالترتيب والشكل معاً. الصوت من voice/dict (سلامة).
    النتيجة: gid 'rk_'+الحرف، kind 'build' (نجمة لكل كلمة من أول محاولة). */
 const RK={};
@@ -2439,31 +2439,25 @@ const rkForms=b=>NOLEFT.includes(b)?[0,3]:[0,1,2,3];
 const RK_KL='<i>'+'ـ'.repeat(12)+'</i>';
 const rkShow=(v,f)=>f===1?`<b>${v}ـ</b>${RK_KL}`:f===2?`${RK_KL}<b>ـ${v}ـ</b>${RK_KL}`:f===3?`${RK_KL}<b>ـ${v}</b>`:`<b>${v}</b>`;
 const RK_FN=['منفصل','في أول الكلمة','في وسط الكلمة','في آخر الكلمة'];
-function rkWords(sid,d){const all=[...new Set(String(DLW[d.l]||'').split(' ').filter(Boolean))].filter(w=>dcOkW(w)&&dwKey(w).length>=3&&dwKey(w).length<=5);
+function rkWords(sid,d){const all=[...new Set(String(DLW[d.l]||'').split(' ').filter(Boolean))].filter(w=>dcOkW(w)&&dwKey(w).length>=3&&dwKey(w).length<=5&&rkParts(w).some(p=>p.f));
   let r=hsh('rk'+String(sid)+todayKey()+d.l)||1;const rnd=()=>(r=(r*1103515245+12345)>>>0)/4294967296;const pool=all.slice();
   for(let i=pool.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}return pool.slice(0,5)}
 const rkDone=(sid,l)=>(D.scores||[]).filter(x=>x.sid===sid&&x.gid==='rk_'+l&&todayKeyOf(x.t)===todayKey())[0];
 function rkOpen(){const d=dayLetter(),s=me();if(!d||!s)return;const words=rkWords(s.id,d);if(!words.length)return toast('لا توجد كلمات لهذا الحرف بعد');
   Object.assign(RK,{l:d.l,words,i:0,stars:0,first:true});rkWord()}
-function rkWord(){if(RK.i>=RK.words.length)return rkEnd();const w=RK.words[RK.i],P=rkParts(w);RK.parts=P;RK.slots=P.map(()=>null);RK.fs=P.map(()=>0);RK.first=true;RK.bad={};
-  let order=P.map((_,i)=>i),r=hsh(w+RK.i)||1;const rnd=()=>(r=(r*1103515245+12345)>>>0)/4294967296;
-  for(let t=0;t<6&&order.every((v,i)=>v===i);t++)for(let i=order.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
-  RK.tray=order;rkDraw();setTimeout(()=>dcSay(w),300)}
+function rkWord(){if(RK.i>=RK.words.length)return rkEnd();const w=RK.words[RK.i],P=rkParts(w);RK.parts=P;RK.slots=P.map((_,i)=>i);RK.fs=P.map(()=>0);RK.first=true;RK.bad={};
+  rkDraw();setTimeout(()=>dcSay(w),300)}
 function rkDraw(msg,cls){const P=RK.parts,used=new Set(RK.slots.filter(v=>v!==null)),full=!RK.slots.includes(null);
   modal(`<div class="rk-box"><div class="dc-top"><div class="dc-dots">${RK.words.map((_,i)=>`<i class="${i<RK.i?'ok':i===RK.i?'now':''}"></i>`).join('')}</div><small>🧩 ركّب الكلمة ${arN(RK.i+1)} من ${arN(RK.words.length)}</small></div>
     <button class="dc-say" data-sfx onclick="dcSay(RK.words[RK.i])"><span>🔊</span><b>اسمع الكلمة</b></button>
-    <div class="rk-bank">${RK.tray.map(k=>used.has(k)?`<span class="rk-tile ph">${P[k].v}</span>`:`<button class="rk-tile" data-sfx onclick="rkPut(${k})">${P[k].v}</button>`).join('')}</div>
+    <div class="rk-bank">${P.map(p=>`<span class="rk-tile">${p.v}</span>`).join('')}</div><div class="rk-eq" aria-hidden="true">⬇️</div>
     <div class="rk-slots">${P.map((_,i)=>{const v=RK.slots[i];return `<button class="rk-slot ${v!==null?'full':''} ${RK.bad[i]||''}" onclick="rkTap(${i})" aria-label="المربع ${i+1}">${v!==null?`<span class="rk-in" data-f="${RK.fs[i]}">${rkShow(P[v].v,RK.fs[i])}</span>`:''}</button>`}).join('')}</div>
     <p class="rk-tip">👆 اضغط الحرف في المربع ليتغيّر شكله حتى تتصل الكلمة صحيحة</p>
-    <div class="rk-msg ${cls||''}" id="rkMsg" aria-live="polite">${msg||(full?'هل اتصلت الكلمة صحيحة؟ اضغط «تحقق» ✅':'اضغط الحروف بالترتيب، تنزل إلى المربعات من اليمين ⬅️')}</div>
-    <div class="row dc-act"><button class="btn green" data-sfx ${full?'':'disabled'} onclick="rkCheck()">✅ تحقق</button><button class="btn ghost sm" onclick="rkUndo()">↩️ تراجع</button><button class="btn ghost sm" onclick="rkHint()">💡 ساعدني</button><button class="btn ghost sm" onclick="RK.slots=RK.slots.map(()=>null);RK.fs=RK.fs.map(()=>0);RK.bad={};rkDraw()">🔄 من جديد</button></div></div>`,true)}
-function rkPut(k){const i=RK.slots.indexOf(null);if(i<0)return;RK.slots[i]=k;RK.fs[i]=0;delete RK.bad[i];sfx('tap');rkDraw()}
+    <div class="rk-msg ${cls||''}" id="rkMsg" aria-live="polite">${msg||'اضغط كل حرف حتى يصير بشكله الصحيح في الكلمة، ثم اضغط «تحقق» ✅'}</div>
+    <div class="row dc-act"><button class="btn green" data-sfx ${full?'':'disabled'} onclick="rkCheck()">✅ تحقق</button><button class="btn ghost sm" onclick="rkHint()">💡 ساعدني</button><button class="btn ghost sm" onclick="RK.fs=RK.fs.map(()=>0);RK.bad={};rkDraw()">🔄 من جديد</button></div></div>`,true)}
 function rkTap(i){const v=RK.slots[i];if(v===null)return;const P=RK.parts,fs=rkForms(P[v].b),k=(fs.indexOf(RK.fs[i])+1)%fs.length;RK.fs[i]=fs[k];delete RK.bad[i];sfx('tap');rkDraw()}
-function rkUndo(){for(let i=RK.slots.length-1;i>=0;i--)if(RK.slots[i]!==null){RK.slots[i]=null;RK.fs[i]=0;delete RK.bad[i];sfx('tap');return rkDraw()}}
-function rkHint(){RK.first=false;const P=RK.parts;const i=RK.slots.findIndex((v,j)=>v===null||P[v].v!==P[j].v||RK.fs[j]!==P[j].f);if(i<0)return rkCheck();
-  if(RK.slots[i]===null||P[RK.slots[i]].v!==P[i].v){const used=new Set(RK.slots.filter((v,j)=>v!==null&&j!==i)),k=P.findIndex((p,kk)=>!used.has(kk)&&p.v===P[i].v);
-    const other=RK.slots.indexOf(k);if(other>=0&&other!==i){RK.slots[other]=null;RK.fs[other]=0}RK.slots[i]=k}
-  RK.fs[i]=P[i].f;delete RK.bad[i];sfx('beep');rkDraw('💡 الحرف «'+P[i].v+'» هنا، وشكله '+RK_FN[P[i].f],'ok')}
+function rkHint(){RK.first=false;const P=RK.parts,i=P.findIndex((p,j)=>RK.fs[j]!==p.f);if(i<0)return rkCheck();
+  RK.fs[i]=P[i].f;delete RK.bad[i];sfx('beep');rkDraw('💡 الحرف «'+P[i].v+'» '+RK_FN[P[i].f]+(P[i].f===0?'':'، لأنه يتصل '+(P[i].f===1?'بما بعده':P[i].f===3?'بما قبله':'بما قبله وبما بعده')),'ok')}
 function rkCheck(){const P=RK.parts;if(RK.slots.includes(null))return;const badL=RK.slots.map((v,i)=>P[v].v!==P[i].v),badF=RK.slots.map((v,i)=>!badL[i]&&RK.fs[i]!==P[i].f);
   if(!badL.some(Boolean)&&!badF.some(Boolean)){if(RK.first)RK.stars++;sfx('good');confetti(40);const w=RK.words[RK.i];
     modal(`<div class="rk-box dc-res ok"><div class="dc-badge">${RK.first?'🌟':'👏'}</div><h2>${['أحسنت!','رائع!','ممتاز يا بطل!','بطل التركيب!','مذهل!'][RK.i%5]}</h2>
@@ -2472,9 +2466,7 @@ function rkCheck(){const P=RK.parts;if(RK.slots.includes(null))return;const badL
       <div class="row dc-act"><button class="btn green" data-sfx onclick="RK.i++;rkWord()">${RK.i+1<RK.words.length?'الكلمة التالية ◀':'🏁 النتيجة'}</button></div></div>`,true);
     setTimeout(()=>dcSay(w),350);return}
   RK.first=false;sfx('weak');RK.bad={};badF.forEach((b,i)=>{if(b)RK.bad[i]='form'});
-  RK.slots=RK.slots.map((v,i)=>badL[i]?null:v);RK.fs=RK.fs.map((f,i)=>badL[i]?0:f);
-  rkDraw(badL.some(Boolean)?'🤔 بعض الحروف في غير مكانها، رجعت إلى أماكنها. اسمع الكلمة وحاول':'🎨 الحروف صحيحة! لكن شكل الحرف الملوّن غير صحيح، اضغطه ليتغيّر','no');
-  if(badL.some(Boolean))setTimeout(()=>dcSay(RK.words[RK.i]),900)}
+  rkDraw('🎨 شكل الحرف الملوّن غير صحيح، اضغطه ليتغيّر حتى تتصل الكلمة','no')}
 function rkEnd(){const s=me(),n=RK.words.length,k=RK.stars;
   if(s){D.scores.push({id:uid(),sid:s.id,gid:'rk_'+RK.l,score:k,max:n,kind:'build',detail:'نجمة لكل كلمة رُكّبت من أول محاولة',t:Date.now()});save()}
   confetti(k===n?110:60);sfx(k===n?'ex':'good');
