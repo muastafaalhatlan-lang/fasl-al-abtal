@@ -817,7 +817,7 @@ tr.st-blocked td{background:color-mix(in srgb,var(--coral) 10%,transparent)}tr.s
 .sw:checked{background:var(--grass)}.sw:checked::after{right:23px}
 .rp-pl{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.rp-parts td.y{background:#DCFCE7}.rp-parts td.n{background:#FEE2E2}
 #printSheet{display:none}
-@media print{body>*:not(#printSheet){display:none!important}#printSheet{display:grid!important;grid-template-columns:repeat(3,62mm);grid-auto-rows:88mm;gap:4mm;justify-content:center;padding:4mm 0}#printSheet img{width:62mm;height:88mm;border:1px dashed #bbb;break-inside:avoid}@page{size:A4;margin:8mm}}
+@media print{body>*:not(#printSheet):not(#prLayer){display:none!important}#printSheet{display:grid!important;grid-template-columns:repeat(3,62mm);grid-auto-rows:88mm;gap:4mm;justify-content:center;padding:4mm 0}#printSheet img{width:62mm;height:88mm;border:1px dashed #bbb;break-inside:avoid}@page{size:A4;margin:8mm}}
 .qr-card .qr img,.qr-card .qr canvas{width:130px!important;height:130px!important}
 .qr-card code{font-family:ui-monospace,monospace;font-size:14px;direction:ltr;background:#EEF5FF;padding:2px 8px;border-radius:8px}
 .lock{text-align:center;padding:30px}
@@ -924,6 +924,8 @@ tr.st-blocked td{background:color-mix(in srgb,var(--coral) 10%,transparent)}tr.s
 .confetti i{position:absolute;top:-14px;width:10px;height:14px;border-radius:3px;animation:fall linear forwards}
 @keyframes fall{to{transform:translate(var(--x),105vh) rotate(var(--r))}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#prLayer{position:fixed;inset:0;z-index:100000;background:#fff;overflow:auto;-webkit-overflow-scrolling:touch}#prLayer .prbar{position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;padding:8px 12px;background:#f4f1ea;border-bottom:1px solid #ddd}#prLayer .prbar b{flex:1}
+@media print{body>*:not(#prLayer):not(#printSheet){display:none!important}#prLayer{position:static;overflow:visible}#prLayer .prbar{display:none}}
 </style>
 
 </head>
@@ -1445,6 +1447,19 @@ function openPageGame(g,extra){if(!/^[a-z0-9_-]+\.html$/i.test(g.url||''))return
   modal('');const bg=$('#layer .modal-bg');bg.className='game-full';bg.onclick=null;
   bg.innerHTML=`<div class="gf-bar"><b>${esc(g.icon)} ${esc(g.title)}</b><span id="gfMsg" class="muted">${me()?'نتيجتك تُرسل للمعلم عند نهاية كل مرحلة':'وضع المعلم: للتجربة فقط'}</span><button class="btn coral sm" onclick="closeLayer()">✖ خروج</button></div><iframe id="gfFrame" title="${esc(g.title)}" src="${esc(g.url+(qs?'?'+qs:''))}" allow="autoplay; fullscreen"></iframe>`;
   const f=$('#gfFrame');GF={frame:f,gid:g.id,last:0,sk:null,url:g.url};setTimeout(()=>{try{f.focus()}catch(e){}},400)}
+// طباعة ورقة العمل: الورقة داخل إطار محمي لا يسمح بالطباعة، فترسل نسخة ثابتة (بلا سكربت) وتُطبع هنا
+function printSheetHtml(d){const html=String(d&&d.html||'');if(!html||html.length>4e6)return;
+  const doc=new DOMParser().parseFromString(html,'text/html');
+  doc.querySelectorAll('script,iframe,object,embed,link,meta,base,form,audio,video').forEach(n=>n.remove());
+  doc.querySelectorAll('*').forEach(n=>{for(const a of [...n.attributes]){const v=a.value.trim().toLowerCase();if(/^on/i.test(a.name)||((a.name==='href'||a.name==='src'||a.name==='xlink:href')&&!/^(data:image\/|#)/.test(v)))n.removeAttribute(a.name)}});
+  // قواعد body/html في الورقة تُطبَّق على الغلاف داخل الظل
+  const css=[...doc.querySelectorAll('style')].map(x=>'<style>'+x.textContent.replace(/(^|[\s,}>~+(])(html|body)(?=[\s,{.#:\[>~+)])/g,(m,a,t)=>a+(t==='html'?'.fhtml':'.fbody'))+'</style>').join('');
+  let L=document.getElementById('prLayer');if(L)L.remove();L=document.createElement('div');L.id='prLayer';
+  L.innerHTML=`<div class="prbar"><b>🖨️ ${esc(String(d.title||'طباعة الورقة').slice(0,80))}</b><button class="btn sm" id="prGo">🖨️ اطبع</button><button class="btn coral sm" id="prX">✖ إغلاق</button></div><div id="prHost"></div>`;
+  document.body.appendChild(L);const root=L.querySelector('#prHost').attachShadow({mode:'open'});
+  const dir=doc.documentElement.getAttribute('dir')||'rtl',lang=doc.documentElement.getAttribute('lang')||'ar';
+  root.innerHTML=css+`<div class="fhtml" dir="${esc(dir)}" lang="${esc(lang)}"><div class="fbody ${esc(doc.body.className)}" style="background:#fff;min-height:0">${doc.body.innerHTML}</div></div>`;
+  L.querySelector('#prX').onclick=()=>L.remove();L.querySelector('#prGo').onclick=()=>{try{window.print()}catch(_){}}}
 window.addEventListener('message',e=>{
   const d=e.data;if(d&&d.type==='fasl-live'&&GF.frame&&GF.frame.isConnected&&e.source===GF.frame.contentWindow){liveMark(d);return}if(d&&d.type==='fasl-storage'&&GF.frame&&GF.frame.isConnected&&e.source===GF.frame.contentWindow&&GF.sk){try{const j=JSON.stringify(d.data||{});if(j.length<300000&&typeof d.data==='object'){D.gstore=D.gstore||{};D.gstore[GF.sk]=JSON.parse(j);save()}}catch(_){}return}
   if(d&&d.type==='fasl-answer'&&GF.frame&&GF.frame.isConnected&&e.source===GF.frame.contentWindow&&GF.sheet){
@@ -1452,6 +1467,7 @@ window.addEventListener('message',e=>{
     const m=$('#gfMsg');if(m&&!me())m.textContent=`وضع المعلم: ${d.ok?'✅':'❌'} «${String(d.a||'').slice(0,30)}» (لا تُحفظ)`;return}
   if(d&&(d.type==='fasl-trophy'||d.type==='fasl-trophy-req')&&GF.frame&&GF.frame.isConnected&&e.source===GF.frame.contentWindow){trophyMsg(d);return}
   if(d&&d.type==='fasl-board-req'&&GF.frame&&GF.frame.isConnected&&e.source===GF.frame.contentWindow){try{GF.frame.contentWindow.postMessage({type:'fasl-board',rows:GF.url==='adventure.html'?advBoard(GF.gid):bestBoard(GF.gid)},'*')}catch(_){}return}
+  if(d&&d.type==='fasl-print'&&GF.frame&&GF.frame.isConnected&&e.source===GF.frame.contentWindow){printSheetHtml(d);return}
   if(!d||d.type!=='fasl-score'||!GF.frame||!GF.frame.isConnected||e.source!==GF.frame.contentWindow)return;
   const sc=Math.round(+d.score),mx=Math.round(+d.max);if(!isFinite(sc)||!isFinite(mx)||mx<1||mx>1000||sc<0||sc>mx)return;
   if(Date.now()-GF.last<1500)return;GF.last=Date.now();
