@@ -285,6 +285,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .dl-forms{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.dl-forms span{font-family:var(--f-display);font-size:34px;background:var(--surface);border-radius:14px;min-width:64px;text-align:center;padding:2px 8px}
 .dl-optl{font-family:var(--f-display);font-size:52px;line-height:1.2}
 .fl-card{border-radius:26px;padding:16px;background:linear-gradient(150deg,color-mix(in srgb,var(--pink) 18%,var(--surface)),color-mix(in srgb,var(--sky) 14%,var(--surface)));box-shadow:var(--shadow);display:grid;gap:12px}
+.sh-ordbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;padding:8px 12px;border-radius:16px;background:var(--surface);box-shadow:0 0 0 2px var(--line)}
+.sh-ordbar button{border:0;border-radius:999px;padding:6px 12px;font:inherit;font-weight:800;cursor:pointer;background:color-mix(in srgb,var(--sky) 12%,var(--surface));color:var(--ink)}.sh-ordbar button.on{background:var(--sky);color:#fff}
+.sh-mv{display:inline-flex;gap:4px;margin-inline-start:auto;margin-inline-end:8px}.sh-mv .icon-btn{width:34px;height:34px;font-size:16px}.sh-mv .icon-btn:disabled{opacity:.3;cursor:default}
 /* 🗺️ رحلة بطلي */
 .pt-pic .pt-crk,.pt-egg-crk .pt-crk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .pt-crk path{fill:none;stroke-linecap:round;stroke-linejoin:round}.pt-crk .g{stroke:#ffd84a;stroke-width:4;opacity:.55;filter:blur(1.4px)}.pt-crk .l{stroke:#5a3b12;stroke-width:1.3}
@@ -1524,18 +1527,31 @@ function vQuran(){
 
 /* Sheets */
 const FTYPE=t=>/html?$|text\/html/i.test(t)?['🧩','ورقة تفاعلية']:/pdf/i.test(t)?['📄','PDF']:/image/i.test(t)?['🖼️','صورة']:/word|docx?$/i.test(t)?['📝','Word']:/powerpoint|presentation|pptx?$/i.test(t)?['📊','عرض']:['📎','ملف'];
+/* ترتيب أوراق العمل: CX('_shG') = 'online' (التفاعلية أولاً) أو 'paper' (الورقية أولاً) أو '' (بلا تجميع)، و CX('_shList') ترتيب يدوي بالمعرّفات.
+   الورقة الجديدة (غير الموجودة في القائمة) تظهر أولاً. الاستبدال يضع ورقة جديدة مكان القديمة، والقديمة تبقى مؤرشفة (arch) لتبقى نتائجها. */
+const SH_NAME='_name';
+function shOrdered(){const L=CX('_shList')||[],ix=id=>{const i=L.indexOf(id);return i<0?-1:i},G=CX('_shG')||'';
+  const all=[{id:SH_NAME,kind:'paper',_fixed:true,t:9e15},...D.sheets.filter(x=>!x.arch)];
+  const base=all.map((x,n)=>({x,n,i:ix(x.id)})).sort((a,b)=>a.i<0&&b.i<0?(b.x.t||0)-(a.x.t||0)||a.n-b.n:a.i<0?-1:b.i<0?1:a.i-b.i).map(o=>o.x);
+  if(!G)return base;const gk=x=>x.kind===G?0:1;return base.map((x,n)=>({x,n})).sort((a,b)=>gk(a.x)-gk(b.x)||a.n-b.n).map(o=>o.x)}
+function shMove(id,d){const L=shOrdered(),i=L.findIndex(x=>x.id===id),j=i+d;if(i<0||j<0||j>=L.length)return;
+  const ids=L.map(x=>x.id);[ids[i],ids[j]]=[ids[j],ids[i]];setCX('_shList',ids);save();sfx('tap');render()}
+function shGroup(g){setCX('_shG',g);save();toast(g==='online'?'💻 التفاعلية في الأعلى':g==='paper'?'🖨️ الورقية في الأعلى':'✋ ترتيب يدوي');render()}
+function shArrows(x,L){if(!isAdmin())return '';const i=L.findIndex(y=>y.id===x.id),G=CX('_shG')||'',ok=j=>j>=0&&j<L.length&&(!G||L[j].kind===x.kind);
+  return `<span class="sh-mv"><button class="icon-btn" ${ok(i-1)?'':'disabled'} onclick="shMove('${x.id}',-1)" aria-label="انقلها للأعلى">⬆️</button><button class="icon-btn" ${ok(i+1)?'':'disabled'} onclick="shMove('${x.id}',1)" aria-label="انقلها للأسفل">⬇️</button></span>`}
 function vSheets(){
-  const f=S.ui.sf||'all';const list=D.sheets.filter(x=>f==='all'||x.kind===f);
+  const f=S.ui.sf||'all';const ord=shOrdered(),list=ord.filter(x=>f==='all'||x.kind===f);const G=CX('_shG')||'';
   return `<div class="sh-hero pop"><span class="sh-i">📝</span><div><h1>أوراق العمل</h1><p>اطبعها وحلّها، أو حلّها على الجهاز</p></div></div>
   <div class="sec-head"><div class="tabs">${[['all','الكل'],['paper','🖨️ ورقية'],['online','💻 إلكترونية']].map(t=>`<button class="${f===t[0]?'on':''}" onclick="S.ui.sf='${t[0]}';render()">${t[1]}</button>`).join('')}</div><div class="row" style="gap:6px">${isAdmin()?`<button class="btn ghost sm" onclick="sheetPrompt()">🎯 تعليمات الورقة الدقيقة</button>`:''}${adminBar('إضافة ورقة عمل','addSheet()')}</div></div>
-  <div class="grid">${f!=='online'?`<div class="card item sh-card" style="--sc:var(--orange)">
-    <div class="row" style="justify-content:space-between"><span class="emoji">✏️</span><span class="pill warn">ورقية للطباعة</span></div>
+  ${isAdmin()?`<div class="sh-ordbar"><b>↕️ ترتيب الأوراق:</b>${[['online','💻 التفاعلية أولاً'],['paper','🖨️ الورقية أولاً'],['','✋ يدوي']].map(t=>`<button class="${G===t[0]?'on':''}" onclick="shGroup('${t[0]}')">${t[1]}</button>`).join('')}<small class="muted">واستعمل ⬆️⬇️ على كل ورقة</small></div>`:''}
+  <div class="grid">${list.map(x=>x._fixed?`<div class="card item sh-card" style="--sc:var(--orange)">
+    <div class="row" style="justify-content:space-between"><span class="emoji">✏️</span>${shArrows(x,ord)}<span class="pill warn">ورقية للطباعة</span></div>
     <h4>أكتب اسمي ومدرستي</h4><p class="muted" style="margin:0">اكتب اسم الطالب الثلاثي واسم المدرسة، وتطلع الورقة جاهزة للطباعة أو PDF</p>
-    <div class="row"><a class="btn sun" data-sfx href="worksheet.html">🖨️ افتح واطبع</a></div></div>`:''}${list.map(x=>{const ft=x.file?FTYPE(x.ftype||x.fname||''):null;const paper=x.kind==='paper';return `<div class="card item sh-card" style="--sc:${paper?'var(--orange)':'var(--sky)'}">
-    <div class="row" style="justify-content:space-between"><span class="emoji">${ft?ft[0]:paper?'🖨️':'💻'}</span><span class="pill ${paper?'warn':'info'}">${paper?'ورقية للطباعة':'إلكترونية تفاعلية'}</span></div>
+    <div class="row"><a class="btn sun" data-sfx href="worksheet.html">🖨️ افتح واطبع</a></div></div>`:(()=>{const ft=x.file?FTYPE(x.ftype||x.fname||''):null;const paper=x.kind==='paper';return `<div class="card item sh-card" style="--sc:${paper?'var(--orange)':'var(--sky)'}">
+    <div class="row" style="justify-content:space-between"><span class="emoji">${ft?ft[0]:paper?'🖨️':'💻'}</span>${shArrows(x,ord)}<span class="pill ${paper?'warn':'info'}">${paper?'ورقية للطباعة':'إلكترونية تفاعلية'}</span></div>
     <h4>${esc(x.title)}</h4>${x.note?`<p class="muted" style="margin:0">${esc(x.note)}</p>`:''}${ft?`<small class="muted">${ft[1]}${x.size?' · '+kb(x.size):''}${x.html&&isAdmin()?(x.scores?' · ✓ تُسجَّل الدرجات':' · لا ترسل الدرجات'):''}</small>`:''}
     <div class="row">${x.file?(x.html?`<button class="btn" data-sfx onclick="sfx('open');openSheet('${x.id}')">✏️ افتح وحلّ</button>`:`<button class="btn ${paper?'sun':''}" data-sfx onclick="sfx('open');openSheet('${x.id}')">${paper?'🖨️ افتح واطبع':'✏️ افتح وحلّ'}</button><button class="btn ghost sm" onclick="openSheet('${x.id}',1)">⬇️ تحميل</button>`)
-      :`<a class="btn ${paper?'sun':''}" href="${safeUrl(x.url)}" target="_blank" rel="noopener">${paper?'تحميل وطباعة':'ابدأ الحل'}</a>`}${isAdmin()&&x.html?`<button class="btn green sm" onclick="sheetReport('${x.id}')">📊 الكشف المفصل${(c=>c?` (${c})`:'')(new Set(D.scores.filter(r=>r.gid===x.id).map(r=>r.sid)).size)}</button>`:''}${delBtn(`confirmBox('حذف الورقة؟',()=>delSheet('${x.id}'))`)}</div></div>`}).join('')||(f==='online'?'<div class="card lock"><div class="emoji">📝</div><p class="muted">لا توجد أوراق بعد</p></div>':'')}</div>`;
+      :`<a class="btn ${paper?'sun':''}" href="${safeUrl(x.url)}" target="_blank" rel="noopener">${paper?'تحميل وطباعة':'ابدأ الحل'}</a>`}${isAdmin()&&x.html?`<button class="btn green sm" onclick="sheetReport('${x.id}')">📊 الكشف المفصل${(c=>c?` (${c})`:'')(new Set(D.scores.filter(r=>r.gid===x.id).map(r=>r.sid)).size)}</button>`:''}${isAdmin()?`<button class="btn ghost sm" onclick="replaceSheet('${x.id}')">🔄 استبدال بورقة جديدة</button>`:''}${delBtn(`confirmBox('حذف الورقة؟',()=>delSheet('${x.id}'))`)}</div></div>`})()).join('')||(f==='online'?'<div class="card lock"><div class="emoji">📝</div><p class="muted">لا توجد أوراق بعد</p></div>':'')}</div>`;
 }
 async function openSheet(id,dl){const x=D.sheets.find(s=>s.id===id);if(!x||!x.file)return;if(x.html)return openFileGame(id,{id,title:x.title,icon:'📝',key:'sheet_'+id});toast('⏳ جارٍ فتح الملف...');
   const b=await STORE.get('sheet_'+id);if(!b){toast('تعذّر فتح الملف، تحقق من الإنترنت');return}
@@ -1621,6 +1637,19 @@ function addSheet(){form('📝 إضافة ورقة عمل',[{k:'title',label:'ع
     D.sheets.unshift({id,title:v.title,kind:v.kind,note:v.note,file:true,fname:v.file.name,ftype:v.file.type||'',size:v.file.size,t:Date.now()});save();toast('✅ رُفعت ورقة العمل');return}
   if(!/^https:\/\//.test(v.url))return 'الرابط يجب أن يبدأ بـ https://';D.sheets.unshift({id,title:v.title,kind:v.kind,note:v.note,url:v.url,t:Date.now()});save();toast('تمت الإضافة')})}
 
+/* 🔄 استبدال ورقة بورقة جديدة (وحدة جديدة) في نفس مكانها: معرّف جديد ليبدأ كشفها من جديد، والقديمة تُؤرشف (لا تظهر) وتبقى نتائجها في النتائج */
+function replaceSheet(oid){const o=D.sheets.find(x=>x.id===oid);if(!o)return;
+  form('🔄 استبدال «'+o.title+'» بورقة جديدة',[{k:'title',label:'عنوان الورقة الجديدة',value:o.title},{k:'kind',label:'النوع',type:'select',value:o.kind,options:[['paper','🖨️ ورقية (للطباعة)'],['online','💻 إلكترونية (تُحل على الجهاز)']]},{k:'file',label:'📁 ملف الورقة الجديدة: HTML تفاعلية، أو PDF، أو صورة، أو Word',type:'file',accept:'.html,.htm,text/html,.pdf,image/*,.doc,.docx,.ppt,.pptx'},{k:'url',label:'🔗 أو رابط الورقة الجديدة',type:'url',ph:'https://...'},{k:'note',label:'ملاحظة للطالب (اختياري)',value:o.note||''}],async v=>{
+    if(!v.title)return 'اكتب عنوان الورقة';if(!v.file&&!v.url)return 'ارفع ملف الورقة الجديدة أو الصق رابطها';const id=uid();let rec;
+    if(v.file){if(v.file.size>20e6)return 'الملف كبير جداً (الحد 20MB)';const isH=/\.html?$/i.test(v.file.name||'')||/html/i.test(v.file.type||'');
+      if(isH){let txt='';try{txt=await v.file.text()}catch(e){return 'تعذّرت قراءة الملف'}if(!/<html|<!doctype|<script|<body/i.test(txt))return 'هذا ليس ملف HTML صحيحاً';
+        try{await STORE.put('sheet_'+id,new Blob([txt],{type:'text/html'}))}catch(e){return 'تعذّر رفع الملف، تحقق من الإنترنت'}
+        rec={id,title:v.title,kind:'online',note:v.note,file:true,html:true,scores:/fasl-score/.test(txt),fname:v.file.name,ftype:'text/html',size:v.file.size,t:Date.now()}}
+      else{try{await STORE.put('sheet_'+id,v.file)}catch(e){return 'تعذّر رفع الملف، تحقق من الإنترنت'}rec={id,title:v.title,kind:v.kind,note:v.note,file:true,fname:v.file.name,ftype:v.file.type||'',size:v.file.size,t:Date.now()}}}
+    else{if(!/^https:\/\//.test(v.url))return 'الرابط يجب أن يبدأ بـ https://';rec={id,title:v.title,kind:v.kind,note:v.note,url:v.url,t:Date.now()}}
+    const ids=shOrdered().map(x=>x.id),k=ids.indexOf(oid);if(k>=0)ids[k]=id;
+    D.sheets=D.sheets.map(x=>x.id===oid?Object.assign({},x,{arch:Date.now(),by:id}):x);D.sheets.unshift(rec);setCX('_shList',ids);save();
+    toast('✅ استُبدلت الورقة في نفس مكانها، ونتائج الورقة القديمة محفوظة في النتائج');render()})}
 /* Letters */
 /* ---------- طريقة كتابة الحروف: حسب منهج لغتي ---------- */
 const CURR=[
