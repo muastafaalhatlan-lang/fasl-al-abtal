@@ -288,6 +288,12 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .sh-ordbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;padding:8px 12px;border-radius:16px;background:var(--surface);box-shadow:0 0 0 2px var(--line)}
 .sh-ordbar button{border:0;border-radius:999px;padding:6px 12px;font:inherit;font-weight:800;cursor:pointer;background:color-mix(in srgb,var(--sky) 12%,var(--surface));color:var(--ink)}.sh-ordbar button.on{background:var(--sky);color:#fff}
 .sh-mv{display:inline-flex;gap:4px;margin-inline-start:auto;margin-inline-end:8px}.sh-mv .icon-btn{width:34px;height:34px;font-size:16px}.sh-mv .icon-btn:disabled{opacity:.3;cursor:default}
+.dc-flash{min-height:104px;width:100%;display:grid;place-items:center;position:relative;border-radius:24px;background:color-mix(in srgb,var(--sun) 14%,var(--surface));box-shadow:0 0 0 3px color-mix(in srgb,var(--sun) 55%,var(--line));overflow:hidden}
+.dc-flash b{font:900 clamp(46px,13vw,64px)/1.5 var(--f-display);color:var(--ink)}.dc-flash.show{animation:dcPop .35s ease-out}
+.dc-flash .dc-tm{position:absolute;inset:auto 0 0 0;height:6px;background:var(--orange);transform-origin:right;animation:dcTm 3s linear forwards}
+.dc-flash.gone{background:color-mix(in srgb,var(--sky) 10%,var(--surface));box-shadow:none;outline:3px dashed var(--line);outline-offset:-3px}.dc-flash.gone span{font-weight:900;font-size:18px;color:var(--muted)}
+.dc-peekrow{justify-content:center;gap:8px}@keyframes dcTm{to{transform:scaleX(0)}}@keyframes dcPop{from{transform:scale(.85);opacity:0}}
+@media (prefers-reduced-motion:reduce){.dc-flash.show{animation:none}}
 /* 🗺️ رحلة بطلي */
 .pt-pic .pt-crk,.pt-egg-crk .pt-crk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .pt-crk path{fill:none;stroke-linecap:round;stroke-linejoin:round}.pt-crk .g{stroke:#ffd84a;stroke-width:4;opacity:.55;filter:blur(1.4px)}.pt-crk .l{stroke:#5a3b12;stroke-width:1.3}
@@ -2418,6 +2424,9 @@ function dlySet(m){const s=me();if(!s)return;if(dlyStarted(s.id))return toast('�
   const w=m==='c'?(w0?[w0,...dlyPick(s.id,1,[w0])]:dlyPick(s.id,2)):(w0?[w0]:dlyPick(s.id,1));
   D.gstore=Object.assign({},D.gstore||{},{[dlyKey(s.id)]:{m,w,t:Date.now()}});save();sfx(m==='c'?'ex':'good');if(m==='c')confetti(30);
   toast(m==='c'?'🔥 تحدٍّ! كلمتان اليوم ونجوم مضاعفة':'🌱 كلمة اليوم جاهزة');render()}
+/* كلمات أخرى غير كلمات الإملاء (لركّب الكلمة): بنفس العدد، ثابتة لليوم */
+function dlyOther(sid,t,tag){const P=dlyPool().filter(w=>!t.w.includes(w));let r=hsh(tag+sid+todayKey())||1;const rnd=()=>(r=(r*1103515245+12345)>>>0)/4294967296;
+  for(let i=P.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[P[i],P[j]]=[P[j],P[i]]}return P.slice(0,t.w.length)}
 /* الحركات على حروف كلمات اليوم: يسمع مقطع الحرف ويختار حركته */
 function hkWordRounds(words){const H=/[\u064B-\u0652\u0670]/,out=[],sh=['f','d','k'],lg=['fa','du','ki'],pair={f:'fa',d:'du',k:'ki',fa:'f',du:'d',ki:'k'};let r=hsh('hkw'+words.join(' '))||1;
   const rnd=()=>(r=(r*1103515245+12345)>>>0)/4294967296,mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -2436,23 +2445,28 @@ const dcDone=(sid,l)=>(D.scores||[]).filter(x=>x.sid===sid&&x.gid==='dc_'+l&&tod
 function dcOpen(){const s=me();if(!s)return;const t=dlyGet(s.id);if(!t)return toast('اختر مستواك اليوم أولاً 🌱🔥');const d={l:''},words=t.w.slice();
   Object.assign(DC,{l:d.l,words,i:0,ok:0,mode:null,miss:[],tries:0,st:[],phase:'q'});
   modal(`<div class="dc-box dc-start"><div class="dc-art" aria-hidden="true"><span>✍️</span><i>📒</i><b>${d.l||'⭐'}</b></div>
-    <h2>إملاء اليوم</h2><p class="dc-sub">سأقرأ عليك <b>${words.length===1?'كلمة اليوم':'كلمتَي اليوم'}</b>.<br>استمع جيداً، ثم اكتب الكلمة.</p>
+    <h2>الإملاء المنظور</h2><p class="dc-sub">سأُريك <b>${words.length===1?'كلمة اليوم':'كلمتَي اليوم'}</b> لمدة <b>٣ ثوانٍ</b> ثم تختفي 👀<br>انظر إليها جيداً واحفظ شكلها، ثم اكتبها.</p>
     <p class="dc-q">أين تحب أن تكتب؟ 👇 الخيار لك</p>
     <div class="dc-modes"><button class="dc-mode" data-sfx onclick="dcGo('pad')"><span>📱</span><b>على الجهاز</b><small>أكتب بإصبعي على الشاشة</small></button>
     <button class="dc-mode nb" data-sfx onclick="dcGo('nb')"><span>📒</span><b>في دفتري</b><small>أكتب بالقلم ثم أصحّح نفسي</small></button></div>
-    <button class="btn ghost sm" onclick="dcClip('intro')">🔊 اسمع التعليمات</button></div>`,true);
-  setTimeout(()=>dcClip('intro'),300)}
+    <button class="btn ghost sm" onclick="dcClip('vintro')">🔊 اسمع التعليمات</button></div>`,true);
+  setTimeout(()=>dcClip('vintro'),300)}
 function dcGo(m){DC.mode=m;sfx('open');dcStep()}
 function dcDots(){return `<div class="dc-dots">${DC.words.map((_,i)=>`<i class="${i<DC.i?(DC.miss.includes(i)?'no':'ok'):i===DC.i?'now':''}"></i>`).join('')}</div>`}
-function dcStep(){if(DC.i>=DC.words.length)return dcEnd();DC.tries=0;DC.st=[];DC.phase='q';const n=DC.i+1,w=DC.words[DC.i];
+/* الإملاء المنظور: تظهر الكلمة ٣ ثوانٍ ثم تختفي، وللطالب محاولة واحدة ليُظهرها مرة ثانية */
+function dcFlash(){const f=$('#dcFl');if(!f)return;clearTimeout(DC.ft);const tk=DC.ftk=Math.random();f.className='dc-flash show';f.innerHTML=`<b>${esc(DC.words[DC.i])}</b><i class="dc-tm"></i>`;dcSay(DC.words[DC.i]);
+  DC.ft=setTimeout(()=>{if(DC.ftk!==tk)return;const g=$('#dcFl');if(!g)return;g.className='dc-flash gone';g.innerHTML=`<span>🙈 اختفت الكلمة! اكتبها الآن</span>`;sfx('tap');const b=$('#dcPeek');if(b)b.hidden=DC.peek>0},3000)}
+function dcPeek(){if(DC.peek>0)return;DC.peek=1;const b=$('#dcPeek');if(b)b.hidden=true;sfx('open');dcFlash()}
+function dcStep(){if(DC.i>=DC.words.length)return dcEnd();DC.tries=0;DC.st=[];DC.phase='q';DC.peek=0;const n=DC.i+1,w=DC.words[DC.i];
   const top=`<div class="dc-top">${dcDots()}<small>الكلمة ${arN(n)} من ${arN(DC.words.length)}</small></div>
-    <button class="dc-say" data-sfx onclick="dcSay(DC.words[DC.i])" aria-label="اسمع الكلمة"><span>🔊</span><b>اسمع الكلمة</b></button>`;
+    <div class="dc-flash" id="dcFl" aria-live="polite"></div>
+    <div class="row dc-peekrow"><button class="btn ghost sm" id="dcPeek" hidden data-sfx onclick="dcPeek()">👀 أظهرها مرة ثانية (محاولة واحدة)</button><button class="btn ghost sm" onclick="dcSay(DC.words[DC.i])">🔊 اسمعها</button></div>`;
   const body=DC.mode==='pad'?`<div class="dc-pad"><canvas id="dcCv" aria-label="لوحة الكتابة"></canvas><span class="dc-hint">✍️ اكتب هنا بإصبعك</span></div>
     <div class="dc-fb" id="dcFb" aria-live="polite"></div>
     <div class="row dc-act"><button class="btn ghost" onclick="DC.st.pop();dcDraw()">↩️ تراجع</button><button class="btn ghost" onclick="DC.st=[];dcDraw()">🗑️ امسح</button><button class="btn green" id="dcOk" data-sfx onclick="dcCheck()">✅ تحقق</button></div>`
    :`<div class="dc-nb"><span>📒✏️</span><p>اكتب الكلمة في دفترك</p><small>اكتبها بخط جميل وواضح، ثم اضغط «كتبتها»</small></div>
     <div class="row dc-act"><button class="btn green" data-sfx onclick="dcReveal()">✔ كتبتها</button></div>`;
-  modal(`<div class="dc-box">${top}${body}</div>`,true);if(DC.mode==='pad')dcPadInit();setTimeout(()=>dcSay(w),250)}
+  modal(`<div class="dc-box">${top}${body}</div>`,true);if(DC.mode==='pad')dcPadInit();setTimeout(dcFlash,250)}
 function dcPadInit(){const c=$('#dcCv');if(!c)return;const r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;c.width=r.width*dpr;c.height=r.height*dpr;DC.W=r.width;DC.H=r.height;DC.dpr=dpr;
   const pt=e=>{const b=c.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};let cur=null;
   c.onpointerdown=e=>{e.preventDefault();if(DC.busy)return;c.setPointerCapture&&c.setPointerCapture(e.pointerId);const [x,y]=pt(e);cur={x:[x],y:[y],t:[Date.now()]};DC.st.push(cur);c.parentNode.classList.add('inked');dcDraw()};
@@ -2472,7 +2486,7 @@ async function dcCheck(){if(DC.busy)return;if(!DC.st.length){toast('اكتب ا�
   let c=null;try{c=await dcRecog(DC.st)}catch(e){c=null}DC.busy=0;if(b)b.disabled=false;
   if(c===null)return dcReveal(true);   // بلا إنترنت: يقارن الطالب بنفسه
   if(dcMatch(c,w))return dcResult(true);
-  DC.tries++;sfx('weak');if(DC.tries<2){dcClip('try');if(fb){fb.className='dc-fb no';fb.textContent='🤔 قريب! اسمع الكلمة مرة أخرى وحاول'}DC.st=[];dcDraw();setTimeout(()=>dcSay(w),1600);return}
+  DC.tries++;sfx('weak');if(DC.tries<2){dcClip('try');if(fb){fb.className='dc-fb no';fb.textContent=DC.peek?'🤔 قريب! تذكّر شكل الكلمة وحاول مرة أخرى':'🤔 قريب! يمكنك أن تُظهرها مرة ثانية 👀'}DC.st=[];dcDraw();return}
   dcResult(false)}
 function dcReveal(selfCheck){DC.phase='chk';const w=DC.words[DC.i];sfx('open');
   modal(`<div class="dc-box"><div class="dc-top">${dcDots()}<small>الكلمة ${arN(DC.i+1)} من ${arN(DC.words.length)}</small></div>
@@ -2491,7 +2505,7 @@ function dcResult(ok,self){const w=DC.words[DC.i];if(ok)DC.ok++;else DC.miss.pus
 function dcEnd(){const s=me(),n=DC.words.length,ok=DC.ok;
   if(s){D.scores.push({id:uid(),sid:s.id,gid:DC.l?'dc_'+DC.l:'dly_dc',score:ok,max:n,kind:'dict',detail:(DC.mode==='pad'?'📱 على الجهاز':'📒 في الدفتر')+(DC.miss.length?' • راجع: '+DC.miss.map(i=>dwKey(DC.words[i])).join('، '):''),t:Date.now()});save()}
   confetti(ok===n?110:50);sfx(ok===n?'ex':'good');setTimeout(()=>dcClip('end'),400);
-  modal(`<div class="dc-box dc-end"><div class="dc-art win" aria-hidden="true"><span>🏆</span><i>✨</i><b>${DC.l||'⭐'}</b></div><h2>انتهى إملاء اليوم!</h2>
+  modal(`<div class="dc-box dc-end"><div class="dc-art win" aria-hidden="true"><span>🏆</span><i>✨</i><b>${DC.l||'⭐'}</b></div><h2>انتهى الإملاء المنظور!</h2>
     <div class="dc-stars">${DC.words.map((_,i)=>`<span class="${DC.miss.includes(i)?'off':''}">⭐</span>`).join('')}</div>
     <p class="dc-sub">كتبت <b>${ok?arN(ok):'صفر'}</b> من <b>${arN(n)}</b> ${n===1?'كلمة':n===2?'كلمتين':'كلمات'} صحيحة ${ok===n?'— إملاء كامل! 🎉':ok>=n-1?'— ممتاز! 👏':'— واصل التدريب يا بطل 💪'}</p>
     <div class="dc-list">${DC.words.map((w,i)=>`<button class="${DC.miss.includes(i)?'no':'ok'}" onclick="dcSay('${w}')">${DC.miss.includes(i)?'✘':'✔'} ${esc(w)}</button>`).join('')}</div>
@@ -2513,7 +2527,7 @@ function rkWords(sid,d){const all=[...new Set(String(DLW[d.l]||'').split(' ').fi
   let r=hsh('rk'+String(sid)+todayKey()+d.l)||1;const rnd=()=>(r=(r*1103515245+12345)>>>0)/4294967296;const pool=all.slice();
   for(let i=pool.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}return pool.slice(0,5)}
 const rkDone=(sid,l)=>(D.scores||[]).filter(x=>x.sid===sid&&x.gid==='rk_'+l&&todayKeyOf(x.t)===todayKey())[0];
-function rkOpen(){const s=me();if(!s)return;const t=dlyGet(s.id);if(!t)return toast('اختر مستواك اليوم أولاً 🌱🔥');const d={l:''},words=t.w.slice();
+function rkOpen(){const s=me();if(!s)return;const t=dlyGet(s.id);if(!t)return toast('اختر مستواك اليوم أولاً 🌱🔥');const d={l:''},words=dlyOther(s.id,t,'rk');
   Object.assign(RK,{l:d.l,words,i:0,stars:0,first:true});rkWord()}
 function rkWord(){if(RK.i>=RK.words.length)return rkEnd();const w=RK.words[RK.i],P=rkParts(w);RK.parts=P;RK.slots=P.map((_,i)=>i);RK.fs=P.map(()=>0);RK.first=true;RK.bad={};
   rkDraw();setTimeout(()=>dcSay(w),300)}
@@ -2686,7 +2700,7 @@ function boxAdmin(){if(OFF('box'))return '';const gs=D.gstore||{},pend=[];Object
    المحطات: ✍️ إملاء اليوم، 🧩 ركّب الكلمة، 🌙 مختبر الحركات، 👀 الكلمات السريعة (لحرف اليوم). كل محطة يُنجزها الطالب أول مرة
    بعد اختيار بيضته تشقّ جزءاً من البيضة (شقوق ذهبية)، وعند إنجاز كل المحطات المفعّلة تفقس (المرحلة ١)، ثم يكبر الحيوان كما كان (١٢/٣٠ نشاطاً).
    إن أوقف المعلم كل المحطات يرجع الفقس للقاعدة القديمة (٣ أنشطة). عدد الشقوق المشاهَدة يُحفظ في pet.c لعرض احتفال الشقّ مرة واحدة. */
-const JR=[['dict','✍️','إملاء اليوم','dc_','dcOpen'],['build','🧩','ركّب الكلمة','rk_','rkOpen'],['hlab','🌙','مختبر الحركات','hk_','hkOpen'],['flash','👀','الكلمات السريعة','fw_','fwOpen']];
+const JR=[['dict','👀','الإملاء المنظور','dc_','dcOpen'],['build','🧩','ركّب الكلمة','rk_','rkOpen'],['hlab','🌙','مختبر الحركات','hk_','hkOpen'],['flash','👀','الكلمات السريعة','fw_','fwOpen']];
 const jrOn=()=>JR.filter(j=>!OFF(j[0]));
 const jrDoneT=(sid,j,l)=>(D.scores||[]).some(x=>x.sid===sid&&x.gid===j[3]+l&&todayKeyOf(x.t)===todayKey());
 function jrCracks(sid){const p=petOf(sid);if(!p)return 0;return jrOn().filter(j=>(D.scores||[]).some(x=>x.sid===sid&&(x.gid===JRG[j[0]]||String(x.gid).startsWith(j[3]))&&(x.t||0)>=(p.t||0))).length}
@@ -2704,7 +2718,7 @@ function jrRow(s){const on=jrOn();if(!on.length)return '';const t=dlyGet(s.id);
     <div class="hj-mode"><button data-sfx onclick="dlySet('e')"><span>🌱</span><b>سهل</b><small>كلمة واحدة اليوم</small></button><button class="ch" data-sfx onclick="dlySet('c')"><span>🔥</span><b>تحدٍّ</b><small>كلمتان · نجوم مضاعفة</small></button></div></div>`;
   const done=on.filter(j=>dlyDoneT(s.id,j)).length,dictDone=OFF('dict')||dlyDoneT(s.id,JR[0]),pts=t.m==='c'?2:1;
   return `<div class="hj-row"><h4>🗺️ رحلة بطلي اليومية <small>${done===on.length?'🎉 أكملت رحلة اليوم!':`${arN(done)} من ${arN(on.length)}`}</small></h4>
-    <div class="hj-words"><span class="hj-lv ${t.m}">${t.m==='c'?'🔥 تحدٍّ':'🌱 سهل'}</span>${t.w.map((w,i)=>`<button class="hj-w" onclick="dcSay('${w}')" aria-label="اسمع الكلمة">🔊 ${dictDone?esc(w):(t.w.length>1?'الكلمة '+arN(i+1):'كلمة اليوم')}</button>`).join('')}${done?'':`<button class="hj-sw" onclick="dlySet('${t.m==='c'?'e':'c'}')">${t.m==='c'?'🌱 أريد السهل':'🔥 أريد التحدي'}</button>`}</div>
+    <div class="hj-words"><span class="hj-lv ${t.m}">${t.m==='c'?'🔥 تحدٍّ':'🌱 سهل'}</span>${t.w.map((w,i)=>`<button class="hj-w" onclick="dcSay('${w}')" aria-label="اسمع الكلمة">🔊 ${t.w.length>1?'الكلمة '+arN(i+1):'كلمة اليوم'}</button>`).join('')}${done?'':`<button class="hj-sw" onclick="dlySet('${t.m==='c'?'e':'c'}')">${t.m==='c'?'🌱 أريد السهل':'🔥 أريد التحدي'}</button>`}</div>
     <div class="hj-path">${on.map((j,i)=>{const ok=dlyDoneT(s.id,j),nx=!ok&&on.slice(0,i).every(x=>dlyDoneT(s.id,x));
       return `<button class="hj-st ${ok?'ok':''} ${nx?'next':''}" data-sfx onclick="sfx('open');${j[4]}()"><span>${ok?'✅':j[1]}</span><b>${j[2]}</b><em>+${'⭐'.repeat(pts)}</em></button>`}).join('<i class="hj-ln" aria-hidden="true"></i>')}</div></div>`}
 function petCrackTick(){const s=me();if(!s||isAdmin()||!SYNC.ready||OFF('pet'))return;const p=petOf(s.id);if(!p||petStage(s.id)>0)return;const c=jrCracks(s.id);
@@ -3137,7 +3151,7 @@ function vResults(){
   const sc=D.scores.filter(x=>!isMeta(x)).sort((a,b)=>b.t-a.t);
   return `<div class="card"><h3>📊 نتائج الألعاب</h3><p class="muted" style="margin:4px 0 0">كل محاولة لعب يقوم بها الطالب تظهر هنا مباشرة.</p></div>
   <div class="card tbl-wrap"><table><thead><tr><th>الطالب</th><th>اللعبة</th><th class="c">النتيجة</th><th>الوقت</th></tr></thead><tbody>
-  ${sc.map(x=>{const g=D.games.find(g=>g.id===x.gid)||D.sheets.find(g=>g.id===x.gid)||(D.stories||[]).find(g=>g.id===x.gid)||(String(x.gid).startsWith('dly_')?{title:({dly_dc:'✍️ إملاء اليوم',dly_rk:'🧩 ركّب الكلمة',dly_hk:'🌙 مختبر الحركات',dly_fw:'👀 الكلمات السريعة'}[x.gid]||'🗺️ رحلة بطلي')+' — رحلة بطلي'}:String(x.gid).startsWith('dl_')?{title:'🔤 تحدي حرف '+String(x.gid).slice(3)}:String(x.gid).startsWith('tr_')?{title:'✍️ تتبّع حرف '+String(x.gid).slice(3)}:String(x.gid).startsWith('dc_')?{title:'✍️ إملاء حرف '+String(x.gid).slice(3)}:String(x.gid).startsWith('rk_')?{title:'🧩 ركّب الكلمة — حرف '+String(x.gid).slice(3)}:String(x.gid).startsWith('hk_')?{title:'🌙 مختبر الحركات — حرف '+String(x.gid).slice(3)}:String(x.gid).startsWith('fw_')?{title:'👀 الكلمات السريعة — حرف '+String(x.gid).slice(3)}:String(x.gid).startsWith('qd_')?{title:'❓ سؤال اليوم'}:String(x.gid).startsWith('mb_')?{title:'☀️ نجوم اللوحة الصباحية'}:{title:'—'});const p=x.score/x.max;return `<tr><td>${esc(stu(x.sid).name)}</td><td>${esc(g.title)}${x.detail?`<br><small class="muted">${esc(x.detail)}</small>`:''}</td><td class="c"><span class="pill ${p>=.8?'ok':p>=.5?'warn':'bad'}">${x.score}/${x.max}</span></td><td>${fmt(x.t)}</td></tr>`}).join('')}</tbody></table></div>
+  ${sc.map(x=>{const g=D.games.find(g=>g.id===x.gid)||D.sheets.find(g=>g.id===x.gid)||(D.stories||[]).find(g=>g.id===x.gid)||(String(x.gid).startsWith('dly_')?{title:({dly_dc:'👀 الإملاء المنظور',dly_rk:'🧩 ركّب الكلمة',dly_hk:'🌙 مختبر الحركات',dly_fw:'👀 الكلمات السريعة'}[x.gid]||'🗺️ رحلة بطلي')+' — رحلة بطلي'}:String(x.gid).startsWith('dl_')?{title:'🔤 تحدي حرف '+String(x.gid).slice(3)}:String(x.gid).startsWith('tr_')?{title:'✍️ تتبّع حرف '+String(x.gid).slice(3)}:String(x.gid).startsWith('dc_')?{title:'✍️ إملاء حرف '+String(x.gid).slice(3)}:String(x.gid).startsWith('rk_')?{title:'🧩 ركّب الكلمة — حرف '+String(x.gid).slice(3)}:String(x.gid).startsWith('hk_')?{title:'🌙 مختبر الحركات — حرف '+String(x.gid).slice(3)}:String(x.gid).startsWith('fw_')?{title:'👀 الكلمات السريعة — حرف '+String(x.gid).slice(3)}:String(x.gid).startsWith('qd_')?{title:'❓ سؤال اليوم'}:String(x.gid).startsWith('mb_')?{title:'☀️ نجوم اللوحة الصباحية'}:{title:'—'});const p=x.score/x.max;return `<tr><td>${esc(stu(x.sid).name)}</td><td>${esc(g.title)}${x.detail?`<br><small class="muted">${esc(x.detail)}</small>`:''}</td><td class="c"><span class="pill ${p>=.8?'ok':p>=.5?'warn':'bad'}">${x.score}/${x.max}</span></td><td>${fmt(x.t)}</td></tr>`}).join('')}</tbody></table></div>
   <div class="card"><h3>🏆 المتصدرون</h3></div>${leaderboard()}`;
 }
 
