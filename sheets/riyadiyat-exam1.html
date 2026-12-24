@@ -179,6 +179,18 @@ td,th{border:1.5px solid #000;padding:4px 6px}
 .ch>.pen,.strip>.pen,.zone>.pen,.nums>.pen,.mt2>.pen{inset-inline-end:-6px}.ch,.strip,.nums,.bag{position:relative}
 @media (max-width:640px){.strip>*{flex:0 1 auto;min-width:0}.strip img{max-width:100%;height:auto!important}.strip .op{padding:2px}.page{overflow-x:hidden}}
 
+.prt{display:block;margin:12px auto 0;background:#fff;border:2px solid #1b3a8a;color:#1b3a8a;border-radius:14px;padding:10px 22px;font:700 18px inherit;font-family:inherit;cursor:pointer}
+@media print{
+  @page{size:A4;margin:10mm}
+  body{background:#fff!important}
+  .page{box-shadow:none!important;margin:0!important;max-width:none!important;padding:0!important}
+  .snd,.submit,.prt,.bagtip,#pad,#start,#toast,#confetti{display:none!important}
+  .zone .z:not(.on){border-color:transparent!important}
+  .ph{break-after:avoid}.strip,.row2,.g10,.cnt,.bags,.mt2,.eq,.seq,.zone,.ch,.gcard,img{break-inside:avoid}
+  .wb.now,.seq .wbx.now{background:#fff!important;box-shadow:none!important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
 </style>
 </head>
 <body>
@@ -380,6 +392,7 @@ function build(){
   <div class="sep"></div>
   <div class="end">انتهت الأسئلة .. بالتوفيق يا أبطال</div>
   <button class="submit" id="submit">✅ سلّم الاختبار</button>
+  <button class="prt" id="prt">🖨️ طباعة الورقة</button>
   </div>`;
   // وضع data-id على مربعات الكتابة للتصحيح
   $$('[data-w]').forEach(b=>b.dataset.id=b.dataset.w);
@@ -420,7 +433,12 @@ function wire(){
     $$('.now').forEach(z=>z.classList.remove('now'));c.classList.add('now');
     openPad({q:'اكتب العدد ✍️',say:'اكتب العدد',model:'',want:wantOf(id),strokes:CELL[id]&&CELL[id].strokes,
       done:(n,thumb,st)=>{c.classList.remove('now');CELL[id]={strokes:st,n};c.innerHTML=`<img class="ink" src="${thumb}" alt="">`;evalW(id)},cancel:()=>c.classList.remove('now')})});
-  $('#submit').onclick=submit}
+  $('#submit').onclick=submit;$('#prt').onclick=doPrint}
+// الطباعة: خارج المنصة نطبع مباشرة؛ داخل المنصة (إطار محمي) نرسل نسخة ثابتة لتطبعها المنصة
+function snapHTML(){const d=document.documentElement.cloneNode(true);
+  d.querySelectorAll('script,#pad,#start,#toast,#confetti,.snd,.submit,.prt,.bagtip').forEach(n=>n.remove());
+  return '<!DOCTYPE html>'+d.outerHTML}
+function doPrint(){if(inPlatform){post({type:'fasl-print',html:snapHTML(),title:document.title});toast('🖨️ جارٍ تجهيز الطباعة...');return}try{window.print()}catch(e){toast('الطباعة غير متاحة هنا')}}
 const CELL={};
 // تقييم مربعات الكتابة (جملة الجمع تقبل تبديل العددين)
 const SUMS={b1_0:[4,2,6],b1_1:[2,5,7],b2_0:[6,1,7]};
@@ -544,7 +562,8 @@ function grade(G){document.body.classList.add('graded');const tot=G.total;
 
 /* ---------------- البدء ---------------- */
 build();
-document.body.insertAdjacentHTML('beforeend',`<div class="start" id="start"><div class="in"><h2>🔢 اختبار الرياضيات التفاعلي</h2><p>اضغط على الصورة أو الرقم لتختار 👆<br>واضغط على المربع لتكتب العدد بإصبعك ✍️<br>اضغط 🔊 لتسمع السؤال</p><button class="submit" id="go">ابدأ ▶</button></div></div>`);
+document.body.insertAdjacentHTML('beforeend',`<div class="start" id="start"><div class="in"><h2>🔢 اختبار الرياضيات التفاعلي</h2><p>اضغط على الصورة أو الرقم لتختار 👆<br>واضغط على المربع لتكتب العدد بإصبعك ✍️<br>اضغط 🔊 لتسمع السؤال</p><button class="submit" id="go">ابدأ ▶</button><button class="prt" id="go2">🖨️ طباعة الورقة</button></div></div>`);
+$('#go2').onclick=()=>{$('#start').remove();doPrint()};
 $('#go').onclick=()=>{unlockAudio();$('#start').remove();speakTTS('عزيزي الطالب: أجب مستعيناً بالله على الأسئلة التالية')};
 
 </script>
