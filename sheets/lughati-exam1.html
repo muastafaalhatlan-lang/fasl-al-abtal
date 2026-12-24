@@ -137,6 +137,17 @@ td,th{border:1.5px solid #000;padding:4px 6px}
 .s5tip{font-size:13px;color:#777;margin-top:6px}
 .dash{margin:0 2px}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+
+.prt{display:block;margin:12px auto 0;background:#fff;border:2px solid #1b3a8a;color:#1b3a8a;border-radius:14px;padding:10px 22px;font-weight:700;font-size:18px;font-family:inherit;cursor:pointer}
+@media print{
+  @page{size:A4;margin:10mm}
+  body{background:#fff!important}
+  .page{box-shadow:none!important;margin:0 auto!important;padding:0!important}
+  .snd,.submit,.prt,.dbtn,.s5tip,#pad,#start,#toast,#confetti{display:none!important}
+  .ph{break-after:avoid}table,.bank,.slots,.gcard,img,tr{break-inside:avoid}
+  .now{background:#fff!important;box-shadow:none!important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 </style>
 </head>
 <body>
@@ -289,6 +300,7 @@ function build(){const P=PAPER,s1=P.s1;
   <div class="sep"></div>
   <div class="end">انتهت الأسئلة .. أتمنى لكم التوفيق يا أبطال<small>انتهى والله ولي التوفيق</small></div>
   <button class="submit" id="submit">✅ سلّم الاختبار</button>
+  <button class="prt" id="prt">🖨️ طباعة الورقة</button>
   </div>`;wire()}
 
 /* ---------------- السحب والإفلات (فقرات ٥ و٦ و٧) ---------------- */
@@ -359,7 +371,12 @@ function wire(){
     else{sfx(0);setTimeout(()=>sp.classList.remove('ring'),600)}}));
   // اسم الإشارة
   $$('.demo').forEach(d=>d.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b||SUBMITTED||d.dataset.done)return;d.dataset.done=1;const ok=b.dataset.a===IT[d.dataset.d].right;b.classList.add('ring');if(ok)b.classList.add('ok');ok?praise():sfx(0);setRes(d.dataset.d,ok,b.dataset.a,1)}));
-  wireDnd();$('#dGo').onclick=dictStart;$('#submit').onclick=submit}
+  wireDnd();$('#dGo').onclick=dictStart;$('#submit').onclick=submit;$('#prt').onclick=doPrint}
+// الطباعة: خارج المنصة نطبع مباشرة؛ داخل المنصة (إطار محمي) نرسل نسخة ثابتة لتطبعها المنصة
+function snapHTML(){const d=document.documentElement.cloneNode(true);
+  d.querySelectorAll('script,#pad,#start,#toast,#confetti,.snd,.submit,.prt,.dbtn,.s5tip').forEach(n=>n.remove());
+  return '<!DOCTYPE html>'+d.outerHTML}
+function doPrint(){if(inPlatform){post({type:'fasl-print',html:snapHTML(),title:document.title});toast('🖨️ جارٍ تجهيز الطباعة...');return}try{window.print()}catch(e){toast('الطباعة غير متاحة هنا')}}
 function line(a,b,ok){const mw=$('#mt').getBoundingClientRect(),A=a.getBoundingClientRect(),B=b.getBoundingClientRect();
   const p=document.createElementNS('http://www.w3.org/2000/svg','line');p.setAttribute('x1',A.left+A.width/2-mw.left);p.setAttribute('y1',A.top-mw.top);p.setAttribute('x2',B.left+B.width/2-mw.left);p.setAttribute('y2',B.bottom-mw.top);
   p.setAttribute('stroke',ok?'#1b3a8a':'#d93a2b');p.setAttribute('stroke-width','4');p.setAttribute('stroke-linecap','round');$('#mtl').appendChild(p);if(!ok)setTimeout(()=>p.remove(),700)}
@@ -552,7 +569,8 @@ function shapeMatch(strokes,t,alts,easy){const A=inkGrid(strokes);if(!A)return {
 
 /* ---------------- البدء ---------------- */
 build();
-document.body.insertAdjacentHTML('beforeend',`<div class="start" id="start"><div class="in"><h2>✍️ اختبار لغتي التفاعلي</h2><p>اضغط على أي خانة فارغة واكتب بإصبعك 👆<br>اضغط 🔊 لتسمع السؤال<br>وفي الإملاء اضغط «ابدأ الإملاء» واستمع جيداً 🎧</p><button class="submit" id="go">ابدأ ▶</button></div></div>`);
+document.body.insertAdjacentHTML('beforeend',`<div class="start" id="start"><div class="in"><h2>✍️ اختبار لغتي التفاعلي</h2><p>اضغط على أي خانة فارغة واكتب بإصبعك 👆<br>اضغط 🔊 لتسمع السؤال<br>وفي الإملاء اضغط «ابدأ الإملاء» واستمع جيداً 🎧</p><button class="submit" id="go">ابدأ ▶</button><button class="prt" id="go2">🖨️ طباعة الورقة</button></div></div>`);
+$('#go2').onclick=()=>{$('#start').remove();doPrint()};
 $('#go').onclick=()=>{unlockAudio();$('#start').remove();speakTTS('عزيزي الطالب: أجب مستعيناً بالله على الأسئلة التالية')};
 </script>
 </body>
