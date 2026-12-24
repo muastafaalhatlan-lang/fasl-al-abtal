@@ -451,17 +451,78 @@ async function readNum(strokes,want){want=want||[];const g=PAD.g||100,In=strokes
     // نلين مع خط الطفل: إن كان العدد المطلوب بين القراءات الأولى نقبله (الأعلى ترتيباً أولاً)
     const lkOf=c=>{const t=String(c).trim();if(t in LOOK)return LOOK[t];if(t.length===2&&(t[0]in DMAP||t[0]in LOOK)&&(t[1]in LOOK)){const a=t[0]in DMAP?DMAP[t[0]]:LOOK[t[0]];return a*10+LOOK[t[1]]}return null};
     let nd=0;for(const c of top){const v=candNum(c);if(v!=null&&v<=20){nd++;if(want.includes(v)&&nd<=5)return v}else{const l=lkOf(c);if(l!=null&&want.includes(l))return l}}
+    const sh=shapeNum(strokes,want);if(sh!=null&&want.includes(sh))return sh;
     if(ns.length)return ns[0]}
   return shapeNum(strokes,want)}
-// بلا إنترنت: نقسم الحبر إلى أرقام (من اليسار) ونقارن كل رقم بأشكال ١–٩
-const DG=[...'٠١٢٣٤٥٦٧٨٩'];let DGT=null;
-function digitGrid(t){return gridOf((x,c)=>{x.font='700 120px Arial, Tahoma, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#000';x.fillText(t,c.width/2,c.height/2)})}
-function shapeNum(strokes,want){want=want||[];const g=PAD.g||100,In=strokes.map(sInfo).sort((a,b)=>a.x0-b.x0),groups=[];
-  In.forEach(a=>{const L=groups[groups.length-1];if(L&&a.x0<L.x1+g*.18){L.s.push(a.s);L.x1=Math.max(L.x1,a.x1);L.m=Math.max(L.m,a.m)}else groups.push({s:[a.s],x1:a.x1,m:a.m})});
-  if(groups.length>2)return null;DGT=DGT||DG.map(digitGrid);let v='';const W=want.map(String).filter(w=>w.length===groups.length);
-  for(let k=0;k<groups.length;k++){const G=groups[k];if(G.m<g*.22){v+='0';continue}const A=inkGrid(G.s);if(!A)return null;const ds=[];for(let d=1;d<=9;d++)ds[d]=gdist(A,DGT[d]);
-    let bi=1;for(let d=2;d<=9;d++)if(ds[d]<ds[bi])bi=d;if(ds[bi]>4.5)return null;
-    const w=W.map(x=>+x[k]).find(d=>d>0&&ds[d]<=ds[bi]*1.15);v+=w!=null?w:bi}
+// بلا إنترنت (وأيضاً للتحقق): مقارنة «سحابة النقاط» $P بأشكال الأرقام كما يكتبها طلاب الصف الأول
+// كل شكل: قائمة خطوط، كل خط نقاط [x,y] داخل مربع (y للأسفل). ترتيب الخطوط واتجاهها لا يهم.
+const DSHAPES={
+ 1:[[[[.5,0],[.5,1]]],[[[.6,0],[.4,1]]],[[[.35,.1],[.5,0],[.5,1]]]],
+ 2:[[[[.85,.1],[.55,0],[.3,.15],[.2,.4],[.45,.7],[.9,1]]],            // الشكل المدرسي «<» بقوس في الأعلى
+    [[[.9,.05],[.5,.05],[.2,.3],[.45,.65],[.85,1]]],
+    [[[.85,.12],[.4,.2],[.2,.45],[.5,.75],[.85,.95]]],
+    [[[.9,0],[.75,.25],[.45,.3],[.25,.15],[.3,.5],[.32,1]]],             // المطبوع: قوس صغير ثم ساق
+    [[[.85,0],[.7,.28],[.35,.25],[.3,1]]]],
+ 3:[[[[.9,0],[.8,.28],[.65,.05],[.5,.3],[.35,.05],[.2,.25],[.25,.6],[.3,1]]],
+    [[[.9,.05],[.75,.3],[.6,.08],[.45,.3],[.25,.05],[.25,1]]],
+    [[[.85,.1],[.7,.35],[.55,.1],[.4,.35],[.2,.1],[.25,.5],[.35,1]]],
+    [[[.15,.05],[.25,.25],[.4,.25],[.45,.05],[.55,.25],[.7,.25],[.8,.05],[.75,.4],[.7,1]]]],
+ 4:[[[[.8,.05],[.4,.05],[.25,.25],[.6,.45],[.3,.6],[.35,.9],[.85,1]]],
+    [[[.85,.05],[.3,.2],[.75,.45],[.25,.7],[.5,1]]],
+    [[[.8,0],[.35,.15],[.65,.4],[.3,.55],[.3,.85],[.8,1]]]],
+ 5:[[[[.5,0],[.15,.35],[.2,.8],[.5,1],[.8,.8],[.85,.35],[.5,0]]],
+    [[[.5,.05],[.1,.6],[.5,1],[.9,.6],[.5,.05]]],
+    [[[.5,0],[.2,.25],[.15,.7],[.5,1],[.85,.7],[.75,.25],[.5,0]]]],
+ 6:[[[[.15,.1],[.8,.05],[.8,1]]],[[[.2,.05],[.5,.15],[.8,.05],[.75,1]]],[[[.1,.2],[.4,.05],[.75,.05],[.7,1]]],[[[.2,.1],[.8,.1]],[[.8,.1],[.8,1]]]],
+ 7:[[[[.1,0],[.5,1],[.9,0]]],[[[.15,0],[.45,1],[.6,1],[.9,0]]],[[[.2,0],[.5,1]],[[.5,1],[.85,0]]]],
+ 8:[[[[.1,1],[.5,0],[.9,1]]],[[[.15,1],[.45,0],[.6,0],[.9,1]]],[[[.2,1],[.5,0]],[[.5,0],[.85,1]]]],
+ 9:[[[[.8,.35],[.5,.05],[.2,.2],[.3,.45],[.8,.35],[.8,1]]],[[[.75,.4],[.3,.4],[.3,.05],[.75,.05],[.75,1]]],
+    [[[.3,.05],[.3,.45],[.75,.45],[.75,.05],[.3,.05]],[[.75,.05],[.75,1]]]]};
+const PN=40;
+function pCloud(strokes){let pts=[];strokes.forEach((s,id)=>{for(let i=0;i<s.x.length;i++)pts.push([s.x[i],s.y[i],id])});
+  if(pts.length<2)pts.push([pts[0][0]+.1,pts[0][1]+.1,0]);
+  let L=0;for(let i=1;i<pts.length;i++)if(pts[i][2]===pts[i-1][2])L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+  const I=L/(PN-1)||1e-6,out=[pts[0].slice()];let D=0;
+  for(let i=1;i<pts.length;i++){if(pts[i][2]!==pts[i-1][2])continue;let p=pts[i-1],q=pts[i],d=Math.hypot(q[0]-p[0],q[1]-p[1]);
+    while(D+d>=I&&out.length<PN){const t=(I-D)/d,n=[p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1]),q[2]];out.push(n);p=n;d=Math.hypot(q[0]-p[0],q[1]-p[1]);D=0}D+=d}
+  while(out.length<PN)out.push(pts[pts.length-1].slice());
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;out.forEach(([x,y])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)});
+  const sc=Math.max(x1-x0,y1-y0)||1;let cx=0,cy=0;out.forEach(p=>{p[0]=(p[0]-x0)/sc;p[1]=(p[1]-y0)/sc;cx+=p[0];cy+=p[1]});cx/=PN;cy/=PN;out.forEach(p=>{p[0]-=cx;p[1]-=cy});
+  return {p:out,ar:(y1-y0)/((x1-x0)||1e-6)}}
+function cloudD(A,B,st){const n=A.length,used=new Uint8Array(n);let sum=0;for(let k=0;k<n;k++){const i=(st+k)%n;let md=1e9,mi=-1;
+    for(let j=0;j<n;j++)if(!used[j]){const d=(A[i][0]-B[j][0])**2+(A[i][1]-B[j][1])**2;if(d<md){md=d;mi=j}}used[mi]=1;sum+=(1-k/n)*Math.sqrt(md)}return sum}
+function pDist(A,B){let best=1e9;const step=Math.floor(Math.sqrt(PN));for(let i=0;i<PN;i+=step)best=Math.min(best,cloudD(A,B,i),cloudD(B,A,i));return best}
+let DTPL=null;
+function dTemplates(){if(DTPL)return DTPL;DTPL=[];for(const d in DSHAPES)DSHAPES[d].forEach(sh=>{for(const sk of [-.18,0,.18]){
+  const st=sh.map(l=>{const x=[],y=[];for(let i=0;i<l.length-1;i++)for(let k=0;k<8;k++){const t=k/8,X=l[i][0]+(l[i+1][0]-l[i][0])*t,Y=l[i][1]+(l[i+1][1]-l[i][1])*t;x.push(X+sk*(.5-Y));y.push(Y)}x.push(l[l.length-1][0]+sk*(.5-l[l.length-1][1]));y.push(l[l.length-1][1]);return {x,y}});
+  DTPL.push({d:+d,c:pCloud(st)})}});return DTPL}
+function digitScores(strokes){const C=pCloud(strokes),sc={};for(const t of dTemplates()){const v=pDist(C.p,t.c.p);if(!(t.d in sc)||v<sc[t.d])sc[t.d]=v}
+  // الواحد خط طويل رفيع
+  // خط مغلق = ٥ ، وعدد «الأسنان» في الأعلى يفرّق ٣ عن ٢
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;strokes.forEach(st=>st.x.forEach((x,i)=>{x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,st.y[i]);y1=Math.max(y1,st.y[i])}));
+  const S=Math.max(x1-x0,y1-y0)||1,L=strokes.reduce((a,b)=>b.x.length>a.x.length?b:a);const n=L.x.length-1;
+  let len=0;strokes.forEach(st=>{for(let i=1;i<st.x.length;i++)len+=Math.hypot(st.x[i]-st.x[i-1],st.y[i]-st.y[i-1])});
+  let dev=0;{const ax=L.x[0],ay=L.y[0],bx=L.x[n],by=L.y[n],ch=Math.hypot(bx-ax,by-ay)||1;for(let i=0;i<=n;i++)dev=Math.max(dev,Math.abs((bx-ax)*(ay-L.y[i])-(ax-L.x[i])*(by-ay))/ch);dev/=ch}
+  const straight=strokes.length===1&&dev<.13&&len<(y1-y0)*1.3;   // الواحد خط مستقيم طويل
+  if(C.ar>3&&straight){for(const d in sc)if(+d!==1)sc[d]*=1.6}else if(C.ar<1.3||!straight)sc[1]*=dev>.2||C.ar<1.3?2.2:1.4;
+  const closed=strokes.length===1&&Math.hypot(L.x[n]-L.x[0],L.y[n]-L.y[0])<S*.28;
+  let loop=false;{const P=[];let acc=0;for(let i=0;i<=n;i++){if(i)acc+=Math.hypot(L.x[i]-L.x[i-1],L.y[i]-L.y[i-1]);P.push(acc)}
+    for(let i=0;i<=n&&!loop;i++)for(let j=i+2;j<=n;j++)if(P[j]-P[i]>S*.35&&Math.hypot(L.x[j]-L.x[i],L.y[j]-L.y[i])<S*.09){const xs=L.x.slice(i,j+1),ys=L.y.slice(i,j+1);if(Math.max(...xs)-Math.min(...xs)>S*.18&&Math.max(...ys)-Math.min(...ys)>S*.18){loop=true;break}}}
+  if(loop&&!closed){for(const d in sc)if(+d!==9)sc[d]*=1.3}else if(!loop&&!closed&&strokes.length===1)sc[9]*=1.25;
+  if(closed){for(const d in sc)if(+d!==5&&+d!==9)sc[d]*=1.35}else sc[5]*=1.4;
+  let rev=0,dir=0,ext=L.y[0];for(let i=1;i<=n;i++){const y=L.y[i];if(dir>=0&&y<ext-S*.07&&dir!==-1){if(dir===1)rev++;dir=-1;ext=y}else if(dir<=0&&y>ext+S*.07&&dir!==1){if(dir===-1)rev++;dir=1;ext=y}else if(dir===1?y>ext:y<ext)ext=y}
+  if(rev>=3){sc[2]*=1.35;sc[6]*=1.3}else if(rev<=1)sc[3]*=1.4;if(rev>=2)sc[6]*=1.4;
+  return sc}
+// تقسيم الحبر إلى أرقام: الخطوط المتداخلة أفقياً رقم واحد
+function digitGroups(strokes){const g=PAD.g||100,In=strokes.map(sInfo).filter(a=>a.s.x.length).sort((a,b)=>a.x0-b.x0),G=[];
+  In.forEach(a=>{const w=Math.max(a.x1-a.x0,g*.08);let best=null;for(const L of G){const ov=Math.min(a.x1,L.x1)-Math.max(a.x0,L.x0),mw=Math.min(w,Math.max(L.x1-L.x0,g*.08));if(ov>-g*.04&&ov>=-mw*.1&&(ov/mw>.3||a.m<g*.25||L.m<g*.25&&ov>-g*.04)){best=L}}
+    if(best){best.s.push(a.s);best.x0=Math.min(best.x0,a.x0);best.x1=Math.max(best.x1,a.x1);best.y0=Math.min(best.y0,a.y0);best.y1=Math.max(best.y1,a.y1)}else G.push({s:[a.s],x0:a.x0,x1:a.x1,y0:a.y0,y1:a.y1})});
+  G.forEach(L=>L.m=Math.max(L.x1-L.x0,L.y1-L.y0));return G}
+function shapeNum(strokes,want){want=want||[];const g=PAD.g||100,groups=digitGroups(strokes);if(!groups.length||groups.length>2)return null;
+  const big=Math.max(...groups.map(G=>G.m));let v='';const W=want.map(String).filter(w=>w.length===groups.length);
+  for(let k=0;k<groups.length;k++){const G=groups[k];if(G.m<Math.max(g*.22,big*.3)){v+='0';continue}const sc=digitScores(G.s);
+    let bi=1;for(let d=2;d<=9;d++)if(sc[d]<sc[bi])bi=d;if(sc[bi]>2.2)return null;
+    const w=W.map(x=>+x[k]).find(d=>d>0&&sc[d]<=sc[bi]*1.12+.02);v+=w!=null?w:bi}
   return +v}
 
 /* ---------------- التسليم والتصحيح ---------------- */
@@ -475,11 +536,11 @@ function submit(){if(SUBMITTED)return;if(PAD.opts)return;const left=Object.entri
   $('#submit').disabled=true;$('#submit').textContent='تم التسليم ✔ — صُحّحت الورقة';
   grade(G);scrollTo({top:0,behavior:'smooth'});speakTTS('أحسنت يا بطل. حصلت على '+tot+' من أربعين');if(stars)confetti()}
 function grade(G){document.body.classList.add('graded');const tot=G.total;
-  Object.entries(IT).forEach(([id,x])=>{const el=$('[data-id="'+id+'"]');if(!el)return;el.classList.add(x.ok?'g-ok':'g-no');const mk=document.createElement('span');mk.className='pen '+(x.ok?'mok':'mno');mk.textContent=x.ok?'✔':'✘';el.appendChild(mk)});
+  Object.entries(IT).forEach(([id,x])=>{const el=$('[data-id="'+id+'"]');if(!el)return;el.classList.add(x.ok?'g-ok':'g-no');const mk=document.createElement('span');mk.className='pen '+(x.ok?'mok':'mno');mk.textContent=x.ok?'✔\uFE0E':'✘\uFE0E';el.appendChild(mk)});
   $$('.ph[data-sec]').forEach(p=>{const k=p.dataset.sec;p.insertAdjacentHTML('beforeend',`<span class="gs">${fmtN(G.sec[k]||0)} من ${fmtN(secMax(k))}</span>`)});
   $$('.qh').forEach((qh,i)=>{const q=QS[i];if(q)qh.insertAdjacentHTML('beforeend',`<div class="gq"><b>${fmtN(G.q[i])}</b><span>${fmtN(q[2])}</span></div>`)});
   const rows=QS.map((q,i)=>`<tr><td>${q[0]}</td><td><b>${fmtN(G.q[i])}</b> من ${fmtN(q[2])}</td></tr>`).join('');
-  $('#app').insertAdjacentHTML('afterbegin',`<div class="gcard"><div class="gt">🌟 نتيجتك: <b>${fmtN(tot)}</b> من ${fmtN(40)}</div><table class="full">${rows}<tr class="gtot"><td>المجموع</td><td><b>${fmtN(tot)}</b> من ${fmtN(40)}</td></tr></table><p><span>✔</span> إجابة صحيحة &nbsp; <span>✘</span> إجابة تحتاج مراجعة</p></div>`)}
+  $('#app').insertAdjacentHTML('afterbegin',`<div class="gcard"><div class="gt">🌟 نتيجتك: <b>${fmtN(tot)}</b> من ${fmtN(40)}</div><table class="full">${rows}<tr class="gtot"><td>المجموع</td><td><b>${fmtN(tot)}</b> من ${fmtN(40)}</td></tr></table><p><span>✔&#xFE0E;</span> إجابة صحيحة &nbsp; <span>✘&#xFE0E;</span> إجابة تحتاج مراجعة</p></div>`)}
 
 /* ---------------- البدء ---------------- */
 build();
