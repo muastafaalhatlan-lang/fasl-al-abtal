@@ -297,6 +297,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .dc-box.vis{gap:10px}.dc-box.vis .dc-flash{min-height:84px}.dc-box.vis .dc-flash b{font-size:clamp(40px,11vw,56px);line-height:1.4}
 .dc-box.vis .dc-pad{height:min(220px,30vh)}.dc-box.vis .dc-act{margin-top:0}.dc-peekrow{flex-wrap:nowrap}.dc-peekrow .btn{white-space:nowrap}
 .dc-box.vis .dc-act{position:sticky;bottom:-22px;background:var(--surface);padding:8px 0 10px;width:100%;justify-content:center;z-index:2}
+.who-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 10px}.who-h h2{margin:0;font-size:clamp(22px,6vw,30px)}
 /* 🗺️ رحلة بطلي */
 .pt-pic .pt-crk,.pt-egg-crk .pt-crk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .pt-crk path{fill:none;stroke-linecap:round;stroke-linejoin:round}.pt-crk .g{stroke:#ffd84a;stroke-width:4;opacity:.55;filter:blur(1.4px)}.pt-crk .l{stroke:#5a3b12;stroke-width:1.3}
@@ -1513,6 +1514,10 @@ function grpEditor(){const draw=()=>`<div class="modal-h"><h3>⚙️ تصنيف 
   <p class="muted" style="margin:0">التصنيف يظهر لك فقط ولا يراه الطالب. اضغط على الطالب لنقله بين القسمين.</p>
   <div class="grp-cols">${['a','g'].map(g=>`<div class="grp-col ${g}"><h4>${GRP[g]} (${D.students.filter(s=>grpOf(s.id)===g).length})</h4>${D.students.filter(s=>grpOf(s.id)===g).map(s=>`<button class="grp-st" onclick="setGrp('${s.id}','${g==='a'?'g':'a'}');grpEditor()">${esc(s.name)} <span>${g==='a'?'← ضيف':'← أول أ'}</span></button>`).join('')||'<p class="muted">لا أحد</p>'}</div>`).join('')}</div>
   <button class="btn green" onclick="closeLayer();render()">تم ✅</button>`;modal(draw(),true)}
+function whoCopy(){const QL=qSL();if(!QL.length)return;const su=S.ui.su&&QL.includes(S.ui.su)?S.ui.su:QL[QL.length-1],QS=qStudents(),WS=QG==='g'?QS:QS.filter(s=>grpOf(s.id)!=='g');
+  const not=WS.filter(s=>status(s.id,su)!=='ok'),sn=/^سورة/.test(su)?su:'سورة '+su;
+  const txt=`📖 لم يسمّعوا ${sn} (${not.length}):\n`+not.map((s,i)=>`${i+1}. ${s.name}`).join('\n');
+  (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('✅ نُسخت القائمة، الصقها في واتساب'),()=>{form('انسخ القائمة',[{k:'t',label:'القائمة',type:'textarea',value:txt}],()=>{})})}
 function vQuran(){
   if(isAdmin()){
     const tab=S.ui.qt||'asg';
@@ -1531,10 +1536,12 @@ function vQuran(){
       <div class="card kashf"><table class="kt"><thead><tr><th>الطالب</th>${sl.map(x=>`<th class="c">${esc(x)}</th>`).join('')}<th class="c">✅</th></tr></thead><tbody>
       ${QS.map(s=>`<tr class="${MS&&sel.includes(s.id)?'ms-on':''}" ${MS?`onclick="msToggle('${s.id}')" style="cursor:pointer"`:''}><td class="kn">${MS?`<span class="ms-ck">${sel.includes(s.id)?'☑️':'⬜'}</span> `:''}${esc(s.name)}</td>${sl.map(x=>`<td class="c ck"><button class="kcell" ${cb(s.id,x)} aria-label="${esc(x)}">${ic(s.id,x)}</button></td>`).join('')}<td class="c"><b>${sl.filter(x=>status(s.id,x)==='ok').length}/${sl.length}</b></td></tr>`).join('')}</tbody></table>
       <div class="kl">${QS.map(s=>`<div class="kr ${MS&&sel.includes(s.id)?'ms-on':''}" ${MS?`onclick="msToggle('${s.id}')" style="cursor:pointer"`:''}><div class="kh"><b>${MS?`<span class="ms-ck">${sel.includes(s.id)?'☑️':'⬜'}</span> `:''}${esc(s.name)}</b><span class="pill ok">${sl.filter(x=>status(s.id,x)==='ok').length}/${sl.length}</span></div><div class="kc">${sl.map(x=>`<button class="kchip" ${cb(s.id,x)}>${ic(s.id,x)} ${esc(x)}</button>`).join('')}</div></div>`).join('')}</div></div>`}
-    const QL=qSL(),QS=qStudents();if(!QL.length)return tabs+qbar+'<div class="card lock"><div class="emoji">📖</div><p class="muted">لا توجد سور لهذا القسم بعد. أضف واجب تسميع وستظهر سورته هنا.</p></div>';const su=S.ui.su&&QL.includes(S.ui.su)?S.ui.su:QL[QL.length-1];const did=QS.filter(s=>status(s.id,su)==='ok'),not=QS.filter(s=>status(s.id,su)!=='ok');
+    const QL=qSL(),QS=qStudents();if(!QL.length)return tabs+qbar+'<div class="card lock"><div class="emoji">📖</div><p class="muted">لا توجد سور لهذا القسم بعد. أضف واجب تسميع وستظهر سورته هنا.</p></div>';const su=S.ui.su&&QL.includes(S.ui.su)?S.ui.su:QL[QL.length-1];const WS=QG==='g'?QS:QS.filter(s=>grpOf(s.id)!=='g');   // «من سمّع» بلا الضيوف (إلا في قسم الضيوف)
+    const did=WS.filter(s=>status(s.id,su)==='ok'),not=WS.filter(s=>status(s.id,su)!=='ok'),sn=esc(/^سورة/.test(su)?su:'سورة '+su);
     return tabs+qbar+`<label class="f" style="max-width:300px">اختر السورة<select class="input" onchange="S.ui.su=this.value;render()">${QL.map(x=>`<option ${x===su?'selected':''}>${x}</option>`).join('')}</select></label>
-      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))"><div class="card"><h3 style="color:var(--ok)">سمّعوا (${did.length})</h3><div class="sec-list" style="margin-top:10px">${did.map(s=>`<div class="row">${ava(s)}${esc(s.name)}</div>`).join('')||'<p class="muted">لا أحد بعد</p>'}</div></div>
-      <div class="card"><h3 style="color:var(--bad)">لم يسمّعوا (${not.length})</h3><div class="sec-list" style="margin-top:10px">${not.map(s=>`<div class="row">${ava(s)}${esc(s.name)} ${status(s.id,su)==='new'?'<span class="pill warn">بانتظارك</span>':''}</div>`).join('')||'<p class="muted">الجميع سمّع 🎉</p>'}</div></div></div>`;
+      <div class="who-h"><h2>📖 ${sn}</h2><button class="btn ghost sm" data-sfx onclick="whoCopy()">📋 نسخ قائمة «لم يسمّعوا»</button></div>
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))"><div class="card"><h3 style="color:var(--ok)">سمّعوا ${sn} (${did.length})</h3><div class="sec-list" style="margin-top:10px">${did.map(s=>`<div class="row">${ava(s)}${esc(s.name)}</div>`).join('')||'<p class="muted">لا أحد بعد</p>'}</div></div>
+      <div class="card"><h3 style="color:var(--bad)">لم يسمّعوا ${sn} (${not.length})</h3><div class="sec-list" style="margin-top:10px">${not.map(s=>`<div class="row">${ava(s)}${esc(s.name)} ${status(s.id,su)==='new'?'<span class="pill warn">بانتظارك</span>':''}</div>`).join('')||'<p class="muted">الجميع سمّع 🎉</p>'}</div></div></div>`;
   }
   return portalStudent();
 }
