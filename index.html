@@ -1516,7 +1516,7 @@ const grpOf=sid=>((D.gstore||{})[sid+':grp']||{}).g==='g'?'g':'a';
 const GRP={a:'🏫 أول أ',g:'🌟 الضيوف'};
 function qStudents(){return QG==='all'?D.students:D.students.filter(s=>grpOf(s.id)===QG)}
 function asgFor(a,g){return !a.grp||g==='all'||a.grp===g}
-function qSL(){const seen=[];[...(D.assign||[])].filter(a=>asgFor(a,QG)).sort((a,b)=>(a.t||0)-(b.t||0)).forEach(a=>{const n=String(a.surah||'').trim();if(n&&!seen.includes(n))seen.push(n)});return seen}
+function qSL(){const seen=[];liveAsg().filter(a=>asgFor(a,QG)).sort((a,b)=>(a.t||0)-(b.t||0)).forEach(a=>{const n=String(a.surah||'').trim();if(n&&!seen.includes(n))seen.push(n)});return seen}
 function setQG(g){QG=g;try{localStorage.setItem('fasl_qg',g)}catch(e){}S.ui.sel=[];render()}
 function setGrp(sid,g){D.gstore=Object.assign({},D.gstore||{});if(g==='g')D.gstore[sid+':grp']={g:'g'};else delete D.gstore[sid+':grp'];save()}
 function qgBar(){const n=g=>D.students.filter(s=>grpOf(s.id)===g).length;
@@ -3396,7 +3396,7 @@ function migrate(d){
 function badgeFor(m){
   if(isAdmin()){if(m.type==='quran')return D.subs.filter(x=>!x.rating&&realAsg(x.aid)).length;if(m.type==='enrich')return D.subs.filter(x=>!x.rating&&String(x.aid).startsWith('r_')).length;if(m.type==='art')return D.subs.filter(x=>x.aid==='draw'&&!x.rating).length;if(m.type==='values')return (D.threads||[]).filter(t=>t.kind==='thx'&&(t.status==='pending'||(t.to==='teacher'&&!t.readT))).length;if(m.type==='suggest')return D.threads.filter(t=>!t.readT&&t.kind!=='thx').length;return 0}
   const s=me();if(!s)return 0;
-  if(m.type==='quran')return D.assign.filter(a=>a.open&&asgFor(a,grpOf(s.id))&&!subOf(a.id,s.id)).length+D.subs.filter(x=>x.sid===s.id&&x.rating&&!x.seen&&realAsg(x.aid)).length;
+  if(m.type==='quran')return liveAsg().filter(a=>a.open&&asgFor(a,grpOf(s.id))&&!subOf(a.id,s.id)).length+D.subs.filter(x=>x.sid===s.id&&x.rating&&!x.seen&&realAsg(x.aid)).length;
   if(m.type==='enrich')return D.subs.filter(x=>x.sid===s.id&&x.rating&&!x.seen&&String(x.aid).startsWith('r_')).length;if(m.type==='art')return D.subs.filter(x=>x.sid===s.id&&x.aid==='draw'&&x.rating&&!x.seen).length;
   if(m.type==='suggest')return D.threads.filter(t=>t.sid===s.id&&!t.readS).length;return 0}
 
@@ -3406,11 +3406,11 @@ function asgMeta(a){if(a.isRead)return `<div class="meta"><span class="pill info
 function portalAdmin(){
   if(S.ui.pa&&asg(S.ui.pa))return portalDetail(asg(S.ui.pa));
   const QS=qStudents(),N=QS.length;
-  return `<div class="door-gate pop"><span class="gate">🚪</span><div style="flex:1;min-width:200px"><h1>تسميع القرآن</h1><p style="margin:4px 0 0;opacity:.95">افتح باباً لواجب جديد، واستمع لتسجيلات الطلاب وقيّمها.</p></div><button class="btn sun" data-sfx onclick="sfx('open');editAsg()">＋ واجب جديد</button></div>
-  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(270px,1fr))">${[...D.assign].filter(a=>asgFor(a,QG)).sort((a,b)=>b.t-a.t).map(a=>{const subs=D.subs.filter(x=>x.aid===a.id&&QS.some(s=>s.id===x.sid));const pend=subs.filter(x=>!x.rating).length;
+  return `<div class="door-gate pop"><span class="gate">🚪</span><div style="flex:1;min-width:200px"><h1>تسميع القرآن</h1><p style="margin:4px 0 0;opacity:.95">افتح باباً لواجب جديد، واستمع لتسجيلات الطلاب وقيّمها.</p></div><button class="btn sun" data-sfx onclick="sfx('open');editAsg()">＋ واجب جديد</button>${(D.assign||[]).some(a=>a.arch)?`<button class="btn ghost" data-sfx onclick="asgBin()">🗑️ المحذوفة (${(D.assign||[]).filter(a=>a.arch).length})</button>`:''}</div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(270px,1fr))">${liveAsg().filter(a=>asgFor(a,QG)).sort((a,b)=>b.t-a.t).map(a=>{const subs=D.subs.filter(x=>x.aid===a.id&&QS.some(s=>s.id===x.sid));const pend=subs.filter(x=>!x.rating).length;
     return `<div class="card asg pop"><h4>${esc(a.title)} ${a.grp?`<span class="pill info">${GRP[a.grp]}</span>`:''}</h4>${asgMeta(a)}${a.note?`<p class="muted" style="margin:0">${esc(a.note)}</p>`:''}
     <div class="progress"><i style="width:${N?subs.length/N*100:0}%"></i></div><small class="muted">سلّم ${subs.length} من ${N} طالب${pend?` · <b style="color:var(--warn)">${pend} بانتظار تقييمك</b>`:''}</small>
-    <div class="row"><button class="btn sm" data-sfx onclick="sfx('open');S.ui.pa='${a.id}';render()">🎧 التسليمات</button><button class="btn sm ${a.open?'coral':'green'}" data-sfx onclick="toggleDoor('${a.id}')">${a.open?'🔒 إغلاق الباب':'🔓 فتح الباب'}</button><button class="btn sm ghost" onclick="editAsg('${a.id}')" aria-label="تعديل">✏️</button><button class="btn sm ghost" onclick="confirmBox('حذف الواجب وكل تسجيلاته؟',()=>delAsg('${a.id}'))" aria-label="حذف">🗑️</button></div></div>`}).join('')||'<div class="card lock"><div class="emoji">🚪</div><p class="muted">لا توجد واجبات بعد. أضف أول واجب من الزر أعلاه.</p></div>'}</div>`}
+    <div class="row"><button class="btn sm" data-sfx onclick="sfx('open');S.ui.pa='${a.id}';render()">🎧 التسليمات</button><button class="btn sm ${a.open?'coral':'green'}" data-sfx onclick="toggleDoor('${a.id}')">${a.open?'🔒 إغلاق الباب':'🔓 فتح الباب'}</button><button class="btn sm ghost" onclick="editAsg('${a.id}')" aria-label="تعديل">✏️</button><button class="btn sm ghost" onclick="confirmBox('نقل الواجب إلى المحذوفة؟ (التسجيلات والتقييمات تبقى، ويمكنك استرجاعه)',()=>delAsg('${a.id}'))" aria-label="حذف">🗑️</button></div></div>`}).join('')||'<div class="card lock"><div class="emoji">🚪</div><p class="muted">لا توجد واجبات بعد. أضف أول واجب من الزر أعلاه.</p></div>'}</div>`}
 function portalDetail(a){
   const rows=qStudents().filter(s=>!a.grp||grpOf(s.id)===a.grp).map(s=>{const x=subOf(a.id,s.id);return {s,x}}).sort((p,q)=>(p.x&&!p.x.rating?0:p.x?1:2)-(q.x&&!q.x.rating?0:q.x?1:2));
   const done=rows.filter(r=>r.x).length;
@@ -3419,7 +3419,7 @@ function portalDetail(a){
   <div class="sec-list">${rows.map(({s,x})=>`<div class="subrow"><div class="row">${ava(s)}<div><b>${esc(s.name)}</b><br><small class="muted">${x?(x.inclass?`🏫 سمّع في الصف · ${fmt(x.t)}`:`${fmt(x.t)} · ⏱️ ${mmss(x.dur)} · ${fmtName(x.mime)}`):'لم يسلّم بعد'}</small></div></div>
     <div class="row">${x?(x.rating?`<span class="stamp ${RATING[x.rating].c}" style="font-size:16px;padding:2px 10px">${RATING[x.rating].e} ${RATING[x.rating].t}</span>`:'<span class="pill warn">⏳ بانتظار تقييمك</span>')+(x.inclass?`<button class="btn sm" data-sfx onclick="sfx('open');classRate('${s.id}','${a.id}')">✏️ تغيير التقييم</button>`:`<button class="btn sm green" data-sfx onclick="sfx('open');openReview('${x.id}')">🎧 استماع وتقييم</button><button class="btn sm ghost" onclick="confirmBox('حذف تسجيل هذا الطالب؟',()=>delSub('${x.id}'))" aria-label="حذف التسجيل">🗑️</button>`):`<span class="pill bad">لم يسلّم</span><button class="btn sm" data-sfx onclick="sfx('open');classRate('${s.id}','${a.id}')">🏫 قيّم (سمّع في الصف)</button>`}</div></div>`).join('')}</div>`}
 function toggleDoor(id){const a=asg(id);a.open=!a.open;save();sfx(a.open?'open':'stop');render();toast(a.open?'🔓 فُتح الباب للطلاب':'🔒 أُغلق الباب')}
-function surahAsg(x){return [...(D.assign||[])].filter(a=>String(a.surah||'').trim()===x).sort((a,b)=>(b.t||0)-(a.t||0))[0]}
+function surahAsg(x){return liveAsg().filter(a=>String(a.surah||'').trim()===x).sort((a,b)=>(b.t||0)-(a.t||0))[0]}
 function surahSub(sid,x){const ids=new Set((D.assign||[]).filter(a=>String(a.surah||'').trim()===x).map(a=>a.id));return (D.subs||[]).filter(s=>s.sid===sid&&ids.has(s.aid)).sort((a,b)=>(b.ratedAt||b.t||0)-(a.ratedAt||a.t||0))[0]}
 function classRate(sid,aid){const a=asg(aid),st=stu(sid);if(!a)return;const x=subOf(aid,sid);
   modal(`<div class="modal-h"><h3>${ava(st)} ${esc(st.name)}</h3><button class="icon-btn" onclick="closeLayer()" aria-label="إغلاق">✖️</button></div>
@@ -3442,14 +3442,23 @@ function classRateSet(sid,aid,k){let x=subOf(aid,sid);
   if(!x){x={id:uid(),aid,sid,t:Date.now(),dur:0,mime:'',size:0,inclass:true,rating:null,seen:true};D.subs.push(x)}
   {const v=noteVal();if(v)x.note=v}x.rating=k;x.ratedAt=Date.now();x.seen=false;save();sfx(RATING[k].s);if(k==='ex')confetti(50);
   toast(`${RATING[k].e} ${stu(sid).name}: ${RATING[k].t}`);closeLayer();render()}
-function SL(){const seen=[];[...(D.assign||[])].sort((a,b)=>(a.t||0)-(b.t||0)).forEach(a=>{const n=String(a.surah||'').trim();if(n&&!seen.includes(n))seen.push(n)});return seen}
+function SL(){const seen=[];liveAsg().sort((a,b)=>(a.t||0)-(b.t||0)).forEach(a=>{const n=String(a.surah||'').trim();if(n&&!seen.includes(n))seen.push(n)});return seen}
 function editAsg(id){const a=id?asg(id):{title:'',surah:'',range:'السورة كاملة',note:'',due:new Date(Date.now()+3*864e5).toISOString().slice(0,10)};
   form(id?'تعديل الواجب':'🚪 واجب تسميع جديد',[{k:'title',label:'عنوان الواجب',value:a.title,ph:'مثال: واجب الأسبوع'},{k:'surah',label:'اسم السورة',value:a.surah,ph:'اكتب اسم السورة، مثال: الضحى'},{k:'range',label:'المقطع المطلوب',value:a.range,ph:'الآيات 1 إلى 5'},{k:'due',label:'آخر موعد للتسليم',type:'date',value:a.due},{k:'note',label:'ملاحظة للطلاب (اختياري)',value:a.note},{k:'grp',label:'لمن هذا الواجب؟',type:'select',options:[['','📚 الكل'],['a',GRP.a+' فقط'],['g',GRP.g+' فقط']],value:a.grp!=null?a.grp:(id?'':(QG==='all'?'':QG))}],
   v=>{v.surah=(v.surah||'').replace(/^سورة\s+/,'').trim();if(!v.surah)return 'اكتب اسم السورة';if(!v.range)return 'اكتب المقطع المطلوب';const title=v.title||('تسميع سورة '+v.surah);
     if(id)Object.assign(asg(id),{title,surah:v.surah,range:v.range,due:v.due,note:v.note,grp:v.grp||''});
     else{D.assign.push({id:uid(),title,surah:v.surah,range:v.range,due:v.due,note:v.note,grp:v.grp||'',open:true,t:Date.now()});setTimeout(()=>{sfx('ex');confetti(40)},50)}
     save();toast(id?'تم حفظ التعديل':'🚪 فُتح باب الواجب للطلاب')})}
-async function delAsg(id){const subs=D.subs.filter(x=>x.aid===id);for(const x of subs)await STORE.del(x.id);D.subs=D.subs.filter(x=>x.aid!==id);D.assign=D.assign.filter(a=>a.id!==id);S.ui.pa=null;save();sfx('del');render();toast('حُذف الواجب')}
+/* حذف الواجب = نقله إلى «المحذوفة» (arch) فقط: التسجيلات والتقييمات تبقى في الكشف ويمكن استرجاعه. الحذف النهائي من سلة المحذوفات */
+const liveAsg=()=>(D.assign||[]).filter(a=>!a.arch);
+function delAsg(id){const a=(D.assign||[]).find(x=>x.id===id);if(!a)return;a.arch=true;a.open=false;a.archAt=Date.now();S.ui.pa=null;save();sfx('del');render();toast('🗑️ نُقل الواجب إلى المحذوفة، والتقييمات محفوظة')}
+function asgRestore(id){const a=(D.assign||[]).find(x=>x.id===id);if(!a)return;delete a.arch;delete a.archAt;save();sfx('good');closeLayer();render();toast('↩️ استُرجع الواجب')}
+async function asgPurge(id){const subs=D.subs.filter(x=>x.aid===id);for(const x of subs)await STORE.del(x.id);D.subs=D.subs.filter(x=>x.aid!==id);D.assign=D.assign.filter(a=>a.id!==id);save();sfx('del');closeLayer();render();toast('حُذف الواجب نهائياً')}
+function asgBin(){const L=(D.assign||[]).filter(a=>a.arch).sort((a,b)=>(b.archAt||0)-(a.archAt||0));
+  modal(`<div class="modal-h"><h3>🗑️ الواجبات المحذوفة</h3><button class="icon-btn" onclick="closeLayer()" aria-label="إغلاق">✖️</button></div>
+  <p class="muted" style="margin:0">التسجيلات والتقييمات محفوظة. «استرجاع» يعيد الواجب كما كان.</p>
+  ${L.map(a=>{const n=D.subs.filter(x=>x.aid===a.id).length;return `<div class="card asg"><b>${esc(a.title)}</b><small class="muted">سورة ${esc(a.surah)} · ${n} تسجيل/تقييم${a.archAt?' · حُذف '+fmt(a.archAt):''}</small>
+    <div class="row"><button class="btn green sm" data-sfx onclick="asgRestore('${a.id}')">↩️ استرجاع</button><button class="btn ghost sm" onclick="confirmBox('حذف نهائي؟ ستُحذف ${n} تسجيلات وتقييمات ولا يمكن استرجاعها',()=>asgPurge('${a.id}'))">حذف نهائي</button></div></div>`}).join('')||'<p class="muted">لا شيء</p>'}`)}
 async function delSub(id){await STORE.del(id);D.subs=D.subs.filter(x=>x.id!==id);save();sfx('del');render();toast('🗑️ حُذف التسجيل')}
 async function openReview(id){const x=D.subs.find(s=>s.id===id);if(!x)return;if(x.inclass)return classRate(x.sid,x.aid);const s=stu(x.sid),a=asg(x.aid);
   modal(`<div class="modal-h"><h3>🎧 ${esc(s.name)}</h3><button class="icon-btn" onclick="closeLayer()" aria-label="إغلاق">✖️</button></div>
@@ -3473,7 +3482,7 @@ function rate(id,k,btn){const x=D.subs.find(s=>s.id===id);if(!x)return;{const v=
   document.querySelectorAll('#rateBtns .rate-btn').forEach(b=>b.classList.toggle('on',b===btn));btn.classList.remove('wiggle');void btn.offsetWidth;btn.classList.add('wiggle');render();toast(`${RATING[k].e} تم التقييم: ${RATING[k].t}`)}
 
 function portalStudent(){
-  const s=me();const list=D.assign.filter(a=>(a.open&&asgFor(a,grpOf(s.id)))||subOf(a.id,s.id)).sort((a,b)=>(b.open-a.open)||b.t-a.t);
+  const s=me();const list=liveAsg().filter(a=>(a.open&&asgFor(a,grpOf(s.id)))||subOf(a.id,s.id)).sort((a,b)=>(b.open-a.open)||b.t-a.t);
   const fresh=D.subs.filter(x=>x.sid===s.id&&x.rating&&!x.seen&&asg(x.aid));
   if(fresh.length)afterRender.push(()=>{const best=fresh.some(x=>x.rating==='ex')?'ex':fresh.some(x=>x.rating==='good')?'good':'weak';setTimeout(()=>{sfx(RATING[best].s);if(best==='ex')confetti(80)},250);fresh.forEach(x=>x.seen=true);save()});
   return `<div class="door-gate pop"><span class="gate">🚪</span><div style="flex:1;min-width:200px"><h1>تسميع القرآن</h1><p style="margin:4px 0 0;opacity:.95">اختر الواجب، سجّل تلاوتك، وأرسلها للمعلم 🎙️</p></div></div>
