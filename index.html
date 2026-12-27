@@ -1047,6 +1047,7 @@ async function seed(){
       {id:'g3',title:'تحليل الكلمات',icon:'🧩',desc:'لعبة من تصميم المعلم عبر Claude (رابط خارجي)',kind:'link',url:'game.html',color:'var(--teal)'},
       {id:'g4',title:'سباق الكلمات',icon:'🚲',desc:'للصف الأول: اقرأ وركّب وحلّل الكلمات وأنت تقود، وحدك أو مع أصدقائك',kind:'page',url:'bike.html',color:'var(--coral)',cat:'action'},
       {id:'island',title:'جزيرة الحروف',icon:'🏝️',desc:'ثلاثية الأبعاد: احملوا الحروف وركّبوا الكلمات وافتحوا الجسور معاً، على جهاز واحد أو كل واحد بجهازه',kind:'page',url:'island.html',color:'var(--teal)',cat:'smart'},
+      {id:'race',title:'سباق الدمام',icon:'🏁',desc:'سباق سيارات ثلاثي الأبعاد: من أمام مدرستنا إلى الصحراء، أو على كورنيش الدمام وجسره. وحدك أو مع أصدقائك في ثلاث غرف',kind:'page',url:'race.html',cover:'img/race/card.webp',color:'var(--orange)',cat:'action'},
       {id:'adventure',title:'المهمة الأسطورية – أبطال القراءة',icon:'📖',desc:'مغامرة فهم قرائي: استمع إلى قصص العوالم الخمسة بصوت ريان، وأجب عن الأسئلة، واجمع البلورات لتنقذ كتاب المعرفة',kind:'page',url:'adventure.html',cover:'img/adventure/card.webp',color:'var(--grape)',cat:'lang'}
     ],
     scores:[], recs:[], notifs:[],
@@ -1307,7 +1308,7 @@ function vGames(){
 }
 // ===== شريط «مباشر»: يعرض للجميع من دخل لعبة جماعية أون لاين وينتظر من يشاركه =====
 // يراقب غرف الانتظار في الألعاب الجماعية (Supabase Realtime Presence) دون أن يظهر هو فيها
-const LIVE_SRC=[{url:'bike.html'},{url:'island.html'}];
+const LIVE_SRC=[{url:'bike.html'},{url:'island.html'},{url:'race.html'}];
 const LIVE_ROOMS={lion:['🦁','الأسد'],elephant:['🐘','الفيل'],camel:['🐪','الجمل'],giraffe:['🦒','الزرافة'],dolphin:['🐬','الدلفين'],falcon:['🦅','الصقر'],turtle:['🐢','السلحفاة'],bee:['🐝','النحلة']};
 const LIVE={wait:[],sig:'',dbg:/[?&#]livedebug/.test(location.href)};
 // تشخيص: افتح المنصة مع ?livedebug=1 فيظهر مربع صغير بحالة الاتصال ومن في غرف الانتظار
@@ -1461,7 +1462,7 @@ Object.defineProperty(st,'length',{get:function(){return Object.keys(d).length}}
 function openPageGame(g,extra){if(!/^[a-z0-9_-]+\.html$/i.test(g.url||''))return;
   const q=new URLSearchParams();if(me())q.set('n',me().name);for(const k in (extra||{}))if(extra[k])q.set(k,extra[k]);const qs=q.toString();
   modal('');const bg=$('#layer .modal-bg');bg.className='game-full';bg.onclick=null;
-  bg.innerHTML=`<div class="gf-bar"><b>${esc(g.icon)} ${esc(g.title)}</b><span id="gfMsg" class="muted">${me()?'نتيجتك تُرسل للمعلم عند نهاية كل مرحلة':'وضع المعلم: للتجربة فقط'}</span><button class="btn coral sm" onclick="closeLayer()">✖ خروج</button></div><iframe id="gfFrame" title="${esc(g.title)}" src="${esc(g.url+(qs?'?'+qs:''))}" allow="autoplay; fullscreen"></iframe>`;
+  bg.innerHTML=`<div class="gf-bar"><b>${esc(g.icon)} ${esc(g.title)}</b><span id="gfMsg" class="muted">${g.url==='race.html'?(me()?'🏆 اجمع كؤوس السباق':'وضع المعلم: تابع السباق أو جرّبه'):me()?'نتيجتك تُرسل للمعلم عند نهاية كل مرحلة':'وضع المعلم: للتجربة فقط'}</span><button class="btn coral sm" onclick="closeLayer()">✖ خروج</button></div><iframe id="gfFrame" title="${esc(g.title)}" src="${esc(g.url+(qs?'?'+qs:''))}" allow="autoplay; fullscreen"></iframe>`;
   const f=$('#gfFrame');GF={frame:f,gid:g.id,last:0,sk:null,url:g.url};setTimeout(()=>{try{f.focus()}catch(e){}},400)}
 window.addEventListener('message',e=>{
   const d=e.data;if(d&&d.type==='fasl-live'&&GF.frame&&GF.frame.isConnected&&e.source===GF.frame.contentWindow){liveMark(d);return}if(d&&d.type==='fasl-storage'&&GF.frame&&GF.frame.isConnected&&e.source===GF.frame.contentWindow&&GF.sk){try{const j=JSON.stringify(d.data||{});if(j.length<300000&&typeof d.data==='object'){D.gstore=D.gstore||{};D.gstore[GF.sk]=JSON.parse(j);save()}}catch(_){}return}
@@ -3357,6 +3358,7 @@ function migrate(d){
   d.menus=d.menus.filter(m=>m.type!=='portal');d.notifs.forEach(n=>{if(n.go==='portal')n.go='quran'});
   if(!d._v3){d._v3=1;d.recs=d.recs.filter(r=>r.status!=='new');d.notifs=d.notifs.filter(n=>!/^🎙️ تسجيل جديد/.test(n.text))}
   if(!d._bike4){d._bike4=1;let b=d.games.find(g=>g.url==='bike.html');if(!b){b={id:'g4',title:'سباق الكلمات',icon:'🚲',kind:'link',url:'bike.html',color:'var(--coral)'};d.games.push(b)}b.cat='action';b.kind='page';b.title='سباق الكلمات';b.icon='🚲';b.desc='للصف الأول: اقرأ وركّب وحلّل الكلمات وأنت تقود، وحدك أو مع أصدقائك'}
+  if(!d._race1){d._race1=1;if(!d.games.find(g=>g.url==='race.html'))d.games.push({id:'race',title:'سباق الدمام',icon:'🏁',desc:'سباق سيارات ثلاثي الأبعاد: من أمام مدرستنا إلى الصحراء، أو على كورنيش الدمام وجسره. وحدك أو مع أصدقائك في ثلاث غرف',kind:'page',url:'race.html',cover:'img/race/card.webp',color:'var(--orange)',cat:'action'})}
   if(!d._rivo1){d._rivo1=1;if(!d.games.find(g=>g.url==='rivo.html'))d.games.push({id:'rivo',title:'مغامرة ريفو – لغتي',icon:'🦊',desc:'اجرِ واقفز مع الثعلب ريفو في ثلاثة عوالم، وأجب عن أسئلة الحروف والحركات والمدود والكلمات، وكن بطل الفصل!',kind:'page',url:'rivo.html',cover:'img/rivo/card.webp',color:'var(--sky)',cat:'lang'})}
   if(!d._adv2){d._adv2=1;const g=d.games.find(g=>g.url==='adventure.html');if(g&&!g.cover)g.cover='img/adventure/card.webp'}
   if(!d._adv1){d._adv1=1;if(!d.games.find(g=>g.url==='adventure.html'))d.games.push({id:'adventure',title:'المهمة الأسطورية – أبطال القراءة',icon:'📖',desc:'مغامرة فهم قرائي: استمع إلى قصص العوالم الخمسة بصوت ريان، وأجب عن الأسئلة، واجمع البلورات لتنقذ كتاب المعرفة',kind:'page',url:'adventure.html',cover:'img/adventure/card.webp',color:'var(--grape)',cat:'lang'})}

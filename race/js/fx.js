@@ -1,0 +1,28 @@
+import * as THREE from 'three';import{U}from'./materials.js';
+const MAX=900;
+export function makeFx(scene){
+ const P=new Float32Array(MAX*3),C=new Float32Array(MAX*4),S=new Float32Array(MAX*2),V=Array.from({length:MAX},()=>({l:0,m:1,vx:0,vy:0,vz:0,g:0,s0:1,s1:1,a:0,add:0,r:1,gg:1,b:1,dr:1}));let h=0;
+ const g=new THREE.BufferGeometry(),bp=new THREE.BufferAttribute(P,3),bc=new THREE.BufferAttribute(C,4),bs=new THREE.BufferAttribute(S,2);g.setAttribute('position',bp);g.setAttribute('aC',bc);g.setAttribute('aS',bs);
+ const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,uniforms:{uH:{value:600}},
+ vertexShader:'attribute vec4 aC;attribute vec2 aS;varying vec4 vC;varying vec2 vS;uniform float uH;void main(){vC=aC;vS=aS;vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=aC.a>0.?min(aS.x*uH*projectionMatrix[1][1]*.5/-p.z,uH*.5):0.;vC.a*=smoothstep(.6,2.5,-p.z);}',
+ fragmentShader:`varying vec4 vC;varying vec2 vS;float h(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+ void main(){vec2 p=gl_PointCoord*2.-1.;float r=dot(p,p);if(r>1.)discard;float a=(1.-r);a*=a;float ad=fract(vS.y);float k=n(gl_PointCoord*4.+floor(vS.y)*7.)*.6+n(gl_PointCoord*9.+floor(vS.y)*3.)*.4;a*=mix(smoothstep(.1,.75,k+a*.35),1.,ad*1.05);a*=vC.a;vec3 c=vC.rgb*mix(.8+.35*k-.2*p.y,1.,ad);gl_FragColor=vec4(c*a,a*(1.-min(1.,ad*1.05)));}`});
+ const pts=new THREE.Points(g,m);pts.frustumCulled=false;pts.renderOrder=8;scene.add(pts);
+ const emit=(x,y,z,vx,vy,vz,life,s0,s1,r,gg,b,a,add=0,gr=0,dr=1.5)=>{const i=h;h=(h+1)%MAX;const v=V[i];P[i*3]=x;P[i*3+1]=y;P[i*3+2]=z;Object.assign(v,{l:life,m:life,vx,vy,vz,g:gr,s0,s1,a,add,r,gg,b,dr});S[i*2+1]=(Math.random()*50|0)+(add?.95:0)};
+ const R=()=>Math.random()-.5;
+ return{pts,m,emit,
+ dust(x,y,z,vx,vz,k){emit(x+R()*.6,y+.15,z+R()*.6,vx*.25+R()*2,.7+Math.random()*1.4,vz*.25+R()*2,.9+Math.random()*1.1,.6,2.6+Math.random()*2.4,.95,.66,.40,.34*k,0,-.12,1.1)},
+ splash(x,z,vx,vz,k){emit(x+R(),.05,z+R(),vx*.35+R()*5,2+Math.random()*4.5*k,vz*.35+R()*5,.55+Math.random()*.5,.18,.7,1.0,.92,.8,.75,0,9,.4);if(Math.random()<.4)emit(x,.2,z,vx*.3+R()*2,1.2,vz*.3+R()*2,.8,.6,2.4,.95,.85,.72,.3,0,2,1)},
+ flame(x,y,z,vx,vy,vz){const w=Math.random();emit(x,y,z,vx+R()*1.5,vy+R(),vz+R()*1.5,.12+w*.16,.5,.1,w<.45?2.5:13,w<.45?6:4.6,w<.45?16:.9,.95,1,0,.2)},
+ spark(x,y,z,vx,vz){for(let i=0;i<9;i++)emit(x,y,z,vx*.4+R()*9,1+Math.random()*4,vz*.4+R()*9,.25+Math.random()*.3,.09,.03,14,7,2,1,1,12,.2)},
+ chips(x,y,z,vx,vz){for(let i=0;i<26;i++){const k=.5+Math.random()*.6;emit(x+R(),y+R()*.8,z+R(),vx*.5+R()*11,2+Math.random()*6,vz*.5+R()*11,.5+Math.random()*.5,.34,.16,.55*k,.31*k,.12*k,1,0,14,.4)}for(let i=0;i<8;i++)emit(x,y,z,R()*5+vx*.3,1+Math.random()*2,R()*5+vz*.3,.5,.2,.05,9,5,1.2,1,1,3,1)},
+ trail(x,y,z){emit(x+R()*.2,y+R()*.2,z+R()*.2,R()*2,R()*2,R()*2,.16,.55,.15,14,5.5,1,1,1,0,1);emit(x,y,z,R()*1.2,.6,R()*1.2,.9,.4,1.9,.62,.55,.5,.5,0,-.4,1)},
+ boom(x,y,z,vx,vz){for(let i=0;i<34;i++){const a=Math.random()*6.28,e=Math.random(),q=5+Math.random()*13;emit(x,y,z,vx*.5+Math.cos(a)*q*(1-e*.6),e*11,vz*.5+Math.sin(a)*q*(1-e*.6),.3+Math.random()*.45,2.7,.6,16,5+Math.random()*4,.9,.9,1,0,2.6)}for(let i=0;i<20;i++){const a=Math.random()*6.28,q=2+Math.random()*6;emit(x,y+.5,z,vx*.4+Math.cos(a)*q,2+Math.random()*5,vz*.4+Math.sin(a)*q,1.1+Math.random()*1.2,1.1,5,.16,.13,.11,.75,0,-.8,1.6)}for(let i=0;i<24;i++)emit(x,y,z,vx*.4+R()*26,3+Math.random()*11,vz*.4+R()*26,.5+Math.random()*.6,.13,.04,15,8,2,1,1,16,.3)},
+ goo(x,y,z,vx,vz,n=4){for(let i=0;i<n;i++)emit(x+R()*1.6,y+Math.random()*.9,z+R()*1.6,vx*.6+R()*5,1+Math.random()*4,vz*.6+R()*5,.45+Math.random()*.35,.36,.18,.25,.95,.10,.95,0,13,.5)},
+ pick(x,y,z){for(let i=0;i<22;i++){const a=i/22*6.28;emit(x,y,z,Math.cos(a)*5,2+Math.random()*3,Math.sin(a)*5,.5,.28,.04,1.2,7,10,1,1,5,1)}},
+ update(dt){for(let i=0;i<MAX;i++){const v=V[i];if(v.l<=0){C[i*4+3]=0;continue}v.l-=dt;const t=Math.max(0,1-v.l/v.m),f=Math.exp(-v.dr*dt);v.vx*=f;v.vz*=f;v.vy=v.vy*Math.exp(-v.dr*.4*dt)-v.g*dt;P[i*3]+=v.vx*dt;P[i*3+1]+=v.vy*dt;P[i*3+2]+=v.vz*dt;S[i*2]=v.s0+(v.s1-v.s0)*Math.sqrt(t);C[i*4]=v.r;C[i*4+1]=v.gg;C[i*4+2]=v.b;C[i*4+3]=v.l>0?v.a*(1-t)*Math.min(1,t*12+.3):0}bp.needsUpdate=bc.needsUpdate=bs.needsUpdate=true}}}
+/* emissive nitro cones */
+export function makeFlames(scene,n){const g=new THREE.ConeGeometry(.13,1,14,8,true);g.rotateX(-Math.PI/2);g.translate(0,0,-.5);
+ const k=new THREE.InstancedBufferAttribute(new Float32Array(n),1);g.setAttribute('aK',k);const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,uniforms:{uTime:U.time},vertexShader:'attribute float aK;varying float vZ,vK;varying vec2 vU;uniform float uTime;void main(){vK=aK;vZ=-position.z;vU=uv;vec3 p=position;float w=sin(vZ*22.-uTime*60.+aK*9.)*.18*vZ;p.xy*=1.+w+.25*sin(vZ*3.14);p.z*=aK*(1.+.18*sin(uTime*71.));gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(p,1.);}',
+ fragmentShader:'varying float vZ,vK;varying vec2 vU;void main(){if(vK<.02)discard;float d=1.-vZ;d*=.75+.25*sin(vU.x*25.);float dia=.65+.35*sin(vZ*34.);vec3 c=mix(vec3(9.,2.6,.4),vec3(1.4,4.6,15.),smoothstep(.25,.95,d))*dia;c+=vec3(14.,12.,9.)*smoothstep(.78,1.,d);gl_FragColor=vec4(c*d*min(1.,vK),1.);}'});
+ const o=new THREE.InstancedMesh(g,m,n);o.frustumCulled=false;o.renderOrder=7;scene.add(o);return{o,k}}
