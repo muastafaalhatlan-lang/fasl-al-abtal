@@ -304,6 +304,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .rp-cells{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}.rp-cells i{font-style:normal;width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font-size:11px;font-weight:800;background:var(--surface);color:var(--muted);box-shadow:0 0 0 1px var(--line)}
 .rp-cells i.y{background:#DCFCE7;color:#166534;box-shadow:none}.rp-cells i.n{background:#FEE2E2;color:#991B1B;box-shadow:none}
 @media (max-width:760px){.rp-mxl{display:grid}.rp-mxl~.rp-mx-wrap{display:none}}
+.lg-wait{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(3px)}
+.lg-wait>div{background:var(--surface);border-radius:24px;padding:22px 26px;display:grid;justify-items:center;gap:8px;box-shadow:0 18px 50px rgba(0,0,0,.18);text-align:center}
+.lg-wait b{font-size:20px}.lg-wait small{color:var(--muted);font-weight:700}
+.lg-spin{width:46px;height:46px;border-radius:50%;border:5px solid color-mix(in srgb,var(--sky) 25%,transparent);border-top-color:var(--sky);animation:lgSpin .8s linear infinite}@keyframes lgSpin{to{transform:rotate(360deg)}}
 /* 🗺️ رحلة بطلي */
 .pt-pic .pt-crk,.pt-egg-crk .pt-crk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .pt-crk path{fill:none;stroke-linecap:round;stroke-linejoin:round}.pt-crk .g{stroke:#ffd84a;stroke-width:4;opacity:.55;filter:blur(1.4px)}.pt-crk .l{stroke:#5a3b12;stroke-width:1.3}
@@ -3597,10 +3601,13 @@ const emptyD=()=>({students:[],menus:[],games:[],scores:[],recs:[],notifs:[],she
 // المزامنة الموفّرة: أول مرة (وكل ~10 دقائق) تحميل كامل، وبينها يُجلب فقط ما تغيّر منذ آخر مرة (عمود updated_at)،
 // مع فحص خفيف للمحذوفات (المعرّفات فقط) كل دقيقتين — لتقليل البيانات الخارجة من Supabase
 async function docsPage(build){const out=[];for(let from=0;;from+=1000){const {data,error}=await build().range(from,from+999);if(error)throw error;out.push(...data);if(data.length<1000)break}return out}
+/* التحميل الكامل: ٤ صفحات في وقت واحد بدل صفحة بعد صفحة (أسرع كثيراً عند الدخول) */
+async function docsPar(build){const out=[],W=4;for(let p=0;;p+=W){const res=await Promise.all(Array.from({length:W},(_,i)=>build().order('col').order('id').range((p+i)*1000,(p+i)*1000+999)));
+  let end=false;for(const {data,error} of res){if(error)throw error;out.push(...data);if(data.length<1000){end=true;break}}if(end)break}return out}
 async function fetchAll(full){
   SYNC.n=(SYNC.n||0)+1;const C=SYNC.cache;const doFull=full||!C||!SYNC.since||SYNC.n%60===0;const cols=[...DOCK,...MAPK];const touched=new Set(SYNC.pend||[]);
   const bump=t=>{if(t&&(!SYNC.since||t>SYNC.since))SYNC.since=t};
-  if(doFull){const all=await docsPage(()=>sb.from('docs').select('col,id,data,updated_at'));const nc={};cols.forEach(k=>nc[k]=new Map());SYNC.since=null;
+  if(doFull){const rq=!full?null:Promise.resolve(SYNC.role==='admin'?sb.from('students').select('*'):sb.rpc('class_roster'));if(rq)rq.catch(()=>{});const all=await docsPar(()=>sb.from('docs').select('col,id,data,updated_at'));SYNC.pre=rq;const nc={};cols.forEach(k=>nc[k]=new Map());SYNC.since=null;
     all.forEach(r=>{if(nc[r.col]){nc[r.col].set(String(r.id),{id:r.id,data:r.data});bump(r.updated_at)}});SYNC.cache=nc;cols.forEach(k=>touched.add(k))}
   else{const from=new Date(Date.parse(SYNC.since)-3000).toISOString();
     const rows=await docsPage(()=>sb.from('docs').select('col,id,data,updated_at').gt('updated_at',from).order('updated_at'));
@@ -3610,9 +3617,9 @@ async function fetchAll(full){
   let changed=false;const pend=new Set();
   for(const k of touched){if(!SYNC.cache[k])continue;if(SYNC.ready&&isDirty(k)){pend.add(k);continue}if(ingestKey(k,[...SYNC.cache[k].values()]))changed=true}SYNC.pend=pend;
   if(doFull||SYNC.n%4===0){
-    if(SYNC.role==='admin'){const {data,error}=await sb.from('students').select('*');if(error)throw error;
+    if(SYNC.role==='admin'){const pr=SYNC.pre;SYNC.pre=null;const {data,error}=await (pr||sb.from('students').select('*'));if(error)throw error;
       {const col=!!(data[0]&&'blocked' in data[0]),m=new Map(data.filter(r=>r.blocked).map(r=>[r.id,r.block_note||'']));const j=JSON.stringify([col,[...m]]);if(j!==SYNC.blkJ){SYNC.blkJ=j;SYNC.blkCol=col||(!data.length&&SYNC.blkCol);SYNC.blk=m;changed=true}}if(ingestKey('students',data.map(r=>({id:r.id,data:stuRow(r,r.sort)}))))changed=true}
-    else{const {data,error}=await sb.rpc('class_roster');if(error)throw error;const j=canon(data);if(j!==SYNC.rosterJ){SYNC.rosterJ=j;D.students=(data||[]).map(r=>({...r}));changed=true}}}
+    else{const pr=SYNC.pre;SYNC.pre=null;const {data,error}=await (pr||sb.rpc('class_roster'));if(error)throw error;const j=canon(data);if(j!==SYNC.rosterJ){SYNC.rosterJ=j;D.students=(data||[]).map(r=>({...r}));changed=true}}}
   return changed;
 }
 function warn(e){if(SYNC.warned)return;SYNC.warned=true;setTimeout(()=>{SYNC.warned=false},8000);const m=String((e&&(e.message||e.code))||'');
@@ -3691,12 +3698,12 @@ function loginView(){
   $('#app').innerHTML=`<main class="login"><div class="login-box">
     <div class="brand-hero"><div class="mascot">🦸‍♂️</div><h1>فصل <span>الأبطال</span></h1><p class="muted" style="margin:0;font-size:18px">منصة الصف الأول الابتدائي: نتعلم ونلعب ونتميز</p><p class="school">🏫 مدرسة طارق بن زياد بالدمام</p></div>${body}<p class="credit">جميع الحقوق محفوظة © ${new Date().getFullYear()} · إعداد وتصميم <b>أ. مصطفى الهتلان</b></p></div></main>`;
   const lf=$('#lf'),af=$('#af');
-  if(lf)lf.onsubmit=async e=>{e.preventDefault();const u=$('#lu').value.trim().toLowerCase(),p=$('#lp').value.trim();busyBtn('#lb',true);await studentAuth(()=>sb.rpc('student_login',{p_username:u,p_pin:p}));busyBtn('#lb',false)};
-  if(af)af.onsubmit=async e=>{e.preventDefault();busyBtn('#ab',true);const err=t=>{const x=$('#le');if(x)x.textContent=t};
-    try{const {error}=await sb.auth.signInWithPassword({email:$('#ae').value.trim(),password:$('#ap').value});
+  if(lf)lf.onsubmit=async e=>{e.preventDefault();if(LOGIN.on)return;const u=$('#lu').value.trim().toLowerCase(),p=$('#lp').value.trim();if(!u||!p)return;busyBtn('#lb',true);await loginRun(()=>studentAuth(()=>sb.rpc('student_login',{p_username:u,p_pin:p})));busyBtn('#lb',false)};
+  if(af)af.onsubmit=async e=>{e.preventDefault();if(LOGIN.on)return;busyBtn('#ab',true);const err=t=>{const x=$('#le');if(x)x.textContent=t};
+    await loginRun(async()=>{try{const {error}=await sb.auth.signInWithPassword({email:$('#ae').value.trim(),password:$('#ap').value});
       if(error){err(/rate|many/i.test(error.message)?'محاولات كثيرة، انتظر قليلاً ثم حاول':'البريد أو كلمة المرور غير صحيحة');return}
       const {data:ok,error:e2}=await sb.rpc('claim_teacher');if(e2||!ok){await sb.auth.signOut();err('هذا الحساب ليس حساب المعلم');return}
-      await startData('admin');login('admin','admin')}catch(x){err('تعذّر الاتصال، تحقق من الإنترنت')}finally{busyBtn('#ab',false)}};
+      await startData('admin');login('admin','admin')}catch(x){err('تعذّر الاتصال، تحقق من الإنترنت')}});busyBtn('#ab',false)};
 }
 /* ---------- إحصائية الدخول (للمعلم) ---------- */
 const LGS={days:7,data:null,err:null,busy:false,at:0,dk:0};
@@ -3742,6 +3749,15 @@ function vLogins(){
       return `<tr><td>${esc(x.name)}</td><td>${o?fmt(o.last):'—'}</td><td class="c">${o?o.n:0}</td><td>${st}</td></tr>`}).join('')}</tbody></table></div>`;
   return head+stats+chart+neverCard+tbl}
 function busyBtn(sel,on){const b=$(sel);if(b){b.disabled=on;b.style.opacity=on?.6:1}}
+/* الدخول: ضغطة واحدة تكفي — شاشة انتظار واضحة، وتجاهل الضغطات المتكررة، ومهلة إن بطؤ الاتصال */
+const LOGIN={on:false,tok:0};
+function loginWait(on){let o=document.getElementById('lgWait');if(!on){if(o)o.remove();return}
+  if(!o){o=document.createElement('div');o.id='lgWait';o.className='lg-wait';o.innerHTML='<div><span class="lg-spin"></span><b>⏳ جارٍ الدخول…</b><small>لحظات قليلة، لا تضغط مرة أخرى 🙂</small></div>';document.body.appendChild(o)}}
+async function loginRun(fn){if(LOGIN.on)return;LOGIN.on=true;const tk=++LOGIN.tok;loginWait(true);
+  const slow=setTimeout(()=>{if(LOGIN.tok!==tk||!LOGIN.on)return;const o=document.querySelector('#lgWait small');if(o)o.textContent='الإنترنت بطيء قليلاً… ما زلنا نحاول 📶'},8000);
+  try{await Promise.race([fn(),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),45000))])}
+  catch(e){if(LOGIN.tok===tk){const x=$('#le');const t='الاتصال بطيء جداً، تحقق من الإنترنت ثم حاول مرة أخرى';if(x)x.textContent=t;else toast(t)}}
+  finally{clearTimeout(slow);if(LOGIN.tok===tk){LOGIN.on=false;loginWait(false)}}}
 async function ensureAnon(){const {data:{session}}=await sb.auth.getSession();if(session&&session.user&&session.user.is_anonymous)return true;if(session)await sb.auth.signOut();const {error}=await sb.auth.signInAnonymously();return !error}
 async function studentAuth(call,mode){
   const err=t=>{const x=$('#le');if(x)x.textContent=t;else toast(t)};
@@ -3783,7 +3799,7 @@ async function liveScan(){
 function qrLogin(data){const raw=String(data||'').trim();const e=$('#le');
   if(!/^FASL1:/i.test(raw)){if(e)e.textContent='هذا الباركود ليس بطاقة دخول المنصة.';return}
   const t=raw.replace(/^FASL1:/i,'').trim();if(e)e.textContent='⏳ جارٍ الدخول...';
-  studentAuth(()=>sb.rpc('student_login_qr',{p_token:t}),'qr')}
+  loginRun(()=>studentAuth(()=>sb.rpc('student_login_qr',{p_token:t}),'qr'))}
 async function logout(){const role=SYNC.role;S.session=null;saveSess();SYNC.role=null;SYNC.ready=false;SYNC.synced={};D=emptyD();S.ui={};closeLayer();render();
   try{if(role==='student')await sb.rpc('student_logout');else await sb.auth.signOut()}catch(e){}}
 function showCard(id){const s=stu(id);modal(`<div class="modal-h"><h3>بطاقة دخول الطالب</h3><button class="icon-btn" onclick="closeLayer()" aria-label="إغلاق">✖️</button></div>${cardHTML(s).replace('id="qr_','id="mqr_')}
@@ -3825,7 +3841,7 @@ setInterval(()=>{if(S.session&&Date.now()-S.session.last>20*60000){logout();toas
   saveSess();render()})();
 
 /* ---------- تحديث تلقائي: إذا نُشرت نسخة أحدث من الصفحة، تُحدَّث تلقائياً (مرة في الدقيقة على الأكثر) ---------- */
-(function(){const BUSY=()=>{const l=document.getElementById('layer');const a=document.activeElement;return !!(l&&l.innerHTML)||!!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))||(typeof REC!=='undefined'&&REC.st&&REC.st!=='idle')};const H=t=>{let x=0x811c9dc5;for(let i=0;i<t.length;i++){x^=t.charCodeAt(i);x=Math.imul(x,16777619)>>>0}return x};
+(function(){const BUSY=()=>{if(typeof LOGIN!=='undefined'&&LOGIN.on)return true;const l=document.getElementById('layer');const a=document.activeElement;return !!(l&&l.innerHTML)||!!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))||(typeof REC!=='undefined'&&REC.st&&REC.st!=='idle')};const H=t=>{let x=0x811c9dc5;for(let i=0;i<t.length;i++){x^=t.charCodeAt(i);x=Math.imul(x,16777619)>>>0}return x};
   const code=d=>[...d.querySelectorAll('script:not([src])')].map(x=>x.textContent).join('\n');const MINE=H(code(document));
   async function check(){try{if(BUSY())return;const r=await fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'});if(!r.ok)return;
     const t=code(new DOMParser().parseFromString(await r.text(),'text/html'));if(!t||H(t)===MINE)return;
