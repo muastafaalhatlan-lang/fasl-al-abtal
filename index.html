@@ -298,6 +298,12 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .dc-box.vis .dc-pad{height:min(220px,30vh)}.dc-box.vis .dc-act{margin-top:0}.dc-peekrow{flex-wrap:nowrap}.dc-peekrow .btn{white-space:nowrap}
 .dc-box.vis .dc-act{position:sticky;bottom:-22px;background:var(--surface);padding:8px 0 10px;width:100%;justify-content:center;z-index:2}
 .who-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 10px}.who-h h2{margin:0;font-size:clamp(22px,6vw,30px)}
+.rp-who{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin:6px 0 10px}.rp-wc{border-radius:16px;padding:10px 12px}.rp-wc h4{margin:0 0 8px}
+.rp-wc.ok{background:color-mix(in srgb,#22c55e 9%,var(--surface))}.rp-wc.no{background:color-mix(in srgb,#94a3b8 13%,var(--surface))}.rp-chip.none{background:var(--surface);cursor:default;box-shadow:0 0 0 1px var(--line)}
+.rp-mxl{display:none;gap:6px}.rp-mr{background:var(--surface-2);border-radius:14px;padding:8px 10px}.rp-mh{display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:800}
+.rp-cells{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}.rp-cells i{font-style:normal;width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font-size:11px;font-weight:800;background:var(--surface);color:var(--muted);box-shadow:0 0 0 1px var(--line)}
+.rp-cells i.y{background:#DCFCE7;color:#166534;box-shadow:none}.rp-cells i.n{background:#FEE2E2;color:#991B1B;box-shadow:none}
+@media (max-width:760px){.rp-mxl{display:grid}.rp-mxl~.rp-mx-wrap{display:none}}
 /* 🗺️ رحلة بطلي */
 .pt-pic .pt-crk,.pt-egg-crk .pt-crk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .pt-crk path{fill:none;stroke-linecap:round;stroke-linejoin:round}.pt-crk .g{stroke:#ffd84a;stroke-width:4;opacity:.55;filter:blur(1.4px)}.pt-crk .l{stroke:#5a3b12;stroke-width:1.3}
@@ -1600,6 +1606,10 @@ function rpData(id,mode){const recs=(D.scores||[]).filter(r=>r.gid===id);const b
   [...chosen.values()].sort((a,b)=>a.t-b.t).forEach(r=>rpFirst(r).forEach((x,q)=>{if(!qs.includes(q))qs.push(q)}));
   return {recs,by,chosen,qs}}
 const pct=(a,b)=>b?Math.round(a/b*100):0;
+/* من دخل وحلّ الورقة ومن لم يدخل — في أعلى الكشف */
+function rpWho(id,done,notDone,chosen){const rank=done.map(s=>({s,r:chosen.get(s.id)})).sort((a,b)=>b.r.score/b.r.max-a.r.score/a.r.max);
+  return `<div class="rp-who"><div class="rp-wc ok"><h4>✅ دخلوا وحلّوا (${done.length})</h4><div class="rp-rank">${rank.map(v=>{const p=pct(v.r.score,v.r.max);return `<button class="rp-chip ${p>=80?'ok':p>=50?'warn':'bad'}" onclick="sheetReport('${id}',{tab:'student',sid:'${v.s.id}'})">${esc(v.s.name)} <b>${v.r.score}/${v.r.max}</b></button>`}).join('')||'<span class="muted">لا أحد بعد</span>'}</div></div>
+    <div class="rp-wc no"><h4>⬜ لم يدخلوا (${notDone.length})</h4><div class="rp-rank">${notDone.map(s=>`<span class="rp-chip none">${esc(s.name)}</span>`).join('')||'<span class="muted">الجميع حلّ 🎉</span>'}</div></div></div>`}
 function sheetReport(id,opt){const x=D.sheets.find(s=>s.id===id);if(!x)return;const U=S.ui.rp=Object.assign({id,tab:'class',mode:'first',sid:''},S.ui.rp&&S.ui.rp.id===id?S.ui.rp:{},opt||{});
   const {recs,by,chosen,qs}=rpData(id,U.mode);const st=D.students;const PN=rpPartNames(chosen);const done=st.filter(s=>by.has(s.id)),notDone=st.filter(s=>!by.has(s.id));
   const avg=done.length?Math.round(done.reduce((a,s)=>{const r=chosen.get(s.id);return a+r.score/r.max},0)/done.length*100):0;
@@ -1617,16 +1627,17 @@ function sheetReport(id,opt){const x=D.sheets.find(s=>s.id===id);if(!x)return;co
         <div class="rp-qd">${Object.keys(wrongAns).length?`<div><b>الإجابات الخاطئة الأكثر:</b> ${Object.entries(wrongAns).sort((a,b)=>b[1]-a[1]).map(([a,n])=>`<span class="pill bad">«${esc(a)}» ${n} ${n===1?'طالب':'طلاب'}</span>`).join(' ')}</div>`:''}
         ${bad.length?`<div><b>أخطأ فيه:</b> ${bad.map(v=>`<a href="#" onclick="event.preventDefault();sheetReport('${id}',{tab:'student',sid:'${v.s.id}'})">${esc(v.s.name)}</a>`).join('، ')}</div>`:'<div>🎉 أجاب الجميع إجابة صحيحة</div>'}
         ${ok.length?`<div class="muted"><b>أصاب فيه:</b> ${ok.map(v=>esc(v.s.name)).join('، ')}</div>`:''}</div></details>`}).join('');
-    const rank=done.map(s=>({s,r:chosen.get(s.id)})).sort((a,b)=>b.r.score/b.r.max-a.r.score/a.r.max);
-    body=stats+rpPartsTable(id,chosen,done)+(qs.length?`<h4>تحليل الأسئلة <small class="muted">(اضغط على السؤال للتفاصيل — مرتبة كما في الورقة)</small></h4><div class="rp-qs">${rows}</div>`:`<p class="muted">هذه الورقة ترسل الدرجة فقط بدون تفاصيل الأسئلة.</p>`)+
-      `<h4>درجات الطلاب</h4><div class="rp-rank">${rank.map(v=>{const p=pct(v.r.score,v.r.max);return `<button class="rp-chip ${p>=80?'ok':p>=50?'warn':'bad'}" onclick="sheetReport('${id}',{tab:'student',sid:'${v.s.id}'})">${esc(v.s.name)} <b>${v.r.score}/${v.r.max}</b></button>`}).join('')}</div>
-      ${notDone.length?`<h4>لم يحلّ بعد (${notDone.length})</h4><p class="muted">${notDone.map(s=>esc(s.name)).join('، ')}</p>`:''}`}
+    body=stats+rpWho(id,done,notDone,chosen)+rpPartsTable(id,chosen,done)+(qs.length?`<h4>تحليل الأسئلة <small class="muted">(اضغط على السؤال للتفاصيل — مرتبة كما في الورقة)</small></h4><div class="rp-qs">${rows}</div>`:`<p class="muted">هذه الورقة ترسل الدرجة فقط بدون تفاصيل الأسئلة.</p>`)+
+      ''}
   else if(U.tab==='student'){const sid=U.sid&&by.has(U.sid)?U.sid:(done[0]||{}).id;const list=(by.get(sid)||[]).slice().sort((a,b)=>a.t-b.t);
     body=`<label class="f" style="max-width:340px">الطالب<select class="input" onchange="sheetReport('${id}',{sid:this.value})">${done.map(s=>`<option value="${s.id}" ${s.id===sid?'selected':''}>${esc(s.name)} — ${(by.get(s.id)||[]).length} محاولة</option>`).join('')}</select></label>`+
       list.map((r,k)=>{const m=rpFirst(r),p=pct(r.score,r.max);return `<div class="rp-att"><div class="row" style="justify-content:space-between"><b>المحاولة ${k+1} <small class="muted">${fmt(r.t)}${r.dur?` · ⏱️ ${Math.floor(r.dur/60)}:${String(r.dur%60).padStart(2,'0')}`:''}</small></b><span class="rp-p ${p>=80?'ok':p>=50?'warn':'bad'}">${r.score}/${r.max} · ${p}%</span></div>
         ${r.parts&&r.parts.length?`<div class="rp-pl">${r.parts.map(q=>`<span class="pill">${esc(q.t)}: <b>${rpN(q.s)}</b> من ${rpN(q.m)}</span>`).join('')}</div>`:''}
         ${m.size?`<table class="rp-t"><thead><tr><th>#</th><th>السؤال</th><th>إجابة الطالب</th><th class="c">النتيجة</th></tr></thead><tbody>${[...m.values()].map((a,i)=>`<tr class="${a.ok?'':'rp-wrong'}"><td>${i+1}</td><td>${esc(a.q)}</td><td>${esc(a.a||'—')}${!a.ok&&a.r?`<br><small class="muted">الصحيحة: ${esc(a.r)}</small>`:''}${a.tries>1?`<br><small class="muted">🔁 حاول ${a.tries} مرات</small>`:''}</td><td class="c">${a.ok?'✅':'❌'}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">الدرجة فقط (لا توجد تفاصيل أسئلة لهذه المحاولة).</p>'}</div>`}).join('')}
-  else{body=stats+(qs.length?`<div class="rp-mx-wrap"><table class="rp-mx"><thead><tr><th>الطالب</th>${qs.map((q,i)=>`<th title="${esc(q)}">س${i+1}</th>`).join('')}${PN.map(p=>`<th>${esc(p.t)}</th>`).join('')}<th>الدرجة</th></tr></thead><tbody>
+  else{const mxl=`<div class="rp-mxl">${done.map(s=>{const r=chosen.get(s.id),m=rpFirst(r),p=pct(r.score,r.max);return `<div class="rp-mr"><div class="rp-mh"><a href="#" onclick="event.preventDefault();sheetReport('${id}',{tab:'student',sid:'${s.id}'})">${esc(s.name)}</a><span class="rp-p ${p>=80?'ok':p>=50?'warn':'bad'}">${r.score}/${r.max}</span></div>
+      ${PN.length?`<div class="rp-pl">${PN.map(q=>{const v=rpPartOf(r,q.t);return `<span class="pill">${esc(q.t)}: <b>${v?rpN(v.s):'—'}</b></span>`}).join('')}</div>`:''}
+      <div class="rp-cells">${qs.map((q,i)=>{const a=m.get(q);return `<i class="${a?(a.ok?'y':'n'):''}" title="${esc(q)}">${i+1}</i>`}).join('')}</div></div>`}).join('')}</div>`;
+    body=stats+rpWho(id,done,notDone,chosen)+(qs.length?mxl+`<div class="rp-mx-wrap"><table class="rp-mx"><thead><tr><th>الطالب</th>${qs.map((q,i)=>`<th title="${esc(q)}">س${i+1}</th>`).join('')}${PN.map(p=>`<th>${esc(p.t)}</th>`).join('')}<th>الدرجة</th></tr></thead><tbody>
       ${st.map(s=>{const r=chosen.get(s.id);if(!r)return `<tr class="rp-none"><td>${esc(s.name)}</td>${qs.map(()=>'<td>—</td>').join('')}${PN.map(()=>'<td>—</td>').join('')}<td>لم يحل</td></tr>`;const m=rpFirst(r);
         return `<tr><td><a href="#" onclick="event.preventDefault();sheetReport('${id}',{tab:'student',sid:'${s.id}'})">${esc(s.name)}</a></td>${qs.map(q=>{const a=m.get(q);return a?`<td class="${a.ok?'y':'n'}" title="${esc(a.a||'')}">${a.ok?'✓':'✗'}</td>`:'<td>—</td>'}).join('')}${PN.map(p=>{const v=rpPartOf(r,p.t);return `<td><b>${v?rpN(v.s):'—'}</b></td>`}).join('')}<td><b>${r.score}/${r.max}</b></td></tr>`}).join('')}
       <tr class="rp-foot"><td>نسبة الإصابة</td>${qs.map(q=>{const res=done.map(s=>rpFirst(chosen.get(s.id)).get(q)).filter(Boolean);return `<td>${pct(res.filter(a=>a.ok).length,res.length)}%</td>`}).join('')}${PN.map(p=>{const v=done.map(s=>rpPartOf(chosen.get(s.id),p.t)).filter(Boolean);return `<td>${v.length?pct(v.reduce((a,x)=>a+x.s,0),v.reduce((a,x)=>a+x.m,0)):0}%</td>`}).join('')}<td>${avg}%</td></tr></tbody></table></div>
