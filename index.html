@@ -1459,7 +1459,7 @@ function gfFlush(){if(!GF||!GF.sheet||!GF.ans||!GF.ans.length)return;const s=me(
 async function openFileGame(id,alt){const g=alt||D.games.find(x=>x.id===id);if(!g)return;let html='';try{const b=await STORE.get(alt?alt.key:'game_'+id);html=b?await b.text():''}catch(e){}
   if(!html){toast('تعذّر فتح الملف، تحقق من الإنترنت');return}
   modal('');const bg=$('#layer .modal-bg');bg.className='game-full';bg.onclick=null;
-  bg.innerHTML=`<div class="gf-bar"><b>${esc(g.icon)} ${esc(g.title)}</b><span id="gfMsg" class="muted">${me()?'نتيجتك تُحفظ تلقائياً عند نهاية المرحلة':'وضع المعلم: للتجربة فقط'}</span><button class="btn coral sm" onclick="closeLayer()">✖ خروج</button></div><iframe id="gfFrame" title="${esc(g.title)}" sandbox="allow-scripts allow-pointer-lock" allow="autoplay; fullscreen; gamepad"></iframe>`;
+  bg.innerHTML=`<div class="gf-bar"><b>${esc(g.icon)} ${esc(g.title)}</b><span id="gfMsg" class="muted">${me()?'نتيجتك تُحفظ تلقائياً عند نهاية المرحلة':'وضع المعلم: للتجربة فقط'}</span>${alt&&/^sheet_/.test(alt.key||'')?`<button class="btn sun sm" onclick="sheetPrint('${id}')">🖨️ طباعة</button>`:''}<button class="btn coral sm" onclick="closeLayer()">✖ خروج</button></div><iframe id="gfFrame" title="${esc(g.title)}" sandbox="allow-scripts allow-pointer-lock allow-modals" allow="autoplay; fullscreen; gamepad"></iframe>`;
   const f=$('#gfFrame');GF={frame:f,gid:id,last:0};
   const sk=(me()?me().id:'teacher')+':'+id;D.gstore=D.gstore||{};const init=JSON.stringify(D.gstore[sk]||{}).replace(/</g,'\\u003c');
   const shim=`<script>(function(){var d=${init},t=0;function sync(){clearTimeout(t);t=setTimeout(function(){try{parent.postMessage({type:'fasl-storage',data:d},'*')}catch(e){}},300)}
@@ -1582,7 +1582,7 @@ function vSheets(){
     <div class="row"><a class="btn sun" data-sfx href="worksheet.html">🖨️ افتح واطبع</a></div></div>`:(()=>{const ft=x.file?FTYPE(x.ftype||x.fname||''):null;const paper=x.kind==='paper';return `<div class="card item sh-card" style="--sc:${paper?'var(--orange)':'var(--sky)'}">
     <div class="row" style="justify-content:space-between"><span class="emoji">${ft?ft[0]:paper?'🖨️':'💻'}</span>${shArrows(x,ord)}<span class="pill ${paper?'warn':'info'}">${paper?'ورقية للطباعة':'إلكترونية تفاعلية'}</span></div>
     <h4>${esc(x.title)}</h4>${x.note?`<p class="muted" style="margin:0">${esc(x.note)}</p>`:''}${ft?`<small class="muted">${ft[1]}${x.size?' · '+kb(x.size):''}${x.html&&isAdmin()?(x.scores?' · ✓ تُسجَّل الدرجات':' · لا ترسل الدرجات'):''}</small>`:''}
-    <div class="row">${x.file?(x.html?`<button class="btn" data-sfx onclick="sfx('open');openSheet('${x.id}')">✏️ افتح وحلّ</button>`:`<button class="btn ${paper?'sun':''}" data-sfx onclick="sfx('open');openSheet('${x.id}')">${paper?'🖨️ افتح واطبع':'✏️ افتح وحلّ'}</button><button class="btn ghost sm" onclick="openSheet('${x.id}',1)">⬇️ تحميل</button>`)
+    <div class="row">${x.file?(x.html?`<button class="btn" data-sfx onclick="sfx('open');openSheet('${x.id}')">✏️ افتح وحلّ</button><button class="btn ghost sm" onclick="sheetPrint('${x.id}')">🖨️ طباعة</button>`:`<button class="btn ${paper?'sun':''}" data-sfx onclick="sfx('open');openSheet('${x.id}')">${paper?'🖨️ افتح واطبع':'✏️ افتح وحلّ'}</button><button class="btn ghost sm" onclick="openSheet('${x.id}',1)">⬇️ تحميل</button>`)
       :`<a class="btn ${paper?'sun':''}" href="${safeUrl(x.url)}" target="_blank" rel="noopener">${paper?'تحميل وطباعة':'ابدأ الحل'}</a>`}${isAdmin()&&x.html?`<button class="btn green sm" onclick="sheetReport('${x.id}')">📊 الكشف المفصل${(c=>c?` (${c})`:'')(new Set(D.scores.filter(r=>r.gid===x.id).map(r=>r.sid)).size)}</button>`:''}${isAdmin()?`<button class="btn ghost sm" onclick="replaceSheet('${x.id}')">🔄 استبدال بورقة جديدة</button>`:''}${delBtn(`confirmBox('حذف الورقة؟',()=>delSheet('${x.id}'))`)}</div></div>`})()).join('')||(f==='online'?'<div class="card lock"><div class="emoji">📝</div><p class="muted">لا توجد أوراق بعد</p></div>':'')}</div>`;
 }
 /* فتح الورقة للطباعة: نفتح النافذة فوراً مع الضغطة (حتى لا يمنعها iPhone/iPad)، ثم نضع فيها رابطاً موقّعاً للملف
@@ -1591,6 +1591,15 @@ async function sheetUrl(id,dl,name){try{const [b,p]=pathFor('sheet_'+id);const {
 function sheetLinkModal(x,u,img){modal(`<div class="modal-h"><h3>${esc(x.title)}</h3><button class="icon-btn" onclick="closeLayer()" aria-label="إغلاق">✖️</button></div>
   ${img?`<img src="${u}" alt="${esc(x.title)}" style="border-radius:12px;width:100%">`:'<p style="margin:0">الورقة جاهزة 👇 افتحها ثم اضغط زر المشاركة <b>⬆️</b> ← <b>طباعة</b></p>'}
   <a class="btn sun" href="${u}" target="_blank" rel="noopener" style="text-align:center">🖨️ افتح الورقة للطباعة</a>`,true)}
+/* طباعة الورقة التفاعلية: تُفتح في صفحة مستقلة (النافذة تُفتح فوراً مع الضغطة حتى لا يمنعها iPhone/iPad) وفيها زر «اطبع» */
+async function sheetPrint(id){const x=D.sheets.find(s=>s.id===id);if(!x)return;let w=null;
+  try{w=window.open('','_blank');if(w)w.document.write('<meta name="viewport" content="width=device-width"><p dir="rtl" style="font:22px sans-serif;text-align:center;margin-top:40vh">⏳ جارٍ تجهيز الورقة للطباعة…</p>')}catch(e){w=null}
+  let html='';try{const b=await STORE.get('sheet_'+id);html=b?await b.text():''}catch(e){}
+  if(!html){if(w)w.close();toast('تعذّر فتح الورقة، تحقق من الإنترنت');return}
+  const bar='<div class="fasl-pbar" style="position:fixed;top:10px;left:10px;z-index:2147483647;display:flex;gap:8px"><button onclick="window.print()" style="font:800 20px sans-serif;padding:12px 18px;border-radius:14px;border:0;background:#f59e0b;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.25)">🖨️ اطبع</button></div><style>@media print{.fasl-pbar{display:none!important}}</style>';
+  html=/<\/body>/i.test(html)?html.replace(/<\/body>/i,bar+'</body>'):html+bar;
+  if(w&&!w.closed){w.document.open();w.document.write(html);w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch(e){}},1200);return}
+  const u=URL.createObjectURL(new Blob([html],{type:'text/html'}));setTimeout(()=>URL.revokeObjectURL(u),30*60000);sheetLinkModal(x,u)}
 async function openSheet(id,dl){const x=D.sheets.find(s=>s.id===id);if(!x||!x.file)return;if(x.html)return openFileGame(id,{id,title:x.title,icon:'📝',key:'sheet_'+id});
   const kind=/pdf/i.test(x.ftype||'')||/\.pdf$/i.test(x.fname||'')?'pdf':/image/i.test(x.ftype||'')||/\.(png|jpe?g|webp|gif|heic)$/i.test(x.fname||'')?'img':'other';
   let w=null;if(!dl&&kind==='pdf'){try{w=window.open('','_blank');if(w)w.document.write('<meta name="viewport" content="width=device-width"><p dir="rtl" style="font:22px sans-serif;text-align:center;margin-top:40vh">⏳ جارٍ فتح الورقة…</p>')}catch(e){w=null}}
