@@ -1585,12 +1585,26 @@ function vSheets(){
     <div class="row">${x.file?(x.html?`<button class="btn" data-sfx onclick="sfx('open');openSheet('${x.id}')">✏️ افتح وحلّ</button>`:`<button class="btn ${paper?'sun':''}" data-sfx onclick="sfx('open');openSheet('${x.id}')">${paper?'🖨️ افتح واطبع':'✏️ افتح وحلّ'}</button><button class="btn ghost sm" onclick="openSheet('${x.id}',1)">⬇️ تحميل</button>`)
       :`<a class="btn ${paper?'sun':''}" href="${safeUrl(x.url)}" target="_blank" rel="noopener">${paper?'تحميل وطباعة':'ابدأ الحل'}</a>`}${isAdmin()&&x.html?`<button class="btn green sm" onclick="sheetReport('${x.id}')">📊 الكشف المفصل${(c=>c?` (${c})`:'')(new Set(D.scores.filter(r=>r.gid===x.id).map(r=>r.sid)).size)}</button>`:''}${isAdmin()?`<button class="btn ghost sm" onclick="replaceSheet('${x.id}')">🔄 استبدال بورقة جديدة</button>`:''}${delBtn(`confirmBox('حذف الورقة؟',()=>delSheet('${x.id}'))`)}</div></div>`})()).join('')||(f==='online'?'<div class="card lock"><div class="emoji">📝</div><p class="muted">لا توجد أوراق بعد</p></div>':'')}</div>`;
 }
-async function openSheet(id,dl){const x=D.sheets.find(s=>s.id===id);if(!x||!x.file)return;if(x.html)return openFileGame(id,{id,title:x.title,icon:'📝',key:'sheet_'+id});toast('⏳ جارٍ فتح الملف...');
-  const b=await STORE.get('sheet_'+id);if(!b){toast('تعذّر فتح الملف، تحقق من الإنترنت');return}
-  const blob=b.type&&b.type!=='application/octet-stream'?b:new Blob([b],{type:x.ftype||'application/octet-stream'});const u=URL.createObjectURL(blob);
-  if(dl||!/pdf|image/i.test(blob.type)){const a=document.createElement('a');a.href=u;a.download=x.fname||x.title;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return}
-  if(/image/i.test(blob.type)){modal(`<div class="modal-h"><h3>${esc(x.title)}</h3><button class="icon-btn" onclick="closeLayer()" aria-label="إغلاق">✖️</button></div><img src="${u}" alt="${esc(x.title)}" style="border-radius:12px;width:100%"><a class="btn sun" href="${u}" download="${esc(x.fname||'worksheet')}" style="text-align:center">⬇️ تحميل للطباعة</a>`,true);return}
-  const w=window.open(u,'_blank');if(!w){const a=document.createElement('a');a.href=u;a.target='_blank';document.body.appendChild(a);a.click();a.remove()}setTimeout(()=>URL.revokeObjectURL(u),120000)}
+/* فتح الورقة للطباعة: نفتح النافذة فوراً مع الضغطة (حتى لا يمنعها iPhone/iPad)، ثم نضع فيها رابطاً موقّعاً للملف
+   (يعرضه المتصفح كـ PDF عادي فيه زر المشاركة/الطباعة). إن مُنعت النافذة نعرض زراً يفتحها بضغطة. */
+async function sheetUrl(id,dl,name){try{const [b,p]=pathFor('sheet_'+id);const {data,error}=await sb.storage.from(b).createSignedUrl(p,6*3600,dl?{download:name||true}:undefined);if(!error&&data&&data.signedUrl)return data.signedUrl}catch(e){}return null}
+function sheetLinkModal(x,u,img){modal(`<div class="modal-h"><h3>${esc(x.title)}</h3><button class="icon-btn" onclick="closeLayer()" aria-label="إغلاق">✖️</button></div>
+  ${img?`<img src="${u}" alt="${esc(x.title)}" style="border-radius:12px;width:100%">`:'<p style="margin:0">الورقة جاهزة 👇 افتحها ثم اضغط زر المشاركة <b>⬆️</b> ← <b>طباعة</b></p>'}
+  <a class="btn sun" href="${u}" target="_blank" rel="noopener" style="text-align:center">🖨️ افتح الورقة للطباعة</a>`,true)}
+async function openSheet(id,dl){const x=D.sheets.find(s=>s.id===id);if(!x||!x.file)return;if(x.html)return openFileGame(id,{id,title:x.title,icon:'📝',key:'sheet_'+id});
+  const kind=/pdf/i.test(x.ftype||'')||/\.pdf$/i.test(x.fname||'')?'pdf':/image/i.test(x.ftype||'')||/\.(png|jpe?g|webp|gif|heic)$/i.test(x.fname||'')?'img':'other';
+  let w=null;if(!dl&&kind==='pdf'){try{w=window.open('','_blank');if(w)w.document.write('<meta name="viewport" content="width=device-width"><p dir="rtl" style="font:22px sans-serif;text-align:center;margin-top:40vh">⏳ جارٍ فتح الورقة…</p>')}catch(e){w=null}}
+  toast('⏳ جارٍ فتح الملف...');
+  const u=await sheetUrl(id,dl||kind==='other',x.fname||x.title);
+  if(u){if(dl||kind==='other'){if(w)w.close();const a=document.createElement('a');a.href=u;a.download=x.fname||x.title;document.body.appendChild(a);a.click();a.remove();return}
+    if(kind==='img')return sheetLinkModal(x,u,true);
+    if(w&&!w.closed){w.location.href=u;return}return sheetLinkModal(x,u)}
+  /* احتياط: تحميل الملف نفسه */
+  const b=await STORE.get('sheet_'+id);if(!b){if(w)w.close();toast('تعذّر فتح الملف، تحقق من الإنترنت');return}
+  const blob=b.type&&b.type!=='application/octet-stream'?b:new Blob([b],{type:x.ftype||'application/octet-stream'});const bu=URL.createObjectURL(blob);setTimeout(()=>URL.revokeObjectURL(bu),30*60000);
+  if(dl||kind==='other'){if(w)w.close();const a=document.createElement('a');a.href=bu;a.download=x.fname||x.title;document.body.appendChild(a);a.click();a.remove();return}
+  if(kind==='img')return sheetLinkModal(x,bu,true);
+  if(w&&!w.closed){w.location.href=bu;return}sheetLinkModal(x,bu)}
 /* ---------- الكشف المفصل لأوراق العمل: كل طالب، كل سؤال، والفصل كاملاً ---------- */
 function rpPick(list,mode){if(!list.length)return null;const a=list.slice().sort((x,y)=>x.t-y.t);return mode==='last'?a[a.length-1]:mode==='best'?a.slice().sort((x,y)=>(y.score/y.max)-(x.score/x.max)||x.t-y.t)[0]:a[0]}
 /* درجات أجزاء الورقة (مثل: السؤال الأول 13.5 من 20) ترسلها الورقة في fasl-score كـ parts:[{t,s,m}] */
