@@ -191,6 +191,11 @@ td,th{border:1.5px solid #000;padding:4px 6px}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 
+.why{margin:8px auto 4px;max-width:560px;background:#fff7e0;border:2px solid #f0b400;border-radius:14px;padding:8px 12px;font-size:16px;line-height:1.7;text-align:right;direction:rtl;font-weight:400}
+.why b{color:#b35c00}.why .snd{width:34px;height:34px;font-size:16px;vertical-align:middle;margin-inline-start:4px}.why .wr{color:#1f7a3a;font-weight:700;margin-top:2px}
+.eq+.why,.seq+.why{margin-top:10px}
+@media print{.why .snd{display:none!important}.why{break-inside:avoid}}
+
 </style>
 </head>
 <body>
@@ -296,7 +301,7 @@ function item(id,sec,q,right,w){IT[id]={sec,q,right,ok:null,w};return id}
 function secItems(sec){return Object.values(IT).filter(x=>x.sec===sec)}
 const itW=x=>x.w!=null?x.w:SECS[x.sec]/secItems(x.sec).length;
 function secPts(sec){return secItems(sec).reduce((a,x)=>a+(x.ok?itW(x):0),0)}
-function setRes(id,ok,a){const x=IT[id];if(!x||SUBMITTED)return;x.ok=ok==null?null:!!ok;x.a=a;x.tries=(x.tries||0)+1}
+function setRes(id,ok,a){const x=IT[id];if(!x||SUBMITTED)return;x.ok=ok==null?null:!!ok;x.a=a;x.tries=(x.tries||0)+1;if(REVIEW)whyUpd(WG(id),true)}
 const fmtN=n=>AR(Math.round(n*10)/10);
 const secMax=k=>SECS[k];
 function intGrades(){const sec={};let tot=0;
@@ -313,7 +318,7 @@ function build(){
   // البنود
   item('a1','a1','حوّط العناصر المماثلة للتفاحة','التفاحتان');item('a2','a2','صل بين عناصر المجموعتين','٣ خطوط');item('a3','a3','حوّط المجموعة الأقل','الكرات الثلاث');
   item('a4','a4','ضع خطاً تحت القرد','تحت');item('a5','a5','ارسم دائرة فوق الولد','فوق');item('a6','a6','الحيوان الذي يصل إلى الماء أخيراً','الأرنب');
-  item('a7','a7','الشكل التالي في النمط','المثلث');item('a8','a8','السمكة التي في الأسفل','السفلى');item('a9','a9','القطة الخامسة','الخامسة من جهة الكرة');
+  item('a7','a7','الشكل التالي في النمط','المثلث');item('a8','a8','السمكة التي في الأسفل','السمكة التي في الأسفل');item('a9','a9','القطة الخامسة','القطة الخامسة من جهة كرة الصوف');
   [['الجراد',6],['الأرانب',4],['الفيونكات',14],['التفاح',18]].forEach(([n,v],i)=>item('a10_'+i,'a10','عدد '+n,AR(v)));
   item('a11_0','a11','٤ + ١ =','٥');item('a11_1','a11','٣ + ٣ =','٦');
   [['عدد الصندوق الفارغ',0],['عدد التفاح',2],['عدد المظلات',3]].forEach(([n,v],i)=>item('a12_'+i,'a12',n,AR(v)));
@@ -553,12 +558,55 @@ function submit(){if(SUBMITTED)return;if(PAD.opts)return;const left=Object.entri
   post({type:'fasl-score',score:tot,max:40,detail:'⏱ '+mm+' • '+'⭐'.repeat(stars),parts:QS.map((q,i)=>({t:q[0],s:G.q[i],m:q[2]}))});
   $('#submit').disabled=true;$('#submit').textContent='تم التسليم ✔ — صُحّحت الورقة';
   grade(G);scrollTo({top:0,behavior:'smooth'});speakTTS('أحسنت يا بطل. حصلت على '+tot+' من أربعين');if(stars)confetti()}
-function grade(G){document.body.classList.add('graded');const tot=G.total;
+function grade(G){document.body.classList.add('graded');const tot=G.total;whyAll();
   Object.entries(IT).forEach(([id,x])=>{const el=$('[data-id="'+id+'"]');if(!el)return;el.classList.add(x.ok?'g-ok':'g-no');const mk=document.createElement('span');mk.className='pen '+(x.ok?'mok':'mno');mk.textContent=x.ok?'✔\uFE0E':'✘\uFE0E';el.appendChild(mk)});
   $$('.ph[data-sec]').forEach(p=>{const k=p.dataset.sec;p.insertAdjacentHTML('beforeend',`<span class="gs">${fmtN(G.sec[k]||0)} من ${fmtN(secMax(k))}</span>`)});
   $$('.qh').forEach((qh,i)=>{const q=QS[i];if(q)qh.insertAdjacentHTML('beforeend',`<div class="gq"><b>${fmtN(G.q[i])}</b><span>${fmtN(q[2])}</span></div>`)});
   const rows=QS.map((q,i)=>`<tr><td>${q[0]}</td><td><b>${fmtN(G.q[i])}</b> من ${fmtN(q[2])}</td></tr>`).join('');
   $('#app').insertAdjacentHTML('afterbegin',`<div class="gcard"><div class="gt">🌟 نتيجتك: <b>${fmtN(tot)}</b> من ${fmtN(40)}</div><table class="full">${rows}<tr class="gtot"><td>المجموع</td><td><b>${fmtN(tot)}</b> من ${fmtN(40)}</td></tr></table><p><span>✔&#xFE0E;</span> إجابة صحيحة &nbsp; <span>✘&#xFE0E;</span> إجابة تحتاج مراجعة</p></div>`)}
+
+/* ---------------- شرح سبب الخطأ ----------------
+   الاختبار: يظهر الشرح بعد التسليم تحت كل إجابة خاطئة. المراجعة (REVIEW): يظهر فور اختيار إجابة خاطئة ويختفي عند التصحيح. */
+const REVIEW=false;
+const WG=id=>{const m=/^(a1[23]|b3|b[12]_\d)/.exec(id);return m?m[1]:id};
+const AR2=n=>AR(n);
+const WHY={
+  a1:()=>'الشكل في الإطار تفاحة، فنحوّط التفاحتين فقط. الكرز والبرتقال فاكهة، لكنهما ليسا تفاحاً.',
+  a2:()=>'نصل كل قبعة بقبعة واحدة تقابلها، فتكون ٣ خطوط، ولا نصل قبعتين بقبعة واحدة.',
+  a3:()=>'الكرات البيضاء ٣، والكرات السوداء ٥، والعدد ٣ أقل من ٥، فنحوّط الكرات الثلاث.',
+  a4:()=>'«تحت» يعني أسفل الصورة، فنضع الخط أسفل القرد.',
+  a5:()=>'«فوق» يعني أعلى الصورة، فنرسم الدائرة أعلى الولد.',
+  a6:()=>'الأرنب هو الأبعد عن الماء، فهو الذي يصل بعد الآخرين.',
+  a7:()=>'النمط يتكرر هكذا: زر، زر، مثلث. وآخر النمط زران، فيأتي بعدهما المثلث.',
+  a8:()=>'السمكة التي في الأسفل هي الأخيرة من تحت، فنضع عليها علامة ×.',
+  a9:()=>'نبدأ العدّ من القطة القريبة من كرة الصوف: ١، ٢، ٣، ٤، ٥. القطة الخامسة هي التي نحوّطها.',
+  a10_0:()=>'نعدّ الجراد واحدة واحدة: ٥ في الصف الأول، وواحدة في الصف الثاني، فالعدد ٦.',
+  a10_1:()=>'نعدّ الأرانب فقط، ولا نعدّ المربعات الفارغة: العدد ٤.',
+  a10_2:()=>'نعدّ الفيونكات: ٥ في الصف الأول، و٥ في الصف الثاني، و٤ في الصف الأخير، فالعدد ١٤.',
+  a10_3:()=>'نعدّ التفاح: ٥ في كل صف من الصفوف الثلاثة، ثم ٣ في الصف الأخير، فالعدد ١٨.',
+  a11_0:()=>'نبدأ من ٤ ونعدّ واحداً بعده: ٥. إذن ٤ + ١ = ٥.',
+  a11_1:()=>'نبدأ من ٣ ونعدّ ثلاثة بعده: ٤، ٥، ٦. إذن ٣ + ٣ = ٦.',
+  a12:w=>w.map(x=>({a12_0:'الصندوق الفارغ ليس فيه شيء، فنكتب صفراً ٠.',a12_1:'في الصندوق تفاحتان، فنكتب ٢.',a12_2:'في الصندوق ٣ مظلات، فنكتب ٣.'})[x.id]).join(' '),
+  a13:w=>w.map(x=>{const n=x.id==='a13_0'?7:2,got=$('[data-id="'+x.id+'"]').querySelectorAll('.ball').length;
+    return `كيس العدد ${AR(n)}: ${got?'رسمت '+AR(got):'لم ترسم كرات'}${got<n?(got?'، ونحتاج '+AR(n-got)+' أخرى':''):got>n?'، وهذا أكثر من المطلوب بـ '+AR(got-n):''}. نرسم ونعدّ حتى نصل إلى ${AR(n)} بالضبط.`}).join(' '),
+  b1_0:()=>'نعدّ القبعات التي بلا وردة: ٤، ونعدّ القبعات التي عليها وردة: ٢. نجمعهما: ٤ + ٢ = ٦.',
+  b1_1:()=>'في الدومينو نقطتان في الأعلى، و٥ نقاط في الأسفل. نجمعهما: ٢ + ٥ = ٧.',
+  b2_0:()=>'في الدومينو نقطة واحدة و٦ نقاط. نجمعهما: ٦ + ١ = ٧.',
+  b2_1:()=>'إذا جمعنا صفراً على أي عدد يبقى العدد كما هو: ٠ + ٨ = ٨.',
+  b3:w=>'نعدّ بالترتيب ونزيد واحداً كل مرة. '+w.map(x=>{const k=+x.id.split('_')[1];return `بعد ${AR(k-1)} يأتي ${AR(k)}`}).join('، ')+'.'};
+function whyAnchor(g){if(g==='a7')return $('[data-id="a7"]').parentElement;if(g==='a12')return $('.cnt');if(g==='a13')return $('.bags');if(g==='b3')return $('.seq');
+  if(/^b[12]_\d$/.test(g)){const w=$('[data-w="'+g+(g==='b2_1'?'':'a')+'"]');return w&&w.closest('.eq')}
+  return $('[data-id="'+g+'"]')}
+// أثناء المراجعة: الإجابة الناقصة (تفاحة واحدة من اثنتين، كرات أقل من المطلوب، خطوط لم تكتمل) ليست خطأً بعد
+const PENDING={a1:()=>!$$('[data-id="a1"] .op.on').some(b=>!ANS.a1.includes(b.dataset.v)),a2:()=>true,
+  a13:x=>$('[data-id="'+x.id+'"]').querySelectorAll('.ball').length<(x.id==='a13_0'?7:2)};
+function whyUpd(g,live){const f=WHY[g];if(!f)return;let w=Object.entries(IT).filter(([id,x])=>WG(id)===g&&x.ok===false).map(([id,x])=>({id,...x}));
+  if(live&&PENDING[g])w=w.filter(x=>!PENDING[g](x));
+  let box=document.querySelector('.why[data-g="'+g+'"]');if(!w.length){if(box)box.remove();return}
+  const t=f(w),r=w.map(x=>x.right).filter(Boolean),right=[...new Set(r)].join('، ');
+  if(!box){const an=whyAnchor(g);if(!an)return;box=document.createElement('div');box.className='why';box.dataset.g=g;an.insertAdjacentElement('afterend',box);if(live)sfx(0)}
+  box.innerHTML=`<b>💡 ${live?'انتبه!':'لماذا؟'}</b> ${esc(t)} ${snd(t)}${!live&&right&&!/^(a1[23]|b)/.test(g)?`<div class="wr">✔ الإجابة الصحيحة: ${esc(right)}</div>`:''}`}
+function whyAll(){[...new Set(Object.keys(IT).map(WG))].forEach(g=>whyUpd(g,false))}
 
 /* ---------------- البدء ---------------- */
 build();
