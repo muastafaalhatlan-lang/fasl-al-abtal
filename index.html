@@ -285,6 +285,29 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .dl-forms{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.dl-forms span{font-family:var(--f-display);font-size:34px;background:var(--surface);border-radius:14px;min-width:64px;text-align:center;padding:2px 8px}
 .dl-optl{font-family:var(--f-display);font-size:52px;line-height:1.2}
 .fl-card{border-radius:26px;padding:16px;background:linear-gradient(150deg,color-mix(in srgb,var(--pink) 18%,var(--surface)),color-mix(in srgb,var(--sky) 14%,var(--surface)));box-shadow:var(--shadow);display:grid;gap:12px}
+.sh-ordbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;padding:8px 12px;border-radius:16px;background:var(--surface);box-shadow:0 0 0 2px var(--line)}
+.sh-ordbar button{border:0;border-radius:999px;padding:6px 12px;font:inherit;font-weight:800;cursor:pointer;background:color-mix(in srgb,var(--sky) 12%,var(--surface));color:var(--ink)}.sh-ordbar button.on{background:var(--sky);color:#fff}
+.sh-mv{display:inline-flex;gap:4px;margin-inline-start:auto;margin-inline-end:8px}.sh-mv .icon-btn{width:34px;height:34px;font-size:16px}.sh-mv .icon-btn:disabled{opacity:.3;cursor:default}
+.dc-flash{min-height:104px;width:100%;display:grid;place-items:center;position:relative;border-radius:24px;background:color-mix(in srgb,var(--sun) 14%,var(--surface));box-shadow:0 0 0 3px color-mix(in srgb,var(--sun) 55%,var(--line));overflow:hidden}
+.dc-flash b{font:900 clamp(46px,13vw,64px)/1.5 var(--f-display);color:var(--ink)}.dc-flash.show{animation:dcPop .35s ease-out}
+.dc-flash .dc-tm{position:absolute;inset:auto 0 0 0;height:6px;background:var(--orange);transform-origin:right;animation:dcTm 3s linear forwards}
+.dc-flash.gone{background:color-mix(in srgb,var(--sky) 10%,var(--surface));box-shadow:none;outline:3px dashed var(--line);outline-offset:-3px}.dc-flash.gone span{font-weight:900;font-size:18px;color:var(--muted)}
+.dc-peekrow{justify-content:center;gap:8px}@keyframes dcTm{to{transform:scaleX(0)}}@keyframes dcPop{from{transform:scale(.85);opacity:0}}
+@media (prefers-reduced-motion:reduce){.dc-flash.show{animation:none}}
+.dc-box.vis{gap:10px}.dc-box.vis .dc-flash{min-height:84px}.dc-box.vis .dc-flash b{font-size:clamp(40px,11vw,56px);line-height:1.4}
+.dc-box.vis .dc-pad{height:min(220px,30vh)}.dc-box.vis .dc-act{margin-top:0}.dc-peekrow{flex-wrap:nowrap}.dc-peekrow .btn{white-space:nowrap}
+.dc-box.vis .dc-act{position:sticky;bottom:-22px;background:var(--surface);padding:8px 0 10px;width:100%;justify-content:center;z-index:2}
+.who-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 10px}.who-h h2{margin:0;font-size:clamp(22px,6vw,30px)}
+.rp-who{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin:6px 0 10px}.rp-wc{border-radius:16px;padding:10px 12px}.rp-wc h4{margin:0 0 8px}
+.rp-wc.ok{background:color-mix(in srgb,#22c55e 9%,var(--surface))}.rp-wc.no{background:color-mix(in srgb,#94a3b8 13%,var(--surface))}.rp-chip.none{background:var(--surface);cursor:default;box-shadow:0 0 0 1px var(--line)}
+.rp-mxl{display:none;gap:6px}.rp-mr{background:var(--surface-2);border-radius:14px;padding:8px 10px}.rp-mh{display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:800}
+.rp-cells{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}.rp-cells i{font-style:normal;width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font-size:11px;font-weight:800;background:var(--surface);color:var(--muted);box-shadow:0 0 0 1px var(--line)}
+.rp-cells i.y{background:#DCFCE7;color:#166534;box-shadow:none}.rp-cells i.n{background:#FEE2E2;color:#991B1B;box-shadow:none}
+@media (max-width:760px){.rp-mxl{display:grid}.rp-mxl~.rp-mx-wrap{display:none}}
+.lg-wait{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(3px)}
+.lg-wait>div{background:var(--surface);border-radius:24px;padding:22px 26px;display:grid;justify-items:center;gap:8px;box-shadow:0 18px 50px rgba(0,0,0,.18);text-align:center}
+.lg-wait b{font-size:20px}.lg-wait small{color:var(--muted);font-weight:700}
+.lg-spin{width:46px;height:46px;border-radius:50%;border:5px solid color-mix(in srgb,var(--sky) 25%,transparent);border-top-color:var(--sky);animation:lgSpin .8s linear infinite}@keyframes lgSpin{to{transform:rotate(360deg)}}
 /* 🗺️ رحلة بطلي */
 .pt-pic .pt-crk,.pt-egg-crk .pt-crk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .pt-crk path{fill:none;stroke-linecap:round;stroke-linejoin:round}.pt-crk .g{stroke:#ffd84a;stroke-width:4;opacity:.55;filter:blur(1.4px)}.pt-crk .l{stroke:#5a3b12;stroke-width:1.3}
@@ -299,6 +322,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .hj-st.next{box-shadow:0 0 0 3px var(--sun),0 5px 0 color-mix(in srgb,var(--orange) 70%,#000);animation:bxGlow 2s ease-in-out infinite}.hj-st.next span{animation:bob 2.4s ease-in-out infinite}
 .hj-st:active{transform:translateY(4px)}
 @media (prefers-reduced-motion:reduce){.hj-st.next,.hj-st.next span,.pt-crk .sp,.pt-egg-crk{animation:none!important}}
+.hj-mode{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hj-mode button{display:grid;justify-items:center;gap:2px;padding:12px 6px;border:0;border-radius:20px;cursor:pointer;font:inherit;color:var(--ink);background:color-mix(in srgb,var(--grass) 16%,var(--surface));box-shadow:0 0 0 2px var(--grass),0 5px 0 color-mix(in srgb,var(--grass) 60%,#000)}
+.hj-mode button.ch{background:color-mix(in srgb,var(--orange) 16%,var(--surface));box-shadow:0 0 0 2px var(--orange),0 5px 0 color-mix(in srgb,var(--orange) 60%,#000)}.hj-mode span{font-size:30px}.hj-mode b{font-size:18px}.hj-mode small{font-weight:700;color:var(--muted)}.hj-mode button:active{transform:translateY(4px)}
+.hj-words{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.hj-lv{font-weight:900;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--grass) 20%,var(--surface))}.hj-lv.c{background:color-mix(in srgb,var(--orange) 22%,var(--surface))}
+.hj-w,.hj-sw{border:0;border-radius:999px;padding:5px 12px;font:inherit;font-weight:800;cursor:pointer;background:var(--surface);box-shadow:0 0 0 2px var(--line);color:var(--ink)}.hj-w{font-size:17px}.hj-sw{font-size:12px;color:var(--muted);margin-inline-start:auto}
+.hj-st em{font-style:normal;font-size:10px;line-height:1}
 /* 🎁 صندوق المفاجأة */
 .bx-card{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;width:100%;padding:12px 14px;border-radius:24px;text-align:start;font:inherit;color:var(--ink);border:1px solid color-mix(in srgb,var(--grape) 35%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,var(--grape) 18%,var(--surface)),color-mix(in srgb,var(--sun) 16%,var(--surface)))}
 .bx-card.ready{cursor:pointer;box-shadow:0 0 0 3px color-mix(in srgb,var(--sun) 55%,transparent),0 12px 26px -14px var(--grape);animation:bxGlow 2.2s ease-in-out infinite}
@@ -1031,6 +1059,7 @@ async function seed(){
       {id:'g3',title:'تحليل الكلمات',icon:'🧩',desc:'لعبة من تصميم المعلم عبر Claude (رابط خارجي)',kind:'link',url:'game.html',color:'var(--teal)'},
       {id:'g4',title:'سباق الكلمات',icon:'🚲',desc:'للصف الأول: اقرأ وركّب وحلّل الكلمات وأنت تقود، وحدك أو مع أصدقائك',kind:'page',url:'bike.html',color:'var(--coral)',cat:'action'},
       {id:'island',title:'جزيرة الحروف',icon:'🏝️',desc:'ثلاثية الأبعاد: احملوا الحروف وركّبوا الكلمات وافتحوا الجسور معاً، على جهاز واحد أو كل واحد بجهازه',kind:'page',url:'island.html',color:'var(--teal)',cat:'smart'},
+      {id:'race',title:'سباق الدمام',icon:'🏁',desc:'سباق سيارات ثلاثي الأبعاد: من أمام مدرستنا إلى الصحراء، أو على كورنيش الدمام وجسره. وحدك أو مع أصدقائك في ثلاث غرف',kind:'page',url:'race.html',cover:'img/race/card.webp',color:'var(--orange)',cat:'action'},
       {id:'adventure',title:'المهمة الأسطورية – أبطال القراءة',icon:'📖',desc:'مغامرة فهم قرائي: استمع إلى قصص العوالم الخمسة بصوت ريان، وأجب عن الأسئلة، واجمع البلورات لتنقذ كتاب المعرفة',kind:'page',url:'adventure.html',cover:'img/adventure/card.webp',color:'var(--grape)',cat:'lang'}
     ],
     scores:[], recs:[], notifs:[],
@@ -1291,7 +1320,7 @@ function vGames(){
 }
 // ===== شريط «مباشر»: يعرض للجميع من دخل لعبة جماعية أون لاين وينتظر من يشاركه =====
 // يراقب غرف الانتظار في الألعاب الجماعية (Supabase Realtime Presence) دون أن يظهر هو فيها
-const LIVE_SRC=[{url:'bike.html'},{url:'island.html'}];
+const LIVE_SRC=[{url:'bike.html'},{url:'island.html'},{url:'race.html'}];
 const LIVE_ROOMS={lion:['🦁','الأسد'],elephant:['🐘','الفيل'],camel:['🐪','الجمل'],giraffe:['🦒','الزرافة'],dolphin:['🐬','الدلفين'],falcon:['🦅','الصقر'],turtle:['🐢','السلحفاة'],bee:['🐝','النحلة']};
 const LIVE={wait:[],sig:'',dbg:/[?&#]livedebug/.test(location.href)};
 // تشخيص: افتح المنصة مع ?livedebug=1 فيظهر مربع صغير بحالة الاتصال ومن في غرف الانتظار
@@ -1432,7 +1461,7 @@ function gfFlush(){if(!GF||!GF.sheet||!GF.ans||!GF.ans.length)return;const s=me(
 async function openFileGame(id,alt){const g=alt||D.games.find(x=>x.id===id);if(!g)return;let html='';try{const b=await STORE.get(alt?alt.key:'game_'+id);html=b?await b.text():''}catch(e){}
   if(!html){toast('تعذّر فتح الملف، تحقق من الإنترنت');return}
   modal('');const bg=$('#layer .modal-bg');bg.className='game-full';bg.onclick=null;
-  bg.innerHTML=`<div class="gf-bar"><b>${esc(g.icon)} ${esc(g.title)}</b><span id="gfMsg" class="muted">${me()?'نتيجتك تُحفظ تلقائياً عند نهاية المرحلة':'وضع المعلم: للتجربة فقط'}</span><button class="btn coral sm" onclick="closeLayer()">✖ خروج</button></div><iframe id="gfFrame" title="${esc(g.title)}" sandbox="allow-scripts allow-pointer-lock" allow="autoplay; fullscreen; gamepad"></iframe>`;
+  bg.innerHTML=`<div class="gf-bar"><b>${esc(g.icon)} ${esc(g.title)}</b><span id="gfMsg" class="muted">${me()?'نتيجتك تُحفظ تلقائياً عند نهاية المرحلة':'وضع المعلم: للتجربة فقط'}</span>${alt&&/^sheet_/.test(alt.key||'')?`<button class="btn sun sm" onclick="sheetPrint('${id}')">🖨️ طباعة</button>`:''}${alt&&alt.readDone?`<button class="btn green sm" onclick="completeStory('${id}',0,0)">✅ أنهيت القراءة</button>`:''}<button class="btn coral sm" onclick="closeLayer()${alt&&/^story_/.test(alt.key||'')?';render()':''}">✖ خروج</button></div><iframe id="gfFrame" title="${esc(g.title)}" sandbox="allow-scripts allow-pointer-lock allow-modals" allow="autoplay; fullscreen; gamepad"></iframe>`;
   const f=$('#gfFrame');GF={frame:f,gid:id,last:0};
   const sk=(me()?me().id:'teacher')+':'+id;D.gstore=D.gstore||{};const init=JSON.stringify(D.gstore[sk]||{}).replace(/</g,'\\u003c');
   const shim=`<script>(function(){var d=${init},t=0;function sync(){clearTimeout(t);t=setTimeout(function(){try{parent.postMessage({type:'fasl-storage',data:d},'*')}catch(e){}},300)}
@@ -1445,7 +1474,7 @@ Object.defineProperty(st,'length',{get:function(){return Object.keys(d).length}}
 function openPageGame(g,extra){if(!/^[a-z0-9_-]+\.html$/i.test(g.url||''))return;
   const q=new URLSearchParams();if(me())q.set('n',me().name);for(const k in (extra||{}))if(extra[k])q.set(k,extra[k]);const qs=q.toString();
   modal('');const bg=$('#layer .modal-bg');bg.className='game-full';bg.onclick=null;
-  bg.innerHTML=`<div class="gf-bar"><b>${esc(g.icon)} ${esc(g.title)}</b><span id="gfMsg" class="muted">${me()?'نتيجتك تُرسل للمعلم عند نهاية كل مرحلة':'وضع المعلم: للتجربة فقط'}</span><button class="btn coral sm" onclick="closeLayer()">✖ خروج</button></div><iframe id="gfFrame" title="${esc(g.title)}" src="${esc(g.url+(qs?'?'+qs:''))}" allow="autoplay; fullscreen"></iframe>`;
+  bg.innerHTML=`<div class="gf-bar"><b>${esc(g.icon)} ${esc(g.title)}</b><span id="gfMsg" class="muted">${g.url==='race.html'?(me()?'🏆 اجمع كؤوس السباق':'وضع المعلم: تابع السباق أو جرّبه'):me()?'نتيجتك تُرسل للمعلم عند نهاية كل مرحلة':'وضع المعلم: للتجربة فقط'}</span><button class="btn coral sm" onclick="closeLayer()">✖ خروج</button></div><iframe id="gfFrame" title="${esc(g.title)}" src="${esc(g.url+(qs?'?'+qs:''))}" allow="autoplay; fullscreen"></iframe>`;
   const f=$('#gfFrame');GF={frame:f,gid:g.id,last:0,sk:null,url:g.url};setTimeout(()=>{try{f.focus()}catch(e){}},400)}
 // طباعة ورقة العمل: الورقة داخل إطار محمي لا يسمح بالطباعة، فترسل نسخة ثابتة (بلا سكربت) وتُطبع هنا
 function printSheetHtml(d){const html=String(d&&d.html||'');if(!html||html.length>4e6)return;
@@ -1471,11 +1500,11 @@ window.addEventListener('message',e=>{
   if(!d||d.type!=='fasl-score'||!GF.frame||!GF.frame.isConnected||e.source!==GF.frame.contentWindow)return;
   const sc=Math.round(+d.score),mx=Math.round(+d.max);if(!isFinite(sc)||!isFinite(mx)||mx<1||mx>1000||sc<0||sc>mx)return;
   if(Date.now()-GF.last<1500)return;GF.last=Date.now();
-  const g=D.games.find(x=>x.id===GF.gid)||D.sheets.find(x=>x.id===GF.gid);const s=me();const m=$('#gfMsg');
+  const stH=(D.stories||[]).find(x=>x.id===GF.gid&&x.html);const g=D.games.find(x=>x.id===GF.gid)||D.sheets.find(x=>x.id===GF.gid)||stH;const s=me();const m=$('#gfMsg');
   if(!s){if(m)m.textContent=`وضع المعلم: النتيجة ${sc}/${mx} (لا تُحفظ)`;return}
   const det=typeof d.detail==='string'?d.detail.replace(/[<>]/g,'').slice(0,80):'';const parts=gfParts(d.parts);
   const ansX=GF.sheet&&GF.ans&&GF.ans.length?{ans:GF.ans.slice(0,150),kind:'sheet',dur:Math.round((Date.now()-(GF.start||Date.now()))/1000)}:{};if(GF.sheet)GF.ans=[];
-  D.scores.push(Object.assign({id:uid(),sid:s.id,gid:GF.gid,score:sc,max:mx,t:Date.now()},det?{detail:det}:{},parts?{parts}:{},ansX));notify(`🎮 ${s.name} أنهى «${g?g.title:'لعبة'}»${det?' ('+det+')':''} بنتيجة ${sc}/${mx}`,'results');save();
+  D.scores.push(Object.assign({id:uid(),sid:s.id,gid:GF.gid,score:sc,max:mx,t:Date.now()},stH?{kind:'story'}:{},det?{detail:det}:{},parts?{parts}:{},ansX));notify(`${stH?'📚':'🎮'} ${s.name} أنهى «${g?g.title:'لعبة'}»${det?' ('+det+')':''} بنتيجة ${sc}/${mx}`,'results');save();
   if(m){m.textContent=`🌟 سُجّلت نتيجتك: ${sc} من ${mx}`;m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop')}sfx('good')});
 /* mini games */
 const WORDS=[['ب','بطة','🦆'],['ت','تفاحة','🍎'],['س','سمكة','🐟'],['ق','قطة','🐱'],['ش','شمس','☀️'],['ف','فيل','🐘'],['ج','جمل','🐫'],['م','موز','🍌'],['ن','نحلة','🐝'],['ك','كرة','⚽'],['ز','زرافة','🦒'],['ح','حصان','🐴']];
@@ -1503,7 +1532,7 @@ const grpOf=sid=>((D.gstore||{})[sid+':grp']||{}).g==='g'?'g':'a';
 const GRP={a:'🏫 أول أ',g:'🌟 الضيوف'};
 function qStudents(){return QG==='all'?D.students:D.students.filter(s=>grpOf(s.id)===QG)}
 function asgFor(a,g){return !a.grp||g==='all'||a.grp===g}
-function qSL(){const seen=[];[...(D.assign||[])].filter(a=>asgFor(a,QG)).sort((a,b)=>(a.t||0)-(b.t||0)).forEach(a=>{const n=String(a.surah||'').trim();if(n&&!seen.includes(n))seen.push(n)});return seen}
+function qSL(){const seen=[];liveAsg().filter(a=>asgFor(a,QG)).sort((a,b)=>(a.t||0)-(b.t||0)).forEach(a=>{const n=String(a.surah||'').trim();if(n&&!seen.includes(n))seen.push(n)});return seen}
 function setQG(g){QG=g;try{localStorage.setItem('fasl_qg',g)}catch(e){}S.ui.sel=[];render()}
 function setGrp(sid,g){D.gstore=Object.assign({},D.gstore||{});if(g==='g')D.gstore[sid+':grp']={g:'g'};else delete D.gstore[sid+':grp'];save()}
 function qgBar(){const n=g=>D.students.filter(s=>grpOf(s.id)===g).length;
@@ -1512,6 +1541,10 @@ function grpEditor(){const draw=()=>`<div class="modal-h"><h3>⚙️ تصنيف 
   <p class="muted" style="margin:0">التصنيف يظهر لك فقط ولا يراه الطالب. اضغط على الطالب لنقله بين القسمين.</p>
   <div class="grp-cols">${['a','g'].map(g=>`<div class="grp-col ${g}"><h4>${GRP[g]} (${D.students.filter(s=>grpOf(s.id)===g).length})</h4>${D.students.filter(s=>grpOf(s.id)===g).map(s=>`<button class="grp-st" onclick="setGrp('${s.id}','${g==='a'?'g':'a'}');grpEditor()">${esc(s.name)} <span>${g==='a'?'← ضيف':'← أول أ'}</span></button>`).join('')||'<p class="muted">لا أحد</p>'}</div>`).join('')}</div>
   <button class="btn green" onclick="closeLayer();render()">تم ✅</button>`;modal(draw(),true)}
+function whoCopy(){const QL=qSL();if(!QL.length)return;const su=S.ui.su&&QL.includes(S.ui.su)?S.ui.su:QL[QL.length-1],QS=qStudents(),WS=QG==='g'?QS:QS.filter(s=>grpOf(s.id)!=='g');
+  const not=WS.filter(s=>status(s.id,su)!=='ok'),sn=/^سورة/.test(su)?su:'سورة '+su;
+  const txt=`📖 لم يسمّعوا ${sn} (${not.length}):\n`+not.map((s,i)=>`${i+1}. ${s.name}`).join('\n');
+  (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('✅ نُسخت القائمة، الصقها في واتساب'),()=>{form('انسخ القائمة',[{k:'t',label:'القائمة',type:'textarea',value:txt}],()=>{})})}
 function vQuran(){
   if(isAdmin()){
     const tab=S.ui.qt||'asg';
@@ -1530,35 +1563,73 @@ function vQuran(){
       <div class="card kashf"><table class="kt"><thead><tr><th>الطالب</th>${sl.map(x=>`<th class="c">${esc(x)}</th>`).join('')}<th class="c">✅</th></tr></thead><tbody>
       ${QS.map(s=>`<tr class="${MS&&sel.includes(s.id)?'ms-on':''}" ${MS?`onclick="msToggle('${s.id}')" style="cursor:pointer"`:''}><td class="kn">${MS?`<span class="ms-ck">${sel.includes(s.id)?'☑️':'⬜'}</span> `:''}${esc(s.name)}</td>${sl.map(x=>`<td class="c ck"><button class="kcell" ${cb(s.id,x)} aria-label="${esc(x)}">${ic(s.id,x)}</button></td>`).join('')}<td class="c"><b>${sl.filter(x=>status(s.id,x)==='ok').length}/${sl.length}</b></td></tr>`).join('')}</tbody></table>
       <div class="kl">${QS.map(s=>`<div class="kr ${MS&&sel.includes(s.id)?'ms-on':''}" ${MS?`onclick="msToggle('${s.id}')" style="cursor:pointer"`:''}><div class="kh"><b>${MS?`<span class="ms-ck">${sel.includes(s.id)?'☑️':'⬜'}</span> `:''}${esc(s.name)}</b><span class="pill ok">${sl.filter(x=>status(s.id,x)==='ok').length}/${sl.length}</span></div><div class="kc">${sl.map(x=>`<button class="kchip" ${cb(s.id,x)}>${ic(s.id,x)} ${esc(x)}</button>`).join('')}</div></div>`).join('')}</div></div>`}
-    const QL=qSL(),QS=qStudents();if(!QL.length)return tabs+qbar+'<div class="card lock"><div class="emoji">📖</div><p class="muted">لا توجد سور لهذا القسم بعد. أضف واجب تسميع وستظهر سورته هنا.</p></div>';const su=S.ui.su&&QL.includes(S.ui.su)?S.ui.su:QL[QL.length-1];const did=QS.filter(s=>status(s.id,su)==='ok'),not=QS.filter(s=>status(s.id,su)!=='ok');
+    const QL=qSL(),QS=qStudents();if(!QL.length)return tabs+qbar+'<div class="card lock"><div class="emoji">📖</div><p class="muted">لا توجد سور لهذا القسم بعد. أضف واجب تسميع وستظهر سورته هنا.</p></div>';const su=S.ui.su&&QL.includes(S.ui.su)?S.ui.su:QL[QL.length-1];const WS=QG==='g'?QS:QS.filter(s=>grpOf(s.id)!=='g');   // «من سمّع» بلا الضيوف (إلا في قسم الضيوف)
+    const did=WS.filter(s=>status(s.id,su)==='ok'),not=WS.filter(s=>status(s.id,su)!=='ok'),sn=esc(/^سورة/.test(su)?su:'سورة '+su);
     return tabs+qbar+`<label class="f" style="max-width:300px">اختر السورة<select class="input" onchange="S.ui.su=this.value;render()">${QL.map(x=>`<option ${x===su?'selected':''}>${x}</option>`).join('')}</select></label>
-      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))"><div class="card"><h3 style="color:var(--ok)">سمّعوا (${did.length})</h3><div class="sec-list" style="margin-top:10px">${did.map(s=>`<div class="row">${ava(s)}${esc(s.name)}</div>`).join('')||'<p class="muted">لا أحد بعد</p>'}</div></div>
-      <div class="card"><h3 style="color:var(--bad)">لم يسمّعوا (${not.length})</h3><div class="sec-list" style="margin-top:10px">${not.map(s=>`<div class="row">${ava(s)}${esc(s.name)} ${status(s.id,su)==='new'?'<span class="pill warn">بانتظارك</span>':''}</div>`).join('')||'<p class="muted">الجميع سمّع 🎉</p>'}</div></div></div>`;
+      <div class="who-h"><h2>📖 ${sn}</h2><button class="btn ghost sm" data-sfx onclick="whoCopy()">📋 نسخ قائمة «لم يسمّعوا»</button></div>
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))"><div class="card"><h3 style="color:var(--ok)">سمّعوا ${sn} (${did.length})</h3><div class="sec-list" style="margin-top:10px">${did.map(s=>`<div class="row">${ava(s)}${esc(s.name)}</div>`).join('')||'<p class="muted">لا أحد بعد</p>'}</div></div>
+      <div class="card"><h3 style="color:var(--bad)">لم يسمّعوا ${sn} (${not.length})</h3><div class="sec-list" style="margin-top:10px">${not.map(s=>`<div class="row">${ava(s)}${esc(s.name)} ${status(s.id,su)==='new'?'<span class="pill warn">بانتظارك</span>':''}</div>`).join('')||'<p class="muted">الجميع سمّع 🎉</p>'}</div></div></div>`;
   }
   return portalStudent();
 }
 
 /* Sheets */
 const FTYPE=t=>/html?$|text\/html/i.test(t)?['🧩','ورقة تفاعلية']:/pdf/i.test(t)?['📄','PDF']:/image/i.test(t)?['🖼️','صورة']:/word|docx?$/i.test(t)?['📝','Word']:/powerpoint|presentation|pptx?$/i.test(t)?['📊','عرض']:['📎','ملف'];
+/* ترتيب أوراق العمل: CX('_shG') = 'online' (التفاعلية أولاً) أو 'paper' (الورقية أولاً) أو '' (بلا تجميع)، و CX('_shList') ترتيب يدوي بالمعرّفات.
+   الورقة الجديدة (غير الموجودة في القائمة) تظهر أولاً. الاستبدال يضع ورقة جديدة مكان القديمة، والقديمة تبقى مؤرشفة (arch) لتبقى نتائجها. */
+const SH_NAME='_name';
+function shOrdered(){const L=CX('_shList')||[],ix=id=>{const i=L.indexOf(id);return i<0?-1:i},G=CX('_shG')||'';
+  const all=[{id:SH_NAME,kind:'paper',_fixed:true,t:9e15},...D.sheets.filter(x=>!x.arch)];
+  const base=all.map((x,n)=>({x,n,i:ix(x.id)})).sort((a,b)=>a.i<0&&b.i<0?(b.x.t||0)-(a.x.t||0)||a.n-b.n:a.i<0?-1:b.i<0?1:a.i-b.i).map(o=>o.x);
+  if(!G)return base;const gk=x=>x.kind===G?0:1;return base.map((x,n)=>({x,n})).sort((a,b)=>gk(a.x)-gk(b.x)||a.n-b.n).map(o=>o.x)}
+function shMove(id,d){const L=shOrdered(),i=L.findIndex(x=>x.id===id),j=i+d;if(i<0||j<0||j>=L.length)return;
+  const ids=L.map(x=>x.id);[ids[i],ids[j]]=[ids[j],ids[i]];setCX('_shList',ids);save();sfx('tap');render()}
+function shGroup(g){setCX('_shG',g);save();toast(g==='online'?'💻 التفاعلية في الأعلى':g==='paper'?'🖨️ الورقية في الأعلى':'✋ ترتيب يدوي');render()}
+function shArrows(x,L){if(!isAdmin())return '';const i=L.findIndex(y=>y.id===x.id),G=CX('_shG')||'',ok=j=>j>=0&&j<L.length&&(!G||L[j].kind===x.kind);
+  return `<span class="sh-mv"><button class="icon-btn" ${ok(i-1)?'':'disabled'} onclick="shMove('${x.id}',-1)" aria-label="انقلها للأعلى">⬆️</button><button class="icon-btn" ${ok(i+1)?'':'disabled'} onclick="shMove('${x.id}',1)" aria-label="انقلها للأسفل">⬇️</button></span>`}
 function vSheets(){
-  const f=S.ui.sf||'all';const list=D.sheets.filter(x=>f==='all'||x.kind===f);
+  const f=S.ui.sf||'all';const ord=shOrdered(),list=ord.filter(x=>f==='all'||x.kind===f);const G=CX('_shG')||'';
   return `<div class="sh-hero pop"><span class="sh-i">📝</span><div><h1>أوراق العمل</h1><p>اطبعها وحلّها، أو حلّها على الجهاز</p></div></div>
   <div class="sec-head"><div class="tabs">${[['all','الكل'],['paper','🖨️ ورقية'],['online','💻 إلكترونية']].map(t=>`<button class="${f===t[0]?'on':''}" onclick="S.ui.sf='${t[0]}';render()">${t[1]}</button>`).join('')}</div><div class="row" style="gap:6px">${isAdmin()?`<button class="btn ghost sm" onclick="sheetPrompt()">🎯 تعليمات الورقة الدقيقة</button>`:''}${adminBar('إضافة ورقة عمل','addSheet()')}</div></div>
-  <div class="grid">${f!=='online'?`<div class="card item sh-card" style="--sc:var(--orange)">
-    <div class="row" style="justify-content:space-between"><span class="emoji">✏️</span><span class="pill warn">ورقية للطباعة</span></div>
+  ${isAdmin()?`<div class="sh-ordbar"><b>↕️ ترتيب الأوراق:</b>${[['online','💻 التفاعلية أولاً'],['paper','🖨️ الورقية أولاً'],['','✋ يدوي']].map(t=>`<button class="${G===t[0]?'on':''}" onclick="shGroup('${t[0]}')">${t[1]}</button>`).join('')}<small class="muted">واستعمل ⬆️⬇️ على كل ورقة</small></div>`:''}
+  <div class="grid">${list.map(x=>x._fixed?`<div class="card item sh-card" style="--sc:var(--orange)">
+    <div class="row" style="justify-content:space-between"><span class="emoji">✏️</span>${shArrows(x,ord)}<span class="pill warn">ورقية للطباعة</span></div>
     <h4>أكتب اسمي ومدرستي</h4><p class="muted" style="margin:0">اكتب اسم الطالب الثلاثي واسم المدرسة، وتطلع الورقة جاهزة للطباعة أو PDF</p>
-    <div class="row"><a class="btn sun" data-sfx href="worksheet.html">🖨️ افتح واطبع</a></div></div>`:''}${list.map(x=>{const ft=x.file?FTYPE(x.ftype||x.fname||''):null;const paper=x.kind==='paper';return `<div class="card item sh-card" style="--sc:${paper?'var(--orange)':'var(--sky)'}">
-    <div class="row" style="justify-content:space-between"><span class="emoji">${ft?ft[0]:paper?'🖨️':'💻'}</span><span class="pill ${paper?'warn':'info'}">${paper?'ورقية للطباعة':'إلكترونية تفاعلية'}</span></div>
+    <div class="row"><a class="btn sun" data-sfx href="worksheet.html">🖨️ افتح واطبع</a></div></div>`:(()=>{const ft=x.file?FTYPE(x.ftype||x.fname||''):null;const paper=x.kind==='paper';return `<div class="card item sh-card" style="--sc:${paper?'var(--orange)':'var(--sky)'}">
+    <div class="row" style="justify-content:space-between"><span class="emoji">${ft?ft[0]:paper?'🖨️':'💻'}</span>${shArrows(x,ord)}<span class="pill ${paper?'warn':'info'}">${paper?'ورقية للطباعة':'إلكترونية تفاعلية'}</span></div>
     <h4>${esc(x.title)}</h4>${x.note?`<p class="muted" style="margin:0">${esc(x.note)}</p>`:''}${ft?`<small class="muted">${ft[1]}${x.size?' · '+kb(x.size):''}${x.html&&isAdmin()?(x.scores?' · ✓ تُسجَّل الدرجات':' · لا ترسل الدرجات'):''}</small>`:''}
-    <div class="row">${x.file?(x.html?`<button class="btn" data-sfx onclick="sfx('open');openSheet('${x.id}')">✏️ افتح وحلّ</button>`:`<button class="btn ${paper?'sun':''}" data-sfx onclick="sfx('open');openSheet('${x.id}')">${paper?'🖨️ افتح واطبع':'✏️ افتح وحلّ'}</button><button class="btn ghost sm" onclick="openSheet('${x.id}',1)">⬇️ تحميل</button>`)
-      :`<a class="btn ${paper?'sun':''}" href="${safeUrl(x.url)}" target="_blank" rel="noopener">${paper?'تحميل وطباعة':'ابدأ الحل'}</a>`}${isAdmin()&&x.html?`<button class="btn green sm" onclick="sheetReport('${x.id}')">📊 الكشف المفصل${(c=>c?` (${c})`:'')(new Set(D.scores.filter(r=>r.gid===x.id).map(r=>r.sid)).size)}</button>`:''}${delBtn(`confirmBox('حذف الورقة؟',()=>delSheet('${x.id}'))`)}</div></div>`}).join('')||(f==='online'?'<div class="card lock"><div class="emoji">📝</div><p class="muted">لا توجد أوراق بعد</p></div>':'')}</div>`;
+    <div class="row">${x.file?(x.html?`<button class="btn" data-sfx onclick="sfx('open');openSheet('${x.id}')">✏️ افتح وحلّ</button><button class="btn ghost sm" onclick="sheetPrint('${x.id}')">🖨️ طباعة</button>`:`<button class="btn ${paper?'sun':''}" data-sfx onclick="sfx('open');openSheet('${x.id}')">${paper?'🖨️ افتح واطبع':'✏️ افتح وحلّ'}</button><button class="btn ghost sm" onclick="openSheet('${x.id}',1)">⬇️ تحميل</button>`)
+      :`<a class="btn ${paper?'sun':''}" href="${safeUrl(x.url)}" target="_blank" rel="noopener">${paper?'تحميل وطباعة':'ابدأ الحل'}</a>`}${isAdmin()&&x.html?`<button class="btn green sm" onclick="sheetReport('${x.id}')">📊 الكشف المفصل${(c=>c?` (${c})`:'')(new Set(D.scores.filter(r=>r.gid===x.id).map(r=>r.sid)).size)}</button>`:''}${isAdmin()?`<button class="btn ghost sm" onclick="replaceSheet('${x.id}')">🔄 استبدال بورقة جديدة</button>`:''}${delBtn(`confirmBox('حذف الورقة؟',()=>delSheet('${x.id}'))`)}</div></div>`})()).join('')||(f==='online'?'<div class="card lock"><div class="emoji">📝</div><p class="muted">لا توجد أوراق بعد</p></div>':'')}</div>`;
 }
-async function openSheet(id,dl){const x=D.sheets.find(s=>s.id===id);if(!x||!x.file)return;if(x.html)return openFileGame(id,{id,title:x.title,icon:'📝',key:'sheet_'+id});toast('⏳ جارٍ فتح الملف...');
-  const b=await STORE.get('sheet_'+id);if(!b){toast('تعذّر فتح الملف، تحقق من الإنترنت');return}
-  const blob=b.type&&b.type!=='application/octet-stream'?b:new Blob([b],{type:x.ftype||'application/octet-stream'});const u=URL.createObjectURL(blob);
-  if(dl||!/pdf|image/i.test(blob.type)){const a=document.createElement('a');a.href=u;a.download=x.fname||x.title;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return}
-  if(/image/i.test(blob.type)){modal(`<div class="modal-h"><h3>${esc(x.title)}</h3><button class="icon-btn" onclick="closeLayer()" aria-label="إغلاق">✖️</button></div><img src="${u}" alt="${esc(x.title)}" style="border-radius:12px;width:100%"><a class="btn sun" href="${u}" download="${esc(x.fname||'worksheet')}" style="text-align:center">⬇️ تحميل للطباعة</a>`,true);return}
-  const w=window.open(u,'_blank');if(!w){const a=document.createElement('a');a.href=u;a.target='_blank';document.body.appendChild(a);a.click();a.remove()}setTimeout(()=>URL.revokeObjectURL(u),120000)}
+/* فتح الورقة للطباعة: نفتح النافذة فوراً مع الضغطة (حتى لا يمنعها iPhone/iPad)، ثم نضع فيها رابطاً موقّعاً للملف
+   (يعرضه المتصفح كـ PDF عادي فيه زر المشاركة/الطباعة). إن مُنعت النافذة نعرض زراً يفتحها بضغطة. */
+async function sheetUrl(id,dl,name){try{const [b,p]=pathFor('sheet_'+id);const {data,error}=await sb.storage.from(b).createSignedUrl(p,6*3600,dl?{download:name||true}:undefined);if(!error&&data&&data.signedUrl)return data.signedUrl}catch(e){}return null}
+function sheetLinkModal(x,u,img){modal(`<div class="modal-h"><h3>${esc(x.title)}</h3><button class="icon-btn" onclick="closeLayer()" aria-label="إغلاق">✖️</button></div>
+  ${img?`<img src="${u}" alt="${esc(x.title)}" style="border-radius:12px;width:100%">`:'<p style="margin:0">الورقة جاهزة 👇 افتحها ثم اضغط زر المشاركة <b>⬆️</b> ← <b>طباعة</b></p>'}
+  <a class="btn sun" href="${u}" target="_blank" rel="noopener" style="text-align:center">🖨️ افتح الورقة للطباعة</a>`,true)}
+/* طباعة الورقة التفاعلية: تُفتح في صفحة مستقلة (النافذة تُفتح فوراً مع الضغطة حتى لا يمنعها iPhone/iPad) وفيها زر «اطبع» */
+async function sheetPrint(id){const x=D.sheets.find(s=>s.id===id);if(!x)return;let w=null;
+  try{w=window.open('','_blank');if(w)w.document.write('<meta name="viewport" content="width=device-width"><p dir="rtl" style="font:22px sans-serif;text-align:center;margin-top:40vh">⏳ جارٍ تجهيز الورقة للطباعة…</p>')}catch(e){w=null}
+  let html='';try{const b=await STORE.get('sheet_'+id);html=b?await b.text():''}catch(e){}
+  if(!html){if(w)w.close();toast('تعذّر فتح الورقة، تحقق من الإنترنت');return}
+  const bar='<div class="fasl-pbar" style="position:fixed;top:10px;left:10px;z-index:2147483647;display:flex;gap:8px"><button onclick="window.print()" style="font:800 20px sans-serif;padding:12px 18px;border-radius:14px;border:0;background:#f59e0b;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.25)">🖨️ اطبع</button></div><style>@media print{.fasl-pbar{display:none!important}}</style>';
+  html=/<\/body>/i.test(html)?html.replace(/<\/body>/i,bar+'</body>'):html+bar;
+  if(w&&!w.closed){w.document.open();w.document.write(html);w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch(e){}},1200);return}
+  const u=URL.createObjectURL(new Blob([html],{type:'text/html'}));setTimeout(()=>URL.revokeObjectURL(u),30*60000);sheetLinkModal(x,u)}
+async function openSheet(id,dl){const x=D.sheets.find(s=>s.id===id);if(!x||!x.file)return;if(x.html)return openFileGame(id,{id,title:x.title,icon:'📝',key:'sheet_'+id});
+  const kind=/pdf/i.test(x.ftype||'')||/\.pdf$/i.test(x.fname||'')?'pdf':/image/i.test(x.ftype||'')||/\.(png|jpe?g|webp|gif|heic)$/i.test(x.fname||'')?'img':'other';
+  let w=null;if(!dl&&kind==='pdf'){try{w=window.open('','_blank');if(w)w.document.write('<meta name="viewport" content="width=device-width"><p dir="rtl" style="font:22px sans-serif;text-align:center;margin-top:40vh">⏳ جارٍ فتح الورقة…</p>')}catch(e){w=null}}
+  toast('⏳ جارٍ فتح الملف...');
+  const u=await sheetUrl(id,dl||kind==='other',x.fname||x.title);
+  if(u){if(dl||kind==='other'){if(w)w.close();const a=document.createElement('a');a.href=u;a.download=x.fname||x.title;document.body.appendChild(a);a.click();a.remove();return}
+    if(kind==='img')return sheetLinkModal(x,u,true);
+    if(w&&!w.closed){w.location.href=u;return}return sheetLinkModal(x,u)}
+  /* احتياط: تحميل الملف نفسه */
+  const b=await STORE.get('sheet_'+id);if(!b){if(w)w.close();toast('تعذّر فتح الملف، تحقق من الإنترنت');return}
+  const blob=b.type&&b.type!=='application/octet-stream'?b:new Blob([b],{type:x.ftype||'application/octet-stream'});const bu=URL.createObjectURL(blob);setTimeout(()=>URL.revokeObjectURL(bu),30*60000);
+  if(dl||kind==='other'){if(w)w.close();const a=document.createElement('a');a.href=bu;a.download=x.fname||x.title;document.body.appendChild(a);a.click();a.remove();return}
+  if(kind==='img')return sheetLinkModal(x,bu,true);
+  if(w&&!w.closed){w.location.href=bu;return}sheetLinkModal(x,bu)}
 /* ---------- الكشف المفصل لأوراق العمل: كل طالب، كل سؤال، والفصل كاملاً ---------- */
 function rpPick(list,mode){if(!list.length)return null;const a=list.slice().sort((x,y)=>x.t-y.t);return mode==='last'?a[a.length-1]:mode==='best'?a.slice().sort((x,y)=>(y.score/y.max)-(x.score/x.max)||x.t-y.t)[0]:a[0]}
 /* درجات أجزاء الورقة (مثل: السؤال الأول 13.5 من 20) ترسلها الورقة في fasl-score كـ parts:[{t,s,m}] */
@@ -1578,6 +1649,10 @@ function rpData(id,mode){const recs=(D.scores||[]).filter(r=>r.gid===id);const b
   [...chosen.values()].sort((a,b)=>a.t-b.t).forEach(r=>rpFirst(r).forEach((x,q)=>{if(!qs.includes(q))qs.push(q)}));
   return {recs,by,chosen,qs}}
 const pct=(a,b)=>b?Math.round(a/b*100):0;
+/* من دخل وحلّ الورقة ومن لم يدخل — في أعلى الكشف */
+function rpWho(id,done,notDone,chosen){const rank=done.map(s=>({s,r:chosen.get(s.id)})).sort((a,b)=>b.r.score/b.r.max-a.r.score/a.r.max);
+  return `<div class="rp-who"><div class="rp-wc ok"><h4>✅ دخلوا وحلّوا (${done.length})</h4><div class="rp-rank">${rank.map(v=>{const p=pct(v.r.score,v.r.max);return `<button class="rp-chip ${p>=80?'ok':p>=50?'warn':'bad'}" onclick="sheetReport('${id}',{tab:'student',sid:'${v.s.id}'})">${esc(v.s.name)} <b>${v.r.score}/${v.r.max}</b></button>`}).join('')||'<span class="muted">لا أحد بعد</span>'}</div></div>
+    <div class="rp-wc no"><h4>⬜ لم يدخلوا (${notDone.length})</h4><div class="rp-rank">${notDone.map(s=>`<span class="rp-chip none">${esc(s.name)}</span>`).join('')||'<span class="muted">الجميع حلّ 🎉</span>'}</div></div></div>`}
 function sheetReport(id,opt){const x=D.sheets.find(s=>s.id===id);if(!x)return;const U=S.ui.rp=Object.assign({id,tab:'class',mode:'first',sid:''},S.ui.rp&&S.ui.rp.id===id?S.ui.rp:{},opt||{});
   const {recs,by,chosen,qs}=rpData(id,U.mode);const st=D.students;const PN=rpPartNames(chosen);const done=st.filter(s=>by.has(s.id)),notDone=st.filter(s=>!by.has(s.id));
   const avg=done.length?Math.round(done.reduce((a,s)=>{const r=chosen.get(s.id);return a+r.score/r.max},0)/done.length*100):0;
@@ -1595,16 +1670,17 @@ function sheetReport(id,opt){const x=D.sheets.find(s=>s.id===id);if(!x)return;co
         <div class="rp-qd">${Object.keys(wrongAns).length?`<div><b>الإجابات الخاطئة الأكثر:</b> ${Object.entries(wrongAns).sort((a,b)=>b[1]-a[1]).map(([a,n])=>`<span class="pill bad">«${esc(a)}» ${n} ${n===1?'طالب':'طلاب'}</span>`).join(' ')}</div>`:''}
         ${bad.length?`<div><b>أخطأ فيه:</b> ${bad.map(v=>`<a href="#" onclick="event.preventDefault();sheetReport('${id}',{tab:'student',sid:'${v.s.id}'})">${esc(v.s.name)}</a>`).join('، ')}</div>`:'<div>🎉 أجاب الجميع إجابة صحيحة</div>'}
         ${ok.length?`<div class="muted"><b>أصاب فيه:</b> ${ok.map(v=>esc(v.s.name)).join('، ')}</div>`:''}</div></details>`}).join('');
-    const rank=done.map(s=>({s,r:chosen.get(s.id)})).sort((a,b)=>b.r.score/b.r.max-a.r.score/a.r.max);
-    body=stats+rpPartsTable(id,chosen,done)+(qs.length?`<h4>تحليل الأسئلة <small class="muted">(اضغط على السؤال للتفاصيل — مرتبة كما في الورقة)</small></h4><div class="rp-qs">${rows}</div>`:`<p class="muted">هذه الورقة ترسل الدرجة فقط بدون تفاصيل الأسئلة.</p>`)+
-      `<h4>درجات الطلاب</h4><div class="rp-rank">${rank.map(v=>{const p=pct(v.r.score,v.r.max);return `<button class="rp-chip ${p>=80?'ok':p>=50?'warn':'bad'}" onclick="sheetReport('${id}',{tab:'student',sid:'${v.s.id}'})">${esc(v.s.name)} <b>${v.r.score}/${v.r.max}</b></button>`}).join('')}</div>
-      ${notDone.length?`<h4>لم يحلّ بعد (${notDone.length})</h4><p class="muted">${notDone.map(s=>esc(s.name)).join('، ')}</p>`:''}`}
+    body=stats+rpWho(id,done,notDone,chosen)+rpPartsTable(id,chosen,done)+(qs.length?`<h4>تحليل الأسئلة <small class="muted">(اضغط على السؤال للتفاصيل — مرتبة كما في الورقة)</small></h4><div class="rp-qs">${rows}</div>`:`<p class="muted">هذه الورقة ترسل الدرجة فقط بدون تفاصيل الأسئلة.</p>`)+
+      ''}
   else if(U.tab==='student'){const sid=U.sid&&by.has(U.sid)?U.sid:(done[0]||{}).id;const list=(by.get(sid)||[]).slice().sort((a,b)=>a.t-b.t);
     body=`<label class="f" style="max-width:340px">الطالب<select class="input" onchange="sheetReport('${id}',{sid:this.value})">${done.map(s=>`<option value="${s.id}" ${s.id===sid?'selected':''}>${esc(s.name)} — ${(by.get(s.id)||[]).length} محاولة</option>`).join('')}</select></label>`+
       list.map((r,k)=>{const m=rpFirst(r),p=pct(r.score,r.max);return `<div class="rp-att"><div class="row" style="justify-content:space-between"><b>المحاولة ${k+1} <small class="muted">${fmt(r.t)}${r.dur?` · ⏱️ ${Math.floor(r.dur/60)}:${String(r.dur%60).padStart(2,'0')}`:''}</small></b><span class="rp-p ${p>=80?'ok':p>=50?'warn':'bad'}">${r.score}/${r.max} · ${p}%</span></div>
         ${r.parts&&r.parts.length?`<div class="rp-pl">${r.parts.map(q=>`<span class="pill">${esc(q.t)}: <b>${rpN(q.s)}</b> من ${rpN(q.m)}</span>`).join('')}</div>`:''}
         ${m.size?`<table class="rp-t"><thead><tr><th>#</th><th>السؤال</th><th>إجابة الطالب</th><th class="c">النتيجة</th></tr></thead><tbody>${[...m.values()].map((a,i)=>`<tr class="${a.ok?'':'rp-wrong'}"><td>${i+1}</td><td>${esc(a.q)}</td><td>${esc(a.a||'—')}${!a.ok&&a.r?`<br><small class="muted">الصحيحة: ${esc(a.r)}</small>`:''}${a.tries>1?`<br><small class="muted">🔁 حاول ${a.tries} مرات</small>`:''}</td><td class="c">${a.ok?'✅':'❌'}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">الدرجة فقط (لا توجد تفاصيل أسئلة لهذه المحاولة).</p>'}</div>`}).join('')}
-  else{body=stats+(qs.length?`<div class="rp-mx-wrap"><table class="rp-mx"><thead><tr><th>الطالب</th>${qs.map((q,i)=>`<th title="${esc(q)}">س${i+1}</th>`).join('')}${PN.map(p=>`<th>${esc(p.t)}</th>`).join('')}<th>الدرجة</th></tr></thead><tbody>
+  else{const mxl=`<div class="rp-mxl">${done.map(s=>{const r=chosen.get(s.id),m=rpFirst(r),p=pct(r.score,r.max);return `<div class="rp-mr"><div class="rp-mh"><a href="#" onclick="event.preventDefault();sheetReport('${id}',{tab:'student',sid:'${s.id}'})">${esc(s.name)}</a><span class="rp-p ${p>=80?'ok':p>=50?'warn':'bad'}">${r.score}/${r.max}</span></div>
+      ${PN.length?`<div class="rp-pl">${PN.map(q=>{const v=rpPartOf(r,q.t);return `<span class="pill">${esc(q.t)}: <b>${v?rpN(v.s):'—'}</b></span>`}).join('')}</div>`:''}
+      <div class="rp-cells">${qs.map((q,i)=>{const a=m.get(q);return `<i class="${a?(a.ok?'y':'n'):''}" title="${esc(q)}">${i+1}</i>`}).join('')}</div></div>`}).join('')}</div>`;
+    body=stats+rpWho(id,done,notDone,chosen)+(qs.length?mxl+`<div class="rp-mx-wrap"><table class="rp-mx"><thead><tr><th>الطالب</th>${qs.map((q,i)=>`<th title="${esc(q)}">س${i+1}</th>`).join('')}${PN.map(p=>`<th>${esc(p.t)}</th>`).join('')}<th>الدرجة</th></tr></thead><tbody>
       ${st.map(s=>{const r=chosen.get(s.id);if(!r)return `<tr class="rp-none"><td>${esc(s.name)}</td>${qs.map(()=>'<td>—</td>').join('')}${PN.map(()=>'<td>—</td>').join('')}<td>لم يحل</td></tr>`;const m=rpFirst(r);
         return `<tr><td><a href="#" onclick="event.preventDefault();sheetReport('${id}',{tab:'student',sid:'${s.id}'})">${esc(s.name)}</a></td>${qs.map(q=>{const a=m.get(q);return a?`<td class="${a.ok?'y':'n'}" title="${esc(a.a||'')}">${a.ok?'✓':'✗'}</td>`:'<td>—</td>'}).join('')}${PN.map(p=>{const v=rpPartOf(r,p.t);return `<td><b>${v?rpN(v.s):'—'}</b></td>`}).join('')}<td><b>${r.score}/${r.max}</b></td></tr>`}).join('')}
       <tr class="rp-foot"><td>نسبة الإصابة</td>${qs.map(q=>{const res=done.map(s=>rpFirst(chosen.get(s.id)).get(q)).filter(Boolean);return `<td>${pct(res.filter(a=>a.ok).length,res.length)}%</td>`}).join('')}${PN.map(p=>{const v=done.map(s=>rpPartOf(chosen.get(s.id),p.t)).filter(Boolean);return `<td>${v.length?pct(v.reduce((a,x)=>a+x.s,0),v.reduce((a,x)=>a+x.m,0)):0}%</td>`}).join('')}<td>${avg}%</td></tr></tbody></table></div>
@@ -1637,6 +1713,19 @@ function addSheet(){form('📝 إضافة ورقة عمل',[{k:'title',label:'ع
     D.sheets.unshift({id,title:v.title,kind:v.kind,note:v.note,file:true,fname:v.file.name,ftype:v.file.type||'',size:v.file.size,t:Date.now()});save();toast('✅ رُفعت ورقة العمل');return}
   if(!/^https:\/\//.test(v.url))return 'الرابط يجب أن يبدأ بـ https://';D.sheets.unshift({id,title:v.title,kind:v.kind,note:v.note,url:v.url,t:Date.now()});save();toast('تمت الإضافة')})}
 
+/* 🔄 استبدال ورقة بورقة جديدة (وحدة جديدة) في نفس مكانها: معرّف جديد ليبدأ كشفها من جديد، والقديمة تُؤرشف (لا تظهر) وتبقى نتائجها في النتائج */
+function replaceSheet(oid){const o=D.sheets.find(x=>x.id===oid);if(!o)return;
+  form('🔄 استبدال «'+o.title+'» بورقة جديدة',[{k:'title',label:'عنوان الورقة الجديدة',value:o.title},{k:'kind',label:'النوع',type:'select',value:o.kind,options:[['paper','🖨️ ورقية (للطباعة)'],['online','💻 إلكترونية (تُحل على الجهاز)']]},{k:'file',label:'📁 ملف الورقة الجديدة: HTML تفاعلية، أو PDF، أو صورة، أو Word',type:'file',accept:'.html,.htm,text/html,.pdf,image/*,.doc,.docx,.ppt,.pptx'},{k:'url',label:'🔗 أو رابط الورقة الجديدة',type:'url',ph:'https://...'},{k:'note',label:'ملاحظة للطالب (اختياري)',value:o.note||''}],async v=>{
+    if(!v.title)return 'اكتب عنوان الورقة';if(!v.file&&!v.url)return 'ارفع ملف الورقة الجديدة أو الصق رابطها';const id=uid();let rec;
+    if(v.file){if(v.file.size>20e6)return 'الملف كبير جداً (الحد 20MB)';const isH=/\.html?$/i.test(v.file.name||'')||/html/i.test(v.file.type||'');
+      if(isH){let txt='';try{txt=await v.file.text()}catch(e){return 'تعذّرت قراءة الملف'}if(!/<html|<!doctype|<script|<body/i.test(txt))return 'هذا ليس ملف HTML صحيحاً';
+        try{await STORE.put('sheet_'+id,new Blob([txt],{type:'text/html'}))}catch(e){return 'تعذّر رفع الملف، تحقق من الإنترنت'}
+        rec={id,title:v.title,kind:'online',note:v.note,file:true,html:true,scores:/fasl-score/.test(txt),fname:v.file.name,ftype:'text/html',size:v.file.size,t:Date.now()}}
+      else{try{await STORE.put('sheet_'+id,v.file)}catch(e){return 'تعذّر رفع الملف، تحقق من الإنترنت'}rec={id,title:v.title,kind:v.kind,note:v.note,file:true,fname:v.file.name,ftype:v.file.type||'',size:v.file.size,t:Date.now()}}}
+    else{if(!/^https:\/\//.test(v.url))return 'الرابط يجب أن يبدأ بـ https://';rec={id,title:v.title,kind:v.kind,note:v.note,url:v.url,t:Date.now()}}
+    const ids=shOrdered().map(x=>x.id),k=ids.indexOf(oid);if(k>=0)ids[k]=id;
+    D.sheets=D.sheets.map(x=>x.id===oid?Object.assign({},x,{arch:Date.now(),by:id}):x);D.sheets.unshift(rec);setCX('_shList',ids);save();
+    toast('✅ استُبدلت الورقة في نفس مكانها، ونتائج الورقة القديمة محفوظة في النتائج');render()})}
 /* Letters */
 /* ---------- طريقة كتابة الحروف: حسب منهج لغتي ---------- */
 const CURR=[
@@ -1688,7 +1777,7 @@ const dwT=l=>l==='أ'?'ا':l==='هـ'?'ه':l;
 function dwStarts(w,l){const k=dwKey(w),t=dwT(l);return k.length>1&&(k[0]===t||(k.startsWith('ال')&&k[2]===t))}
 // الحرف الملوّن يبقى متصلاً بجيرانه: نضع رابط الاتصال (ZWJ) فقط حيث يتصل الحرفان فعلاً، وإلا ظهر ذيل زائد (مثل «ـشمس»)
 const NOLEFT='اأإآٱدذرزوؤةء',ZWJ='‍';const isAr=c=>/[ء-ي]/.test(c||'');
-function dwMark(v,l){const t=dwT(l),H=/[ً-ٰٟ]/,chars=[...v];let out='';
+function dwMark(v,l){if(!l)return esc(v);const t=dwT(l),H=/[ً-ٰٟ]/,chars=[...v];let out='';
   const prevBase=i=>{for(let j=i-1;j>=0;j--)if(!H.test(chars[j]))return chars[j];return ''},nextBase=i=>{for(let j=i+1;j<chars.length;j++)if(!H.test(chars[j]))return chars[j];return ''};
   for(let i=0;i<chars.length;i++){const c=chars[i];const n=dwKey(c);
     if(n&&n===t){const p=prevBase(i);let seg=c;while(i+1<chars.length&&H.test(chars[i+1]))seg+=chars[++i];const nx=nextBase(i);
@@ -2323,7 +2412,7 @@ function petCard(){const s=me();if(!s)return '';const showPet=!OFF('pet'),showSk
   return `<section class="pt-card"><button class="pt-pic st${st}" onclick="petJourney()" aria-label="رحلة ${esc(info[1])}"><img src="${petImg(p.a,st)}" alt="${esc(info[1])} — ${PET_ST[st].n}" decoding="async">${st===0?crackSVG(jrCracks(s.id),jrOn().length):''}<span class="pt-lv">${arN(st+1)}/٤</span></button>
     <div class="pt-b"><h3>${info[2]} ${esc(info[1])}</h3><span class="pt-stn">${PET_ST[st].n}</span>
       <div class="pt-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pc}"><i style="width:${pc}%"></i></div>
-      <p class="pt-left">${st===0&&jrOn().length?(()=>{const n=jrOn().length,c=jrCracks(s.id),l=n-c;return `🐣 يفقس بعد <b><bdi>${arN(l)}</bdi> ${l===1?'محطة':l===2?'محطتين':'محطات'}</b> من رحلة بطلي`})():nx?`${st===0?'🐣 يفقس':'⬆️ يكبر'} بعد <b><bdi>${arN(left)}</bdi> ${left===1?'نشاط':left===2?'نشاطين':left<=10?'أنشطة':'نشاطاً'}</b>`:'🏆 وصل إلى أعلى مرحلة!'}</p>
+      <p class="pt-left">${st===0&&jrOn().length?(()=>{const n=jrOn().length,c=jrCracks(s.id),l=n-c;return `🐣 يفقس بعد <b><bdi>${arN(l)}</bdi> ${l===1?'محطة':l===2?'محطتين':'محطات'}</b> من رحلة بطلي`})():nx&&jrOn().length?`⬆️ يكبر بعد <b><bdi>${arN(left)}</bdi> ⭐</b> من رحلة بطلي`:nx?`${st===0?'🐣 يفقس':'⬆️ يكبر'} بعد <b><bdi>${arN(left)}</bdi> ${left===1?'نشاط':left===2?'نشاطين':left<=10?'أنشطة':'نشاطاً'}</b>`:'🏆 وصل إلى أعلى مرحلة!'}</p>
       <div class="row pt-acts"><button class="btn sm ghost" onclick="petJourney()">📈 مراحل بطلي</button>${st===0?`<button class="btn sm ghost" onclick="petPick()">🔄 غيّر البيضة</button>`:''}</div></div>
     ${jrRow(s)}${skHtml?`<div class="pt-sk">${skHtml}</div>`:''}</section>`}
 function petPick(){const s=me();if(!s)return;const cur=petOf(s.id);if(cur&&petStage(s.id)>0)return toast('فقست بيضتك، لا يمكن تغييرها الآن 🐣');
@@ -2335,7 +2424,7 @@ function petChoose(a){const s=me();if(!s||!petInfo(a))return;const cur=petOf(s.i
   toast(jrOn().length?`🥚 بيضة ${petInfo(a)[1]} لك! أكمل محطات رحلة بطلي لتفقس`:`🥚 بيضة ${petInfo(a)[1]} لك! أنجز ${arN(PET_ST[1].at)} أنشطة لتفقس`);render()}
 function petJourney(sid){const s=sid?stu(sid):me();if(!s)return;const p=petOf(s.id);if(!p)return;const info=petInfo(p.a),st=petStage(s.id),xp=petXP(s.id);
   modal(`<div class="pt-jr"><h2>🗺️ رحلة ${esc(info[1])}</h2><p class="muted">${sid?esc(s.name)+' · ':''}${xp?`أنجزت <bdi>${arN(xp)}</bdi> ${xp===1?'نشاطاً واحداً':xp===2?'نشاطين':xp<=10?'أنشطة':'نشاطاً'} حتى الآن`:'لم تبدأ الأنشطة بعد، كل نشاط خطوة!'}</p>
-    <ol class="pt-steps">${PET_ST.map((x,i)=>`<li class="${i<=st?'got':'lock'} ${i===st?'now':''}"><span class="pt-sp"><img src="${petImg(p.a,i)}" alt="${i<=st?esc(x.n):''}" loading="lazy" decoding="async">${i>st?'<em aria-hidden="true">🔒</em>':''}</span><b>${x.n}</b><small>${i===0?'البداية':i<=st?'✔ وصلت':i===1&&jrOn().length?'بعد محطات رحلة بطلي':`بعد <bdi>${arN(x.at)}</bdi> نشاطاً`}</small></li>`).join('')}</ol>
+    <ol class="pt-steps">${PET_ST.map((x,i)=>`<li class="${i<=st?'got':'lock'} ${i===st?'now':''}"><span class="pt-sp"><img src="${petImg(p.a,i)}" alt="${i<=st?esc(x.n):''}" loading="lazy" decoding="async">${i>st?'<em aria-hidden="true">🔒</em>':''}</span><b>${x.n}</b><small>${i===0?'البداية':i<=st?'✔ وصلت':i===1&&jrOn().length?'بعد محطات رحلة بطلي':jrOn().length?`بعد <bdi>${arN(x.at)}</bdi> ⭐`:`بعد <bdi>${arN(x.at)}</bdi> نشاطاً`}</small></li>`).join('')}</ol>
     <button class="btn green" onclick="closeLayer()">حسناً</button></div>`,true)}
 /* لوحة المعلم: حيوانات الفصل والإجازات */
 function petAdmin(){if(OFF('pet')&&OFF('streak'))return '';const rows=D.students.map(s=>({s,p:petOf(s.id),st:petStage(s.id),sk:streakOf(s.id).n}));const hol=(CX('_hol')||[]);
@@ -2378,27 +2467,71 @@ const dcOkW=w=>!DC_SKIP.has(w)&&!/[ءئؤ]/.test(w)&&!/[أإآ]/.test(w.slice(1)
 function dcWords(sid,d){const all=[...new Set(String(DLW[d.l]||'').split(' ').filter(Boolean))].filter(dcOkW);const easy=all.filter(w=>dwKey(w).length<=5),pool=(easy.length>=5?easy:all).slice();
   let r=hsh(String(sid)+todayKey()+d.l)||1;const rnd=()=>(r=(r*1103515245+12345)>>>0)/4294967296;
   for(let i=pool.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}return pool.slice(0,5)}
+/* ---------- 🗺️ رحلة بطلي اليومية (مستقلة عن حرف اليوم) ----------
+   كلمات «نشاط قرائي» (ملف المعلم، الصفحات ١–١٢) في DLY_W. كل يوم يختار الطالب: 🌱 سهل (كلمة واحدة) أو 🔥 تحدٍّ (كلمتان، نجوم مضاعفة).
+   الكلمات عشوائية لكل طالب ويوم ولا تتكرر حتى تنتهي، وتُحفظ في gstore[sid+':dly:'+اليوم]={m:'e'|'c',w:[...],t}. والمستوى يُغيَّر قبل أول محطة فقط.
+   المحطات الأربع (إملاء/ركّب/حركات/سريعة) تعمل على كلمات اليوم، والنتائج gid 'dly_dc'/'dly_rk'/'dly_hk'/'dly_fw'.
+   هي طريق «بطلي الصغير»: تشقّ البيضة حتى تفقس، ثم تغذّيه (⭐ لكل محطة في اليوم، ⭐⭐ في التحدي) حتى ١٢ ثم ٣٠ نجمة. */
+const DLY_W='صَبَرَ رَصَدَ صَدَرَ نَصَرَ بَصَلُ بَصَرُ نُصِرَ نُصِبَ صَادَ صَامَ صُوصُ صَالَ صَبْرُ مِصْرُ نَصْرُ رَصْدُ رَصِيدُ مُصَابُ نَصِيدُ نَصُومُ دَفَنَ رَدَفَ فَرَمَ رَصَفَ نَفَرُ فُرَصُ فُصِلَ صُرِفَ فِيلُ صُوفُ فُولُ رِيفُ صَفْ رَفْ صِفْرُ فَصْلُ رُفُوفُ فَاصِلُ صُفُوفُ رَفِيفُ دَرَسَ سَرَدَ رَسَبَ فَرَسَ سَفَرُ سُفُنُ سُبُلُ رُسِمَ سَامَ سُورُ سَاحَ سِيمَ نَسْرُ دَرْسُ نَسْلُ رَسْمُ رَسُولُ سَالِمُ سَافَرَ رُسُومُ قَسَمَ رَقَدَ نَقَرَ قَدَرُ فُقِدَ صُقِلَ قَمَرٌ قَلَمٌ قَامَ قِيلَ قَالَ قُوتٌ رَقْمٌ قِرْدُ قُفْلٌ صَقْرٌ رَقِيقُ رُقُودٌ قَاسِمٌ مِنْقَارٌ بَتَرَ نَبَتَ فَتَلَ فَتَحَ تَلِدُ تَصِلُ فُتِنَ تَرِدُ تِينُ تُوتٌ تَابَ تِيمٌ مِتْرٌ تَمْرٌ رِتْمُ فَتْحٌ قِتَالٌ رَتِيلُ فُتُورُ تُنْبِتُ فُسْتَانٌ تَرْتِيلٌ تَصْدِيقٌ أَقْلَامٍ دَحَرَ سَبَحَ رَحِمَ حَرِصَ مُسِحَ حَسِبَ حُمِدَ حُسِمَ حِيلَ حَالٌ حُوتٌ حُورٌ بَحْرٌ مِلْحٌ لَحْمٌ نَحْلٌ حَارِسٌ تَحْرُسُ رَحِيمٌ مَسْبَحٌ مِفْتَاحٌ تِمْسَاحٌ مِحْرَابٌ صَفَحَاتٌ بَدَأَ رَأَسَ سَأَلَ أَدَبُ أَصِفُ إِرَمُ قُرِئَ سُئِلَ آيَةٌ آيِلٌ رَأَى آسِرٌ فَأْسٌ رَأْسٌ ذِئْبٌ بِئْرٌ أَصْرِفُ أَبْدَأُ سُؤَالٌ مُؤْمِنٌ مَأْسُورٌ إِيمَانٌ إِحْسَانٌ الْأَبْرَارُ طَرَدَ نَطَقَ رَبَطَ طَرَقَ مَطَرُ فُطِرَ طُحِنَ حُطِبَ طَافَ طُورٌ طِيبٌ طُولٌ طِفْلٌ سَطْرٌ طَيْرٌ قَطْرٌ مَطَارٌ قَطْرَةٌ فَطِينٌ فِطْرَةٌ مِطْرَقَةٌ أَمْطَارٌ أَطْبَاقٌ مَطْحُونٌ زَأَرَ حَزَمَ بَرَزَ مَزَحَ تَزِنُ رُزِقَ لَزِمَ زُحِلَ زَارَ زَاحَ زِيرٌ زُورٌ رِزْقٌ حَزْمٌ مَوْزٌ حُزْنٌ زَامَلَ أَزْرَقٌ حَزِينٌ غَزَالٌ زِلْزَالٌ تِلْفَازٌ مِيزَانٌ مِزْمَارٌ وَزَنَ وَقَفَ وَصَفَ وَقَعَ وَلَدُ صُوَرُ وَسَطُ وَطَنُ فُولٌ حُوتٌ دَوِي رَوَى دَلْوٌ وَرْدٌ صَوْمٌ لَوْحٌ طَوِيلٌ مَوْعِدٌ دَوَاءٌ صَوْلَةٌ أَلْوَانٌ أَنْوَارٌ أَشْوَاقٌ طَاوُوسٌ حَجَبَ سَجَدَ جَلَسَ جَرَحَ جَمَلُ حَجَرُ رُجِمَ تَجِدُ جَاءَ جُورٌ جَادَ جِيلٌ فَجْرٌ أَجْرٌ مَوْجٌ نَجْمٌ رِجَالٌ أُجُورٌ مُجَابٌ رَجِيمٌ مَجْلِسٌ فَجْأَةٌ مَسَاجِدُ حِجَارَةٌ تَجْوِيدٌ أَحْجَارٌ أَجْرَاسٌ مَجْرُوحَةٍ شَرَدَ شَرَحَ نَشَأَ نَشَرَ شَرِبَ بَشَرُ حُشِرَ شُطِرَ شَابَ شُورٌ مَشَى شِيبٌ رُشْدٌ شَمْسٌ قِشْرٌ مِشْطٌ شَرَابٌ نَشِيطٌ شَاشَةٌ قُشُورٌ أَشْرَحُ مِشْعَلُ مَشْتَلٌ يُشْفَى شَاحِنَةٌ أُنْشُودَةٍ مِنْشَارٌ مُسْتَشْفَى';
+// كلمات لا تُعطى للطالب يومياً: معناها غير مناسب أو غريب على الصف الأول، أو نطقها ملتبس في التسجيل (تحقق scribe_v1)
+const DLY_BAD=new Set('رُجِمَ رَجِيمٌ فُتِنَ قِتَالٌ إِرَمُ آيِلٌ آسِرٌ دَوِي حُطِبَ زُحِلَ صَوْلَةٌ رِتْمُ تِيمٌ سِيمَ صَالَ نَصِيدُ نَصُومُ شُطِرَ حُشِرَ رَتِيلُ مَأْسُورٌ طَافَ تَرِدُ مَشَى'.split(' '));
+let _dlyP=null;
+function dlyPool(){if(_dlyP)return _dlyP;return _dlyP=[...new Set(DLY_W.split(' ').filter(Boolean))].filter(w=>!DLY_BAD.has(w)&&!/ٍ$/.test(w)&&dcOkW(w)&&dwKey(w).length>=3&&dwKey(w).length<=5&&rkParts(w).some(p=>p.f))}
+const JRG={dict:'dly_dc',build:'dly_rk',hlab:'dly_hk',flash:'dly_fw'};
+const dlyKey=(sid,day)=>sid+':dly:'+(day||todayKey());
+const dlyGet=sid=>(D.gstore||{})[dlyKey(sid)]||null;
+const dlyDoneT=(sid,j)=>(D.scores||[]).some(x=>x.sid===sid&&x.gid===JRG[j[0]]&&todayKeyOf(x.t)===todayKey());
+const dlyStarted=sid=>JR.some(j=>dlyDoneT(sid,j));
+function dlyPick(sid,n,keep){const P=dlyPool(),used=new Set(keep||[]);Object.keys(D.gstore||{}).forEach(k=>{if(k.startsWith(sid+':dly:')&&k!==dlyKey(sid))((D.gstore[k]||{}).w||[]).forEach(w=>used.add(w))});
+  let pool=P.filter(w=>!used.has(w));if(pool.length<n)pool=P.filter(w=>!(keep||[]).includes(w));let r=hsh('dly'+sid+todayKey())||1;const rnd=()=>(r=(r*1103515245+12345)>>>0)/4294967296;
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}return pool.slice(0,n)}
+function dlySet(m){const s=me();if(!s)return;if(dlyStarted(s.id))return toast('بدأت رحلة اليوم، ويمكنك تغيير المستوى غداً');const cur=dlyGet(s.id),w0=cur&&cur.w&&cur.w[0];
+  const w=m==='c'?(w0?[w0,...dlyPick(s.id,1,[w0])]:dlyPick(s.id,2)):(w0?[w0]:dlyPick(s.id,1));
+  D.gstore=Object.assign({},D.gstore||{},{[dlyKey(s.id)]:{m,w,t:Date.now()}});save();sfx(m==='c'?'ex':'good');if(m==='c')confetti(30);
+  toast(m==='c'?'🔥 تحدٍّ! كلمتان اليوم ونجوم مضاعفة':'🌱 كلمة اليوم جاهزة');render()}
+/* كلمات أخرى غير كلمات الإملاء (لركّب الكلمة): بنفس العدد، ثابتة لليوم */
+function dlyOther(sid,t,tag){const P=dlyPool().filter(w=>!t.w.includes(w));let r=hsh(tag+sid+todayKey())||1;const rnd=()=>(r=(r*1103515245+12345)>>>0)/4294967296;
+  for(let i=P.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[P[i],P[j]]=[P[j],P[i]]}return P.slice(0,t.w.length)}
+/* الحركات على حروف كلمات اليوم: يسمع مقطع الحرف ويختار حركته */
+function hkWordRounds(words){const H=/[\u064B-\u0652\u0670]/,out=[],sh=['f','d','k'],lg=['fa','du','ki'],pair={f:'fa',d:'du',k:'ki',fa:'f',du:'d',ki:'k'};let r=hsh('hkw'+words.join(' '))||1;
+  const rnd=()=>(r=(r*1103515245+12345)>>>0)/4294967296,mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  words.forEach(w=>{const P=[];for(const c of w){if(H.test(c)&&P.length)P[P.length-1].h+=c;else P.push({b:c,h:''})}const per=[];
+    P.forEach((p,i)=>{let l=p.b;if('إآ'.includes(l))l='أ';if(!LVN[l])return;const h=p.h.replace('ّ',''),n=P[i+1],nb=n&&!n.h?n.b:'';
+      const k=h==='َ'?(nb==='ا'?'fa':'f'):h==='ُ'?(nb==='و'?'du':'d'):h==='ِ'?(nb==='ي'?'ki':'k'):null;if(!k)return;
+      per.push({l,k,w,lvl:k.length>1?1:0,ch:k.length>1?mix([k,pair[k],lg.filter(x=>x!==k)[Math.floor(rnd()*2)]]):mix(sh)})});
+    out.push(...per.slice(0,words.length>1?3:4))});return out}
+/* الكلمات السريعة: كلمات اليوم مرتين + كلمات أخرى من الملف، مع كلمتين متشابهتين في الرسم */
+function fwDailyRounds(sid,words){const P=dlyPool();let r=hsh('fwd'+sid+todayKey())||1;const rnd=()=>(r=(r*1103515245+12345)>>>0)/4294967296;
+  const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const others=mix(P.filter(w=>!words.includes(w))).slice(0,words.length>1?4:3),list=mix([...words,...words,...others]);
+  return list.map(w=>{const k=dwKey(w),n=k.length;const sim=P.filter(x=>dwKey(x)!==k).map(x=>{const y=dwKey(x);let s=Math.abs(y.length-n)*2+(y[0]===k[0]?0:3);for(let i=0;i<Math.min(n,y.length);i++)if(y[i]!==k[i])s++;return [s+rnd(),x]}).sort((a,b)=>a[0]-b[0]).slice(0,2).map(x=>x[1]);
+    return {w,ch:mix([w,...sim])}})}
 const dcDone=(sid,l)=>(D.scores||[]).filter(x=>x.sid===sid&&x.gid==='dc_'+l&&todayKeyOf(x.t)===todayKey()).sort((a,b)=>b.score-a.score)[0];
-function dcOpen(){const d=dayLetter(),s=me();if(!d||!s)return;const words=dcWords(s.id,d);if(!words.length)return toast('لا توجد كلمات لهذا الحرف بعد');
+function dcOpen(){const s=me();if(!s)return;const t=dlyGet(s.id);if(!t)return toast('اختر مستواك اليوم أولاً 🌱🔥');const d={l:''},words=t.w.slice();
   Object.assign(DC,{l:d.l,words,i:0,ok:0,mode:null,miss:[],tries:0,st:[],phase:'q'});
-  modal(`<div class="dc-box dc-start"><div class="dc-art" aria-hidden="true"><span>✍️</span><i>📒</i><b>${d.l}</b></div>
-    <h2>إملاء اليوم</h2><p class="dc-sub">سأقرأ عليك <b>${arN(words.length)} كلمات</b> من حرف ${LNAME[d.l]}.<br>استمع جيداً، ثم اكتب الكلمة.</p>
+  modal(`<div class="dc-box dc-start"><div class="dc-art" aria-hidden="true"><span>✍️</span><i>📒</i><b>${d.l||'⭐'}</b></div>
+    <h2>الإملاء المنظور</h2><p class="dc-sub">سأُريك <b>${words.length===1?'كلمة اليوم':'كلمتَي اليوم'}</b> لمدة <b>٣ ثوانٍ</b> ثم تختفي 👀<br>انظر إليها جيداً واحفظ شكلها، ثم اكتبها.</p>
     <p class="dc-q">أين تحب أن تكتب؟ 👇 الخيار لك</p>
     <div class="dc-modes"><button class="dc-mode" data-sfx onclick="dcGo('pad')"><span>📱</span><b>على الجهاز</b><small>أكتب بإصبعي على الشاشة</small></button>
     <button class="dc-mode nb" data-sfx onclick="dcGo('nb')"><span>📒</span><b>في دفتري</b><small>أكتب بالقلم ثم أصحّح نفسي</small></button></div>
-    <button class="btn ghost sm" onclick="dcClip('intro')">🔊 اسمع التعليمات</button></div>`,true);
-  setTimeout(()=>dcClip('intro'),300)}
+    <button class="btn ghost sm" onclick="dcClip('vintro')">🔊 اسمع التعليمات</button></div>`,true);
+  setTimeout(()=>dcClip('vintro'),300)}
 function dcGo(m){DC.mode=m;sfx('open');dcStep()}
 function dcDots(){return `<div class="dc-dots">${DC.words.map((_,i)=>`<i class="${i<DC.i?(DC.miss.includes(i)?'no':'ok'):i===DC.i?'now':''}"></i>`).join('')}</div>`}
-function dcStep(){if(DC.i>=DC.words.length)return dcEnd();DC.tries=0;DC.st=[];DC.phase='q';const n=DC.i+1,w=DC.words[DC.i];
+/* الإملاء المنظور: تظهر الكلمة ٣ ثوانٍ ثم تختفي، وللطالب محاولة واحدة ليُظهرها مرة ثانية */
+function dcFlash(){const f=$('#dcFl');if(!f)return;clearTimeout(DC.ft);const tk=DC.ftk=Math.random();f.className='dc-flash show';f.innerHTML=`<b>${esc(DC.words[DC.i])}</b><i class="dc-tm"></i>`;dcSay(DC.words[DC.i]);
+  DC.ft=setTimeout(()=>{if(DC.ftk!==tk)return;const g=$('#dcFl');if(!g)return;g.className='dc-flash gone';g.innerHTML=`<span>🙈 اختفت الكلمة! اكتبها الآن</span>`;sfx('tap');const b=$('#dcPeek');if(b)b.hidden=DC.peek>0},3000)}
+function dcPeek(){if(DC.peek>0)return;DC.peek=1;const b=$('#dcPeek');if(b)b.hidden=true;sfx('open');dcFlash()}
+function dcStep(){if(DC.i>=DC.words.length)return dcEnd();DC.tries=0;DC.st=[];DC.phase='q';DC.peek=0;const n=DC.i+1,w=DC.words[DC.i];
   const top=`<div class="dc-top">${dcDots()}<small>الكلمة ${arN(n)} من ${arN(DC.words.length)}</small></div>
-    <button class="dc-say" data-sfx onclick="dcSay(DC.words[DC.i])" aria-label="اسمع الكلمة"><span>🔊</span><b>اسمع الكلمة</b></button>`;
+    <div class="dc-flash" id="dcFl" aria-live="polite"></div>
+    <div class="row dc-peekrow"><button class="btn ghost sm" id="dcPeek" hidden data-sfx onclick="dcPeek()">👀 أظهرها مرة ثانية</button><button class="btn ghost sm" onclick="dcSay(DC.words[DC.i])">🔊 اسمعها</button></div>`;
   const body=DC.mode==='pad'?`<div class="dc-pad"><canvas id="dcCv" aria-label="لوحة الكتابة"></canvas><span class="dc-hint">✍️ اكتب هنا بإصبعك</span></div>
     <div class="dc-fb" id="dcFb" aria-live="polite"></div>
     <div class="row dc-act"><button class="btn ghost" onclick="DC.st.pop();dcDraw()">↩️ تراجع</button><button class="btn ghost" onclick="DC.st=[];dcDraw()">🗑️ امسح</button><button class="btn green" id="dcOk" data-sfx onclick="dcCheck()">✅ تحقق</button></div>`
    :`<div class="dc-nb"><span>📒✏️</span><p>اكتب الكلمة في دفترك</p><small>اكتبها بخط جميل وواضح، ثم اضغط «كتبتها»</small></div>
     <div class="row dc-act"><button class="btn green" data-sfx onclick="dcReveal()">✔ كتبتها</button></div>`;
-  modal(`<div class="dc-box">${top}${body}</div>`,true);if(DC.mode==='pad')dcPadInit();setTimeout(()=>dcSay(w),250)}
+  modal(`<div class="dc-box vis">${top}${body}</div>`,true);if(DC.mode==='pad')dcPadInit();setTimeout(dcFlash,250)}
 function dcPadInit(){const c=$('#dcCv');if(!c)return;const r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;c.width=r.width*dpr;c.height=r.height*dpr;DC.W=r.width;DC.H=r.height;DC.dpr=dpr;
   const pt=e=>{const b=c.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};let cur=null;
   c.onpointerdown=e=>{e.preventDefault();if(DC.busy)return;c.setPointerCapture&&c.setPointerCapture(e.pointerId);const [x,y]=pt(e);cur={x:[x],y:[y],t:[Date.now()]};DC.st.push(cur);c.parentNode.classList.add('inked');dcDraw()};
@@ -2418,7 +2551,7 @@ async function dcCheck(){if(DC.busy)return;if(!DC.st.length){toast('اكتب ا�
   let c=null;try{c=await dcRecog(DC.st)}catch(e){c=null}DC.busy=0;if(b)b.disabled=false;
   if(c===null)return dcReveal(true);   // بلا إنترنت: يقارن الطالب بنفسه
   if(dcMatch(c,w))return dcResult(true);
-  DC.tries++;sfx('weak');if(DC.tries<2){dcClip('try');if(fb){fb.className='dc-fb no';fb.textContent='🤔 قريب! اسمع الكلمة مرة أخرى وحاول'}DC.st=[];dcDraw();setTimeout(()=>dcSay(w),1600);return}
+  DC.tries++;sfx('weak');if(DC.tries<2){dcClip('try');if(fb){fb.className='dc-fb no';fb.textContent=DC.peek?'🤔 قريب! تذكّر شكل الكلمة وحاول مرة أخرى':'🤔 قريب! يمكنك أن تُظهرها مرة ثانية 👀'}DC.st=[];dcDraw();return}
   dcResult(false)}
 function dcReveal(selfCheck){DC.phase='chk';const w=DC.words[DC.i];sfx('open');
   modal(`<div class="dc-box"><div class="dc-top">${dcDots()}<small>الكلمة ${arN(DC.i+1)} من ${arN(DC.words.length)}</small></div>
@@ -2435,11 +2568,11 @@ function dcResult(ok,self){const w=DC.words[DC.i];if(ok)DC.ok++;else DC.miss.pus
     ${ok?'':`<p class="dc-sub">انظر إليها جيداً ✨ ${DC.mode==='nb'||self?'واكتبها مرة أخرى صحيحة في دفترك':'وتذكّر شكلها'}</p>`}
     <div class="row dc-act"><button class="btn ${ok?'green':'sun'}" data-sfx onclick="DC.i++;dcStep()">${DC.i+1<DC.words.length?'الكلمة التالية ◀':'🏁 النتيجة'}</button></div></div>`,true)}
 function dcEnd(){const s=me(),n=DC.words.length,ok=DC.ok;
-  if(s){D.scores.push({id:uid(),sid:s.id,gid:'dc_'+DC.l,score:ok,max:n,kind:'dict',detail:(DC.mode==='pad'?'📱 على الجهاز':'📒 في الدفتر')+(DC.miss.length?' • راجع: '+DC.miss.map(i=>dwKey(DC.words[i])).join('، '):''),t:Date.now()});save()}
+  if(s){D.scores.push({id:uid(),sid:s.id,gid:DC.l?'dc_'+DC.l:'dly_dc',score:ok,max:n,kind:'dict',detail:(DC.mode==='pad'?'📱 على الجهاز':'📒 في الدفتر')+(DC.miss.length?' • راجع: '+DC.miss.map(i=>dwKey(DC.words[i])).join('، '):''),t:Date.now()});save()}
   confetti(ok===n?110:50);sfx(ok===n?'ex':'good');setTimeout(()=>dcClip('end'),400);
-  modal(`<div class="dc-box dc-end"><div class="dc-art win" aria-hidden="true"><span>🏆</span><i>✨</i><b>${DC.l}</b></div><h2>انتهى إملاء اليوم!</h2>
+  modal(`<div class="dc-box dc-end"><div class="dc-art win" aria-hidden="true"><span>🏆</span><i>✨</i><b>${DC.l||'⭐'}</b></div><h2>انتهى الإملاء المنظور!</h2>
     <div class="dc-stars">${DC.words.map((_,i)=>`<span class="${DC.miss.includes(i)?'off':''}">⭐</span>`).join('')}</div>
-    <p class="dc-sub">كتبت <b>${ok?arN(ok):'صفر'}</b> من <b>${arN(n)}</b> كلمات صحيحة ${ok===n?'— إملاء كامل! 🎉':ok>=n-1?'— ممتاز! 👏':'— واصل التدريب يا بطل 💪'}</p>
+    <p class="dc-sub">كتبت <b>${ok?arN(ok):'صفر'}</b> من <b>${arN(n)}</b> ${n===1?'كلمة':n===2?'كلمتين':'كلمات'} صحيحة ${ok===n?'— إملاء كامل! 🎉':ok>=n-1?'— ممتاز! 👏':'— واصل التدريب يا بطل 💪'}</p>
     <div class="dc-list">${DC.words.map((w,i)=>`<button class="${DC.miss.includes(i)?'no':'ok'}" onclick="dcSay('${w}')">${DC.miss.includes(i)?'✘':'✔'} ${esc(w)}</button>`).join('')}</div>
     <div class="row dc-act"><button class="btn ghost" data-sfx onclick="dcOpen()">🔁 إملاء جديد</button><button class="btn green" data-sfx onclick="try{DC.a&&DC.a.pause()}catch(e){};closeLayer();render()">تم 👍</button></div></div>`,true)}
 /* ---------- 🧩 ركّب الكلمة (مثل فقرة ٥ في اختبار لغتي) ----------
@@ -2459,7 +2592,7 @@ function rkWords(sid,d){const all=[...new Set(String(DLW[d.l]||'').split(' ').fi
   let r=hsh('rk'+String(sid)+todayKey()+d.l)||1;const rnd=()=>(r=(r*1103515245+12345)>>>0)/4294967296;const pool=all.slice();
   for(let i=pool.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}return pool.slice(0,5)}
 const rkDone=(sid,l)=>(D.scores||[]).filter(x=>x.sid===sid&&x.gid==='rk_'+l&&todayKeyOf(x.t)===todayKey())[0];
-function rkOpen(){const d=dayLetter(),s=me();if(!d||!s)return;const words=rkWords(s.id,d);if(!words.length)return toast('لا توجد كلمات لهذا الحرف بعد');
+function rkOpen(){const s=me();if(!s)return;const t=dlyGet(s.id);if(!t)return toast('اختر مستواك اليوم أولاً 🌱🔥');const d={l:''},words=dlyOther(s.id,t,'rk');
   Object.assign(RK,{l:d.l,words,i:0,stars:0,first:true});rkWord()}
 function rkWord(){if(RK.i>=RK.words.length)return rkEnd();const w=RK.words[RK.i],P=rkParts(w);RK.parts=P;RK.slots=P.map((_,i)=>i);RK.fs=P.map(()=>0);RK.first=true;RK.bad={};
   rkDraw();setTimeout(()=>dcSay(w),300)}
@@ -2484,11 +2617,11 @@ function rkCheck(){const P=RK.parts;if(RK.slots.includes(null))return;const badL
   RK.first=false;sfx('weak');RK.bad={};badF.forEach((b,i)=>{if(b)RK.bad[i]='form'});
   rkDraw('🎨 شكل الحرف الملوّن غير صحيح، اضغطه ليتغيّر حتى تتصل الكلمة','no')}
 function rkEnd(){const s=me(),n=RK.words.length,k=RK.stars;
-  if(s){D.scores.push({id:uid(),sid:s.id,gid:'rk_'+RK.l,score:k,max:n,kind:'build',detail:'نجمة لكل كلمة رُكّبت من أول محاولة',t:Date.now()});save()}
+  if(s){D.scores.push({id:uid(),sid:s.id,gid:RK.l?'rk_'+RK.l:'dly_rk',score:k,max:n,kind:'build',detail:'نجمة لكل كلمة رُكّبت من أول محاولة',t:Date.now()});save()}
   confetti(k===n?110:60);sfx(k===n?'ex':'good');
-  modal(`<div class="rk-box dc-end"><div class="dc-art win" aria-hidden="true"><span>🧩</span><i>✨</i><b>${RK.l}</b></div><h2>ركّبت كل الكلمات!</h2>
+  modal(`<div class="rk-box dc-end"><div class="dc-art win" aria-hidden="true"><span>🧩</span><i>✨</i><b>${RK.l||'⭐'}</b></div><h2>ركّبت كل الكلمات!</h2>
     <div class="dc-stars">${RK.words.map((_,i)=>`<span class="${i<k?'':'off'}">⭐</span>`).join('')}</div>
-    <p class="dc-sub">${k===n?'كل الكلمات من أول محاولة! 🎉':'ركّبت '+arN(n)+' كلمات، منها '+(k?arN(k):'صفر')+' من أول محاولة 👏'}</p>
+    <p class="dc-sub">${k===n?'كل الكلمات من أول محاولة! 🎉':'ركّبت '+(n===1?'الكلمة':arN(n)+(n===2?' كلمتين':' كلمات'))+'، منها '+(k?arN(k):'صفر')+' من أول محاولة 👏'}</p>
     <div class="dc-list">${RK.words.map(w=>`<button class="ok" onclick="dcSay('${w}')">🔊 ${esc(w)}</button>`).join('')}</div>
     <div class="row dc-act"><button class="btn green" data-sfx onclick="try{DC.a&&DC.a.pause()}catch(e){};closeLayer();render()">تم 👍</button></div></div>`,true)}
 /* ---------- 🌙 مختبر الحركات ----------
@@ -2506,7 +2639,7 @@ function hkRounds(sid,d){const L=ALL_L.map(x=>x.l),ix=Math.max(0,L.indexOf(d.l))
   for(let i=0;i<9;i++){const l=let_(i);if(i<3){const k=sh[i%3];out.push({l,k,ch:mix(sh),lvl:0})}else if(i<6){const k=lg[i%3];out.push({l,k,ch:mix(lg),lvl:1})}
     else{const k=pick([...sh,...lg]),o=pick((sh.includes(k)?sh:lg).filter(x=>x!==k));out.push({l,k,ch:mix([k,pair[k],o]),lvl:2})}}
   const a=mix(out.slice(0,3)),b=mix(out.slice(3,6)),c=mix(out.slice(6));return [...a,...b,...c]}
-function hkOpen(){const d=dayLetter(),s=me();if(!d||!s)return;Object.assign(HK,{l:d.l,rs:hkRounds(s.id,d),i:0,stars:0,first:true});const l=d.l;
+function hkOpen(){const s=me();if(!s)return;const t=dlyGet(s.id);if(!t)return toast('اختر مستواك اليوم أولاً 🌱🔥');const rs=hkWordRounds(t.w);if(!rs.length)return toast('لا توجد حركات في كلمات اليوم');Object.assign(HK,{l:'',rs,i:0,stars:0,first:true});const l=rs[0].l;
   modal(`<div class="hk-box"><div class="hk-lab" aria-hidden="true"><span class="hk-moon">🌙</span><span class="hk-flask">🧪</span><b>${l==='هـ'?'ه':l}</b></div>
     <h2>مختبر الحركات</h2><p class="dc-sub">اضغط كل قارورة، واسمع كيف يتغيّر صوت الحرف!</p>
     <h4 class="hk-h">الحركات القصيرة</h4><div class="hk-row">${['f','d','k'].map(k=>hkCard(l,k,`hkSay('${l}','${k}')`)).join('')}</div>
@@ -2522,13 +2655,13 @@ function hkStep(){if(HK.i>=HK.rs.length)return hkEnd();const r=HK.rs[HK.i];HK.fi
   setTimeout(()=>hkSay(r.l,r.k),300)}
 function hkPick(k,el){const r=HK.rs[HK.i];if(HK.lock)return;const lab=$('#hkLab'),L=$('#hkL'),m=$('#hkMsg');hkSay(r.l,k);if(L)L.textContent=hkSyl(r.l,k);
   if(lab){lab.classList.remove('pour','boom');void lab.offsetWidth;lab.classList.add('pour');lab.style.setProperty('--hc','var(--'+HKN[k][2]+')')}
-  if(k===r.k){HK.lock=1;if(HK.first)HK.stars++;el.classList.add('right');setTimeout(()=>{sfx('good');confetti(26);if(lab)lab.classList.add('boom');if(m){m.className='rk-msg ok';m.textContent='✨ صحيح! '+hkSyl(r.l,k)+' — '+HKN[k][0]}},450);
+  if(k===r.k){HK.lock=1;if(HK.first)HK.stars++;el.classList.add('right');setTimeout(()=>{sfx('good');confetti(26);if(lab)lab.classList.add('boom');if(m){m.className='rk-msg ok';m.textContent='✨ صحيح! '+hkSyl(r.l,k)+' — '+HKN[k][0]+(r.w?' في «'+r.w+'»':'')}},450);
     setTimeout(()=>{HK.lock=0;HK.i++;hkStep()},1900);return}
   HK.first=false;el.classList.add('wrong');el.disabled=true;setTimeout(()=>{sfx('weak');if(m){m.className='rk-msg no';m.textContent='🤔 هذا صوت «'+hkSyl(r.l,k)+'». اسمع مرة أخرى'}},450);setTimeout(()=>hkSay(r.l,r.k),1500)}
 function hkEnd(){const s=me(),n=HK.rs.length,k=HK.stars;
-  if(s){D.scores.push({id:uid(),sid:s.id,gid:'hk_'+HK.l,score:k,max:n,kind:'harakat',detail:'نجمة لكل تجربة صحيحة من أول مرة',t:Date.now()});save()}
+  if(s){D.scores.push({id:uid(),sid:s.id,gid:HK.l?'hk_'+HK.l:'dly_hk',score:k,max:n,kind:'harakat',detail:'نجمة لكل تجربة صحيحة من أول مرة',t:Date.now()});save()}
   confetti(k===n?110:60);sfx(k===n?'ex':'good');
-  modal(`<div class="hk-box dc-end"><div class="hk-lab win" aria-hidden="true"><span class="hk-moon">🏆</span><span class="hk-flask">🧪</span><b>${HK.l==='هـ'?'ه':HK.l}</b></div><h2>${k===n?'عالِم الحركات! 🎉':'أحسنت يا عالِم!'}</h2>
+  modal(`<div class="hk-box dc-end"><div class="hk-lab win" aria-hidden="true"><span class="hk-moon">🏆</span><span class="hk-flask">🧪</span><b>${HK.l?(HK.l==='هـ'?'ه':HK.l):'⭐'}</b></div><h2>${k===n?'عالِم الحركات! 🎉':'أحسنت يا عالِم!'}</h2>
     <div class="dc-stars hk-stars">${HK.rs.map((_,i)=>`<span class="${i<k?'':'off'}">⭐</span>`).join('')}</div>
     <p class="dc-sub">نجحت في <b>${k?arN(k):'صفر'}</b> من <b>${arN(n)}</b> تجارب من أول مرة</p>
     <div class="row dc-act"><button class="btn ghost" data-sfx onclick="hkOpen()">🔁 العب مرة أخرى</button><button class="btn green" data-sfx onclick="closeLayer();render()">تم 👍</button></div></div>`,true)}
@@ -2544,8 +2677,8 @@ function fwRounds(sid,d){const L=ALL_L.map(x=>x.l),prev=L.slice(0,Math.max(0,L.i
   const all=[...new Set([...own,...old,...mix(L.flatMap(fwPool))])];
   return mix(words.slice(0,10)).map(w=>{const k=dwKey(w),n=k.length;const sim=all.filter(x=>dwKey(x)!==k).map(x=>{const y=dwKey(x);let s=Math.abs(y.length-n)*2+(y[0]===k[0]?0:3);for(let i=0;i<Math.min(n,y.length);i++)if(y[i]!==k[i])s++;return [s+rnd(),x]}).sort((a,b)=>a[0]-b[0]).slice(0,2).map(x=>x[1]);
     return {w,ch:mix([w,...sim])}})}
-function fwOpen(){const d=dayLetter(),s=me();if(!d||!s)return;const rs=fwRounds(s.id,d);if(rs.length<3)return toast('لا توجد كلمات كافية لهذا الحرف بعد');
-  Object.assign(FW,{l:d.l,rs,i:0,ok:0,T:2500,best:1e9,run:0,miss:[]});
+function fwOpen(){const s=me();if(!s)return;const t=dlyGet(s.id);if(!t)return toast('اختر مستواك اليوم أولاً 🌱🔥');const rs=fwDailyRounds(s.id,t.w);
+  Object.assign(FW,{l:'',rs,i:0,ok:0,T:2500,best:1e9,run:0,miss:[]});
   modal(`<div class="dc-box"><div class="fw-art" aria-hidden="true"><span>👀</span><i>⚡</i></div><h2>الكلمات السريعة</h2>
     <p class="dc-sub">تظهر كلمة <b>لمحة سريعة</b> ثم تختفي!<br>ركّز جيداً، ثم اختر الكلمة التي رأيتها.</p><p class="dc-q">كلما أصبت، صارت اللمحة أسرع ⚡</p>
     <div class="row dc-act"><button class="btn green" data-sfx onclick="fwStep()">👀 أنا جاهز!</button></div></div>`,true)}
@@ -2564,7 +2697,7 @@ function fwPick(i,el){const r=FW.rs[FW.i];if(FW.lock)return;FW.lock=1;const ok=r
   else{el.classList.add('wrong');FW.miss.push(FW.i);FW.run=0;sfx('weak');$('#fwQ').textContent='لا بأس! هذه هي الكلمة 👆 اقرأها معي';FW.T=Math.min(2500,FW.T+300)}
   setTimeout(()=>{FW.lock=0;FW.i++;fwStep()},ok?1700:2600)}
 function fwEnd(){const s=me(),n=FW.rs.length,k=FW.ok,best=FW.best<1e9?FW.best:0;
-  if(s){D.scores.push({id:uid(),sid:s.id,gid:'fw_'+FW.l,score:k,max:n,kind:'flash',detail:best?'⚡ أسرع لمحة: '+fwSec(best)+' ث':'',t:Date.now()});save()}
+  if(s){D.scores.push({id:uid(),sid:s.id,gid:FW.l?'fw_'+FW.l:'dly_fw',score:k,max:n,kind:'flash',detail:best?'⚡ أسرع لمحة: '+fwSec(best)+' ث':'',t:Date.now()});save()}
   confetti(k===n?110:60);sfx(k>=n-1?'ex':'good');
   modal(`<div class="dc-box dc-end"><div class="fw-art win" aria-hidden="true"><span>🦅</span><i>⚡</i></div><h2>${k===n?'عين الصقر! 🎉':k>=n*.7?'قارئ سريع! 👏':'أحسنت يا بطل!'}</h2>
     <div class="dc-stars hk-stars">${FW.rs.map((_,i)=>`<span class="${FW.miss.includes(i)?'off':''}">⭐</span>`).join('')}</div>
@@ -2632,21 +2765,27 @@ function boxAdmin(){if(OFF('box'))return '';const gs=D.gstore||{},pend=[];Object
    المحطات: ✍️ إملاء اليوم، 🧩 ركّب الكلمة، 🌙 مختبر الحركات، 👀 الكلمات السريعة (لحرف اليوم). كل محطة يُنجزها الطالب أول مرة
    بعد اختيار بيضته تشقّ جزءاً من البيضة (شقوق ذهبية)، وعند إنجاز كل المحطات المفعّلة تفقس (المرحلة ١)، ثم يكبر الحيوان كما كان (١٢/٣٠ نشاطاً).
    إن أوقف المعلم كل المحطات يرجع الفقس للقاعدة القديمة (٣ أنشطة). عدد الشقوق المشاهَدة يُحفظ في pet.c لعرض احتفال الشقّ مرة واحدة. */
-const JR=[['dict','✍️','إملاء اليوم','dc_','dcOpen'],['build','🧩','ركّب الكلمة','rk_','rkOpen'],['hlab','🌙','مختبر الحركات','hk_','hkOpen'],['flash','👀','الكلمات السريعة','fw_','fwOpen']];
+const JR=[['dict','👀','الإملاء المنظور','dc_','dcOpen'],['build','🧩','ركّب الكلمة','rk_','rkOpen'],['hlab','🌙','مختبر الحركات','hk_','hkOpen'],['flash','👀','الكلمات السريعة','fw_','fwOpen']];
 const jrOn=()=>JR.filter(j=>!OFF(j[0]));
 const jrDoneT=(sid,j,l)=>(D.scores||[]).some(x=>x.sid===sid&&x.gid===j[3]+l&&todayKeyOf(x.t)===todayKey());
-function jrCracks(sid){const p=petOf(sid);if(!p)return 0;return jrOn().filter(j=>(D.scores||[]).some(x=>x.sid===sid&&String(x.gid).startsWith(j[3])&&(x.t||0)>=(p.t||0))).length}
+function jrCracks(sid){const p=petOf(sid);if(!p)return 0;return jrOn().filter(j=>(D.scores||[]).some(x=>x.sid===sid&&(x.gid===JRG[j[0]]||String(x.gid).startsWith(j[3]))&&(x.t||0)>=(p.t||0))).length}
+/* تغذية البطل: ⭐ لكل محطة مختلفة في اليوم (⭐⭐ في التحدي). إن أوقف المعلم كل المحطات يرجع العدّ القديم لكل الأنشطة */
+function petXP(sid){const p=petOf(sid);if(!p)return 0;if(!jrOn().length){const seen=new Set();actsOf(sid).forEach(([k,t])=>{if(t>=p.t)seen.add(k)});return seen.size}
+  const got=new Map();(D.scores||[]).forEach(x=>{if(x.sid!==sid||(x.t||0)<(p.t||0))return;const g=String(x.gid),j=JR.find(j=>g===JRG[j[0]]||g.startsWith(j[3]));if(!j||OFF(j[0]))return;
+    const day=todayKeyOf(x.t),k=j[0]+'|'+day;if(got.has(k))return;const r=(D.gstore||{})[dlyKey(sid,day)];got.set(k,g.startsWith('dly_')&&r&&r.m==='c'?2:1)});let n=0;got.forEach(v=>n+=v);return n}
 function petStage(sid){const p=petOf(sid);if(!p)return 0;const need=jrOn().length,xs=stageFor(petXP(sid));
   const hatched=(p.st||0)>0||(need?jrCracks(sid)>=need:xs>=1);return Math.max(p.st||0,hatched?Math.max(1,xs):0)}
 const CRK=['M37 20 L42 29 L36 37 L43 46','M43 46 L35 52 L30 61 L34 69','M43 46 L51 55 L46 64 L53 73','M53 73 L45 80 L41 89 M53 73 L60 79'];
 function crackSVG(c,need){const n=need?Math.min(4,Math.round(c/need*4)):0;if(!n)return '';
   return `<svg class="pt-crk" viewBox="0 0 100 100" aria-hidden="true">${CRK.slice(0,n).map((d,i)=>`<path class="g" d="${d}"/><path class="l" d="${d}"/>${i===n-1?(()=>{const m=d.match(/[\d.]+/g);return `<circle class="sp" cx="${m[m.length-2]}" cy="${m[m.length-1]}" r="2.4"/>`})():''}`).join('')}</svg>`}
-function jrRow(s){const on=jrOn();if(!on.length)return '';const d=dayLetter();
-  if(!d)return `<div class="hj-row"><h4>🗺️ رحلة بطلي</h4><p class="hj-wait">⏳ تبدأ الرحلة عندما يختار معلمك حرف اليوم</p></div>`;
-  const done=on.filter(j=>jrDoneT(s.id,j,d.l)).length;
-  return `<div class="hj-row"><h4>🗺️ رحلة بطلي — حرف ${d.l} <small>${done===on.length?'🎉 أكملت رحلة اليوم!':`${arN(done)} من ${arN(on.length)}`}</small></h4>
-    <div class="hj-path">${on.map((j,i)=>{const ok=jrDoneT(s.id,j,d.l),nx=!ok&&on.slice(0,i).every(x=>jrDoneT(s.id,x,d.l));
-      return `<button class="hj-st ${ok?'ok':''} ${nx?'next':''}" data-sfx onclick="sfx('open');${j[4]}()"><span>${ok?'✅':j[1]}</span><b>${j[2]}</b></button>`}).join('<i class="hj-ln" aria-hidden="true"></i>')}</div></div>`}
+function jrRow(s){const on=jrOn();if(!on.length)return '';const t=dlyGet(s.id);
+  if(!t)return `<div class="hj-row"><h4>🗺️ رحلة بطلي اليومية</h4><p class="hj-wait">اختر مستواك اليوم 👇 وكل محطة تنجزها تغذّي بطلك</p>
+    <div class="hj-mode"><button data-sfx onclick="dlySet('e')"><span>🌱</span><b>سهل</b><small>كلمة واحدة اليوم</small></button><button class="ch" data-sfx onclick="dlySet('c')"><span>🔥</span><b>تحدٍّ</b><small>كلمتان · نجوم مضاعفة</small></button></div></div>`;
+  const done=on.filter(j=>dlyDoneT(s.id,j)).length,dictDone=OFF('dict')||dlyDoneT(s.id,JR[0]),pts=t.m==='c'?2:1;
+  return `<div class="hj-row"><h4>🗺️ رحلة بطلي اليومية <small>${done===on.length?'🎉 أكملت رحلة اليوم!':`${arN(done)} من ${arN(on.length)}`}</small></h4>
+    <div class="hj-words"><span class="hj-lv ${t.m}">${t.m==='c'?'🔥 تحدٍّ':'🌱 سهل'}</span>${t.w.map((w,i)=>`<button class="hj-w" onclick="dcSay('${w}')" aria-label="اسمع الكلمة">🔊 ${t.w.length>1?'الكلمة '+arN(i+1):'كلمة اليوم'}</button>`).join('')}${done?'':`<button class="hj-sw" onclick="dlySet('${t.m==='c'?'e':'c'}')">${t.m==='c'?'🌱 أريد السهل':'🔥 أريد التحدي'}</button>`}</div>
+    <div class="hj-path">${on.map((j,i)=>{const ok=dlyDoneT(s.id,j),nx=!ok&&on.slice(0,i).every(x=>dlyDoneT(s.id,x));
+      return `<button class="hj-st ${ok?'ok':''} ${nx?'next':''}" data-sfx onclick="sfx('open');${j[4]}()"><span>${ok?'✅':j[1]}</span><b>${j[2]}</b><em>+${'⭐'.repeat(pts)}</em></button>`}).join('<i class="hj-ln" aria-hidden="true"></i>')}</div></div>`}
 function petCrackTick(){const s=me();if(!s||isAdmin()||!SYNC.ready||OFF('pet'))return;const p=petOf(s.id);if(!p||petStage(s.id)>0)return;const c=jrCracks(s.id);
   if(c>(p.c||0)){D.gstore=Object.assign({},D.gstore||{},{[s.id+':pet']:Object.assign({},p,{c})});save();PETQ.push({k:'crack',a:p.a,c,need:jrOn().length});petShowQ()}}
 function petCrackCel(e){const info=petInfo(e.a);if(!info)return;const left=e.need-e.c;
@@ -2832,16 +2971,16 @@ function storySayBtn(t){return `<button class="btn sm ghost st-say" onclick="sto
 function vEnrich(){
   const s=me();fixStories();fixStoryQs();seedStories();if(s){let ch=false;(D.subs||[]).forEach(x=>{if(x.sid===s.id&&String(x.aid).startsWith('r_')&&x.rating&&!x.seen){x.seen=true;ch=true}});if(ch)save()}const starOnly=!!(D.custom&&D.custom._enrich_star);
   if(s&&starOnly&&!s.star)return `<div class="card lock"><div class="emoji">🔒📚</div><h2>هذه القائمة للأبطال المتميزين</h2><p class="muted">استمر في اللعب والتسميع، وسيفتحها لك المعلم قريباً ⭐</p></div>`;
-  return `${s?readerCard(s):''}<div class="sec-head"><p class="muted" style="margin:0">اقرأ القصة، وأجب عن أسئلتها، واجمع النجوم ⭐</p>${adminBar('إضافة قصة','addStory()')}</div>
+  return `${s?readerCard(s):''}<div class="sec-head"><p class="muted" style="margin:0">اقرأ القصة، وأجب عن أسئلتها، واجمع النجوم ⭐</p><div class="row" style="gap:6px">${isAdmin()?`<button class="btn grape sm" onclick="addStoryHtml()">🧩 إضافة ملف HTML</button>`:''}${adminBar('إضافة قصة','addStory()')}</div></div>
   ${isAdmin()?`<div class="hint row" style="justify-content:space-between">${starOnly?`🔒 القسم للطلاب المتميزين فقط (${D.students.filter(x=>x.star).length} طالب)`:'🌍 القسم مفتوح لجميع الطلاب'}<button class="btn sm ghost" onclick="D.custom=Object.assign({},D.custom||{},{_enrich_star:${starOnly?'false':'true'}});save();render()">${starOnly?'🌍 افتحه للجميع':'🔒 اجعله للمتميزين فقط'}</button></div>`:''}
   ${isAdmin()?readAdminPanel():''}
   <div class="grid">${D.stories.map(st=>{const rd=s&&readsOf(s.id).get(st.id),rs=s&&readSub(s.id,st.id);return `<div class="gcard st-card" style="--gc:var(--teal)">
     <button class="gc-cover ${stCover(st)?'has-img':''}" onclick="readStory('${st.id}',0)" aria-label="اقرأ ${esc(st.title)}">${stCover(st)?`<img src="${stCover(st)}" alt="">`:`<span class="gc-rays"></span><span class="gc-spark s1">✨</span><span class="gc-scene"><span class="gc-floor"></span><span class="gc-emoji">${esc(st.cover||'📕')}</span></span>`}<span class="gc-play">📖</span></button>
-    <div class="gc-body"><h4 class="st-t">${esc(st.title)}</h4><small class="muted">${st.pages.length} صفحات${st.qs&&st.qs.length?' · '+st.qs.length+' أسئلة':''}${st.acts&&st.acts.length?' · '+st.acts.length+' أنشطة':''}${st.voice?' · 🔊':''}</small>
+    <div class="gc-body"><h4 class="st-t">${esc(st.title)}</h4><small class="muted">${st.html?'🧩 كتاب تفاعلي':st.pages.length+' صفحات'}${st.qs&&st.qs.length?' · '+st.qs.length+' أسئلة':''}${st.acts&&st.acts.length?' · '+st.acts.length+' أنشطة':''}${st.voice?' · 🔊':''}</small>
     ${rd?`<span class="pill ok">✅ قرأتها${rd.max>1?' · ⭐ '+rd.score+'/'+rd.max:''}</span>`:''}${rs?(rs.rating?`<span class="stamp ${RATING[rs.rating].c}" style="font-size:14px;padding:1px 8px">🎙️ ${RATING[rs.rating].e} ${RATING[rs.rating].t}</span>`:'<span class="pill warn">🎙️ قراءتك عند المعلم</span>'):''}
-    <div class="row"><button class="btn sm" style="background:var(--teal)" onclick="readStory('${st.id}',0)">اقرأ القصة</button>${s&&(!rs||rs.rating==='weak')?`<button class="btn sm coral" data-sfx onclick="sfx('open');${rs?`mySubDelThen('${rs.id}','r_${st.id}')`:`openRec('r_${st.id}')`}">🎙️ اقرأ لي</button>`:''}${isAdmin()?`<button class="btn sm ghost" onclick="editStory('${st.id}')">✏️ تعديل</button>`:''}${delBtn(`confirmBox('حذف القصة؟',()=>{D.stories=D.stories.filter(s=>s.id!=='${st.id}');save();render()})`)}</div></div></div>`}).join('')}</div>`;
+    <div class="row"><button class="btn sm" style="background:var(--teal)" onclick="readStory('${st.id}',0)">${st.html?'افتح الكتاب':'اقرأ القصة'}</button>${s&&(!rs||rs.rating==='weak')?`<button class="btn sm coral" data-sfx onclick="sfx('open');${rs?`mySubDelThen('${rs.id}','r_${st.id}')`:`openRec('r_${st.id}')`}">🎙️ اقرأ لي</button>`:''}${isAdmin()?`<button class="btn sm ghost" onclick="editStory('${st.id}')">✏️ تعديل</button>`:''}${delBtn(`confirmBox('حذف القصة؟',()=>delStory('${st.id}'))`)}</div></div></div>`}).join('')}</div>`;
 }
-function editStory(id){const st=D.stories.find(x=>x.id===id);if(!st)return;
+function editStory(id){const st=D.stories.find(x=>x.id===id);if(!st)return;if(st.html)return editStoryHtml(st);
   form('✏️ تعديل القصة',[{k:'title',label:'عنوان القصة (بالتشكيل)',value:st.title},genBox('story'),{k:'cover',label:'رمز الغلاف',value:st.cover||'📕'},{k:'img',label:st.img?'🖼️ تغيير صورة الغلاف':'🖼️ صورة الغلاف',type:'file',accept:'image/*',paste:true},...(st.img?[{k:'rm',label:'الصورة الحالية',type:'select',options:[['','إبقاء الصورة'],['1','حذف الصورة']]}]:[]),{k:'pages',label:'الصفحات بالتشكيل الكامل: كل سطر صفحة، بصيغة: الرسمة | النص',type:'textarea',rows:8,value:st.pages.map(p=>p[0]+' | '+p[1]).join('\n')},{k:'qs',label:'🧠 أسئلة الفهم (اختياري): كل سطر سؤال بصيغة: السؤال | الإجابة الصحيحة | خطأ | خطأ',type:'textarea',rows:4,ph:'مَاذَا يُحِبُّ الْأَرْنَبُ؟ | 🥕 الْجَزَرَ | 🍎 التُّفَّاحَ | 🍌 الْمَوْزَ',value:qsText(st.qs)}],async v=>{
     const pages=parsePages(v.pages);if(!v.title||!pages.length)return 'أضف العنوان وصفحة واحدة على الأقل';
     let img=st.img||'';if(v.rm==='1')img='';if(v.img){try{img=await coverFrom(v.img,640)}catch(e){return 'تعذّرت قراءة الصورة'}}
@@ -2917,11 +3056,28 @@ function reportReading(s){const m=readsOf(s.id),n=m.size,r=rankOf(n);const qz=[.
   ${recs.length?`<div class="row" style="margin-top:8px">${recs.slice(-5).map(x=>{const st=D.stories.find(y=>'r_'+y.id===x.aid);return `<span class="pill info">${RATING[x.rating].e} ${esc(st?st.title:'قصة')}</span>`}).join('')}</div>`:''}</div>`}
 
 function parsePages(t){return String(t||'').split(/\n+/).map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.indexOf('|');return i>=0?[l.slice(0,i).trim(),l.slice(i+1).trim()]:['',l]}).filter(x=>x[1])}
-function readStory(id,p){const st=D.stories.find(x=>x.id===id);const pg=st.pages[p];
+function readStory(id,p){const st=D.stories.find(x=>x.id===id);if(st&&st.html)return openStoryHtml(st);const pg=st.pages[p];
   modal(`<div class="modal-h"><h3>${esc(st.title)}</h3><button class="icon-btn" onclick="closeLayer()" aria-label="إغلاق">✖️</button></div>
   <div class="story">${stPageImg(st,p)?`<img class="story-img" src="${stPageImg(st,p)}" alt="">`:pg[0]?`<div class="scene">${esc(pg[0])}</div>`:st.img?`<img class="story-img" src="${st.img}" alt="">`:`<div class="scene">${esc(st.cover||'📖')}</div>`}${st.voice?`<p class="st-words">${storyWords(pg[1])}</p><button class="btn sm ghost st-read" onclick="this.classList.contains('on')?storySay(''):storySay(this.dataset.t,this.parentNode.querySelector('.st-words'))" data-t="${esc(pg[1])}" aria-label="اقرأ لي">🔊 اقرأ لي</button>`:`<p>${esc(pg[1])}</p>`}<div class="dots">${st.pages.map((_,i)=>`<i class="${i===p?'on':''}"></i>`).join('')}</div>
   <div class="row">${p>0?`<button class="btn ghost" onclick="readStory('${id}',${p-1})">→ السابق</button>`:''}${p<st.pages.length-1?`<button class="btn" onclick="readStory('${id}',${p+1})">التالي ←</button>`:`<button class="btn green" onclick="finishStory('${id}')">انتهت القصة 🎉</button>`}</div></div>`);storySay('');if(st.voice)stAlign()}
-function addStory(){form('إضافة قصة مصوّرة',[{k:'title',label:'عنوان القصة (بالتشكيل)'},genBox('story'),{k:'cover',label:'رمز الغلاف',value:'📕'},{k:'img',label:'صورة الغلاف (اختياري)',type:'file',accept:'image/*',paste:true},{k:'pages',label:'الصفحات بالتشكيل الكامل حتى آخر حرف: كل سطر صفحة، بصيغة: الرسمة | النص',type:'textarea',rows:6,ph:'🐢🌳 | خرجت السلحفاة إلى الغابة\n🐢🐇 | قابلت الأرنب'},{k:'qs',label:'🧠 أسئلة الفهم (اختياري): كل سطر سؤال بصيغة: السؤال | الإجابة الصحيحة | خطأ | خطأ',type:'textarea',rows:4,ph:'مَاذَا يُحِبُّ الْأَرْنَبُ؟ | 🥕 الْجَزَرَ | 🍎 التُّفَّاحَ | 🍌 الْمَوْزَ'}],async v=>{const pages=parsePages(v.pages);if(!v.title||!pages.length)return 'أضف العنوان وصفحة واحدة على الأقل';D.stories.unshift({id:uid(),title:v.title,cover:v.cover||'📕',img:v.img?await coverFrom(v.img,640):'',qs:parseQs(v.qs),pages});save();toast('أُضيفت القصة')})}
+/* 🧩 ملفات HTML في الإثراء: قصة أو كتاب تفاعلي جاهز يُرفع كملف (stories/ في مخزن games) ويفتح داخل المنصة. سجلّها في D.stories: {html:true,pages:[],qs:[],scores,size,ver}
+   إن أرسل الملف fasl-score سُجّلت نتيجته، وإلا ظهر زر «✅ أنهيت القراءة». تُحسب القصة مقروءة في الرتب والشهادات مثل بقية القصص */
+async function storyFile(f){if(!f)return {err:'اختر ملف HTML'};if(f.size>20e6)return {err:'الملف كبير جداً (الحد 20MB)'};let txt='';try{txt=await f.text()}catch(e){return {err:'تعذّرت قراءة الملف'}}
+  if(!/<html|<!doctype|<script|<body/i.test(txt))return {err:'هذا ليس ملف HTML صحيحاً'};const m=txt.slice(0,200000).match(/<title[^>]*>([^<]*)<\/title>/i);
+  return {txt,size:f.size,scores:/fasl-score/.test(txt),title:m?m[1].replace(/\s+/g,' ').trim().slice(0,80):''}}
+function addStoryHtml(){form('🧩 إضافة ملف HTML للإثراء',[{k:'file',label:'📁 ملف القصة أو الكتاب التفاعلي (HTML)',type:'file',accept:'.html,.htm,text/html'},{k:'title',label:'العنوان (اتركه فارغاً لأخذه من الملف)',ph:'الْغُرَابُ وَالْجَرَّةُ'},{k:'cover',label:'رمز الغلاف',value:'📗'},{k:'img',label:'🖼️ صورة الغلاف (اختياري)',type:'file',accept:'image/*'}],async v=>{
+    const f=await storyFile(v.file);if(f.err)return f.err;const title=v.title||f.title;if(!title)return 'اكتب عنوان القصة';
+    let img='';if(v.img){try{img=await readImg(v.img,640)}catch(e){return 'تعذّرت قراءة صورة الغلاف'}}
+    const id=uid();try{await STORE.put('story_'+id,new Blob([f.txt],{type:'text/html'}))}catch(e){return 'تعذّر رفع الملف، تحقق من الإنترنت'}
+    D.stories.unshift({id,title,cover:v.cover||'📗',img,pages:[],qs:[],html:true,size:f.size,scores:f.scores,ver:1,t:Date.now()});save();
+    setTimeout(()=>toast(f.scores?'✅ أُضيف الملف، ونتائجه ستُسجَّل للطلاب':'✅ أُضيف الملف. لا يرسل نتائج، فسيضغط الطالب «أنهيت القراءة»'),50)})}
+function editStoryHtml(st){form('✏️ تعديل الكتاب التفاعلي',[{k:'fh',type:'html',html:`<div class="gf-edit"><b>🧩 ملف الكتاب نفسه</b><small class="muted">اختر نسخة جديدة لاستبدال الملف. يبقى الكتاب في مكانه ونتائج الطلاب محفوظة.</small></div>`},{k:'file',label:'📁 استبدال الملف (HTML)',type:'file',accept:'.html,.htm,text/html'},{k:'title',label:'العنوان',value:st.title},{k:'cover',label:'رمز الغلاف',value:st.cover||'📗'},{k:'img',label:st.img?'🖼️ تغيير صورة الغلاف':'🖼️ صورة الغلاف',type:'file',accept:'image/*'},...(st.img?[{k:'rm',label:'الصورة الحالية',type:'select',options:[['','إبقاء الصورة'],['1','حذف الصورة']]}]:[])],async v=>{
+    if(!v.title)return 'اكتب عنوان القصة';let img=st.img||'';if(v.rm==='1')img='';if(v.img){try{img=await readImg(v.img,640)}catch(e){return 'تعذّرت قراءة صورة الغلاف'}}
+    let up={};if(v.file){const f=await storyFile(v.file);if(f.err)return f.err;try{await STORE.put('story_'+st.id,new Blob([f.txt],{type:'text/html'}),{replace:true})}catch(e){return 'تعذّر رفع الملف، تحقق من الإنترنت'}up={size:f.size,scores:f.scores,ver:(st.ver||1)+1,upd:Date.now()}}
+    Object.assign(st,{title:v.title,cover:v.cover||'📗',img},up);save();toast('حُفظ الكتاب ✅')})}
+function openStoryHtml(st){storySay('');return openFileGame(st.id,{id:st.id,title:st.title,icon:st.cover||'📗',key:'story_'+st.id,readDone:!st.scores})}
+async function delStory(id){const st=D.stories.find(x=>x.id===id);if(st&&st.html)await STORE.del('story_'+id);D.stories=D.stories.filter(s=>s.id!==id);save();render()}
+function addStory(){form('إضافة قصة مصوّرة',[{k:'hf',type:'html',html:'<button type="button" class="btn grape" onclick="addStoryHtml()">🧩 عندي ملف HTML جاهز</button>'},{k:'title',label:'عنوان القصة (بالتشكيل)'},genBox('story'),{k:'cover',label:'رمز الغلاف',value:'📕'},{k:'img',label:'صورة الغلاف (اختياري)',type:'file',accept:'image/*',paste:true},{k:'pages',label:'الصفحات بالتشكيل الكامل حتى آخر حرف: كل سطر صفحة، بصيغة: الرسمة | النص',type:'textarea',rows:6,ph:'🐢🌳 | خرجت السلحفاة إلى الغابة\n🐢🐇 | قابلت الأرنب'},{k:'qs',label:'🧠 أسئلة الفهم (اختياري): كل سطر سؤال بصيغة: السؤال | الإجابة الصحيحة | خطأ | خطأ',type:'textarea',rows:4,ph:'مَاذَا يُحِبُّ الْأَرْنَبُ؟ | 🥕 الْجَزَرَ | 🍎 التُّفَّاحَ | 🍌 الْمَوْزَ'}],async v=>{const pages=parsePages(v.pages);if(!v.title||!pages.length)return 'أضف العنوان وصفحة واحدة على الأقل';D.stories.unshift({id:uid(),title:v.title,cover:v.cover||'📕',img:v.img?await coverFrom(v.img,640):'',qs:parseQs(v.qs),pages});save();toast('أُضيفت القصة')})}
 
 /* Heroes */
 function vHeroes(){
@@ -3077,7 +3233,7 @@ function vResults(){
   const sc=D.scores.filter(x=>!isMeta(x)).sort((a,b)=>b.t-a.t);
   return `<div class="card"><h3>📊 نتائج الألعاب</h3><p class="muted" style="margin:4px 0 0">كل محاولة لعب يقوم بها الطالب تظهر هنا مباشرة.</p></div>
   <div class="card tbl-wrap"><table><thead><tr><th>الطالب</th><th>اللعبة</th><th class="c">النتيجة</th><th>الوقت</th></tr></thead><tbody>
-  ${sc.map(x=>{const g=D.games.find(g=>g.id===x.gid)||D.sheets.find(g=>g.id===x.gid)||(D.stories||[]).find(g=>g.id===x.gid)||(String(x.gid).startsWith('dl_')?{title:'🔤 تحدي حرف '+String(x.gid).slice(3)}:String(x.gid).startsWith('tr_')?{title:'✍️ تتبّع حرف '+String(x.gid).slice(3)}:String(x.gid).startsWith('dc_')?{title:'✍️ إملاء حرف '+String(x.gid).slice(3)}:String(x.gid).startsWith('rk_')?{title:'🧩 ركّب الكلمة — حرف '+String(x.gid).slice(3)}:String(x.gid).startsWith('hk_')?{title:'🌙 مختبر الحركات — حرف '+String(x.gid).slice(3)}:String(x.gid).startsWith('fw_')?{title:'👀 الكلمات السريعة — حرف '+String(x.gid).slice(3)}:String(x.gid).startsWith('qd_')?{title:'❓ سؤال اليوم'}:String(x.gid).startsWith('mb_')?{title:'☀️ نجوم اللوحة الصباحية'}:{title:'—'});const p=x.score/x.max;return `<tr><td>${esc(stu(x.sid).name)}</td><td>${esc(g.title)}${x.detail?`<br><small class="muted">${esc(x.detail)}</small>`:''}</td><td class="c"><span class="pill ${p>=.8?'ok':p>=.5?'warn':'bad'}">${x.score}/${x.max}</span></td><td>${fmt(x.t)}</td></tr>`}).join('')}</tbody></table></div>
+  ${sc.map(x=>{const g=D.games.find(g=>g.id===x.gid)||D.sheets.find(g=>g.id===x.gid)||(D.stories||[]).find(g=>g.id===x.gid)||(String(x.gid).startsWith('dly_')?{title:({dly_dc:'👀 الإملاء المنظور',dly_rk:'🧩 ركّب الكلمة',dly_hk:'🌙 مختبر الحركات',dly_fw:'👀 الكلمات السريعة'}[x.gid]||'🗺️ رحلة بطلي')+' — رحلة بطلي'}:String(x.gid).startsWith('dl_')?{title:'🔤 تحدي حرف '+String(x.gid).slice(3)}:String(x.gid).startsWith('tr_')?{title:'✍️ تتبّع حرف '+String(x.gid).slice(3)}:String(x.gid).startsWith('dc_')?{title:'✍️ إملاء حرف '+String(x.gid).slice(3)}:String(x.gid).startsWith('rk_')?{title:'🧩 ركّب الكلمة — حرف '+String(x.gid).slice(3)}:String(x.gid).startsWith('hk_')?{title:'🌙 مختبر الحركات — حرف '+String(x.gid).slice(3)}:String(x.gid).startsWith('fw_')?{title:'👀 الكلمات السريعة — حرف '+String(x.gid).slice(3)}:String(x.gid).startsWith('qd_')?{title:'❓ سؤال اليوم'}:String(x.gid).startsWith('mb_')?{title:'☀️ نجوم اللوحة الصباحية'}:{title:'—'});const p=x.score/x.max;return `<tr><td>${esc(stu(x.sid).name)}</td><td>${esc(g.title)}${x.detail?`<br><small class="muted">${esc(x.detail)}</small>`:''}</td><td class="c"><span class="pill ${p>=.8?'ok':p>=.5?'warn':'bad'}">${x.score}/${x.max}</span></td><td>${fmt(x.t)}</td></tr>`}).join('')}</tbody></table></div>
   <div class="card"><h3>🏆 المتصدرون</h3></div>${leaderboard()}`;
 }
 
@@ -3273,6 +3429,7 @@ function migrate(d){
   d.menus=d.menus.filter(m=>m.type!=='portal');d.notifs.forEach(n=>{if(n.go==='portal')n.go='quran'});
   if(!d._v3){d._v3=1;d.recs=d.recs.filter(r=>r.status!=='new');d.notifs=d.notifs.filter(n=>!/^🎙️ تسجيل جديد/.test(n.text))}
   if(!d._bike4){d._bike4=1;let b=d.games.find(g=>g.url==='bike.html');if(!b){b={id:'g4',title:'سباق الكلمات',icon:'🚲',kind:'link',url:'bike.html',color:'var(--coral)'};d.games.push(b)}b.cat='action';b.kind='page';b.title='سباق الكلمات';b.icon='🚲';b.desc='للصف الأول: اقرأ وركّب وحلّل الكلمات وأنت تقود، وحدك أو مع أصدقائك'}
+  if(!d._race1){d._race1=1;if(!d.games.find(g=>g.url==='race.html'))d.games.push({id:'race',title:'سباق الدمام',icon:'🏁',desc:'سباق سيارات ثلاثي الأبعاد: من أمام مدرستنا إلى الصحراء، أو على كورنيش الدمام وجسره. وحدك أو مع أصدقائك في ثلاث غرف',kind:'page',url:'race.html',cover:'img/race/card.webp',color:'var(--orange)',cat:'action'})}
   if(!d._rivo1){d._rivo1=1;if(!d.games.find(g=>g.url==='rivo.html'))d.games.push({id:'rivo',title:'مغامرة ريفو – لغتي',icon:'🦊',desc:'اجرِ واقفز مع الثعلب ريفو في ثلاثة عوالم، وأجب عن أسئلة الحروف والحركات والمدود والكلمات، وكن بطل الفصل!',kind:'page',url:'rivo.html',cover:'img/rivo/card.webp',color:'var(--sky)',cat:'lang'})}
   if(!d._adv2){d._adv2=1;const g=d.games.find(g=>g.url==='adventure.html');if(g&&!g.cover)g.cover='img/adventure/card.webp'}
   if(!d._adv1){d._adv1=1;if(!d.games.find(g=>g.url==='adventure.html'))d.games.push({id:'adventure',title:'المهمة الأسطورية – أبطال القراءة',icon:'📖',desc:'مغامرة فهم قرائي: استمع إلى قصص العوالم الخمسة بصوت ريان، وأجب عن الأسئلة، واجمع البلورات لتنقذ كتاب المعرفة',kind:'page',url:'adventure.html',cover:'img/adventure/card.webp',color:'var(--grape)',cat:'lang'})}
@@ -3295,7 +3452,7 @@ function migrate(d){
 function badgeFor(m){
   if(isAdmin()){if(m.type==='quran')return D.subs.filter(x=>!x.rating&&realAsg(x.aid)).length;if(m.type==='enrich')return D.subs.filter(x=>!x.rating&&String(x.aid).startsWith('r_')).length;if(m.type==='art')return D.subs.filter(x=>x.aid==='draw'&&!x.rating).length;if(m.type==='values')return (D.threads||[]).filter(t=>t.kind==='thx'&&(t.status==='pending'||(t.to==='teacher'&&!t.readT))).length;if(m.type==='suggest')return D.threads.filter(t=>!t.readT&&t.kind!=='thx').length;return 0}
   const s=me();if(!s)return 0;
-  if(m.type==='quran')return D.assign.filter(a=>a.open&&asgFor(a,grpOf(s.id))&&!subOf(a.id,s.id)).length+D.subs.filter(x=>x.sid===s.id&&x.rating&&!x.seen&&realAsg(x.aid)).length;
+  if(m.type==='quran')return liveAsg().filter(a=>a.open&&asgFor(a,grpOf(s.id))&&!subOf(a.id,s.id)).length+D.subs.filter(x=>x.sid===s.id&&x.rating&&!x.seen&&realAsg(x.aid)).length;
   if(m.type==='enrich')return D.subs.filter(x=>x.sid===s.id&&x.rating&&!x.seen&&String(x.aid).startsWith('r_')).length;if(m.type==='art')return D.subs.filter(x=>x.sid===s.id&&x.aid==='draw'&&x.rating&&!x.seen).length;
   if(m.type==='suggest')return D.threads.filter(t=>t.sid===s.id&&!t.readS).length;return 0}
 
@@ -3305,11 +3462,11 @@ function asgMeta(a){if(a.isRead)return `<div class="meta"><span class="pill info
 function portalAdmin(){
   if(S.ui.pa&&asg(S.ui.pa))return portalDetail(asg(S.ui.pa));
   const QS=qStudents(),N=QS.length;
-  return `<div class="door-gate pop"><span class="gate">🚪</span><div style="flex:1;min-width:200px"><h1>تسميع القرآن</h1><p style="margin:4px 0 0;opacity:.95">افتح باباً لواجب جديد، واستمع لتسجيلات الطلاب وقيّمها.</p></div><button class="btn sun" data-sfx onclick="sfx('open');editAsg()">＋ واجب جديد</button></div>
-  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(270px,1fr))">${[...D.assign].filter(a=>asgFor(a,QG)).sort((a,b)=>b.t-a.t).map(a=>{const subs=D.subs.filter(x=>x.aid===a.id&&QS.some(s=>s.id===x.sid));const pend=subs.filter(x=>!x.rating).length;
+  return `<div class="door-gate pop"><span class="gate">🚪</span><div style="flex:1;min-width:200px"><h1>تسميع القرآن</h1><p style="margin:4px 0 0;opacity:.95">افتح باباً لواجب جديد، واستمع لتسجيلات الطلاب وقيّمها.</p></div><button class="btn sun" data-sfx onclick="sfx('open');editAsg()">＋ واجب جديد</button>${(D.assign||[]).some(a=>a.arch)?`<button class="btn ghost" data-sfx onclick="asgBin()">🗑️ المحذوفة (${(D.assign||[]).filter(a=>a.arch).length})</button>`:''}</div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(270px,1fr))">${liveAsg().filter(a=>asgFor(a,QG)).sort((a,b)=>b.t-a.t).map(a=>{const subs=D.subs.filter(x=>x.aid===a.id&&QS.some(s=>s.id===x.sid));const pend=subs.filter(x=>!x.rating).length;
     return `<div class="card asg pop"><h4>${esc(a.title)} ${a.grp?`<span class="pill info">${GRP[a.grp]}</span>`:''}</h4>${asgMeta(a)}${a.note?`<p class="muted" style="margin:0">${esc(a.note)}</p>`:''}
     <div class="progress"><i style="width:${N?subs.length/N*100:0}%"></i></div><small class="muted">سلّم ${subs.length} من ${N} طالب${pend?` · <b style="color:var(--warn)">${pend} بانتظار تقييمك</b>`:''}</small>
-    <div class="row"><button class="btn sm" data-sfx onclick="sfx('open');S.ui.pa='${a.id}';render()">🎧 التسليمات</button><button class="btn sm ${a.open?'coral':'green'}" data-sfx onclick="toggleDoor('${a.id}')">${a.open?'🔒 إغلاق الباب':'🔓 فتح الباب'}</button><button class="btn sm ghost" onclick="editAsg('${a.id}')" aria-label="تعديل">✏️</button><button class="btn sm ghost" onclick="confirmBox('حذف الواجب وكل تسجيلاته؟',()=>delAsg('${a.id}'))" aria-label="حذف">🗑️</button></div></div>`}).join('')||'<div class="card lock"><div class="emoji">🚪</div><p class="muted">لا توجد واجبات بعد. أضف أول واجب من الزر أعلاه.</p></div>'}</div>`}
+    <div class="row"><button class="btn sm" data-sfx onclick="sfx('open');S.ui.pa='${a.id}';render()">🎧 التسليمات</button><button class="btn sm ${a.open?'coral':'green'}" data-sfx onclick="toggleDoor('${a.id}')">${a.open?'🔒 إغلاق الباب':'🔓 فتح الباب'}</button><button class="btn sm ghost" onclick="editAsg('${a.id}')" aria-label="تعديل">✏️</button><button class="btn sm ghost" onclick="confirmBox('نقل الواجب إلى المحذوفة؟ (التسجيلات والتقييمات تبقى، ويمكنك استرجاعه)',()=>delAsg('${a.id}'))" aria-label="حذف">🗑️</button></div></div>`}).join('')||'<div class="card lock"><div class="emoji">🚪</div><p class="muted">لا توجد واجبات بعد. أضف أول واجب من الزر أعلاه.</p></div>'}</div>`}
 function portalDetail(a){
   const rows=qStudents().filter(s=>!a.grp||grpOf(s.id)===a.grp).map(s=>{const x=subOf(a.id,s.id);return {s,x}}).sort((p,q)=>(p.x&&!p.x.rating?0:p.x?1:2)-(q.x&&!q.x.rating?0:q.x?1:2));
   const done=rows.filter(r=>r.x).length;
@@ -3318,7 +3475,7 @@ function portalDetail(a){
   <div class="sec-list">${rows.map(({s,x})=>`<div class="subrow"><div class="row">${ava(s)}<div><b>${esc(s.name)}</b><br><small class="muted">${x?(x.inclass?`🏫 سمّع في الصف · ${fmt(x.t)}`:`${fmt(x.t)} · ⏱️ ${mmss(x.dur)} · ${fmtName(x.mime)}`):'لم يسلّم بعد'}</small></div></div>
     <div class="row">${x?(x.rating?`<span class="stamp ${RATING[x.rating].c}" style="font-size:16px;padding:2px 10px">${RATING[x.rating].e} ${RATING[x.rating].t}</span>`:'<span class="pill warn">⏳ بانتظار تقييمك</span>')+(x.inclass?`<button class="btn sm" data-sfx onclick="sfx('open');classRate('${s.id}','${a.id}')">✏️ تغيير التقييم</button>`:`<button class="btn sm green" data-sfx onclick="sfx('open');openReview('${x.id}')">🎧 استماع وتقييم</button><button class="btn sm ghost" onclick="confirmBox('حذف تسجيل هذا الطالب؟',()=>delSub('${x.id}'))" aria-label="حذف التسجيل">🗑️</button>`):`<span class="pill bad">لم يسلّم</span><button class="btn sm" data-sfx onclick="sfx('open');classRate('${s.id}','${a.id}')">🏫 قيّم (سمّع في الصف)</button>`}</div></div>`).join('')}</div>`}
 function toggleDoor(id){const a=asg(id);a.open=!a.open;save();sfx(a.open?'open':'stop');render();toast(a.open?'🔓 فُتح الباب للطلاب':'🔒 أُغلق الباب')}
-function surahAsg(x){return [...(D.assign||[])].filter(a=>String(a.surah||'').trim()===x).sort((a,b)=>(b.t||0)-(a.t||0))[0]}
+function surahAsg(x){return liveAsg().filter(a=>String(a.surah||'').trim()===x).sort((a,b)=>(b.t||0)-(a.t||0))[0]}
 function surahSub(sid,x){const ids=new Set((D.assign||[]).filter(a=>String(a.surah||'').trim()===x).map(a=>a.id));return (D.subs||[]).filter(s=>s.sid===sid&&ids.has(s.aid)).sort((a,b)=>(b.ratedAt||b.t||0)-(a.ratedAt||a.t||0))[0]}
 function classRate(sid,aid){const a=asg(aid),st=stu(sid);if(!a)return;const x=subOf(aid,sid);
   modal(`<div class="modal-h"><h3>${ava(st)} ${esc(st.name)}</h3><button class="icon-btn" onclick="closeLayer()" aria-label="إغلاق">✖️</button></div>
@@ -3341,14 +3498,23 @@ function classRateSet(sid,aid,k){let x=subOf(aid,sid);
   if(!x){x={id:uid(),aid,sid,t:Date.now(),dur:0,mime:'',size:0,inclass:true,rating:null,seen:true};D.subs.push(x)}
   {const v=noteVal();if(v)x.note=v}x.rating=k;x.ratedAt=Date.now();x.seen=false;save();sfx(RATING[k].s);if(k==='ex')confetti(50);
   toast(`${RATING[k].e} ${stu(sid).name}: ${RATING[k].t}`);closeLayer();render()}
-function SL(){const seen=[];[...(D.assign||[])].sort((a,b)=>(a.t||0)-(b.t||0)).forEach(a=>{const n=String(a.surah||'').trim();if(n&&!seen.includes(n))seen.push(n)});return seen}
+function SL(){const seen=[];liveAsg().sort((a,b)=>(a.t||0)-(b.t||0)).forEach(a=>{const n=String(a.surah||'').trim();if(n&&!seen.includes(n))seen.push(n)});return seen}
 function editAsg(id){const a=id?asg(id):{title:'',surah:'',range:'السورة كاملة',note:'',due:new Date(Date.now()+3*864e5).toISOString().slice(0,10)};
   form(id?'تعديل الواجب':'🚪 واجب تسميع جديد',[{k:'title',label:'عنوان الواجب',value:a.title,ph:'مثال: واجب الأسبوع'},{k:'surah',label:'اسم السورة',value:a.surah,ph:'اكتب اسم السورة، مثال: الضحى'},{k:'range',label:'المقطع المطلوب',value:a.range,ph:'الآيات 1 إلى 5'},{k:'due',label:'آخر موعد للتسليم',type:'date',value:a.due},{k:'note',label:'ملاحظة للطلاب (اختياري)',value:a.note},{k:'grp',label:'لمن هذا الواجب؟',type:'select',options:[['','📚 الكل'],['a',GRP.a+' فقط'],['g',GRP.g+' فقط']],value:a.grp!=null?a.grp:(id?'':(QG==='all'?'':QG))}],
   v=>{v.surah=(v.surah||'').replace(/^سورة\s+/,'').trim();if(!v.surah)return 'اكتب اسم السورة';if(!v.range)return 'اكتب المقطع المطلوب';const title=v.title||('تسميع سورة '+v.surah);
     if(id)Object.assign(asg(id),{title,surah:v.surah,range:v.range,due:v.due,note:v.note,grp:v.grp||''});
     else{D.assign.push({id:uid(),title,surah:v.surah,range:v.range,due:v.due,note:v.note,grp:v.grp||'',open:true,t:Date.now()});setTimeout(()=>{sfx('ex');confetti(40)},50)}
     save();toast(id?'تم حفظ التعديل':'🚪 فُتح باب الواجب للطلاب')})}
-async function delAsg(id){const subs=D.subs.filter(x=>x.aid===id);for(const x of subs)await STORE.del(x.id);D.subs=D.subs.filter(x=>x.aid!==id);D.assign=D.assign.filter(a=>a.id!==id);S.ui.pa=null;save();sfx('del');render();toast('حُذف الواجب')}
+/* حذف الواجب = نقله إلى «المحذوفة» (arch) فقط: التسجيلات والتقييمات تبقى في الكشف ويمكن استرجاعه. الحذف النهائي من سلة المحذوفات */
+const liveAsg=()=>(D.assign||[]).filter(a=>!a.arch);
+function delAsg(id){const a=(D.assign||[]).find(x=>x.id===id);if(!a)return;a.arch=true;a.open=false;a.archAt=Date.now();S.ui.pa=null;save();sfx('del');render();toast('🗑️ نُقل الواجب إلى المحذوفة، والتقييمات محفوظة')}
+function asgRestore(id){const a=(D.assign||[]).find(x=>x.id===id);if(!a)return;delete a.arch;delete a.archAt;save();sfx('good');closeLayer();render();toast('↩️ استُرجع الواجب')}
+async function asgPurge(id){const subs=D.subs.filter(x=>x.aid===id);for(const x of subs)await STORE.del(x.id);D.subs=D.subs.filter(x=>x.aid!==id);D.assign=D.assign.filter(a=>a.id!==id);save();sfx('del');closeLayer();render();toast('حُذف الواجب نهائياً')}
+function asgBin(){const L=(D.assign||[]).filter(a=>a.arch).sort((a,b)=>(b.archAt||0)-(a.archAt||0));
+  modal(`<div class="modal-h"><h3>🗑️ الواجبات المحذوفة</h3><button class="icon-btn" onclick="closeLayer()" aria-label="إغلاق">✖️</button></div>
+  <p class="muted" style="margin:0">التسجيلات والتقييمات محفوظة. «استرجاع» يعيد الواجب كما كان.</p>
+  ${L.map(a=>{const n=D.subs.filter(x=>x.aid===a.id).length;return `<div class="card asg"><b>${esc(a.title)}</b><small class="muted">سورة ${esc(a.surah)} · ${n} تسجيل/تقييم${a.archAt?' · حُذف '+fmt(a.archAt):''}</small>
+    <div class="row"><button class="btn green sm" data-sfx onclick="asgRestore('${a.id}')">↩️ استرجاع</button><button class="btn ghost sm" onclick="confirmBox('حذف نهائي؟ ستُحذف ${n} تسجيلات وتقييمات ولا يمكن استرجاعها',()=>asgPurge('${a.id}'))">حذف نهائي</button></div></div>`}).join('')||'<p class="muted">لا شيء</p>'}`)}
 async function delSub(id){await STORE.del(id);D.subs=D.subs.filter(x=>x.id!==id);save();sfx('del');render();toast('🗑️ حُذف التسجيل')}
 async function openReview(id){const x=D.subs.find(s=>s.id===id);if(!x)return;if(x.inclass)return classRate(x.sid,x.aid);const s=stu(x.sid),a=asg(x.aid);
   modal(`<div class="modal-h"><h3>🎧 ${esc(s.name)}</h3><button class="icon-btn" onclick="closeLayer()" aria-label="إغلاق">✖️</button></div>
@@ -3372,7 +3538,7 @@ function rate(id,k,btn){const x=D.subs.find(s=>s.id===id);if(!x)return;{const v=
   document.querySelectorAll('#rateBtns .rate-btn').forEach(b=>b.classList.toggle('on',b===btn));btn.classList.remove('wiggle');void btn.offsetWidth;btn.classList.add('wiggle');render();toast(`${RATING[k].e} تم التقييم: ${RATING[k].t}`)}
 
 function portalStudent(){
-  const s=me();const list=D.assign.filter(a=>(a.open&&asgFor(a,grpOf(s.id)))||subOf(a.id,s.id)).sort((a,b)=>(b.open-a.open)||b.t-a.t);
+  const s=me();const list=liveAsg().filter(a=>(a.open&&asgFor(a,grpOf(s.id)))||subOf(a.id,s.id)).sort((a,b)=>(b.open-a.open)||b.t-a.t);
   const fresh=D.subs.filter(x=>x.sid===s.id&&x.rating&&!x.seen&&asg(x.aid));
   if(fresh.length)afterRender.push(()=>{const best=fresh.some(x=>x.rating==='ex')?'ex':fresh.some(x=>x.rating==='good')?'good':'weak';setTimeout(()=>{sfx(RATING[best].s);if(best==='ex')confetti(80)},250);fresh.forEach(x=>x.seen=true);save()});
   return `<div class="door-gate pop"><span class="gate">🚪</span><div style="flex:1;min-width:200px"><h1>تسميع القرآن</h1><p style="margin:4px 0 0;opacity:.95">اختر الواجب، سجّل تلاوتك، وأرسلها للمعلم 🎙️</p></div></div>
@@ -3500,10 +3666,13 @@ const emptyD=()=>({students:[],menus:[],games:[],scores:[],recs:[],notifs:[],she
 // المزامنة الموفّرة: أول مرة (وكل ~10 دقائق) تحميل كامل، وبينها يُجلب فقط ما تغيّر منذ آخر مرة (عمود updated_at)،
 // مع فحص خفيف للمحذوفات (المعرّفات فقط) كل دقيقتين — لتقليل البيانات الخارجة من Supabase
 async function docsPage(build){const out=[];for(let from=0;;from+=1000){const {data,error}=await build().range(from,from+999);if(error)throw error;out.push(...data);if(data.length<1000)break}return out}
+/* التحميل الكامل: ٤ صفحات في وقت واحد بدل صفحة بعد صفحة (أسرع كثيراً عند الدخول) */
+async function docsPar(build){const out=[],W=4;for(let p=0;;p+=W){const res=await Promise.all(Array.from({length:W},(_,i)=>build().order('col').order('id').range((p+i)*1000,(p+i)*1000+999)));
+  let end=false;for(const {data,error} of res){if(error)throw error;out.push(...data);if(data.length<1000){end=true;break}}if(end)break}return out}
 async function fetchAll(full){
   SYNC.n=(SYNC.n||0)+1;const C=SYNC.cache;const doFull=full||!C||!SYNC.since||SYNC.n%60===0;const cols=[...DOCK,...MAPK];const touched=new Set(SYNC.pend||[]);
   const bump=t=>{if(t&&(!SYNC.since||t>SYNC.since))SYNC.since=t};
-  if(doFull){const all=await docsPage(()=>sb.from('docs').select('col,id,data,updated_at'));const nc={};cols.forEach(k=>nc[k]=new Map());SYNC.since=null;
+  if(doFull){const rq=!full?null:Promise.resolve(SYNC.role==='admin'?sb.from('students').select('*'):sb.rpc('class_roster'));if(rq)rq.catch(()=>{});const all=await docsPar(()=>sb.from('docs').select('col,id,data,updated_at'));SYNC.pre=rq;const nc={};cols.forEach(k=>nc[k]=new Map());SYNC.since=null;
     all.forEach(r=>{if(nc[r.col]){nc[r.col].set(String(r.id),{id:r.id,data:r.data});bump(r.updated_at)}});SYNC.cache=nc;cols.forEach(k=>touched.add(k))}
   else{const from=new Date(Date.parse(SYNC.since)-3000).toISOString();
     const rows=await docsPage(()=>sb.from('docs').select('col,id,data,updated_at').gt('updated_at',from).order('updated_at'));
@@ -3513,9 +3682,9 @@ async function fetchAll(full){
   let changed=false;const pend=new Set();
   for(const k of touched){if(!SYNC.cache[k])continue;if(SYNC.ready&&isDirty(k)){pend.add(k);continue}if(ingestKey(k,[...SYNC.cache[k].values()]))changed=true}SYNC.pend=pend;
   if(doFull||SYNC.n%4===0){
-    if(SYNC.role==='admin'){const {data,error}=await sb.from('students').select('*');if(error)throw error;
+    if(SYNC.role==='admin'){const pr=SYNC.pre;SYNC.pre=null;const {data,error}=await (pr||sb.from('students').select('*'));if(error)throw error;
       {const col=!!(data[0]&&'blocked' in data[0]),m=new Map(data.filter(r=>r.blocked).map(r=>[r.id,r.block_note||'']));const j=JSON.stringify([col,[...m]]);if(j!==SYNC.blkJ){SYNC.blkJ=j;SYNC.blkCol=col||(!data.length&&SYNC.blkCol);SYNC.blk=m;changed=true}}if(ingestKey('students',data.map(r=>({id:r.id,data:stuRow(r,r.sort)}))))changed=true}
-    else{const {data,error}=await sb.rpc('class_roster');if(error)throw error;const j=canon(data);if(j!==SYNC.rosterJ){SYNC.rosterJ=j;D.students=(data||[]).map(r=>({...r}));changed=true}}}
+    else{const pr=SYNC.pre;SYNC.pre=null;const {data,error}=await (pr||sb.rpc('class_roster'));if(error)throw error;const j=canon(data);if(j!==SYNC.rosterJ){SYNC.rosterJ=j;D.students=(data||[]).map(r=>({...r}));changed=true}}}
   return changed;
 }
 function warn(e){if(SYNC.warned)return;SYNC.warned=true;setTimeout(()=>{SYNC.warned=false},8000);const m=String((e&&(e.message||e.code))||'');
@@ -3560,7 +3729,7 @@ async function startData(role){
   D=ensureMenusV3(migrate(D));SYNC.ready=true;if(role==='admin'){fixStories();fixStoryQs();ensureGamesV2();await flush()}
 }
 /* الملفات: التسجيلات والألعاب في Supabase Storage */
-function pathFor(k){if(String(k).startsWith('game_'))return ['games',k];if(String(k).startsWith('sheet_'))return ['games','sheets/'+k];if(String(k).startsWith('alb_'))return ['games','album/'+k];const s=(D.subs||[]).find(x=>x.id===k);const sid=s?s.sid:(me()?me().id:'x');return ['audio',sid+'/'+k]}
+function pathFor(k){if(String(k).startsWith('game_'))return ['games',k];if(String(k).startsWith('sheet_'))return ['games','sheets/'+k];if(String(k).startsWith('story_'))return ['games','stories/'+k];if(String(k).startsWith('alb_'))return ['games','album/'+k];const s=(D.subs||[]).find(x=>x.id===k);const sid=s?s.sid:(me()?me().id:'x');return ['audio',sid+'/'+k]}
 const STORE={cache:new Map(),
   async put(k,blob,opt){const [b,p]=pathFor(k);const type=(String(k).startsWith('game_')||/html/i.test(blob.type||''))?'text/plain':((blob.type||'application/octet-stream').split(';')[0]);
     const {error}=await sb.storage.from(b).upload(p,blob,Object.assign({contentType:type,upsert:false},opt&&opt.replace?{upsert:true,cacheControl:'60'}:{}));if(error)throw error;this.cache.set(k,blob)},
@@ -3594,12 +3763,12 @@ function loginView(){
   $('#app').innerHTML=`<main class="login"><div class="login-box">
     <div class="brand-hero"><div class="mascot">🦸‍♂️</div><h1>فصل <span>الأبطال</span></h1><p class="muted" style="margin:0;font-size:18px">منصة الصف الأول الابتدائي: نتعلم ونلعب ونتميز</p><p class="school">🏫 مدرسة طارق بن زياد بالدمام</p></div>${body}<p class="credit">جميع الحقوق محفوظة © ${new Date().getFullYear()} · إعداد وتصميم <b>أ. مصطفى الهتلان</b></p></div></main>`;
   const lf=$('#lf'),af=$('#af');
-  if(lf)lf.onsubmit=async e=>{e.preventDefault();const u=$('#lu').value.trim().toLowerCase(),p=$('#lp').value.trim();busyBtn('#lb',true);await studentAuth(()=>sb.rpc('student_login',{p_username:u,p_pin:p}));busyBtn('#lb',false)};
-  if(af)af.onsubmit=async e=>{e.preventDefault();busyBtn('#ab',true);const err=t=>{const x=$('#le');if(x)x.textContent=t};
-    try{const {error}=await sb.auth.signInWithPassword({email:$('#ae').value.trim(),password:$('#ap').value});
+  if(lf)lf.onsubmit=async e=>{e.preventDefault();if(LOGIN.on)return;const u=$('#lu').value.trim().toLowerCase(),p=$('#lp').value.trim();if(!u||!p)return;busyBtn('#lb',true);await loginRun(()=>studentAuth(()=>sb.rpc('student_login',{p_username:u,p_pin:p})));busyBtn('#lb',false)};
+  if(af)af.onsubmit=async e=>{e.preventDefault();if(LOGIN.on)return;busyBtn('#ab',true);const err=t=>{const x=$('#le');if(x)x.textContent=t};
+    await loginRun(async()=>{try{const {error}=await sb.auth.signInWithPassword({email:$('#ae').value.trim(),password:$('#ap').value});
       if(error){err(/rate|many/i.test(error.message)?'محاولات كثيرة، انتظر قليلاً ثم حاول':'البريد أو كلمة المرور غير صحيحة');return}
       const {data:ok,error:e2}=await sb.rpc('claim_teacher');if(e2||!ok){await sb.auth.signOut();err('هذا الحساب ليس حساب المعلم');return}
-      await startData('admin');login('admin','admin')}catch(x){err('تعذّر الاتصال، تحقق من الإنترنت')}finally{busyBtn('#ab',false)}};
+      await startData('admin');login('admin','admin')}catch(x){err('تعذّر الاتصال، تحقق من الإنترنت')}});busyBtn('#ab',false)};
 }
 /* ---------- إحصائية الدخول (للمعلم) ---------- */
 const LGS={days:7,data:null,err:null,busy:false,at:0,dk:0};
@@ -3645,6 +3814,15 @@ function vLogins(){
       return `<tr><td>${esc(x.name)}</td><td>${o?fmt(o.last):'—'}</td><td class="c">${o?o.n:0}</td><td>${st}</td></tr>`}).join('')}</tbody></table></div>`;
   return head+stats+chart+neverCard+tbl}
 function busyBtn(sel,on){const b=$(sel);if(b){b.disabled=on;b.style.opacity=on?.6:1}}
+/* الدخول: ضغطة واحدة تكفي — شاشة انتظار واضحة، وتجاهل الضغطات المتكررة، ومهلة إن بطؤ الاتصال */
+const LOGIN={on:false,tok:0};
+function loginWait(on){let o=document.getElementById('lgWait');if(!on){if(o)o.remove();return}
+  if(!o){o=document.createElement('div');o.id='lgWait';o.className='lg-wait';o.innerHTML='<div><span class="lg-spin"></span><b>⏳ جارٍ الدخول…</b><small>لحظات قليلة، لا تضغط مرة أخرى 🙂</small></div>';document.body.appendChild(o)}}
+async function loginRun(fn){if(LOGIN.on)return;LOGIN.on=true;const tk=++LOGIN.tok;loginWait(true);
+  const slow=setTimeout(()=>{if(LOGIN.tok!==tk||!LOGIN.on)return;const o=document.querySelector('#lgWait small');if(o)o.textContent='الإنترنت بطيء قليلاً… ما زلنا نحاول 📶'},8000);
+  try{await Promise.race([fn(),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),45000))])}
+  catch(e){if(LOGIN.tok===tk){const x=$('#le');const t='الاتصال بطيء جداً، تحقق من الإنترنت ثم حاول مرة أخرى';if(x)x.textContent=t;else toast(t)}}
+  finally{clearTimeout(slow);if(LOGIN.tok===tk){LOGIN.on=false;loginWait(false)}}}
 async function ensureAnon(){const {data:{session}}=await sb.auth.getSession();if(session&&session.user&&session.user.is_anonymous)return true;if(session)await sb.auth.signOut();const {error}=await sb.auth.signInAnonymously();return !error}
 async function studentAuth(call,mode){
   const err=t=>{const x=$('#le');if(x)x.textContent=t;else toast(t)};
@@ -3686,7 +3864,7 @@ async function liveScan(){
 function qrLogin(data){const raw=String(data||'').trim();const e=$('#le');
   if(!/^FASL1:/i.test(raw)){if(e)e.textContent='هذا الباركود ليس بطاقة دخول المنصة.';return}
   const t=raw.replace(/^FASL1:/i,'').trim();if(e)e.textContent='⏳ جارٍ الدخول...';
-  studentAuth(()=>sb.rpc('student_login_qr',{p_token:t}),'qr')}
+  loginRun(()=>studentAuth(()=>sb.rpc('student_login_qr',{p_token:t}),'qr'))}
 async function logout(){const role=SYNC.role;S.session=null;saveSess();SYNC.role=null;SYNC.ready=false;SYNC.synced={};D=emptyD();S.ui={};closeLayer();render();
   try{if(role==='student')await sb.rpc('student_logout');else await sb.auth.signOut()}catch(e){}}
 function showCard(id){const s=stu(id);modal(`<div class="modal-h"><h3>بطاقة دخول الطالب</h3><button class="icon-btn" onclick="closeLayer()" aria-label="إغلاق">✖️</button></div>${cardHTML(s).replace('id="qr_','id="mqr_')}
@@ -3728,7 +3906,7 @@ setInterval(()=>{if(S.session&&Date.now()-S.session.last>20*60000){logout();toas
   saveSess();render()})();
 
 /* ---------- تحديث تلقائي: إذا نُشرت نسخة أحدث من الصفحة، تُحدَّث تلقائياً (مرة في الدقيقة على الأكثر) ---------- */
-(function(){const BUSY=()=>{const l=document.getElementById('layer');const a=document.activeElement;return !!(l&&l.innerHTML)||!!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))||(typeof REC!=='undefined'&&REC.st&&REC.st!=='idle')};const H=t=>{let x=0x811c9dc5;for(let i=0;i<t.length;i++){x^=t.charCodeAt(i);x=Math.imul(x,16777619)>>>0}return x};
+(function(){const BUSY=()=>{if(typeof LOGIN!=='undefined'&&LOGIN.on)return true;const l=document.getElementById('layer');const a=document.activeElement;return !!(l&&l.innerHTML)||!!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))||(typeof REC!=='undefined'&&REC.st&&REC.st!=='idle')};const H=t=>{let x=0x811c9dc5;for(let i=0;i<t.length;i++){x^=t.charCodeAt(i);x=Math.imul(x,16777619)>>>0}return x};
   const code=d=>[...d.querySelectorAll('script:not([src])')].map(x=>x.textContent).join('\n');const MINE=H(code(document));
   async function check(){try{if(BUSY())return;const r=await fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'});if(!r.ok)return;
     const t=code(new DOMParser().parseFromString(await r.text(),'text/html'));if(!t||H(t)===MINE)return;

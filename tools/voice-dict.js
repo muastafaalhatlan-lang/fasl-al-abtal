@@ -1,5 +1,5 @@
 // Records «✍️ إملاء اليوم» with «سلامة» (0pDT8WvJXiBq0hxYB2Cp) — the clearest voice for single words (STT test: 8/8).
-//   Words: every word of DLW (حرف اليوم) in index.html  ->  voice/dict/<hsh(word) hex>.mp3
+//   Words: every word of DLW (حرف اليوم) and DLY_W (رحلة بطلي اليومية) in index.html  ->  voice/dict/<hsh(word) hex>.mp3
 //   Clips: voice/dict/intro.mp3, good, try, end, ...
 //   node tools/voice-dict.js [--redo] [--check]   (--check transcribes each new clip with scribe_v1 and reports mismatches)
 const fs=require('fs'),path=require('path'),os=require('os'),{execFileSync}=require('child_process');
@@ -10,9 +10,12 @@ const DLW=JSON.parse(html.match(/const DLW=(\{[^\n]*\});/)[1]);
 function hsh(s){let h=7;for(const c of s)h=(h*31+c.codePointAt(0))>>>0;return h}
 const CLIPS={intro:'اسْتَمِعْ جَيِّدًا، ثُمَّ اكْتُبِ الْكَلِمَةَ. يُمْكِنُكَ أَنْ تَكْتُبَ عَلَى الْجِهَازِ بِإِصْبَعِكَ، أَوْ فِي دَفْتَرِكَ.',
   good:'أَحْسَنْتَ!',great:'رَائِعٌ! كِتَابَتُكَ صَحِيحَةٌ.',try:'قَرِيبٌ! حَاوِلْ مَرَّةً أُخْرَى.',look:'انْظُرْ إِلَيْهَا جَيِّدًا، وَاكْتُبْهَا فِي دَفْتَرِكَ.',
-  check:'قَارِنْ كِتَابَتَكَ بِالْكَلِمَةِ الصَّحِيحَةِ.',end:'أَحْسَنْتَ يَا بَطَلُ! انْتَهَى إِمْلَاءُ الْيَوْمِ.'};
+  check:'قَارِنْ كِتَابَتَكَ بِالْكَلِمَةِ الصَّحِيحَةِ.',end:'أَحْسَنْتَ يَا بَطَلُ! انْتَهَى إِمْلَاءُ الْيَوْمِ.',
+  vintro:'انْظُرْ إِلَى الْكَلِمَةِ جَيِّدًا، سَتَخْتَفِي بَعْدَ ثَلَاثِ ثَوَانٍ. ثُمَّ اكْتُبْهَا عَلَى الْجِهَازِ بِإِصْبَعِكَ، أَوْ فِي دَفْتَرِكَ.'};
 const jobs=[...Object.entries(CLIPS).map(([k,t])=>[k,t])];
 const seen=new Set();Object.values(DLW).forEach(v=>v.split(' ').forEach(w=>{if(w&&!seen.has(w)){seen.add(w);jobs.push([hsh(w).toString(16),w])}}));
+// كلمات «رحلة بطلي اليومية» (DLY_W: ملف نشاط قرائي ص١–١٢)
+const DLYm=html.match(/const DLY_W='([^']*)'/);if(DLYm)DLYm[1].split(' ').forEach(w=>{if(w&&!seen.has(w)){seen.add(w);jobs.push([hsh(w).toString(16),w])}});
 const TMP=fs.mkdtempSync(path.join(os.tmpdir(),'eleven-'));fs.mkdirSync(ROOT,{recursive:true});
 const plain=s=>s.replace(/[\u064B-\u0652\u0670\s.!،؟?]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
 let n=0;const bad=[];
